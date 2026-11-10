@@ -2,6 +2,8 @@
 //
 // The extract dataset is a small OpenStreetMap extract committed with the
 // tests (Helsinki in detail, the world coarsely) and is always available.
+// The nls dataset is the NLS (Maanmittauslaitos) Finland of fmidev/fmi-nls-tiles
+// for the styles combining two datasets.
 // The full_global_osm_* tests use the full data and are run only if
 // @OSM_DATA_DIR@/protomaps exists, see osm/README.md.
 
@@ -13,4 +15,5 @@ min_file_age = 0;
 datasets:
 {
 	extract: { directory = "osm/data/extract"; };
+	nls: { directory = "osm/data/nls"; };
 };

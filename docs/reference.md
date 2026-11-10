@@ -3068,13 +3068,18 @@ The styles are MapLibre style documents in the engine's style directory (`/usr/s
 | Style | Purpose |
 |---|---|
 | `meteo-light`, `meteo-dark`, `meteo-white` | Backgrounds for weather data: land, water, subtle landcover, borders, faint major roads and place names. The background colour is the sea colour so that the areas outside Web Mercator (beyond ±85°) look like sea. |
+| `meteo-light-nls`, `meteo-dark-nls`, `meteo-white-nls` | The same with Finland from the NLS (Maanmittauslaitos) tiles of [fmi-nls-tiles](https://github.com/fmidev/fmi-nls-tiles): main roads at every scale, current maakunta boundaries and the place names NLS chooses for each scale. Needs the dataset `nls`; the maps must credit © Maanmittauslaitos. |
 | `versatiles-positrino`, `versatiles-positrino-dark`, `versatiles-gray`, `versatiles-gray-dark` | Muted general purpose basemaps (Positron and Dark Matter lookalikes), good for data visualization |
 | `protomaps-white`, `protomaps-grayscale`, `protomaps-black` | Protomaps data visualization flavors |
 | `protomaps-light`, `protomaps-dark`, `versatiles-muted`, `versatiles-colorful` | Full general purpose maps, too busy as backgrounds for most weather data |
 | `coastline-black`, `coastline-white`, `coastline-gray` | Transparent overlay of the sea coastline, to be drawn on top of weather data |
 | `coastline-lakes-black`, `coastline-lakes-white`, `coastline-lakes-gray` | The same with the shores of lakes and other inland water |
 
-The renderer supports background, fill, line and point symbol layers with MapLibre expressions, legacy filters and legacy functions. Line labels, icons (except as dots for point symbols), patterns and 3D features are not rendered. The image may be in any projection; the zoom level is chosen like MapLibre does from the resolution at the centre of the image.
+The renderer supports background, fill, line, circle and point symbol layers with MapLibre expressions (including `within`), legacy filters and legacy functions. Line labels, icons (except as dots for point symbols), patterns, 3D features and GeoJSON or raster sources are not rendered. The image may be in any projection; the zoom level is chosen like MapLibre does from the resolution at the centre of the image.
+
+A style may have several vector sources, for example the Protomaps world and the NLS tiles of Finland; each style layer is then drawn from the dataset of its source. A single source style uses the `dataset` of the layer. In a style with several sources a source is mapped to the dataset given in `sources`, else to the dataset named by the source URL (`pmtiles://nls`, `https://cdn/nls-20261106.json`), else the source name if such a dataset exists, else `dataset`. The styles of [fmi-protomaps](https://github.com/fmidev/fmi-protomaps) thus work unchanged. Each version of a file with a dated name (`nls-20261106.pmtiles`) is also available as the dataset `nls@20261106`, so a style or a layer can pin the data of a given date while the dataset `nls` follows the newest version. A version named in a source URL but not installed is reported once and the newest version is used.
+
+The Protomaps based styles correct known problems of the Protomaps data: region boundaries are drawn from zoom 6 only (Natural Earth's at lower zooms are outdated), disputed country borders are dotted lines of their own layer `boundaries_country_disputed` (leave them out with `"exclude": ["boundaries*disputed"]`), small towns near the Finnish border need 50 000 inhabitants below zoom 7, and Finnish city districts are placed before their parts. See the developer guide of the engine.
 
 | Property | Type | Default | Description |
 |---|---|---|---|
@@ -3087,6 +3092,7 @@ The renderer supports background, fill, line and point symbol layers with MapLib
 | `zoom` | number | automatic | Fixed style zoom level |
 | `zoom_offset` | number | 0 | Adjustment to the automatic zoom level, for example 1 for more detail |
 | `font_family` | string | `Noto Sans, DejaVu Sans, sans-serif` | Fallback fonts for the labels |
+| `sources` | object | none | Datasets of the style sources, for example `{ "nls": "nls@20261106" }` to pin a version |
 | `attribution` | bool | false | Draw the data attribution (© OpenStreetMap) into the lower right corner |
 | `override` | object | none | SVG attributes replacing those of the rendered paths: `stroke`, `stroke-width`, `stroke-opacity` and `stroke-dasharray` of lines and polygon outlines, `fill` and `fill-opacity` of polygon fills. Labels and point symbols are not changed. |
 

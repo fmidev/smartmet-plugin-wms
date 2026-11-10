@@ -101,6 +101,7 @@ class OSMLayer : public Layer
   void generateDataset(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
   void initDataset(Json::Value& theJson);
   void parseOverrides(const Json::Value& theJson);
+  void parseSources(const Json::Value& theJson);
   static void parseLayerIds(const Json::Value& theJson,
                             const char* theName,
                             std::vector<std::string>& theIds);

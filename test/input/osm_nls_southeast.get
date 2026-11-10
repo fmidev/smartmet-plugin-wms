@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=osm&p.crs=EPSG:3067&p.bboxcrs=EPSG:3067&p.bbox=380000,6700000,680000,6925000&p.xsize=800&p.ysize=600&osm.style=meteo-light-nls&type=png HTTP/1.0

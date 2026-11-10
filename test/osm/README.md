@@ -32,6 +32,13 @@ not change when the installed styles do. Their fonts are changed from Noto Sans
 to Roboto, the font of all the tests: Noto Sans is installed on RHEL 10 but
 not on RHEL 8, so the labels would differ between the platforms.
 
+`data/nls/nls-20261106.pmtiles` is the NLS (Maanmittauslaitos) map of Finland, zoom 0-9,
+from release nls-20261106 of https://github.com/fmidev/fmi-nls-tiles, © Maanmittauslaitos,
+CC BY 4.0. It is the dataset `nls` of the `osm_nls_*` tests, which render the
+`meteo-light-nls` style combining it with the extract, and of `osm_nls_pinned`, which
+pins its version with the layer setting `"sources": { "nls": "nls@20261106" }`.
+`osm_disputed_crimea` shows the disputed borders of Crimea drawn as dotted lines.
+
 The `osm_vantaa_*` tests compare the place names of the OSM styles with
 geonames based labels of the `location` layer drawn over an OSM map without
 its own place names (`"exclude": ["places_*"]`). Vantaa is a known problem

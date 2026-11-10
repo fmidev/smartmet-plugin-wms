@@ -373,12 +373,29 @@ std::size_t OSMLayer::FeatureSet::hash_value() const
 
 std::int64_t OSMLayer::getDataTimestamp(const State& theState) const
 {
-  // Vector tile dataset: the newest file of the dataset
+  // Vector tile dataset: the newest file of the datasets the style may use: the
+  // dataset, the datasets given for the style sources and those named like the sources
   if (isDataset())
   {
-    if (auto* osm = theState.getOSMEngine())
-      return osm->getDataTimestamp(itsOptions.dataset);
-    return 0;
+    auto* osm = theState.getOSMEngine();
+    if (osm == nullptr)
+      return 0;
+    auto newest = osm->getDataTimestamp(itsOptions.dataset);
+    for (const auto& item : itsOptions.sources)
+      newest = std::max(newest, osm->getDataTimestamp(item.second));
+    try
+    {
+      const auto& sources = osm->getStyle(itsOptions.style)->json()["sources"];
+      if (sources.isObject())
+        for (const auto& id : sources.getMemberNames())
+          if (itsOptions.sources.count(id) == 0)
+            newest = std::max(newest, osm->getDataTimestamp(id));
+    }
+    catch (...)
+    {
+      // An unknown style is reported when the layer is rendered
+    }
+    return newest;
   }
 
   // PostGIS backend: use the filesystem timestamp file
@@ -443,6 +460,7 @@ void OSMLayer::parseOverrides(const Json::Value& theJson)
  *   "zoom": 6,                       // fixed style zoom level instead of automatic
  *   "zoom_offset": 0,                // adjustment to the automatic zoom level
  *   "font_family": "Noto Sans, sans-serif",  // fallback fonts
+ *   "sources": { "nls": "nls@20261106" },    // datasets of the style sources
  *   "attribution": false,            // draw "© OpenStreetMap" into the image
  *   "override": { "stroke": "#303030", "stroke-width": 1.5 }  // line and fill attributes
  * }
@@ -520,6 +538,7 @@ void OSMLayer::initDataset(Json::Value& theJson)
   parseOverrides(JsonTools::remove(theJson, "override"));
   parseLayerIds(JsonTools::remove(theJson, "include"), "include", itsOptions.include);
   parseLayerIds(JsonTools::remove(theJson, "exclude"), "exclude", itsOptions.exclude);
+  parseSources(JsonTools::remove(theJson, "sources"));
 
   // The precision of the pixel coordinates
   itsOptions.precision = static_cast<int>(precision);
@@ -541,6 +560,28 @@ void OSMLayer::parseLayerIds(const Json::Value& theJson,
     throw Fmi::Exception(BCP, fmt::format("OSMLayer '{}' must be an array", theName));
   for (const auto& id : theJson)
     theIds.push_back(id.asString());
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Read the datasets of the style sources: { "source": "dataset[@version]" }
+ */
+// ----------------------------------------------------------------------
+
+void OSMLayer::parseSources(const Json::Value& theJson)
+{
+  if (theJson.isNull())
+    return;
+  if (!theJson.isObject())
+    throw Fmi::Exception(BCP, "OSMLayer 'sources' must be an object");
+  for (const auto& source : theJson.getMemberNames())
+  {
+    const auto& dataset = theJson[source];
+    if (!dataset.isString() || dataset.asString().empty())
+      throw Fmi::Exception(BCP, "OSMLayer 'sources' values must be dataset names")
+          .addParameter("source", source);
+    itsOptions.sources[source] = dataset.asString();
+  }
 }
 
 // ----------------------------------------------------------------------
@@ -955,6 +996,11 @@ std::size_t OSMLayer::hash_value(const State& theState) const
         Fmi::hash_combine(hash, Fmi::hash_value(id));
       for (const auto& id : o.exclude)
         Fmi::hash_combine(hash, Fmi::hash_value(id) + 1);
+      for (const auto& [source, dataset] : o.sources)
+      {
+        Fmi::hash_combine(hash, Fmi::hash_value(source));
+        Fmi::hash_combine(hash, Fmi::hash_value(dataset));
+      }
       Fmi::hash_combine(hash, Fmi::hash_value(itsAttribution));
       for (const auto& [name, value] : itsOverrides)
       {

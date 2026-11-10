@@ -5186,6 +5186,28 @@
         {
           "image" : 
           {
+            "height" : 600,
+            "width" : 450
+          },
+          "name" : "osm_nls_pinned",
+          "path" : 
+          [
+            "test",
+            "osm_nls_pinned"
+          ],
+          "projection" : 
+          {
+            "bboxcrs" : "EPSG:3067",
+            "crs" : "EPSG:3067",
+            "xsize" : 450,
+            "ysize" : 600
+          },
+          "title" : "OpenStreetMap background with Finland from NLS, pinned NLS version",
+          "url_template" : "/dali?customer=test&product=osm_nls_pinned&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 500,
             "width" : 600
           },

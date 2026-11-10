@@ -4,8 +4,8 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
-Version: 26.12.4
-Release: 5%{?dist}.fmi
+Version: 26.12.6
+Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -46,7 +46,7 @@ BuildRequires: smartmet-engine-grid-devel >= 26.12.4-2
 BuildRequires: smartmet-engine-geonames-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-querydata-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
-BuildRequires: smartmet-engine-osm-devel >= 26.12.3
+BuildRequires: smartmet-engine-osm-devel >= 26.12.6
 BuildRequires: smartmet-engine-contour-devel >= 26.12.3-4
 BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
 BuildRequires: smartmet-library-gis-devel >= 26.12.3-2
@@ -154,7 +154,7 @@ Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: jq
 #TestRequires: python3-jsonschema
 #TestRequires: python3-pyyaml
-#TestRequires: smartmet-engine-osm-devel >= 26.12.3
+#TestRequires: smartmet-engine-osm-devel >= 26.12.6
 #TestRequires: ImageMagick
 #TestRequires: ImageMagick-perl
 #TestRequires: bc
@@ -227,6 +227,14 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Sun Dec 6 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.6-1.fmi
+- New osm layer setting sources gives the datasets of the style sources, for example
+  {"nls": "nls@20261106"} to pin a version of the NLS tiles
+- The data timestamp of an osm layer covers all datasets of its style
+- Tests for the meteo-light-nls style (Protomaps + NLS tiles of fmidev/fmi-nls-tiles,
+  test data nls-20261106 CC BY 4.0), a pinned version and disputed borders
+- Rebuilt for the OSM engine MapOptions ABI change
+
 * Fri Dec 04 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.4-5.fmi
 - Added a schema of the configuration settings, installed as /usr/share/smartmet/config-schema/plugins.wms.json
 

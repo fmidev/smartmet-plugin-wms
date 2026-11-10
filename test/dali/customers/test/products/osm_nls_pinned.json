@@ -1,0 +1,29 @@
+{
+    "title": "OpenStreetMap background with Finland from NLS, pinned NLS version",
+    "projection":
+    {
+	"qid": "p",
+	"crs": "EPSG:3067",
+	"bboxcrs": "EPSG:3067",
+	"bbox": "-100000,6600000,800000,7800000",
+	"xsize": 450,
+	"ysize": 600
+    },
+    "views":
+    [
+	{
+	    "qid": "v1",
+	    "layers":
+	    [
+		{
+		    "qid": "osm",
+		    "layer_type": "osm",
+		    "font_family": "Roboto",
+		    "dataset": "extract",
+		    "style": "meteo-light-nls",
+		    "sources": { "nls": "nls@20261106" }
+		}
+	    ]
+	}
+    ]
+}
