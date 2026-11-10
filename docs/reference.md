@@ -3061,7 +3061,7 @@ The OSM engine serves the PMTiles files found in its data directory (`directory`
 /smartmet/data/osm/protomaps/nordic.pmtiles   Nordic countries, zoom 0-15
 ```
 
-The data is not packaged. The `smartmet-osm-update` tool of the engine downloads the Protomaps builds (the whole planet or extracts) and installs them atomically; the engine notices new files at its next directory rescan. Files on network file systems such as NFS are supported, and of versioned file names such as `planet-20261017.pmtiles` only the newest is used, so updates can be installed next to the old file. The datasets can also be stored in PostgreSQL (`smartmet-osm-pgload`). See the developer guide of the engine.
+The data is not packaged. The `smartmet-osm-update` tool of the engine downloads the Protomaps builds (the whole planet or extracts) and the NLS tiles of Finland (`-m fmi`) and installs them atomically; the engine notices new files at its next directory rescan. Files on network file systems such as NFS are supported, and of versioned file names such as `planet-20261017.pmtiles` only the newest is used, so updates can be installed next to the old file. The datasets can also be stored in PostgreSQL (`smartmet-osm-pgload`). See the developer guide of the engine.
 
 The styles are MapLibre style documents in the engine's style directory (`/usr/share/smartmet/osm/styles`). The engine package ships styles for the Protomaps schema:
 
