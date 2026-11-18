@@ -48,19 +48,16 @@ ColorMap::ColorMap(const std::string& colorMap)
     Colors colors;
     std::vector<std::string> lines;
 
-    const char *p = colorMap.c_str();
-    char buf[1000];
-    uint c = 0;
+    std::string buf;
     bool ok = false;
-    while (*p != '\0'  &&  c < 1000)
+    for (const char *p = colorMap.c_str(); *p != '\0'; p++)
     {
       if (*p == '\n')
       {
-        buf[c] = '\0';
-        if (c > 5  &&  ok)
+        if (buf.size() > 5  &&  ok)
           lines.emplace_back(buf);
 
-        c = 0;
+        buf.clear();
         ok = false;
       }
       else
@@ -68,28 +65,21 @@ ColorMap::ColorMap(const std::string& colorMap)
         if (*p == ';')
           ok = true;
 
-        buf[c] = *p;
-        c++;
+        buf += *p;
       }
-      p++;
     }
 
     // The last line may be without a newline
-    if (*p == '\0'  &&  c > 5  &&  c < 1000  &&  ok)
-    {
-      buf[c] = '\0';
+    if (buf.size() > 5  &&  ok)
       lines.emplace_back(buf);
-    }
 
     for (const auto& line : lines)
     {
-      strcpy(buf,line.c_str());
-      char *n = strstr(buf,"#");
-      if (n)
-        *n = '\0';
+      // Comments are removed
+      const std::string text = line.substr(0,line.find('#'));
 
       std::vector<std::string> pair;
-      splitString(buf,';',pair);
+      splitString(text,';',pair);
       if (pair.size() == 2)
       {
         float val = toDouble(pair[0]);
