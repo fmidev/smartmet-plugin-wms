@@ -10,6 +10,7 @@
 
 #include "TimeWindow.h"
 #include <macgyver/DateTime.h>
+#include <newbase/NFmiLocation.h>
 #include <newbase/NFmiPoint.h>
 #include <optional>
 
@@ -51,6 +52,17 @@ AggregateResult aggregateTime(NFmiFastQueryInfo& info,
                               const TimeRange& range,
                               const Fmi::DateTime& segment_time,
                               const ParamRules& rules);
+
+struct AreaExtreme
+{
+  float value;
+  std::optional<NFmiLocation> place;
+};
+
+// Min/max over all stations of point data at the given time, with the station where it occurs
+// (qdpress AreaMaximum/AreaMinimum). info must have the wanted parameter active. m must be Min
+// or Max. place is empty if the value is missing or, for precipitation, not positive.
+AreaExtreme areaExtreme(NFmiFastQueryInfo& info, Modifier m, const Fmi::DateTime& time);
 
 }  // namespace Press
 }  // namespace Dali

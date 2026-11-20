@@ -40,8 +40,8 @@ inline Data build(const NFmiHPlaceDescriptor& places, const ValueFunction& f)
   NFmiTimeBag times(t1, t2, NFmiTimePerioid(60));
   NFmiTimeDescriptor tdesc(t1, times);
 
-  FmiParameterName pars[] = {kFmiTemperature, kFmiTotalWindMS};
-  NFmiParamBag bag(pars, 2);
+  FmiParameterName pars[] = {kFmiTemperature, kFmiTotalWindMS, kFmiPrecipitationAmount};
+  NFmiParamBag bag(pars, 3);
   NFmiParamDescriptor pdesc(bag);
 
   NFmiVPlaceDescriptor vdesc;
@@ -79,6 +79,19 @@ inline Data points(const ValueFunction& f)
 {
   NFmiStation stations[] = {NFmiStation(1, "A", 25.0, 60.0), NFmiStation(2, "B", 26.0, 61.0)};
   NFmiLocationBag bag(stations, 2);
+  return build(NFmiHPlaceDescriptor(bag), f);
+}
+}  // namespace SynthData
+
+namespace SynthData
+{
+// Three stations A, B, C (ids 1..3); value given per station index at all hours
+inline Data threeStations(const ValueFunction& f)
+{
+  NFmiStation stations[] = {NFmiStation(1, "A", 25.0, 60.0),
+                            NFmiStation(2, "B", 26.0, 61.0),
+                            NFmiStation(3, "C", 27.0, 62.0)};
+  NFmiLocationBag bag(stations, 3);
   return build(NFmiHPlaceDescriptor(bag), f);
 }
 }  // namespace SynthData

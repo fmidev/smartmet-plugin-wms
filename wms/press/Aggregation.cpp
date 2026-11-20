@@ -1,8 +1,11 @@
 #include "Aggregation.h"
+#include <macgyver/Exception.h>
 #include <newbase/NFmiDataModifierAvg.h>
 #include <newbase/NFmiDataModifierExtreme.h>
 #include <newbase/NFmiDataModifierMax.h>
+#include <newbase/NFmiDataModifierMaxPlace.h>
 #include <newbase/NFmiDataModifierMin.h>
+#include <newbase/NFmiDataModifierMinPlace.h>
 #include <newbase/NFmiDataModifierSum.h>
 #include <newbase/NFmiFastQueryInfo.h>
 #include <newbase/NFmiLocation.h>
@@ -109,6 +112,32 @@ AggregateResult aggregateTime(NFmiFastQueryInfo& info,
   // keeps its default-constructed, i.e. current, time), so only point data reports one
   if (extreme && !grid)
     result.extreme_time = extremeTime(*extreme);
+  return result;
+}
+
+AreaExtreme areaExtreme(NFmiFastQueryInfo& info, Modifier m, const Fmi::DateTime& time)
+{
+  if (m != Modifier::Min && m != Modifier::Max)
+    throw Fmi::Exception(BCP, "areaExtreme requires a Min or Max modifier");
+
+  AreaExtreme result{kFloatMissing, std::nullopt};
+
+  if (!info.Time(NFmiMetTime(time)))
+    return result;
+
+  std::unique_ptr<NFmiDataModifierExtremePlace> modif;
+  if (m == Modifier::Min)
+    modif.reset(new NFmiDataModifierMinPlace);
+  else
+    modif.reset(new NFmiDataModifierMaxPlace);
+  modif->SetMissingAllowed(true);
+
+  info.CalcLocationDataWithExtremePlace(modif.get());
+  result.value = modif->CalculationResult();
+
+  const auto par = static_cast<FmiParameterName>(info.Param().GetParamIdent());
+  if (result.value != kFloatMissing && (par != kFmiPrecipitationAmount || result.value > 0))
+    result.place = modif->GetLocation();
   return result;
 }
 

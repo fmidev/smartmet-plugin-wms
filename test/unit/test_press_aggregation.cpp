@@ -154,3 +154,69 @@ BOOST_AUTO_TEST_CASE(aggregate_time_skips_missing)
   BOOST_CHECK_EQUAL(b.value, kFloatMissing);
   BOOST_CHECK(!b.extreme_time.has_value());
 }
+
+namespace
+{
+SynthData::Data threeValues(float a, float b, float c)
+{
+  return SynthData::threeStations([=](int, unsigned long loc)
+                                  { return loc == 0 ? a : (loc == 1 ? b : c); });
+}
+}  // namespace
+
+BOOST_AUTO_TEST_CASE(area_max_with_place)
+{
+  auto d = threeValues(1, 5, 3);
+  auto r = areaExtreme(*d.info, Modifier::Max, T(12));
+  BOOST_CHECK_CLOSE(r.value, 5.0f, 1e-3);
+  BOOST_REQUIRE(r.place.has_value());
+  BOOST_CHECK_EQUAL(r.place->GetIdent(), 2u);
+}
+
+BOOST_AUTO_TEST_CASE(area_min_with_place)
+{
+  auto d = threeValues(4, 2, 3);
+  auto r = areaExtreme(*d.info, Modifier::Min, T(12));
+  BOOST_CHECK_CLOSE(r.value, 2.0f, 1e-3);
+  BOOST_REQUIRE(r.place.has_value());
+  BOOST_CHECK_EQUAL(r.place->GetIdent(), 2u);
+}
+
+BOOST_AUTO_TEST_CASE(area_extreme_ignores_missing)
+{
+  auto d = threeValues(1, missing, 3);
+  auto r = areaExtreme(*d.info, Modifier::Max, T(12));
+  BOOST_CHECK_CLOSE(r.value, 3.0f, 1e-3);
+  BOOST_REQUIRE(r.place.has_value());
+  BOOST_CHECK_EQUAL(r.place->GetIdent(), 3u);
+}
+
+BOOST_AUTO_TEST_CASE(area_extreme_all_missing_has_no_place)
+{
+  auto d = threeValues(missing, missing, missing);
+  auto r = areaExtreme(*d.info, Modifier::Max, T(12));
+  BOOST_CHECK(r.value == kFloatMissing);
+  BOOST_CHECK(!r.place.has_value());
+}
+
+BOOST_AUTO_TEST_CASE(area_extreme_rejects_other_modifiers)
+{
+  auto d = threeValues(1, 2, 3);
+  BOOST_CHECK_THROW(areaExtreme(*d.info, Modifier::Mean, T(12)), std::exception);
+  BOOST_CHECK_THROW(areaExtreme(*d.info, Modifier::None, T(12)), std::exception);
+}
+
+BOOST_AUTO_TEST_CASE(precip_zero_has_no_place)
+{
+  auto d = threeValues(0, 0, 0);
+  BOOST_REQUIRE(d.info->Param(kFmiPrecipitationAmount));
+  auto r = areaExtreme(*d.info, Modifier::Max, T(12));
+  BOOST_CHECK_SMALL(r.value, 1e-6f);
+  BOOST_CHECK(!r.place.has_value());
+
+  auto d2 = threeValues(0, 2, 1);
+  BOOST_REQUIRE(d2.info->Param(kFmiPrecipitationAmount));
+  auto r2 = areaExtreme(*d2.info, Modifier::Max, T(12));
+  BOOST_CHECK_CLOSE(r2.value, 2.0f, 1e-3);
+  BOOST_CHECK(r2.place.has_value());
+}
