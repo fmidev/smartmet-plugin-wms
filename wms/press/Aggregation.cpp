@@ -97,6 +97,8 @@ AggregateResult aggregateTime(NFmiFastQueryInfo& info,
       modif.reset(new NFmiDataModifierAvg);
       break;
   }
+  // As in qdpress, a missing hour makes the result missing unless AllowMissing is declared
+  modif->SetMissingAllowed(rules.allow_missing);
 
   if (grid)
     info.CalcInterpolatedTimeData(modif.get(), start, end, lonlat);

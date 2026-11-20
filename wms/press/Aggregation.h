@@ -36,6 +36,7 @@ enum class Modifier
 struct ParamRules
 {
   bool temp_not_mean = false;
+  bool allow_missing = false;  // qdpress AllowMissing: aggregate despite missing hours
 };
 
 struct AggregateResult

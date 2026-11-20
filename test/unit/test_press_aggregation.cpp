@@ -128,31 +128,59 @@ BOOST_AUTO_TEST_CASE(temp_not_mean)
   BOOST_CHECK_CLOSE(r2.value, 11.5f, 1e-3);
 }
 
-BOOST_AUTO_TEST_CASE(aggregate_time_skips_missing)
+BOOST_AUTO_TEST_CASE(aggregate_time_skips_missing_when_allowed)
 {
+  ParamRules allow;
+  allow.allow_missing = true;
+
   auto g = SynthData::grid([](int h, unsigned long)
                            { return (h == 10 || h == 11) ? missing : static_cast<float>(h); });
-  auto r = aggregateTime(*g.info, gridPoint, Modifier::Max, window(6, 17), T(12), ParamRules());
+  auto r = aggregateTime(*g.info, gridPoint, Modifier::Max, window(6, 17), T(12), allow);
   BOOST_CHECK_CLOSE(r.value, 17.0f, 1e-3);
-  auto m = aggregateTime(*g.info, gridPoint, Modifier::Mean, window(6, 17), T(12), ParamRules());
+  auto m = aggregateTime(*g.info, gridPoint, Modifier::Mean, window(6, 17), T(12), allow);
   BOOST_CHECK_CLOSE(m.value, (138.0f - 21.0f) / 10.0f, 1e-3);
 
   auto p = SynthData::points([](int h, unsigned long)
                              { return (h == 10 || h == 11) ? missing : static_cast<float>(h); });
-  auto pm =
-      aggregateTime(*p.info, NFmiPoint(25, 60), Modifier::Mean, window(6, 17), T(12), ParamRules());
+  auto pm = aggregateTime(*p.info, NFmiPoint(25, 60), Modifier::Mean, window(6, 17), T(12), allow);
   BOOST_CHECK_CLOSE(pm.value, (138.0f - 21.0f) / 10.0f, 1e-3);
+  auto px = aggregateTime(*p.info, NFmiPoint(25, 60), Modifier::Max, window(6, 17), T(12), allow);
+  BOOST_CHECK_CLOSE(px.value, 17.0f, 1e-3);
+  BOOST_REQUIRE(px.extreme_time.has_value());
+  BOOST_CHECK(*px.extreme_time == T(17));
 
   auto allmiss = SynthData::grid([](int, unsigned long) { return missing; });
-  auto a =
-      aggregateTime(*allmiss.info, gridPoint, Modifier::Max, window(6, 17), T(12), ParamRules());
+  auto a = aggregateTime(*allmiss.info, gridPoint, Modifier::Max, window(6, 17), T(12), allow);
   BOOST_CHECK_EQUAL(a.value, kFloatMissing);
   BOOST_CHECK(!a.extreme_time.has_value());
   auto pa = SynthData::points([](int, unsigned long) { return missing; });
-  auto b =
-      aggregateTime(*pa.info, NFmiPoint(25, 60), Modifier::Max, window(6, 17), T(12), ParamRules());
+  auto b = aggregateTime(*pa.info, NFmiPoint(25, 60), Modifier::Max, window(6, 17), T(12), allow);
   BOOST_CHECK_EQUAL(b.value, kFloatMissing);
   BOOST_CHECK(!b.extreme_time.has_value());
+}
+
+// qdpress (NFmiParamRect::FloatValue) gives a missing result if any hour of the window is
+// missing unless AllowMissing is declared. Parity case obs_t_max_0_18_missing: observations
+// with missing hours at Rovaniemi_Apukka, qdpress prints "-".
+BOOST_AUTO_TEST_CASE(aggregate_time_missing_hour_gives_missing_by_default)
+{
+  auto g = SynthData::grid([](int h, unsigned long)
+                           { return (h == 10 || h == 11) ? missing : static_cast<float>(h); });
+  auto p = SynthData::points([](int h, unsigned long)
+                             { return (h == 10 || h == 11) ? missing : static_cast<float>(h); });
+  for (auto m : {Modifier::Min, Modifier::Max, Modifier::Mean, Modifier::Sum})
+  {
+    auto r = aggregateTime(*g.info, gridPoint, m, window(6, 17), T(12), ParamRules());
+    BOOST_CHECK_EQUAL(r.value, kFloatMissing);
+    BOOST_CHECK(!r.extreme_time.has_value());
+    auto rp = aggregateTime(*p.info, NFmiPoint(25, 60), m, window(6, 17), T(12), ParamRules());
+    BOOST_CHECK_EQUAL(rp.value, kFloatMissing);
+    BOOST_CHECK(!rp.extreme_time.has_value());
+  }
+  // A window clear of the missing hours is not affected
+  auto ok =
+      aggregateTime(*p.info, NFmiPoint(25, 60), Modifier::Max, window(12, 17), T(12), ParamRules());
+  BOOST_CHECK_CLOSE(ok.value, 17.0f, 1e-3);
 }
 
 namespace
