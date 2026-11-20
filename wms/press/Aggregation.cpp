@@ -1,0 +1,118 @@
+#include "Aggregation.h"
+#include <newbase/NFmiDataModifierAvg.h>
+#include <newbase/NFmiDataModifierExtreme.h>
+#include <newbase/NFmiDataModifierMax.h>
+#include <newbase/NFmiDataModifierMin.h>
+#include <newbase/NFmiDataModifierSum.h>
+#include <newbase/NFmiFastQueryInfo.h>
+#include <newbase/NFmiLocation.h>
+#include <newbase/NFmiMetTime.h>
+#include <iostream>
+#include <memory>
+
+namespace SmartMet
+{
+namespace Plugin
+{
+namespace Dali
+{
+namespace Press
+{
+namespace
+{
+std::optional<Fmi::DateTime> extremeTime(const NFmiDataModifierExtreme& m)
+{
+  const NFmiTime& t = m.GetTime();
+  if (t.IsMissing())
+    return std::nullopt;
+  return NFmiMetTime(t).PosixTime();
+}
+}  // namespace
+
+AggregateResult aggregateTime(NFmiFastQueryInfo& info,
+                              const NFmiPoint& lonlat,
+                              Modifier m,
+                              const TimeRange& range,
+                              const Fmi::DateTime& segment_time,
+                              const ParamRules& rules)
+{
+  AggregateResult result{kFloatMissing, std::nullopt};
+
+  const auto par = static_cast<FmiParameterName>(info.Param().GetParamIdent());
+
+  Modifier actual = m;
+  if (par == kFmiTotalWindMS)
+  {
+    static bool warned = false;
+    if (actual != Modifier::None && !warned)
+    {
+      warned = true;
+      std::cerr << "Warning: press: wind speed cannot be aggregated in time, modifier ignored\n";
+    }
+    actual = Modifier::None;
+  }
+  if (par == kFmiTemperature && rules.temp_not_mean)
+    actual = Modifier::None;
+
+  const bool grid = info.IsGrid();
+  if (!grid)
+  {
+    if (!info.NearestLocation(NFmiLocation(lonlat)))
+      return result;
+  }
+
+  const NFmiMetTime start(range.start);
+  const NFmiMetTime end(range.end);
+
+  if (actual == Modifier::None)
+  {
+    const NFmiMetTime t(segment_time);
+    if (grid)
+      result.value = info.InterpolatedValue(lonlat, t);
+    else if (info.Time(t))
+      result.value = info.FloatValue();
+    return result;
+  }
+
+  std::unique_ptr<NFmiDataModifier> modif;
+  NFmiDataModifierExtreme* extreme = nullptr;
+  switch (actual)
+  {
+    case Modifier::Min:
+      modif.reset(new NFmiDataModifierMin);
+      extreme = static_cast<NFmiDataModifierExtreme*>(modif.get());
+      break;
+    case Modifier::Max:
+      modif.reset(new NFmiDataModifierMax);
+      extreme = static_cast<NFmiDataModifierExtreme*>(modif.get());
+      break;
+    case Modifier::Sum:
+      modif.reset(new NFmiDataModifierSum);
+      break;
+    case Modifier::Mean:
+    default:
+      modif.reset(new NFmiDataModifierAvg);
+      break;
+  }
+
+  if (grid)
+    info.CalcInterpolatedTimeData(modif.get(), start, end, lonlat);
+  else if (extreme)
+    info.CalcTimeDataWithExtremeTime(extreme, start, end);
+  else
+    info.CalcTimeData(modif.get(), start, end);
+
+  result.value = modif->CalculationResult();
+  if (result.value == kFloatMissing)
+    return result;
+  // Gridded interpolated time data never records the extreme time in newbase (the modifier
+  // keeps its default-constructed, i.e. current, time), so only point data reports one
+  if (extreme && !grid)
+    result.extreme_time = extremeTime(*extreme);
+  return result;
+}
+
+}  // namespace Press
+}  // namespace Dali
+}  // namespace Plugin
+}  // namespace SmartMet

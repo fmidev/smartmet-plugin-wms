@@ -1,6 +1,7 @@
 PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation \
         test_smoother_options test_mvt_geometry test_mapboxstyle \
         test_empty_layer_hash test_time_intervals test_press_settings test_press_timewindow \
+        test_press_aggregation \
         test_colormap
 
 CXX      = g++
@@ -133,6 +134,14 @@ test_press_settings: test_press_settings.cpp $(PRESS_SETTINGS_OBJS)
 test_press_timewindow: test_press_timewindow.cpp ../../obj/press/TimeWindow.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TimeWindow.o -lsmartmet-macgyver -lfmt $(LIBS)
 
+# Press aggregation needs press/Aggregation.o, built by the top-level Makefile
+../../obj/press/Aggregation.o:
+	$(MAKE) -C ../.. obj/press/Aggregation.o
+
+test_press_aggregation: test_press_aggregation.cpp ../../obj/press/Aggregation.o press/SyntheticData.h
+	$(CXX) $(CXXFLAGS) -I. -o $@ $< ../../obj/press/Aggregation.o \
+	  -lsmartmet-newbase -lsmartmet-macgyver -lfmt $(LIBS)
+
 test: $(PROGS)
 	./test_label_placement --log_level=message
 	./test_subdivide_gate --log_level=message
@@ -145,6 +154,7 @@ test: $(PROGS)
 	./test_colormap --log_level=message
 	./test_press_settings --log_level=message
 	./test_press_timewindow --log_level=message
+	./test_press_aggregation --log_level=message
 
 clean:
 	rm -f $(PROGS)
