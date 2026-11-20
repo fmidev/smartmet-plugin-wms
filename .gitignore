@@ -18,3 +18,4 @@ local.conf
 .cache/
 test/unit/test_*
 !test/unit/test_*.cpp
+test/unit/press_aggregate_tool
