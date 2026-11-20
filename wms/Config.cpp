@@ -149,6 +149,7 @@ Config::Config(const string& configfile)
     itsConfig.lookupValue("observation_disabled", itsObsEngineDisabled);
 #endif
     itsConfig.lookupValue("gridengine_disabled", itsGridEngineDisabled);
+    itsConfig.lookupValue("press.enabled", itsPressEnabled);
 
     // Default templates for various types
 

@@ -1,6 +1,7 @@
 PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation \
         test_smoother_options test_mvt_geometry test_mapboxstyle \
-        test_empty_layer_hash test_time_intervals test_colormap
+        test_empty_layer_hash test_time_intervals test_press_settings \
+        test_colormap
 
 CXX      = g++
 CXXFLAGS = -std=c++17 -O0 -g -Wall -Wextra \
@@ -113,6 +114,18 @@ $(COLORMAP_OBJS):
 test_colormap: test_colormap.cpp $(COLORMAP_OBJS)
 	$(CXX) $(CXXFLAGS) -o $@ $< $(COLORMAP_OBJS) -lsmartmet-grid-files -lsmartmet-macgyver $(LIBS)
 
+# Press settings parsing needs press/Settings.o + Config.o, built by the top-level Makefile
+PRESS_SETTINGS_OBJS = ../../obj/press/Settings.o ../../obj/Config.o
+
+../../obj/press/Settings.o:
+	$(MAKE) -C ../.. obj/press/Settings.o
+
+test_press_settings: test_press_settings.cpp $(PRESS_SETTINGS_OBJS)
+	$(CXX) $(CXXFLAGS) $(if $(LIBCONFIG_INC),-I$(LIBCONFIG_INC)) -o $@ $< $(PRESS_SETTINGS_OBJS) \
+	  -lsmartmet-spine -lsmartmet-gis -lsmartmet-macgyver -lsmartmet-newbase \
+	  -lsmartmet-trax -ljsoncpp -lfmt -lpqxx \
+	  $(if $(LIBCONFIG_LIB),-L$(LIBCONFIG_LIB) -Wl$(comma)-rpath$(comma)$(LIBCONFIG_LIB)) -lconfig++ $(LIBS)
+
 test: $(PROGS)
 	./test_label_placement --log_level=message
 	./test_subdivide_gate --log_level=message
@@ -123,6 +136,7 @@ test: $(PROGS)
 	./test_empty_layer_hash --log_level=message
 	./test_time_intervals --log_level=message
 	./test_colormap --log_level=message
+	./test_press_settings --log_level=message
 
 clean:
 	rm -f $(PROGS)

@@ -117,6 +117,13 @@ void Product::init(Json::Value& theJson, const State& theState, const Config& th
     if (!json.isNull())
       webp.init(json, theConfig);
 
+    json = JsonTools::remove(theJson, "press");
+    if (!json.isNull())
+    {
+      press.emplace();
+      press->init(json, theConfig);
+    }
+
     // Let time-animating layers (flash symbols) know the animation frame count
     if (webp.frames)
       theState.time_animation_frames = webp.frames;
@@ -312,6 +319,7 @@ std::size_t Product::hash_value(const State& theState) const
     Fmi::hash_combine(hash, Dali::hash_value(views, theState));
     Fmi::hash_combine(hash, Dali::hash_value(png, theState));
     Fmi::hash_combine(hash, Dali::hash_value(webp, theState));
+    Fmi::hash_combine(hash, press ? press->hash_value() : 0);
     Fmi::hash_combine(hash, animation.hash_value(theState));
     return hash;
   }

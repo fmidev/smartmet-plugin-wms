@@ -15,6 +15,7 @@
 #include "Text.h"
 #include "Views.h"
 #include "Webp.h"
+#include "press/Settings.h"
 #include <json/forwards.h>
 #include <cstddef>
 #include <optional>
@@ -84,6 +85,9 @@ class Product : public Properties
 
   // WebP rendering options
   Webp webp;
+
+  // Press (newspaper) settings, set only when the product has a 'press' block
+  std::optional<Press::Settings> press;
 
  private:
 };  // class Product

@@ -100,6 +100,9 @@ class Config
 #endif
   bool gridEngineDisabled() const { return itsGridEngineDisabled; }
 
+  // Press (newspaper) products are served only when press.enabled = true
+  bool pressEnabled() const { return itsPressEnabled; }
+
  private:
   libconfig::Config itsConfig;
   std::string itsDefaultUrl = "/dali";
@@ -153,6 +156,7 @@ class Config
   bool itsObsEngineDisabled = false;
 #endif
   bool itsGridEngineDisabled = false;
+  bool itsPressEnabled = false;
 
   std::map<std::string, UnitConversion> itsUnitConversionMap;
 

@@ -80,7 +80,10 @@ TILES_OBJS = $(patsubst $(SUBNAME)/tiles/%.cpp, obj/tiles/%.o, $(TILES_SRCS))
 GRIDDING_SRCS = $(wildcard $(SUBNAME)/gridding/*.cpp)
 GRIDDING_OBJS = $(patsubst $(SUBNAME)/gridding/%.cpp, obj/gridding/%.o, $(GRIDDING_SRCS))
 
-OBJS += $(WMS_OBJS) $(OGC_OBJS) $(WMTS_OBJS) $(TILES_OBJS) $(GRIDDING_OBJS)
+PRESS_SRCS = $(wildcard $(SUBNAME)/press/*.cpp)
+PRESS_OBJS = $(patsubst $(SUBNAME)/press/%.cpp, obj/press/%.o, $(PRESS_SRCS))
+
+OBJS += $(WMS_OBJS) $(OGC_OBJS) $(WMTS_OBJS) $(TILES_OBJS) $(GRIDDING_OBJS) $(PRESS_OBJS)
 
 # Protobuf-generated sources (.cc extension, not caught by the *.cpp wildcard)
 PROTO_SRCS = $(SUBNAME)/vector_tile.pb.cc
@@ -171,7 +174,7 @@ test-dali test-wms test-wmts test-tiles update-outputs update-schemas check-sche
 	cd test && make $@
 
 objdir:
-	@mkdir -p $(objdir) $(objdir)/wms $(objdir)/ogc $(objdir)/wmts $(objdir)/tiles $(objdir)/gridding
+	@mkdir -p $(objdir) $(objdir)/wms $(objdir)/ogc $(objdir)/wmts $(objdir)/tiles $(objdir)/gridding $(objdir)/press
 
 rpm: clean $(SPEC).spec
 	rm -f $(SPEC).tar.gz # Clean a possible leftover from previous attempt
@@ -199,6 +202,9 @@ obj/tiles/%.o: $(SUBNAME)/tiles/%.cpp
 obj/gridding/%.o: $(SUBNAME)/gridding/%.cpp
 	$(CXX) $(CFLAGS) $(INCLUDES) -c -MD -MF obj/gridding/$*.d -MT $@ -o $@ $<
 
+obj/press/%.o: $(SUBNAME)/press/%.cpp
+	$(CXX) $(CFLAGS) $(INCLUDES) -c -MD -MF obj/press/$*.d -MT $@ -o $@ $<
+
 templates: $(BYTECODES)
 
 %.c2t:	%.tmpl
@@ -210,4 +216,5 @@ templates: $(BYTECODES)
 -include $(wildcard obj/wmts/*.d)
 -include $(wildcard obj/tiles/*.d)
 -include $(wildcard obj/gridding/*.d)
+-include $(wildcard obj/press/*.d)
 -include obj/vector_tile.pb.d

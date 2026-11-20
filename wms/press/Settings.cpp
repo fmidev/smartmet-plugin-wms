@@ -1,0 +1,85 @@
+#include "press/Settings.h"
+#include "Config.h"
+#include <json/value.h>
+#include <macgyver/Exception.h>
+#include <macgyver/Hash.h>
+
+namespace SmartMet
+{
+namespace Plugin
+{
+namespace Dali
+{
+namespace Press
+{
+// ----------------------------------------------------------------------
+/*!
+ * \brief Initialize from JSON
+ */
+// ----------------------------------------------------------------------
+
+void Settings::init(Json::Value& theJson, const Config& theConfig)
+{
+  try
+  {
+    if (!theConfig.pressEnabled())
+      throw Fmi::Exception(BCP, "Press products are disabled on this server");
+
+    if (!theJson.isObject())
+      throw Fmi::Exception(BCP, "Press JSON is not a JSON object");
+
+    const auto members = theJson.getMemberNames();
+    for (const auto& name : members)
+    {
+      const Json::Value& json = theJson[name];
+
+      if (name == "colour_mode")
+      {
+        const auto mode = json.asString();
+        if (mode == "rgb")
+          colour_mode = ColourMode::Rgb;
+        else if (mode == "cmyk")
+          colour_mode = ColourMode::Cmyk;
+        else
+          throw Fmi::Exception(BCP, "Press 'colour_mode' must be 'rgb' or 'cmyk'")
+              .addParameter("Value", mode);
+      }
+      else if (name == "palette")
+        palette = json.asString();
+      else if (name == "icc_profile")
+        icc_profile = json.asString();
+      else
+        throw Fmi::Exception(BCP, "Press does not have a setting named '" + name + "'");
+    }
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Hash value
+ */
+// ----------------------------------------------------------------------
+
+std::size_t Settings::hash_value() const
+{
+  try
+  {
+    auto hash = Fmi::hash_value(static_cast<int>(colour_mode));
+    Fmi::hash_combine(hash, Fmi::hash_value(palette));
+    Fmi::hash_combine(hash, Fmi::hash_value(icc_profile));
+    return hash;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+}  // namespace Press
+}  // namespace Dali
+}  // namespace Plugin
+}  // namespace SmartMet
