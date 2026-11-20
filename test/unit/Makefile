@@ -1,6 +1,6 @@
 PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation \
         test_smoother_options test_mvt_geometry test_mapboxstyle \
-        test_empty_layer_hash test_time_intervals test_press_settings \
+        test_empty_layer_hash test_time_intervals test_press_settings test_press_timewindow \
         test_colormap
 
 CXX      = g++
@@ -126,6 +126,13 @@ test_press_settings: test_press_settings.cpp $(PRESS_SETTINGS_OBJS)
 	  -lsmartmet-trax -ljsoncpp -lfmt -lpqxx \
 	  $(if $(LIBCONFIG_LIB),-L$(LIBCONFIG_LIB) -Wl$(comma)-rpath$(comma)$(LIBCONFIG_LIB)) -lconfig++ $(LIBS)
 
+# Press time windows only need press/TimeWindow.o, built by the top-level Makefile
+../../obj/press/TimeWindow.o:
+	$(MAKE) -C ../.. obj/press/TimeWindow.o
+
+test_press_timewindow: test_press_timewindow.cpp ../../obj/press/TimeWindow.o
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TimeWindow.o -lsmartmet-macgyver -lfmt $(LIBS)
+
 test: $(PROGS)
 	./test_label_placement --log_level=message
 	./test_subdivide_gate --log_level=message
@@ -137,6 +144,7 @@ test: $(PROGS)
 	./test_time_intervals --log_level=message
 	./test_colormap --log_level=message
 	./test_press_settings --log_level=message
+	./test_press_timewindow --log_level=message
 
 clean:
 	rm -f $(PROGS)
