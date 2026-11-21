@@ -5,7 +5,7 @@ PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation 
         test_smoother_options test_mvt_geometry test_mapboxstyle \
         test_empty_layer_hash test_time_intervals test_press_settings test_press_timewindow \
         test_press_aggregation press_aggregate_tool test_press_colour test_press_paths \
-        test_press_numberformat test_press_timeformat test_press_table test_press_timetext test_press_textwrap \
+        test_press_numberformat test_press_timeformat test_press_table test_press_timetext test_press_textwrap test_press_image \
         test_colormap
 ifeq ($(WMS_PRESS_CMYK),1)
 PROGS += press_cmyk_tool test_press_pdfcmyk
@@ -158,6 +158,12 @@ test_press_timetext: test_press_timetext.cpp ../../wms/press/TimeTextLayer.h
 	  -lsmartmet-spine -lsmartmet-newbase -lsmartmet-gis -lsmartmet-timeseries \
 	  -lsmartmet-macgyver -lpqxx $(GDAL_LIBS) -Wl,-rpath,$(GDAL_PREFIX)/lib $(LIBS)
 
+# The viewBox parsing and transform of the image layer are inline in ImageLayer.h
+test_press_image: test_press_image.cpp ../../wms/press/ImageLayer.h
+	$(CXX) $(CXXFLAGS) $(GDAL_CFLAGS) $(if $(LIBCONFIG_INC),-I$(LIBCONFIG_INC)) -o $@ $< \
+	  -lsmartmet-spine -lsmartmet-newbase -lsmartmet-gis -lsmartmet-timeseries \
+	  -lsmartmet-macgyver -lfmt -lpqxx $(GDAL_LIBS) -Wl,-rpath,$(GDAL_PREFIX)/lib $(LIBS)
+
 # Press text wrapping needs press/TextWrap.o, built by the top-level Makefile
 test_press_textwrap: test_press_textwrap.cpp ../../obj/press/TextWrap.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TextWrap.o $(LIBS)
@@ -223,6 +229,7 @@ test: $(PROGS)
 	./test_press_table --log_level=message
 	./test_press_timetext --log_level=message
 	./test_press_textwrap --log_level=message
+	./test_press_image --log_level=message
 ifeq ($(WMS_PRESS_CMYK),1)
 	./test_press_pdfcmyk --log_level=message
 else

@@ -5505,6 +5505,34 @@
         {
           "image" : 
           {
+            "height" : 200,
+            "width" : 220
+          },
+          "name" : "press_image",
+          "path" : 
+          [
+            "test",
+            "press_image"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 200
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press image",
+          "url_template" : "/dali?customer=test&product=press_image&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 300,
             "width" : 300
           },
