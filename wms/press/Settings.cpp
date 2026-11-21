@@ -60,6 +60,18 @@ void Settings::init(Json::Value& theJson, const Config& theConfig)
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Reject press products outside the Dali interface
+ */
+// ----------------------------------------------------------------------
+
+void rejectOutsideDali(const std::optional<Settings>& theSettings)
+{
+  if (theSettings)
+    throw Fmi::Exception(BCP, "Press products are only available through the Dali interface");
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Hash value
  */
 // ----------------------------------------------------------------------

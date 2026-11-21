@@ -1085,6 +1085,7 @@ QueryStatus Handler::handleGetTile(Dali::State& theState,
 
     Dali::Product product;
     product.init(json, renderState, itsDaliConfig);
+    Dali::Press::rejectOutsideDali(product.press);
     if (product.type.empty())
       product.type = renderState.getType();
 
@@ -1365,7 +1366,8 @@ QueryStatus Handler::generateTile(Dali::State& theState,
                                         theResponse,
                                         theState.useTimer(),
                                         theProduct,
-                                        product_hash);
+                                        product_hash,
+                                        "");
 
     return QueryStatus::OK;
   }

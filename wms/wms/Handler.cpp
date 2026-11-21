@@ -638,7 +638,7 @@ void Handler::formatWmsExceptionResponse(const Fmi::Exception& wmsException,
     wms_exception_template->process(hash, msg, log);
 
     theState.getPlugin().formatResponse(
-        msg, getExceptionFormat(theFormat), theRequest, theResponse, theState.useTimer());
+        msg, getExceptionFormat(theFormat), theRequest, theResponse, theState.useTimer(), Dali::Product(), 0, "");
   }
   catch (...)
   {
@@ -808,6 +808,8 @@ QueryStatus Handler::wmsGetMapQuery(Dali::State& theState,
       // And initialize the product specs from the JSON
 
       product.init(json, theState, itsDaliConfig);
+
+      Dali::Press::rejectOutsideDali(product.press);
       check_remaining_wms_json(json, theState.getName());
 
       product.check_errors(theRequest.getURI(), theState.getPlugin().itsWarnedURLs);
@@ -925,6 +927,8 @@ QueryStatus Handler::wmsGetLegendGraphicQuery(Dali::State& theState,
       // And initialize the product specs from the JSON
 
       product.init(json, theState, itsDaliConfig);
+
+      Dali::Press::rejectOutsideDali(product.press);
 
       product.check_errors(theRequest.getURI(), theState.getPlugin().itsWarnedURLs);
 
@@ -1052,6 +1056,8 @@ QueryStatus Handler::wmsGetFeatureInfoQuery(Dali::State& theState,
       // And initialize the product specs from the JSON
 
       product.init(json, theState, itsDaliConfig);
+
+      Dali::Press::rejectOutsideDali(product.press);
 
       // If the desired type is not defined in the JSON, the state object knows from earlier code
       // what format to output (HTTP request or default format), and we can not set the Product to
@@ -1188,7 +1194,8 @@ QueryStatus Handler::wmsGetCapabilitiesQuery(Dali::State& theState,
                                         theResponse,
                                         theState.useTimer(),
                                         Dali::Product(),
-                                        product_hash);
+                                        product_hash,
+                                        "");
     return QueryStatus::OK;
   }
   catch (const Fmi::Exception& wmsException)
@@ -1533,7 +1540,8 @@ QueryStatus Handler::wmsGenerateProduct(Dali::State& theState,
                                         theResponse,
                                         theState.useTimer(),
                                         theProduct,
-                                        product_hash);
+                                        product_hash,
+                                        "");
 
     return QueryStatus::OK;
   }
@@ -1648,7 +1656,8 @@ QueryStatus Handler::wmsGenerateFeatureInfo(Dali::State& theState,
                                           theResponse,
                                           theState.useTimer(),
                                           theProduct,
-                                          Fmi::bad_hash);
+                                          Fmi::bad_hash,
+                                          "");
     }
     catch (...)
     {
@@ -1917,6 +1926,7 @@ QueryStatus Handler::handleWmsException(Fmi::Exception& exception,
     Dali::Product product;
     // Initialize the product specs from the JSON
     product.init(json, theState, itsDaliConfig);
+    Dali::Press::rejectOutsideDali(product.press);
 
     product.check_errors(theRequest.getURI(), theState.getPlugin().itsWarnedURLs);
 
@@ -1956,7 +1966,7 @@ QueryStatus Handler::handleWmsException(Fmi::Exception& exception,
       throw ex;
     }
     theState.getPlugin().formatResponse(
-        output, product.type, theRequest, theResponse, theState.useTimer(), product, Fmi::bad_hash);
+        output, product.type, theRequest, theResponse, theState.useTimer(), product, Fmi::bad_hash, "");
 
     return QueryStatus::OK;
   }

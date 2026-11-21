@@ -682,6 +682,8 @@ std::string convertSvg(const std::string &theSvg,
     auto pdf = Giza::Svg::topdf(theSvg);
     if (theProduct.press && theProduct.press->colour_mode == Press::ColourMode::Cmyk)
     {
+      if (theCustomerRoot.empty())
+        throw Fmi::Exception(BCP, "Press products are only available through the Dali interface");
       const auto paths = Press::resolvePaths(theCustomerRoot, *theProduct.press);
       const auto converter = theConverters.get(paths);
       return Press::pdfToCmyk(pdf, *converter);

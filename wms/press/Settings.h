@@ -8,6 +8,7 @@
 
 #include <json/forwards.h>
 #include <cstddef>
+#include <optional>
 #include <string>
 
 namespace SmartMet
@@ -36,6 +37,10 @@ struct Settings
   std::string palette;      // path relative to the customer directory
   std::string icc_profile;  // path relative to the customer directory
 };
+
+// Press products are only available through the Dali interface (WMS, tiles and WMTS do not
+// resolve the customer directory needed for palettes and profiles). Throws for a press product.
+void rejectOutsideDali(const std::optional<Settings>& theSettings);
 
 }  // namespace Press
 }  // namespace Dali
