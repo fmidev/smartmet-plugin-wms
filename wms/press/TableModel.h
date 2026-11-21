@@ -8,6 +8,7 @@
 
 #include "press/TimeWindow.h"
 #include <macgyver/DateTime.h>
+#include <macgyver/LocalDateTime.h>
 #include <cstddef>
 #include <map>
 #include <optional>
@@ -97,6 +98,9 @@ enum class LocalTimeMode
 // date of theProductDay is used. A local hour that does not exist (spring forward) resolves to
 // the instant one hour later. Legacy mode uses daylight saving time when it is in effect in
 // Europe/Helsinki on the product day (qdpress used the clock of the rendering machine).
+// Local wall clock time to UTC, a nonexistent local time moves one hour forward
+Fmi::DateTime localToUtc(const Fmi::DateTime& theLocal, const Fmi::TimeZonePtr& theZone);
+
 Fmi::DateTime cellTime(const Fmi::DateTime& theProductDay,
                        int theDay,
                        int theHour,

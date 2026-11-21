@@ -5645,6 +5645,34 @@
         {
           "image" : 
           {
+            "height" : 100,
+            "width" : 220
+          },
+          "name" : "press_timetext",
+          "path" : 
+          [
+            "test",
+            "press_timetext"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 100
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press timetext",
+          "url_template" : "/dali?customer=test&product=press_timetext&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 800,
             "width" : 800
           },

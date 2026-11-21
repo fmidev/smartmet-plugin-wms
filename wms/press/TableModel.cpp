@@ -129,8 +129,8 @@ Fmi::TimeZonePtr zone(const std::string& theName)
 {
   return Fmi::TimeZoneFactory::instance().time_zone_from_string(theName);
 }
+}  // namespace
 
-// Local wall clock time to UTC, a nonexistent local time moves one hour forward
 Fmi::DateTime localToUtc(const Fmi::DateTime& theLocal, const Fmi::TimeZonePtr& theZone)
 {
   auto t = Fmi::LocalDateTime(theLocal.date(), theLocal.time_of_day(), theZone).utc_time();
@@ -144,6 +144,8 @@ Fmi::DateTime localToUtc(const Fmi::DateTime& theLocal, const Fmi::TimeZonePtr& 
   return t;
 }
 
+namespace
+{
 Fmi::DateTime withYear(const Fmi::DateTime& theTime, int theYear)
 {
   const auto date = theTime.date();
