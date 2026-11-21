@@ -51,6 +51,45 @@ void TagLayer::init(Json::Value& theJson,
     auto json = JsonTools::remove(theJson, "cdata");
     if (!json.isNull())
       (cdata = Text("TagLayer"))->init(json, theConfig);
+
+    json = JsonTools::remove(theJson, "tags");
+    if (!json.isNull())
+    {
+      if (!json.isArray())
+        throw Fmi::Exception(BCP, "TagLayer: 'tags' must be an array");
+
+      if (tag)
+        throw Fmi::Exception(BCP, "TagLayer: 'tag' and 'tags' are mutually exclusive");
+
+      if (!layers.empty())
+        throw Fmi::Exception(BCP, "TagLayer: 'tags' cannot be combined with inner 'layers'");
+
+      if (cdata)
+        throw Fmi::Exception(BCP, "TagLayer: 'tags' cannot be combined with 'cdata'");
+
+      for (Json::ArrayIndex i = 0; i < json.size(); i++)
+      {
+        auto& entry = json[i];
+        if (!entry.isObject())
+          throw Fmi::Exception(BCP, "TagLayer: tags[" + Fmi::to_string(i) + "] is not an object");
+
+        TagEntry e;
+        auto tmp = JsonTools::remove(entry, "tag");
+        if (!tmp.isString() || tmp.asString().empty())
+          throw Fmi::Exception(
+              BCP, "TagLayer: tags[" + Fmi::to_string(i) + "] must have a non-empty 'tag'");
+        e.tag = tmp.asString();
+
+        tmp = JsonTools::remove(entry, "attributes");
+        e.attributes.init(tmp, theConfig);
+
+        tmp = JsonTools::remove(entry, "cdata");
+        if (!tmp.isNull())
+          (e.cdata = Text("TagLayer"))->init(tmp, theConfig);
+
+        tags.push_back(std::move(e));
+      }
+    }
   }
   catch (...)
   {
@@ -113,8 +152,7 @@ void TagLayer::positionSublayers(const std::string& longitude, const std::string
       double xCoord = 0;
       double yCoord = 0;
       LonLatToXYTransformation transformation(projection);
-      if (!transformation.transform(
-              Fmi::stod(longitude), Fmi::stod(latitude), xCoord, yCoord))
+      if (!transformation.transform(Fmi::stod(longitude), Fmi::stod(latitude), xCoord, yCoord))
         throw Fmi::Exception(BCP, "Invalid lonlat for tag");
       xCoord += Fmi::stod(x);
       yCoord += Fmi::stod(y);
@@ -134,7 +172,14 @@ void TagLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& t
 {
   try
   {
-    if (!tag || tag->empty())
+    if (!tags.empty())
+    {
+      if (tag)
+        throw Fmi::Exception(BCP, "TagLayer: 'tag' and 'tags' are mutually exclusive");
+      if (!layers.empty())
+        throw Fmi::Exception(BCP, "TagLayer: 'tags' cannot be combined with inner 'layers'");
+    }
+    else if (!tag || tag->empty())
       throw Fmi::Exception(BCP, "TagLayer tag must be defined and be non-empty");
 
     if (!validLayer(theState))
@@ -172,7 +217,34 @@ void TagLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& t
 
     bool composite = !layers.empty() || cdata;
 
-    if (!composite)
+    if (!tags.empty())
+    {
+      // Array of plain elements inside one group carrying the layer attributes
+
+      CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+      group_cdt["start"] = "<g";
+      group_cdt["end"] = "</g>";
+      group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+      theState.addAttributes(theGlobals, group_cdt, attributes);
+
+      for (const auto& entry : tags)
+      {
+        CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+        tag_cdt["start"] = "<" + entry.tag;
+        if (entry.cdata)
+          tag_cdt["end"] = ">" +
+                           Fmi::safexmlescape(entry.cdata->translate(
+                               language, theState.getConfig().defaultLanguage())) +
+                           "</" + entry.tag + ">";
+        else
+          tag_cdt["end"] = "/>";
+        theState.addAttributes(theGlobals, tag_cdt, entry.attributes);
+        group_cdt["tags"].PushBack(tag_cdt);
+      }
+
+      theLayersCdt.PushBack(group_cdt);
+    }
+    else if (!composite)
     {
       // Do not group this layer and use attributes in tag instead
 
@@ -262,6 +334,12 @@ std::size_t TagLayer::hash_value(const State& theState) const
     auto hash = Layer::hash_value(theState);
     Fmi::hash_combine(hash, Fmi::hash_value(tag));
     Fmi::hash_combine(hash, Dali::hash_value(cdata, theState));
+    for (const auto& entry : tags)
+    {
+      Fmi::hash_combine(hash, Fmi::hash_value(entry.tag));
+      Fmi::hash_combine(hash, Dali::hash_value(entry.attributes, theState));
+      Fmi::hash_combine(hash, Dali::hash_value(entry.cdata, theState));
+    }
     return hash;
   }
   catch (...)

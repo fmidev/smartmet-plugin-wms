@@ -6,11 +6,13 @@
 
 #pragma once
 
+#include "Attributes.h"
 #include "Layer.h"
 #include "Text.h"
 #include <cstddef>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace SmartMet
 {
@@ -40,6 +42,15 @@ class TagLayer : public Layer
   void positionSublayers(const std::string& longitude, const std::string& latitude);
 
   std::optional<Text> cdata;
+
+  // Array form: several plain elements rendered inside the layer's own group
+  struct TagEntry
+  {
+    std::string tag;
+    Attributes attributes;
+    std::optional<Text> cdata;
+  };
+  std::vector<TagEntry> tags;
 
 };  // class TagLayer
 
