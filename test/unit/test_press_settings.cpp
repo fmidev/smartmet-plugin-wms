@@ -23,7 +23,8 @@ using namespace SmartMet::Plugin::Dali;
 namespace
 {
 // Writes a minimal plugin configuration with press.enabled = true to a temporary file
-// (root, wms.root, templates and the two attribute lists are the mandatory keys) and removes it on destruction.
+// (root, wms.root, templates and the two attribute lists are the mandatory keys) and removes it on
+// destruction.
 class EnabledConfig
 {
  public:

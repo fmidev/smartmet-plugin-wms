@@ -6,6 +6,7 @@
 
 #define BOOST_TEST_MODULE PressColourTest
 #include <boost/test/unit_test.hpp>
+#include <cmath>
 
 #include "press/ColourConverter.h"
 
@@ -104,6 +105,23 @@ BOOST_AUTO_TEST_CASE(bad_palette_throws)
   BOOST_CHECK_THROW(ColourConverter(R"({"#33669": [1,2,3,4]})", ICC), Fmi::Exception);
   BOOST_CHECK_THROW(ColourConverter(R"([1,2])", ICC), Fmi::Exception);
   BOOST_CHECK_THROW(ColourConverter("not json", ICC), Fmi::Exception);
+}
+
+BOOST_AUTO_TEST_CASE(duplicate_palette_keys_throw)
+{
+  // Keys differing only by case name the same colour
+  BOOST_CHECK_THROW(ColourConverter(R"({"#ffea80": [0,8,56,0], "#FFEA80": [0,9,57,0]})", ICC),
+                    Fmi::Exception);
+  BOOST_CHECK_THROW(ColourConverter(R"({"#ffea80": [0,8,56,0], "#ffea80": [0,9,57,0]})", ICC),
+                    Fmi::Exception);
+  BOOST_CHECK_NO_THROW(ColourConverter(R"({"#ffea80": [0,8,56,0], "#FFEA81": [0,9,57,0]})", ICC));
+}
+
+BOOST_AUTO_TEST_CASE(nan_component_throws)
+{
+  ColourConverter conv("{}", ICC);
+  BOOST_CHECK_THROW(conv.convert(std::nan(""), 0, 0), Fmi::Exception);
+  BOOST_CHECK_THROW(conv.convertGray(std::nan("")), Fmi::Exception);
 }
 
 BOOST_AUTO_TEST_CASE(missing_profile_throws)

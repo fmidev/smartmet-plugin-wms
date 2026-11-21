@@ -637,8 +637,14 @@ void Handler::formatWmsExceptionResponse(const Fmi::Exception& wmsException,
     std::string log;
     wms_exception_template->process(hash, msg, log);
 
-    theState.getPlugin().formatResponse(
-        msg, getExceptionFormat(theFormat), theRequest, theResponse, theState.useTimer(), Dali::Product(), 0, "");
+    theState.getPlugin().formatResponse(msg,
+                                        getExceptionFormat(theFormat),
+                                        theRequest,
+                                        theResponse,
+                                        theState.useTimer(),
+                                        Dali::Product(),
+                                        0,
+                                        "");
   }
   catch (...)
   {
@@ -1965,8 +1971,14 @@ QueryStatus Handler::handleWmsException(Fmi::Exception& exception,
       theResponse.setContent(ex.what());
       throw ex;
     }
-    theState.getPlugin().formatResponse(
-        output, product.type, theRequest, theResponse, theState.useTimer(), product, Fmi::bad_hash, "");
+    theState.getPlugin().formatResponse(output,
+                                        product.type,
+                                        theRequest,
+                                        theResponse,
+                                        theState.useTimer(),
+                                        product,
+                                        Fmi::bad_hash,
+                                        "");
 
     return QueryStatus::OK;
   }

@@ -10,6 +10,7 @@
 #include <newbase/NFmiFastQueryInfo.h>
 #include <newbase/NFmiLocation.h>
 #include <newbase/NFmiMetTime.h>
+#include <atomic>
 #include <iostream>
 #include <memory>
 
@@ -46,10 +47,10 @@ AggregateResult aggregateTime(NFmiFastQueryInfo& info,
   Modifier actual = m;
   if (par == kFmiTotalWindMS)
   {
-    static bool warned = false;
-    if (actual != Modifier::None && !warned)
+    // Request threads share the flag, warn only once
+    static std::atomic<bool> warned{false};
+    if (actual != Modifier::None && !warned.exchange(true))
     {
-      warned = true;
       std::cerr << "Warning: press: wind speed cannot be aggregated in time, modifier ignored\n";
     }
     actual = Modifier::None;
@@ -93,10 +94,13 @@ AggregateResult aggregateTime(NFmiFastQueryInfo& info,
       modif.reset(new NFmiDataModifierSum);
       break;
     case Modifier::Mean:
-    default:
       modif.reset(new NFmiDataModifierAvg);
       break;
+    case Modifier::None:
+      throw Fmi::Exception(BCP, "Internal error: no time aggregation modifier");
   }
+  if (!modif)
+    throw Fmi::Exception(BCP, "Internal error: unknown time aggregation modifier");
   // As in qdpress, a missing hour makes the result missing unless AllowMissing is declared
   modif->SetMissingAllowed(rules.allow_missing);
 

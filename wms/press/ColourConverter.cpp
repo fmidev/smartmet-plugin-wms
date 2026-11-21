@@ -19,6 +19,8 @@ namespace
 {
 int to8bit(double v)
 {
+  if (std::isnan(v))
+    throw Fmi::Exception(BCP, "Cannot convert a NaN colour component to CMYK");
   return static_cast<int>(std::clamp(std::lround(v * 255), 0L, 255L));
 }
 
@@ -62,6 +64,7 @@ ColourConverter::ColourConverter(const std::string& palette_json_text,
   {
     Json::Value root;
     Json::CharReaderBuilder builder;
+    builder["rejectDupKeys"] = true;
     std::string errors;
     std::istringstream in(palette_json_text);
     if (!Json::parseFromStream(builder, in, &root, &errors))
@@ -84,7 +87,9 @@ ColourConverter::ColourConverter(const std::string& palette_json_text,
         if (!(x[i] >= 0 && x[i] <= 100))
           throw Fmi::Exception(BCP, "Palette value for '" + name + "' must be in range 0-100");
       }
-      itsPalette[key] = Cmyk{x[0] / 100, x[1] / 100, x[2] / 100, x[3] / 100};
+      // Keys are case insensitive: "#ffea80" and "#FFEA80" would silently overwrite each other
+      if (!itsPalette.emplace(key, Cmyk{x[0] / 100, x[1] / 100, x[2] / 100, x[3] / 100}).second)
+        throw Fmi::Exception(BCP, "Duplicate palette colour key '" + name + "'");
     }
 
     ProfilePtr cmyk(cmsOpenProfileFromFile(icc_profile_path.c_str(), "r"));
