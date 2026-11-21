@@ -264,9 +264,9 @@ Copied from `press_table_values.json` (`layers[]` entry):
   "stripes": { "every": 2, "offset": 0, "class": "stripe" },
   "grid": { "vertical": true, "horizontal": false, "class": "gridline" },
   "cells": [
-    { "type": "number", "parameter": "Temperature", "dx": 29, "dy": 13,
+    { "type": "number", "parameter": "Temperature", "class": "temp", "dx": 29, "dy": 13,
       "format": { "precision": 0, "plus": "below_ten" },
-      "classes": [ {"negative": true, "class": "cold"}, {"lolimit": 20, "class": "hot"} ],
+      "classes": [ {"negative": true, "class": "cold"}, {"lolimit": 18.5, "class": "hot"} ],
       "missing": { "text": "-", "class": "missing" } }
   ]
 }
