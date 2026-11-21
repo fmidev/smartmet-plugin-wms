@@ -241,6 +241,7 @@ test: $(PROGS)
 	./test_press_timetext --log_level=message
 	./test_press_textwrap --log_level=message
 	./test_press_image --log_level=message
+	./test_press_textmeasure --log_level=message
 ifeq ($(WMS_PRESS_CMYK),1)
 	./test_press_pdfcmyk --log_level=message
 else
