@@ -56,6 +56,24 @@ State::State(Plugin& thePlugin, const Spine::HTTP::Request& theRequest)
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief True if layer output should carry data-qid attributes
+ *
+ * Enabled by the Dali request parameter qidattributes=1 (or true). The editor
+ * preview uses the attributes to map clicks back to the product JSON. WMS,
+ * WMTS and tile requests never get the attributes.
+ */
+// ----------------------------------------------------------------------
+
+bool State::qidAttributes() const
+{
+  if (itUsesWms)
+    return false;
+  auto value = itsRequest.getParameter("qidattributes");
+  return value && (*value == "1" || *value == "true");
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Get the contour engine
  */
 // ----------------------------------------------------------------------

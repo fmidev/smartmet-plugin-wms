@@ -227,6 +227,9 @@ void TagLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& t
       group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
       theState.addAttributes(theGlobals, group_cdt, attributes);
 
+      const bool mark_entries = (theState.qidAttributes() && !theState.inDefs() && !qid.empty());
+      std::size_t index = 0;
+
       for (const auto& entry : tags)
       {
         CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
@@ -239,6 +242,13 @@ void TagLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& t
         else
           tag_cdt["end"] = "/>";
         theState.addAttributes(theGlobals, tag_cdt, entry.attributes);
+        if (mark_entries)
+        {
+          if (tag_cdt["attributes"].GetType() != CTPP::CDT::HASH_VAL)
+            tag_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+          tag_cdt["attributes"]["data-qid"] = qid + "/" + Fmi::to_string(index);
+        }
+        ++index;
         group_cdt["tags"].PushBack(tag_cdt);
       }
 

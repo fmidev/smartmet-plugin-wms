@@ -247,6 +247,9 @@ class State
   void useWms(bool flag) { itUsesWms = flag; }
   bool useWms() const { return itUsesWms; }
 
+  // Editor previews: mark layer output with data-qid attributes (Dali requests only)
+  bool qidAttributes() const;
+
   // Page-wide press options of the product being generated; nullptr without a 'press' block
   const Press::Settings* pressSettings() const { return itsPressSettings; }
   void setPressSettings(const Press::Settings* theSettings) { itsPressSettings = theSettings; }

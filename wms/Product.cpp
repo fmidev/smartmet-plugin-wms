@@ -323,6 +323,9 @@ std::size_t Product::hash_value(const State& theState) const
     Fmi::hash_combine(hash, Dali::hash_value(webp, theState));
     Fmi::hash_combine(hash, press ? press->hash_value() : 0);
     Fmi::hash_combine(hash, animation.hash_value(theState));
+    // Editor previews carry data-qid attributes and must be cached separately
+    if (theState.qidAttributes())
+      Fmi::hash_combine(hash, Fmi::hash_value(std::string("qidattributes")));
     return hash;
   }
   catch (...)

@@ -5561,6 +5561,34 @@
         {
           "image" : 
           {
+            "height" : 200,
+            "width" : 300
+          },
+          "name" : "press_qid_marking",
+          "path" : 
+          [
+            "test",
+            "press_qid_marking"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 300,
+            "ysize" : 200
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Editor qid marking",
+          "url_template" : "/dali?customer=test&product=press_qid_marking&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 80,
             "width" : 220
           },

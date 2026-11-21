@@ -28,6 +28,42 @@ namespace Dali
 namespace
 {
 
+// Mark the outermost element a layer emitted with data-qid for editor previews. The first
+// added entry with a non-empty start tag is the layer's own element; an entry without one
+// (e.g. a plain tag layer) carries its elements in 'tags', of which the first is marked.
+// An element already marked by an inner layer keeps its own, more specific qid.
+
+void mark_qid(CTPP::CDT& theLayersCdt, unsigned int theFirst, const std::string& theQid)
+{
+  if (theLayersCdt.GetType() != CTPP::CDT::ARRAY_VAL)
+    return;
+
+  for (unsigned int i = theFirst; i < theLayersCdt.Size(); i++)
+  {
+    CTPP::CDT& entry = theLayersCdt[i];
+    if (entry.GetType() != CTPP::CDT::HASH_VAL)
+      continue;
+
+    CTPP::CDT* target = nullptr;
+    if (entry.Exists("start") && !entry.GetCDT("start").GetString().empty())
+      target = &entry;
+    else if (entry.Exists("tags") && entry.GetCDT("tags").GetType() == CTPP::CDT::ARRAY_VAL &&
+             entry.GetCDT("tags").Size() > 0 &&
+             entry.GetCDT("tags").GetCDT(0).GetType() == CTPP::CDT::HASH_VAL)
+      target = &entry["tags"][0];
+
+    if (target == nullptr)
+      continue;
+
+    CTPP::CDT& attributes = (*target)["attributes"];
+    if (attributes.GetType() == CTPP::CDT::UNDEF)
+      attributes = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    if (attributes.GetType() == CTPP::CDT::HASH_VAL && !attributes.Exists("data-qid"))
+      attributes["data-qid"] = theQid;
+    return;
+  }
+}
+
 // GetLegendGraphic requests may create null elements which are meaningless for validation
 
 void remove_null_members(Json::Value& json)
@@ -293,7 +329,14 @@ void Layers::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& the
       // if (layer->projection.projectionParameter)
       //  std::cout << "  PARAM : " << *layer->projection.projectionParameter << "\n";
 
+      const bool mark = (theState.qidAttributes() && !theState.inDefs() && !layer->qid.empty());
+      const unsigned int first =
+          (theLayersCdt.GetType() == CTPP::CDT::ARRAY_VAL ? theLayersCdt.Size() : 0);
+
       layer->generate(theGlobals, theLayersCdt, theState);
+
+      if (mark)
+        mark_qid(theLayersCdt, first, layer->qid);
 
       if (layer->projection.projectionParameter && !projection.projectionParameter)
         projection.projectionParameter = *layer->projection.projectionParameter;
