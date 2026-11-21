@@ -246,7 +246,7 @@ void TagLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& t
         {
           if (tag_cdt["attributes"].GetType() != CTPP::CDT::HASH_VAL)
             tag_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
-          tag_cdt["attributes"]["data-qid"] = qid + "/" + Fmi::to_string(index);
+          tag_cdt["attributes"]["data-qid"] = Fmi::safexmlescape(qid + "/" + Fmi::to_string(index));
         }
         ++index;
         group_cdt["tags"].PushBack(tag_cdt);

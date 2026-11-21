@@ -9,6 +9,7 @@
 #include <json/writer.h>
 #include <macgyver/Cancellation.h>
 #include <macgyver/Exception.h>
+#include <macgyver/StringConversion.h>
 #include <spine/Convenience.h>
 #include <spine/HTTP.h>
 #include <iostream>
@@ -59,7 +60,7 @@ void mark_qid(CTPP::CDT& theLayersCdt, unsigned int theFirst, const std::string&
     if (attributes.GetType() == CTPP::CDT::UNDEF)
       attributes = CTPP::CDT(CTPP::CDT::HASH_VAL);
     if (attributes.GetType() == CTPP::CDT::HASH_VAL && !attributes.Exists("data-qid"))
-      attributes["data-qid"] = theQid;
+      attributes["data-qid"] = Fmi::safexmlescape(theQid);  // as Attributes::generate
     return;
   }
 }

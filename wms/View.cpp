@@ -9,6 +9,7 @@
 #include <json/value.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
+#include <macgyver/StringConversion.h>
 #include <spine/HTTP.h>
 #include <map>
 #include <optional>
@@ -115,7 +116,7 @@ void View::generate(CTPP::CDT& theGlobals, CTPP::CDT& theViewCdt, State& theStat
     theState.addAttributes(theGlobals, theViewCdt, attributes);
 
     if (theState.qidAttributes() && !qid.empty())
-      theViewCdt["attributes"]["data-qid"] = qid;
+      theViewCdt["attributes"]["data-qid"] = Fmi::safexmlescape(qid);
 
     theViewCdt["layers"] = CTPP::CDT(CTPP::CDT::ARRAY_VAL);
 
