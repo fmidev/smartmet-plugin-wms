@@ -39,6 +39,7 @@
 #include "WKTLayer.h"
 #include "WeatherObjectsLayer.h"
 #include "WindRoseLayer.h"
+#include "press/TableLayer.h"
 #include <macgyver/Exception.h>
 #include <map>
 #include <string>
@@ -101,6 +102,7 @@ Layer* create(const Json::Value& theJson)
         {"hovmoeller", make_layer<HovmoellerLayer>},
         {"stream", make_layer<StreamLayer>},
         {"symbol", make_layer<SymbolLayer>},
+        {"table", make_layer<Press::TableLayer>},
         {"tag", make_layer<TagLayer>},
         {"time", make_layer<TimeLayer>},
         {"translation", make_layer<TranslationLayer>},

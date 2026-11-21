@@ -5533,6 +5533,34 @@
         {
           "image" : 
           {
+            "height" : 100,
+            "width" : 220
+          },
+          "name" : "press_table_values",
+          "path" : 
+          [
+            "test",
+            "press_table_values"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 100
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press table values",
+          "url_template" : "/dali?customer=test&product=press_table_values&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 300,
             "width" : 300
           },
