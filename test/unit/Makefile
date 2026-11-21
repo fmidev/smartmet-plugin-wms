@@ -2,7 +2,7 @@ PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation 
         test_smoother_options test_mvt_geometry test_mapboxstyle \
         test_empty_layer_hash test_time_intervals test_press_settings test_press_timewindow \
         test_press_aggregation press_aggregate_tool test_press_colour \
-        test_press_pdfcmyk \
+        test_press_pdfcmyk test_press_paths \
         test_colormap
 
 CXX      = g++
@@ -164,6 +164,14 @@ test_press_pdfcmyk: test_press_pdfcmyk.cpp ../../obj/press/PdfCmyk.o ../../obj/p
 	  ../../obj/press/PdfCmyk.o ../../obj/press/ColourConverter.o \
 	  -lsmartmet-giza -lsmartmet-macgyver -ljsoncpp -llcms2 $(QPDF_LIBS) -lfmt $(LIBS)
 
+# Press path resolution needs press/ConverterCache.o and press/ColourConverter.o
+../../obj/press/ConverterCache.o:
+	$(MAKE) -C ../.. obj/press/ConverterCache.o
+
+test_press_paths: test_press_paths.cpp ../../obj/press/ConverterCache.o ../../obj/press/ColourConverter.o
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/ConverterCache.o ../../obj/press/ColourConverter.o \
+	  -lsmartmet-macgyver -ljsoncpp -llcms2 -lfmt $(LIBS)
+
 # CLI over the press aggregation code for the qdpress parity harness
 # (kept with the private press material). Built with the tests, not run by them.
 press_aggregate_tool: press_aggregate_tool.cpp ../../obj/press/TimeWindow.o ../../obj/press/Aggregation.o
@@ -185,6 +193,7 @@ test: $(PROGS)
 	./test_press_aggregation --log_level=message
 	./test_press_colour --log_level=message
 	./test_press_pdfcmyk --log_level=message
+	./test_press_paths --log_level=message
 
 clean:
 	rm -f $(PROGS)

@@ -1,0 +1,64 @@
+// ======================================================================
+/*!
+ * \brief Resolution of press palette/profile paths and a cache of colour converters
+ *
+ * Paths in a product are relative to the customer directory. Absolute paths and any '..'
+ * component are rejected.
+ */
+// ======================================================================
+
+#pragma once
+
+#include <cstddef>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <tuple>
+
+namespace SmartMet
+{
+namespace Plugin
+{
+namespace Dali
+{
+namespace Press
+{
+class ColourConverter;
+struct Settings;
+
+// Default output ICC profile when a product does not name one
+extern const char* DEFAULT_ICC_PROFILE;
+
+// Join a relative path to the customer root. Throws for an empty, absolute or '..' path.
+std::string resolveCustomerPath(const std::string& theCustomerRoot, const std::string& thePath);
+
+struct ResolvedPaths
+{
+  std::string palette;      // empty if the product names no palette
+  std::string icc_profile;  // never empty, the default profile if the product names none
+};
+
+// Throws on bad paths. Does not check that the files exist.
+ResolvedPaths resolvePaths(const std::string& theCustomerRoot, const Settings& theSettings);
+
+// Hash of the identity (path, modification time, size) of the palette and profile files.
+// Throws naming the path if a file is missing.
+std::size_t filesHash(const ResolvedPaths& thePaths);
+
+// Thread safe cache keyed by paths and file modification times
+class ConverterCache
+{
+ public:
+  std::shared_ptr<const ColourConverter> get(const ResolvedPaths& thePaths);
+
+ private:
+  using Key = std::tuple<std::string, long long, long long, std::string, long long, long long>;
+  std::mutex itsMutex;
+  std::map<Key, std::shared_ptr<const ColourConverter>> itsConverters;
+};
+
+}  // namespace Press
+}  // namespace Dali
+}  // namespace Plugin
+}  // namespace SmartMet

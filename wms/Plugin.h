@@ -9,6 +9,7 @@
 #include "Config.h"
 #include "ParameterInfo.h"
 #include "Product.h"
+#include "press/ConverterCache.h"
 #include "StyleSheet.h"
 #include <json/value.h>
 #include <macgyver/Cache.h>
@@ -206,7 +207,8 @@ class Plugin : public SmartMetPlugin
                       Spine::HTTP::Response& theResponse,
                       bool usetimer,
                       const Product& theProduct = Product(),
-                      std::size_t theHash = 0);
+                      std::size_t theHash = 0,
+                      const std::string& theCustomerRoot = "");
 
   std::shared_ptr<std::string> findInImageCache(std::size_t hash) const;
   void insertInImageCache(std::size_t hash, const std::shared_ptr<std::string>& data);
@@ -277,6 +279,9 @@ class Plugin : public SmartMetPlugin
 
   // Cache files
   mutable Spine::FileCache itsFileCache;
+
+  // Colour converters of CMYK press products
+  mutable Press::ConverterCache itsPressConverters;
   mutable Spine::JsonCache itsJsonCache;
 
   // Cache of resolved resource paths. Resolving a path probes up to four

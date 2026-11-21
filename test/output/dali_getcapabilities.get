@@ -5421,6 +5421,118 @@
         {
           "image" : 
           {
+            "height" : 300,
+            "width" : 300
+          },
+          "name" : "press_bad_icc",
+          "path" : 
+          [
+            "test",
+            "press_bad_icc"
+          ],
+          "producer" : "kap",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 300,
+            "ysize" : 300
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press CMYK demo",
+          "url_template" : "/dali?customer=test&product=press_bad_icc&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 300,
+            "width" : 300
+          },
+          "name" : "press_bad_palette",
+          "path" : 
+          [
+            "test",
+            "press_bad_palette"
+          ],
+          "producer" : "kap",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 300,
+            "ysize" : 300
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press CMYK demo",
+          "url_template" : "/dali?customer=test&product=press_bad_palette&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 300,
+            "width" : 300
+          },
+          "name" : "press_cmyk",
+          "path" : 
+          [
+            "test",
+            "press_cmyk"
+          ],
+          "producer" : "kap",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 300,
+            "ysize" : 300
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press CMYK demo",
+          "url_template" : "/dali?customer=test&product=press_cmyk&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 300,
+            "width" : 300
+          },
+          "name" : "press_missing_palette",
+          "path" : 
+          [
+            "test",
+            "press_missing_palette"
+          ],
+          "producer" : "kap",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 300,
+            "ysize" : 300
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press CMYK demo",
+          "url_template" : "/dali?customer=test&product=press_missing_palette&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 800,
             "width" : 800
           },

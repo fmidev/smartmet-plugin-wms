@@ -15,6 +15,8 @@
 #include "Webp.h"
 #include "gridding/Gridder.h"
 #include "ogc/QueryStatus.h"
+#include "press/ConverterCache.h"
+#include "press/PdfCmyk.h"
 #include "tiles/Config.h"
 #include "tiles/Handler.h"
 #include "wms/Config.h"
@@ -493,6 +495,20 @@ void Dali::Plugin::daliQuery(Spine::Reactor & /* theReactor */,
 
     auto product_hash = product.hash_value(theState);
 
+    // Press paths are relative to the customer directory. Reject bad ones for any output type,
+    // and make changes to the palette or profile files change the hash of CMYK PDFs so that
+    // stale cached results are never served.
+    std::string customer_root =
+        itsConfig.rootDirectory(theState.useWms()) + "/customers/" + check_attack(theState.getCustomer());
+    const bool press_cmyk_pdf = (product.press && product.type == "pdf" &&
+                                 product.press->colour_mode == Press::ColourMode::Cmyk);
+    if (product.press)
+    {
+      auto paths = Press::resolvePaths(customer_root, *product.press);
+      if (press_cmyk_pdf && product_hash != Fmi::bad_hash)
+        Fmi::hash_combine(product_hash, Press::filesHash(paths));
+    }
+
     // If request was ETag request, respond accordingly
     if (product_hash != Fmi::bad_hash && theRequest.getHeader("X-Request-ETag"))
     {
@@ -614,7 +630,14 @@ void Dali::Plugin::daliQuery(Spine::Reactor & /* theReactor */,
 
     // Set the response content and mime type
 
-    formatResponse(output, product.type, theRequest, theResponse, usetimer, product, product_hash);
+    formatResponse(output,
+                   product.type,
+                   theRequest,
+                   theResponse,
+                   usetimer,
+                   product,
+                   product_hash,
+                   press_cmyk_pdf ? customer_root : std::string());
 
     // boost auto_cpu_timer does not flush, we need to do it separately
     if (usetimer)
@@ -631,7 +654,9 @@ namespace
 // Convert the SVG to the requested binary image format
 std::string convertSvg(const std::string &theSvg,
                        const std::string &theType,
-                       const Product &theProduct)
+                       const Product &theProduct,
+                       const std::string &theCustomerRoot,
+                       Press::ConverterCache &theConverters)
 {
   if (theType == "png")
     return Giza::Svg::topng(theSvg, theProduct.png.options);
@@ -653,7 +678,16 @@ std::string convertSvg(const std::string &theSvg,
   }
 
   if (theType == "pdf")
-    return Giza::Svg::topdf(theSvg);
+  {
+    auto pdf = Giza::Svg::topdf(theSvg);
+    if (theProduct.press && theProduct.press->colour_mode == Press::ColourMode::Cmyk)
+    {
+      const auto paths = Press::resolvePaths(theCustomerRoot, *theProduct.press);
+      const auto converter = theConverters.get(paths);
+      return Press::pdfToCmyk(pdf, *converter);
+    }
+    return pdf;
+  }
 
   if (theType == "ps")
     return Giza::Svg::tops(theSvg);
@@ -674,7 +708,8 @@ void Plugin::formatResponse(const std::string &theSvg,
                             Spine::HTTP::Response &theResponse,
                             bool usetimer,
                             const Product &theProduct,
-                            std::size_t theHash)
+                            std::size_t theHash,
+                            const std::string &theCustomerRoot)
 {
   try
   {
@@ -718,7 +753,7 @@ void Plugin::formatResponse(const std::string &theSvg,
         mytimer = std::make_unique<boost::timer::auto_cpu_timer>(2, report);
       }
 
-      auto buffer = std::make_shared<std::string>(convertSvg(theSvg, theType, theProduct));
+      auto buffer = std::make_shared<std::string>(convertSvg(theSvg, theType, theProduct, theCustomerRoot, itsPressConverters));
 
       auto etag = (theHash != Fmi::bad_hash) ? theHash : Fmi::hash_value(*buffer);
       itsImageCache->insert(etag, buffer);
