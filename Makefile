@@ -2,7 +2,7 @@ SUBNAME = wms
 SPEC = smartmet-plugin-$(SUBNAME)
 INCDIR = smartmet/plugins/$(SUBNAME)
 
-REQUIRES = gdal jsoncpp cairo fmt librsvg ctpp2 configpp webp
+REQUIRES = gdal jsoncpp cairo fmt librsvg ctpp2 configpp webp libqpdf lcms2
 
 include $(or $(PREFIX),$(shell smartbuildcfg --prefix))/share/smartmet/devel/makefile.inc
 
@@ -43,6 +43,7 @@ LIBS += $(PREFIX_LDFLAGS) \
 	-lboost_iostreams \
 	-lbz2 -lz \
 	-lheatmap \
+	-llcms2 -lqpdf \
 	-lprotobuf
 
 # Templates

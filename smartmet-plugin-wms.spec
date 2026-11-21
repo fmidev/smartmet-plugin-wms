@@ -54,6 +54,8 @@ BuildRequires: smartmet-library-trax-devel >= 26.12.3-3
 BuildRequires: %{smartmet_fmt_devel}
 BuildRequires: ctpp2 >= 2.8.8
 BuildRequires: jsoncpp-devel
+BuildRequires: qpdf-devel >= 11.8
+BuildRequires: lcms2-devel
 # BuildRequires: flex-devel
 BuildRequires: cairo-devel
 BuildRequires: bzip2-devel
@@ -72,6 +74,8 @@ BuildRequires: librsvg2-devel
 Requires: cairo
 Requires: %{smartmet_fmt}
 Requires: jsoncpp
+Requires: qpdf-libs >= 11.8
+Requires: lcms2
 Requires: ctpp2 >= 2.8.8
 Requires: libconfig17
 Requires: libwebp13

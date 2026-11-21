@@ -1,7 +1,7 @@
 PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation \
         test_smoother_options test_mvt_geometry test_mapboxstyle \
         test_empty_layer_hash test_time_intervals test_press_settings test_press_timewindow \
-        test_press_aggregation press_aggregate_tool \
+        test_press_aggregation press_aggregate_tool test_press_colour \
         test_colormap
 
 CXX      = g++
@@ -142,6 +142,14 @@ test_press_aggregation: test_press_aggregation.cpp ../../obj/press/Aggregation.o
 	$(CXX) $(CXXFLAGS) -I. -o $@ $< ../../obj/press/Aggregation.o \
 	  -lsmartmet-newbase -lsmartmet-macgyver -lfmt $(LIBS)
 
+# Press colour converter needs press/ColourConverter.o and lcms2
+../../obj/press/ColourConverter.o:
+	$(MAKE) -C ../.. obj/press/ColourConverter.o
+
+test_press_colour: test_press_colour.cpp ../../obj/press/ColourConverter.o
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/ColourConverter.o \
+	  -lsmartmet-macgyver -ljsoncpp -llcms2 -lfmt $(LIBS)
+
 # CLI over the press aggregation code for the qdpress parity harness
 # (kept with the private press material). Built with the tests, not run by them.
 press_aggregate_tool: press_aggregate_tool.cpp ../../obj/press/TimeWindow.o ../../obj/press/Aggregation.o
@@ -161,6 +169,7 @@ test: $(PROGS)
 	./test_press_settings --log_level=message
 	./test_press_timewindow --log_level=message
 	./test_press_aggregation --log_level=message
+	./test_press_colour --log_level=message
 
 clean:
 	rm -f $(PROGS)
