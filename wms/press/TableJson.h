@@ -1,0 +1,46 @@
+// ======================================================================
+/*!
+ * \brief JSON parsing of the press table layer settings
+ *
+ * Unknown keys inside the nested objects are errors: the JSON is written
+ * by the qdpress converter, and a typo would otherwise silently change
+ * the table.
+ */
+// ======================================================================
+
+#pragma once
+
+#include "press/TableLayer.h"
+#include <json/value.h>
+#include <set>
+#include <string>
+
+namespace SmartMet
+{
+namespace Plugin
+{
+namespace Dali
+{
+class Config;
+
+namespace Press
+{
+namespace TableJson
+{
+void checkKeys(const Json::Value& theJson,
+               const std::set<std::string>& theAllowed,
+               const std::string& theContext);
+
+double getDouble(const Json::Value& theJson, const char* theName, double theDefault);
+std::string getString(const Json::Value& theJson, const char* theName);
+
+TableLocation parseLocation(const Json::Value& theJson);
+TableLayer::Times parseTimes(const Json::Value& theJson);
+TableLayer::Header parseHeader(const Json::Value& theJson, const std::string& theName);
+TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig);
+
+}  // namespace TableJson
+}  // namespace Press
+}  // namespace Dali
+}  // namespace Plugin
+}  // namespace SmartMet

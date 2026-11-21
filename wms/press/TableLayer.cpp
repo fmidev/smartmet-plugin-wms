@@ -1,21 +1,22 @@
 #include "press/TableLayer.h"
 #include "Config.h"
 #include "Hash.h"
+#include "Iri.h"
 #include "JsonTools.h"
+#include "Select.h"
 #include "State.h"
-#include "press/Aggregation.h"
 #include "press/Settings.h"
+#include "press/TableJson.h"
 #include "press/TimeFormat.h"
 #include <ctpp2/CDT.hpp>
+#include <engines/geonames/Engine.h>
 #include <fmt/format.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
 #include <macgyver/TimeZoneFactory.h>
 #include <newbase/NFmiFastQueryInfo.h>
-#include <timeseries/ParameterFactory.h>
 #include <memory>
-#include <set>
 
 namespace SmartMet
 {
@@ -25,41 +26,12 @@ namespace Dali
 {
 namespace Press
 {
+using TableJson::checkKeys;
+using TableJson::getDouble;
+using TableJson::getString;
+
 namespace
 {
-// Unknown keys are errors: the JSON is written by the qdpress converter, and a typo would
-// otherwise silently change the table
-void checkKeys(const Json::Value& theJson,
-               const std::set<std::string>& theAllowed,
-               const std::string& theContext)
-{
-  if (!theJson.isObject())
-    throw Fmi::Exception(BCP, "Table layer: '" + theContext + "' must be a JSON object");
-  for (const auto& name : theJson.getMemberNames())
-    if (theAllowed.count(name) == 0)
-      throw Fmi::Exception(BCP, "Table layer: unknown setting '" + name + "' in " + theContext);
-}
-
-double getDouble(const Json::Value& theJson, const char* theName, double theDefault)
-{
-  const auto& j = theJson[theName];
-  if (j.isNull())
-    return theDefault;
-  if (!j.isNumeric())
-    throw Fmi::Exception(BCP, std::string("Table layer: '") + theName + "' must be a number");
-  return j.asDouble();
-}
-
-std::string getString(const Json::Value& theJson, const char* theName)
-{
-  const auto& j = theJson[theName];
-  if (j.isNull())
-    return {};
-  if (!j.isString())
-    throw Fmi::Exception(BCP, std::string("Table layer: '") + theName + "' must be a string");
-  return j.asString();
-}
-
 // SVG coordinate with at most two decimals
 std::string coord(double theValue)
 {
@@ -93,107 +65,6 @@ CTPP::CDT text(double theX, double theY, const std::string& theClass, const std:
   return cdt;
 }
 
-TableLayer::Header parseHeader(const Json::Value& theJson, const std::string& theName)
-{
-  TableLayer::Header h;
-  if (theJson.isNull())
-    return h;
-  checkKeys(theJson, {"class", "dx", "dy", "format"}, theName);
-  h.css_class = getString(theJson, "class");
-  h.dx = getDouble(theJson, "dx", 0);
-  h.dy = getDouble(theJson, "dy", 0);
-  if (theJson.isMember("format"))
-    h.format = getString(theJson, "format");
-  return h;
-}
-
-TableLocation parseLocation(const Json::Value& theJson)
-{
-  checkKeys(theJson, {"name", "display", "longitude", "latitude", "tz"}, "locations");
-  TableLocation loc;
-  loc.name = getString(theJson, "name");
-  if (!theJson.isMember("longitude") || !theJson.isMember("latitude"))
-    throw Fmi::Exception(BCP, "Table layer: location '" + loc.name + "' needs coordinates");
-  loc.longitude = getDouble(theJson, "longitude", 0);
-  loc.latitude = getDouble(theJson, "latitude", 0);
-  if (theJson.isMember("tz"))
-    loc.tz = getString(theJson, "tz");
-  const auto& display = theJson["display"];
-  if (!display.isNull())
-  {
-    if (!display.isObject())
-      throw Fmi::Exception(BCP, "Table layer: location 'display' must be a JSON object");
-    for (const auto& lang : display.getMemberNames())
-      loc.display[lang] = getString(display, lang.c_str());
-  }
-  return loc;
-}
-
-TableLayer::Cell parseCell(const Json::Value& theJson)
-{
-  checkKeys(theJson, {"type", "parameter", "dx", "dy", "format", "classes", "missing"}, "cells");
-  TableLayer::Cell cell;
-  cell.type = getString(theJson, "type");
-  if (cell.type.empty())
-    cell.type = "number";
-  if (cell.type != "number")
-    throw Fmi::Exception(BCP, "Table layer: unknown cell type '" + cell.type + "'");
-  cell.parameter = getString(theJson, "parameter");
-  if (cell.parameter.empty())
-    throw Fmi::Exception(BCP, "Table layer: number cell needs a parameter");
-  cell.dx = getDouble(theJson, "dx", 0);
-  cell.dy = getDouble(theJson, "dy", 0);
-  cell.format_json = theJson["format"];
-  cell.format.init(cell.format_json, nullptr);
-
-  const auto& classes = theJson["classes"];
-  if (!classes.isNull())
-  {
-    if (!classes.isArray())
-      throw Fmi::Exception(BCP, "Table layer: cell 'classes' must be an array");
-    for (const auto& c : classes)
-    {
-      checkKeys(c, {"lolimit", "hilimit", "negative", "class"}, "classes");
-      ClassRule rule;
-      if (c.isMember("lolimit"))
-        rule.lolimit = getDouble(c, "lolimit", 0);
-      if (c.isMember("hilimit"))
-        rule.hilimit = getDouble(c, "hilimit", 0);
-      if (c.isMember("negative"))
-      {
-        if (!c["negative"].isBool())
-          throw Fmi::Exception(BCP, "Table layer: 'negative' must be a boolean");
-        rule.negative = c["negative"].asBool();
-      }
-      rule.css_class = getString(c, "class");
-      cell.classes.push_back(rule);
-    }
-  }
-
-  const auto& missing = theJson["missing"];
-  if (!missing.isNull())
-  {
-    checkKeys(missing, {"text", "class"}, "missing");
-    if (missing.isMember("text"))
-      cell.missing_text = getString(missing, "text");
-    cell.missing_class = getString(missing, "class");
-  }
-  return cell;
-}
-
-TableLayer::LocalTime parseLocalTime(const std::string& theName)
-{
-  if (theName == "utc")
-    return TableLayer::LocalTime::Utc;
-  if (theName == "product")
-    return TableLayer::LocalTime::Product;
-  if (theName == "station")
-    return TableLayer::LocalTime::Station;
-  if (theName == "legacy")
-    return TableLayer::LocalTime::Legacy;
-  throw Fmi::Exception(BCP, "Table layer: unknown localtime '" + theName + "'");
-}
-
 std::size_t hash_header(const TableLayer::Header& theHeader)
 {
   auto hash = Fmi::hash_value(theHeader.css_class);
@@ -205,16 +76,34 @@ std::size_t hash_header(const TableLayer::Header& theHeader)
 
 }  // namespace
 
+std::size_t TableLayer::Aggregate::hash_value() const
+{
+  auto hash = Fmi::hash_value(static_cast<int>(function));
+  Fmi::hash_combine(hash, Fmi::hash_value(hours.first));
+  Fmi::hash_combine(hash, Fmi::hash_value(hours.last));
+  Fmi::hash_combine(hash, Fmi::hash_value(hours.relative));
+  Fmi::hash_combine(hash, Fmi::hash_value(years.has_value()));
+  if (years)
+  {
+    Fmi::hash_combine(hash, Fmi::hash_value(years->first));
+    Fmi::hash_combine(hash, Fmi::hash_value(years->second));
+  }
+  Fmi::hash_combine(hash, Fmi::hash_value(backup_day));
+  Fmi::hash_combine(hash, Fmi::hash_value(rules.allow_missing));
+  Fmi::hash_combine(hash, Fmi::hash_value(rules.temp_not_mean));
+  return hash;
+}
+
 // Per request state of the table generation
 struct TableLayer::Context
 {
   std::string language;
-  LocalTime localtime = LocalTime::Product;
-  Fmi::Date product_date;  // the date of the valid time in the press time zone
-  Fmi::TimeZonePtr product_tz;
+  LocalTimeMode localtime = LocalTimeMode::Product;
+  Fmi::DateTime product_day;  // midnight of the valid time's date in the press time zone
+  std::string product_tz;
+  Fmi::TimeZonePtr product_zone;
   std::shared_ptr<NFmiFastQueryInfo> info;
   std::vector<NumberFormat> formats;  // per cell, with the page defaults
-  std::vector<FmiParameterName> params;
 };
 
 // ----------------------------------------------------------------------
@@ -246,19 +135,15 @@ void TableLayer::init(Json::Value& theJson,
     if (!json.isArray() || json.empty())
       throw Fmi::Exception(BCP, "Table layer: 'locations' must be a non-empty array");
     for (const auto& j : json)
-      locations.push_back(parseLocation(j));
+      locations.push_back(TableJson::parseLocation(j));
 
-    json = JsonTools::remove(theJson, "times");
-    checkKeys(json, {"days", "hour", "localtime"}, "times");
-    if (!json["days"].isArray() || json["days"].empty())
-      throw Fmi::Exception(BCP, "Table layer: 'times.days' must be a non-empty array");
-    for (const auto& d : json["days"])
-      times.days.push_back(d.asInt());
-    times.hour = static_cast<int>(getDouble(json, "hour", 12));
-    if (times.hour < 0 || times.hour > 23)
-      throw Fmi::Exception(BCP, "Table layer: 'times.hour' must be in the range 0-23");
-    if (json.isMember("localtime"))
-      times.localtime = parseLocalTime(getString(json, "localtime"));
+    times = TableJson::parseTimes(JsonTools::remove(theJson, "times"));
+
+    // Station local time needs a time zone for every location, look up the missing ones
+    if (times.localtime == LocalTimeMode::Station)
+      for (auto& loc : locations)
+        if (!loc.tz)
+          loc.tz = theState.getGeoEngine().getTimeZoneName(loc.longitude, loc.latitude);
 
     json = JsonTools::remove(theJson, "geometry");
     checkKeys(
@@ -273,8 +158,9 @@ void TableLayer::init(Json::Value& theJson,
     if (geometry.row_height <= 0 || geometry.column_width <= 0)
       throw Fmi::Exception(BCP, "Table layer: row_height and column_width must be positive");
 
-    row_header = parseHeader(JsonTools::remove(theJson, "row_header"), "row_header");
-    column_header = parseHeader(JsonTools::remove(theJson, "column_header"), "column_header");
+    row_header = TableJson::parseHeader(JsonTools::remove(theJson, "row_header"), "row_header");
+    column_header =
+        TableJson::parseHeader(JsonTools::remove(theJson, "column_header"), "column_header");
 
     json = JsonTools::remove(theJson, "stripes");
     if (!json.isNull())
@@ -299,8 +185,8 @@ void TableLayer::init(Json::Value& theJson,
     {
       if (!json.isArray())
         throw Fmi::Exception(BCP, "Table layer: 'cells' must be an array");
-      for (const auto& j : json)
-        cells.push_back(parseCell(j));
+      for (auto& j : json)
+        cells.push_back(TableJson::parseCell(j, theConfig));
     }
   }
   catch (...)
@@ -315,89 +201,155 @@ void TableLayer::init(Json::Value& theJson,
  */
 // ----------------------------------------------------------------------
 
-TableLayer::LocalTime TableLayer::localTimeMode(const Settings& thePage) const
+LocalTimeMode TableLayer::localTimeMode(const Settings& thePage) const
 {
   if (times.localtime)
     return *times.localtime;
-  return (thePage.compat == Compat::Qdpress ? LocalTime::Legacy : LocalTime::Product);
-}
-
-// ----------------------------------------------------------------------
-/*!
- * \brief The UTC time of a cell
- *
- * The date is the product day plus the day offset, the hour is in the chosen local time.
- */
-// ----------------------------------------------------------------------
-
-Fmi::DateTime TableLayer::cellTime(const Context& theContext,
-                                   const TableLocation& /* theLocation */,
-                                   std::size_t theTime) const
-{
-  const auto date = theContext.product_date + times.days.at(theTime);
-  const auto hour = Fmi::Hours(times.hour);
-
-  switch (theContext.localtime)
-  {
-    case LocalTime::Utc:
-      return Fmi::DateTime(date, hour);
-    case LocalTime::Product:
-      return Fmi::LocalDateTime(date, hour, theContext.product_tz).utc_time();
-    case LocalTime::Station:
-    case LocalTime::Legacy:
-      break;
-  }
-  throw Fmi::Exception(BCP, "Table layer: localtime 'station' and 'legacy' are not yet supported");
+  return (thePage.compat == Compat::Qdpress ? LocalTimeMode::Legacy : LocalTimeMode::Product);
 }
 
 // ----------------------------------------------------------------------
 /*!
  * \brief The time shown in a time header
+ *
+ * The local date and hour of a column are the same at all locations, only the UTC times differ.
+ * The header shows that wall clock time in the press time zone, or in UTC in the UTC mode.
  */
 // ----------------------------------------------------------------------
 
 Fmi::LocalDateTime TableLayer::headerTime(const Context& theContext, std::size_t theTime) const
 {
-  // The time is the same for all locations in the supported modes
-  const auto utc = cellTime(theContext, locations.front(), theTime);
-  if (theContext.localtime == LocalTime::Utc)
+  const auto& loc = locations.front();
+  const auto day = times.days.at(theTime);
+  if (theContext.localtime == LocalTimeMode::Utc)
+  {
+    const auto utc = cellTime(
+        theContext.product_day, day, times.hour, loc, LocalTimeMode::Utc, theContext.product_tz);
     return {utc, Fmi::TimeZoneFactory::instance().time_zone_from_string("UTC")};
-  return {utc, theContext.product_tz};
+  }
+  const auto utc = cellTime(
+      theContext.product_day, day, times.hour, loc, LocalTimeMode::Product, theContext.product_tz);
+  return {utc, theContext.product_zone};
 }
 
 // ----------------------------------------------------------------------
 /*!
- * \brief The text and class of one cell definition of a table cell
+ * \brief The value of one cell definition of a table cell
+ *
+ * Without an aggregate block the value at the cell time. With one, the qdpress aggregation over
+ * the hour window of the local day of the cell, in the same local time as the cell time.
  */
 // ----------------------------------------------------------------------
 
-TableLayer::CellText TableLayer::cellText(const Context& theContext,
-                                          std::size_t theCell,
-                                          const TableLocation& theLocation,
-                                          const Fmi::DateTime& theTime) const
+float TableLayer::cellValue(const Context& theContext,
+                            std::size_t theCell,
+                            const TableLocation& theLocation,
+                            const Fmi::DateTime& theTime) const
 {
   const auto& cell = cells.at(theCell);
-  const auto& fmt = theContext.formats.at(theCell);
   auto& info = *theContext.info;
 
-  if (!info.Param(theContext.params.at(theCell)))
+  if (!info.Param(cell.param))
     throw Fmi::Exception(BCP, "Table layer: parameter not available in the data")
         .addParameter("parameter", cell.parameter);
 
   const NFmiPoint lonlat(theLocation.longitude, theLocation.latitude);
-  const auto value =
-      aggregateTime(info, lonlat, Modifier::None, TimeRange{theTime, theTime}, theTime, {}).value;
 
-  CellText result;
-  result.text = format(value, fmt);
-  if (value == kFloatMissing)
+  if (!cell.aggregate)
+    return aggregateTime(info, lonlat, Modifier::None, TimeRange{theTime, theTime}, theTime, {})
+        .value;
+
+  const auto& agg = *cell.aggregate;
+
+  WindowContext ctx;
+  ctx.first_plot_time = theTime;
+  ctx.segment_time = theTime;
+  ctx.longitude = theLocation.longitude;
+  switch (theContext.localtime)
   {
-    if (!cell.missing_class.empty())
-      result.css_class = cell.missing_class;
+    case LocalTimeMode::Utc:
+      ctx.local = false;
+      break;
+    case LocalTimeMode::Product:
+      ctx.tz = theContext.product_tz;
+      break;
+    case LocalTimeMode::Station:
+      ctx.tz = theLocation.tz.value_or("UTC");
+      break;
+    case LocalTimeMode::Legacy:
+      ctx.rule = LocalTimeRule::Legacy;
+      ctx.legacy_dst =
+          Fmi::LocalDateTime(
+              theContext.product_day.date(),
+              Fmi::Hours(12),
+              Fmi::TimeZoneFactory::instance().time_zone_from_string("Europe/Helsinki"))
+              .dst_on();
+      break;
   }
-  else
-    result.css_class = cellClass(cell.classes, value, printsNegative(value, fmt));
-  return result;
+
+  const auto range = adjustWindow(resolveWindow(agg.hours, ctx), agg.backup_day, agg.years);
+  return aggregateTime(info, lonlat, agg.function, range, theTime, agg.rules).value;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Add the text or symbol of one cell definition
+ */
+// ----------------------------------------------------------------------
+
+void TableLayer::addCell(CTPP::CDT& theGlobals,
+                         CTPP::CDT& theGroup,
+                         State& theState,
+                         const Context& theContext,
+                         std::size_t theCell,
+                         const CellRect& theRect,
+                         float theValue) const
+{
+  const auto& cell = cells.at(theCell);
+  const auto& fmt = theContext.formats.at(theCell);
+  const double x = theRect.x + cell.dx;
+  const double y = theRect.y + cell.dy;
+
+  if (theValue == kFloatMissing)
+  {
+    theGroup["tags"].PushBack(
+        text(x, y, joinClasses(cell.css_class, cell.missing_class), format(theValue, fmt)));
+    return;
+  }
+
+  const auto css_class =
+      joinClasses(cell.css_class, cellClass(cell.classes, theValue, printsNegative(theValue, fmt)));
+
+  if (cell.type == "number")
+  {
+    theGroup["tags"].PushBack(text(x, y, css_class, format(theValue, fmt)));
+    return;
+  }
+
+  // A symbol as in SymbolLayer, no output if no symbol matches the value
+  auto selection = Select::attribute(cell.symbols, theValue);
+  if (!selection || !selection->symbol)
+    return;
+
+  auto cdt = element("use", css_class);
+
+  // librsvg cannot handle scale + transform, the scale goes into the transform
+  double scale = cell.scale.value_or(1.0);
+  if (auto rescale = selection->attributes.remove("scale"))
+    scale *= Fmi::stod(*rescale);
+  theState.addAttributes(theGlobals, cdt, selection->attributes);
+
+  const auto& iri = *selection->symbol;
+  const auto IRI = Iri::normalize(iri);
+  if (theState.addId(IRI))
+    theGlobals["includes"][iri] = theState.getSymbol(iri);
+
+  cdt["attributes"]["xlink:href"] = "#" + IRI;
+  auto transform = "translate(" + coord(x) + "," + coord(y) + ")";
+  if (scale != 1.0)
+    transform += " scale(" + coord(scale) + ")";
+  cdt["attributes"]["transform"] = transform;
+  theGroup["tags"].PushBack(cdt);
 }
 
 // ----------------------------------------------------------------------
@@ -494,7 +446,10 @@ void TableLayer::addHeaders(CTPP::CDT& theGroup, const Context& theContext) cons
  */
 // ----------------------------------------------------------------------
 
-void TableLayer::addCells(CTPP::CDT& theGroup, const Context& theContext) const
+void TableLayer::addCells(CTPP::CDT& theGlobals,
+                          CTPP::CDT& theGroup,
+                          State& theState,
+                          const Context& theContext) const
 {
   for (std::size_t i = 0; i < locations.size(); i++)
   {
@@ -502,13 +457,15 @@ void TableLayer::addCells(CTPP::CDT& theGroup, const Context& theContext) const
     for (std::size_t j = 0; j < times.days.size(); j++)
     {
       const auto rect = geometry.cell(i, j);
-      const auto t = cellTime(theContext, loc, j);
+      const auto t = cellTime(theContext.product_day,
+                              times.days[j],
+                              times.hour,
+                              loc,
+                              theContext.localtime,
+                              theContext.product_tz);
       for (std::size_t k = 0; k < cells.size(); k++)
-      {
-        const auto value = cellText(theContext, k, loc, t);
-        theGroup["tags"].PushBack(text(
-            rect.x + cells[k].dx, rect.y + cells[k].dy, value.css_class.value_or(""), value.text));
-      }
+        addCell(
+            theGlobals, theGroup, theState, theContext, k, rect, cellValue(theContext, k, loc, t));
     }
   }
 }
@@ -534,8 +491,15 @@ void TableLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     Context ctx;
     ctx.language = language ? *language : theState.getConfig().defaultLanguage();
     ctx.localtime = localTimeMode(*page);
-    ctx.product_tz = Fmi::TimeZoneFactory::instance().time_zone_from_string(page->tz);
-    ctx.product_date = Fmi::LocalDateTime(getValidTime(), ctx.product_tz).local_time().date();
+    if (ctx.localtime == LocalTimeMode::Station)
+      for (const auto& loc : locations)
+        if (!loc.tz)
+          throw Fmi::Exception(BCP, "Table layer: location has no time zone")
+              .addParameter("location", loc.name);
+    ctx.product_tz = page->tz;
+    ctx.product_zone = Fmi::TimeZoneFactory::instance().time_zone_from_string(page->tz);
+    ctx.product_day =
+        Fmi::DateTime(Fmi::LocalDateTime(getValidTime(), ctx.product_zone).local_time().date());
 
     if (!cells.empty())
     {
@@ -554,8 +518,6 @@ void TableLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
         if (cell.missing_text)
           f.missing = *cell.missing_text;
         ctx.formats.push_back(f);
-        auto param = TS::ParameterFactory::instance().parse(cell.parameter);
-        ctx.params.push_back(static_cast<FmiParameterName>(param.number()));
       }
     }
 
@@ -574,7 +536,7 @@ void TableLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
 
     addDecorations(group_cdt);
     addHeaders(group_cdt, ctx);
-    addCells(group_cdt, ctx);
+    addCells(theGlobals, group_cdt, theState, ctx);
 
     theLayersCdt.PushBack(group_cdt);
   }
@@ -644,6 +606,7 @@ std::size_t TableLayer::hash_value(const State& theState) const
     {
       Fmi::hash_combine(hash, Fmi::hash_value(cell.type));
       Fmi::hash_combine(hash, Fmi::hash_value(cell.parameter));
+      Fmi::hash_combine(hash, Fmi::hash_value(cell.css_class));
       Fmi::hash_combine(hash, Fmi::hash_value(cell.dx));
       Fmi::hash_combine(hash, Fmi::hash_value(cell.dy));
       Fmi::hash_combine(hash, cell.format.hash_value());
@@ -651,6 +614,12 @@ std::size_t TableLayer::hash_value(const State& theState) const
         Fmi::hash_combine(hash, rule.hash_value());
       Fmi::hash_combine(hash, Fmi::hash_value(cell.missing_text));
       Fmi::hash_combine(hash, Fmi::hash_value(cell.missing_class));
+      Fmi::hash_combine(hash, Fmi::hash_value(cell.aggregate.has_value()));
+      if (cell.aggregate)
+        Fmi::hash_combine(hash, cell.aggregate->hash_value());
+      Fmi::hash_combine(hash, Fmi::hash_value(cell.scale));
+      // Includes the hashes of the symbol files
+      Fmi::hash_combine(hash, Dali::hash_value(cell.symbols, theState));
     }
     return hash;
   }

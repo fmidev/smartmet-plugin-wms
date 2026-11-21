@@ -6,10 +6,13 @@
 
 #pragma once
 
+#include "press/TimeWindow.h"
+#include <macgyver/DateTime.h>
 #include <cstddef>
 #include <map>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace SmartMet
@@ -78,6 +81,35 @@ struct ClassRule
 std::optional<std::string> cellClass(const std::vector<ClassRule>& theRules,
                                      double theValue,
                                      bool thePrintsNegative);
+
+// The base class followed by the value class, separated by a space
+std::string joinClasses(const std::string& theBase, const std::optional<std::string>& theClass);
+
+enum class LocalTimeMode
+{
+  Utc,      // the hour is UTC
+  Product,  // the hour is local time in the product time zone
+  Station,  // the hour is local time at the location (location tz must be set)
+  Legacy    // the hour is local time by the qdpress longitude rule
+};
+
+// UTC time of hour theHour on day theProductDay + theDay in the given local time. Only the
+// date of theProductDay is used. A local hour that does not exist (spring forward) resolves to
+// the instant one hour later. Legacy mode uses daylight saving time when it is in effect in
+// Europe/Helsinki on the product day (qdpress used the clock of the rendering machine).
+Fmi::DateTime cellTime(const Fmi::DateTime& theProductDay,
+                       int theDay,
+                       int theHour,
+                       const TableLocation& theLocation,
+                       LocalTimeMode theMode,
+                       const std::string& theProductTz);
+
+// qdpress aggregation window adjustments: the backup day moves the window one day back, after
+// which years (first, last) set the years of the start and end times. February 29th becomes
+// February 28th in a non-leap year.
+TimeRange adjustWindow(const TimeRange& theRange,
+                       bool theBackupDay,
+                       const std::optional<std::pair<int, int>>& theYears);
 
 }  // namespace Press
 }  // namespace Dali

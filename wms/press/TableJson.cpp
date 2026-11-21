@@ -1,0 +1,274 @@
+#include "press/TableJson.h"
+#include "Config.h"
+#include "JsonTools.h"
+#include <macgyver/Exception.h>
+#include <timeseries/ParameterFactory.h>
+
+namespace SmartMet
+{
+namespace Plugin
+{
+namespace Dali
+{
+namespace Press
+{
+namespace TableJson
+{
+namespace
+{
+bool getBool(const Json::Value& theJson, const char* theName, bool theDefault)
+{
+  const auto& j = theJson[theName];
+  if (j.isNull())
+    return theDefault;
+  if (!j.isBool())
+    throw Fmi::Exception(BCP, std::string("Table layer: '") + theName + "' must be a boolean");
+  return j.asBool();
+}
+
+// An array of two integers
+std::pair<int, int> getIntPair(const Json::Value& theJson, const char* theName)
+{
+  const auto& j = theJson[theName];
+  if (!j.isArray() || j.size() != 2 || !j[0].isInt() || !j[1].isInt())
+    throw Fmi::Exception(
+        BCP, std::string("Table layer: '") + theName + "' must be an array of two integers");
+  return {j[0].asInt(), j[1].asInt()};
+}
+
+LocalTimeMode parseLocalTime(const std::string& theName)
+{
+  if (theName == "utc")
+    return LocalTimeMode::Utc;
+  if (theName == "product")
+    return LocalTimeMode::Product;
+  if (theName == "station")
+    return LocalTimeMode::Station;
+  if (theName == "legacy")
+    return LocalTimeMode::Legacy;
+  throw Fmi::Exception(BCP, "Table layer: unknown localtime '" + theName + "'");
+}
+
+Modifier parseFunction(const std::string& theName)
+{
+  if (theName == "max")
+    return Modifier::Max;
+  if (theName == "min")
+    return Modifier::Min;
+  if (theName == "mean")
+    return Modifier::Mean;
+  if (theName == "sum")
+    return Modifier::Sum;
+  throw Fmi::Exception(BCP, "Table layer: unknown aggregate function '" + theName + "'");
+}
+
+TableLayer::Aggregate parseAggregate(const Json::Value& theJson)
+{
+  checkKeys(
+      theJson,
+      {"function", "hours", "relative", "years", "backup_day", "allow_missing", "temp_not_mean"},
+      "aggregate");
+  TableLayer::Aggregate agg;
+  agg.function = parseFunction(getString(theJson, "function"));
+  const auto hours = getIntPair(theJson, "hours");
+  agg.hours = HourWindow{hours.first, hours.second, getBool(theJson, "relative", false)};
+  // Same validity rule as resolveWindow, but reported at init
+  if (agg.hours.first > agg.hours.last || agg.hours.first < -23)
+    throw Fmi::Exception(BCP, "Table layer: invalid aggregate hours")
+        .addParameter("first", std::to_string(agg.hours.first))
+        .addParameter("last", std::to_string(agg.hours.last));
+  if (theJson.isMember("years"))
+    agg.years = getIntPair(theJson, "years");
+  agg.backup_day = getBool(theJson, "backup_day", false);
+  agg.rules.allow_missing = getBool(theJson, "allow_missing", false);
+  agg.rules.temp_not_mean = getBool(theJson, "temp_not_mean", false);
+  return agg;
+}
+
+std::vector<ClassRule> parseClasses(const Json::Value& theJson)
+{
+  std::vector<ClassRule> rules;
+  if (theJson.isNull())
+    return rules;
+  if (!theJson.isArray())
+    throw Fmi::Exception(BCP, "Table layer: cell 'classes' must be an array");
+  for (const auto& c : theJson)
+  {
+    checkKeys(c, {"lolimit", "hilimit", "negative", "class"}, "classes");
+    ClassRule rule;
+    if (c.isMember("lolimit"))
+      rule.lolimit = getDouble(c, "lolimit", 0);
+    if (c.isMember("hilimit"))
+      rule.hilimit = getDouble(c, "hilimit", 0);
+    if (c.isMember("negative"))
+      rule.negative = getBool(c, "negative", false);
+    rule.css_class = getString(c, "class");
+    rules.push_back(rule);
+  }
+  return rules;
+}
+
+}  // namespace
+
+void checkKeys(const Json::Value& theJson,
+               const std::set<std::string>& theAllowed,
+               const std::string& theContext)
+{
+  if (!theJson.isObject())
+    throw Fmi::Exception(BCP, "Table layer: '" + theContext + "' must be a JSON object");
+  for (const auto& name : theJson.getMemberNames())
+    if (theAllowed.count(name) == 0)
+      throw Fmi::Exception(BCP, "Table layer: unknown setting '" + name + "' in " + theContext);
+}
+
+double getDouble(const Json::Value& theJson, const char* theName, double theDefault)
+{
+  const auto& j = theJson[theName];
+  if (j.isNull())
+    return theDefault;
+  if (!j.isNumeric())
+    throw Fmi::Exception(BCP, std::string("Table layer: '") + theName + "' must be a number");
+  return j.asDouble();
+}
+
+std::string getString(const Json::Value& theJson, const char* theName)
+{
+  const auto& j = theJson[theName];
+  if (j.isNull())
+    return {};
+  if (!j.isString())
+    throw Fmi::Exception(BCP, std::string("Table layer: '") + theName + "' must be a string");
+  return j.asString();
+}
+
+TableLayer::Header parseHeader(const Json::Value& theJson, const std::string& theName)
+{
+  TableLayer::Header h;
+  if (theJson.isNull())
+    return h;
+  checkKeys(theJson, {"class", "dx", "dy", "format"}, theName);
+  h.css_class = getString(theJson, "class");
+  h.dx = getDouble(theJson, "dx", 0);
+  h.dy = getDouble(theJson, "dy", 0);
+  if (theJson.isMember("format"))
+    h.format = getString(theJson, "format");
+  return h;
+}
+
+TableLocation parseLocation(const Json::Value& theJson)
+{
+  checkKeys(theJson, {"name", "display", "longitude", "latitude", "tz"}, "locations");
+  TableLocation loc;
+  loc.name = getString(theJson, "name");
+  if (!theJson.isMember("longitude") || !theJson.isMember("latitude"))
+    throw Fmi::Exception(BCP, "Table layer: location '" + loc.name + "' needs coordinates");
+  loc.longitude = getDouble(theJson, "longitude", 0);
+  loc.latitude = getDouble(theJson, "latitude", 0);
+  if (theJson.isMember("tz"))
+    loc.tz = getString(theJson, "tz");
+  const auto& display = theJson["display"];
+  if (!display.isNull())
+  {
+    if (!display.isObject())
+      throw Fmi::Exception(BCP, "Table layer: location 'display' must be a JSON object");
+    for (const auto& lang : display.getMemberNames())
+      loc.display[lang] = getString(display, lang.c_str());
+  }
+  return loc;
+}
+
+TableLayer::Times parseTimes(const Json::Value& theJson)
+{
+  checkKeys(theJson, {"days", "hour", "localtime"}, "times");
+  TableLayer::Times times;
+  const auto& days = theJson["days"];
+  if (!days.isArray() || days.empty())
+    throw Fmi::Exception(BCP, "Table layer: 'times.days' must be a non-empty array");
+  for (const auto& d : days)
+  {
+    if (!d.isInt())
+      throw Fmi::Exception(BCP, "Table layer: 'times.days' must contain integers");
+    times.days.push_back(d.asInt());
+  }
+  const auto& hour = theJson["hour"];
+  if (!hour.isNull())
+  {
+    if (!hour.isInt() || hour.asInt() < 0 || hour.asInt() > 23)
+      throw Fmi::Exception(BCP, "Table layer: 'times.hour' must be an integer in the range 0-23");
+    times.hour = hour.asInt();
+  }
+  if (theJson.isMember("localtime"))
+    times.localtime = parseLocalTime(getString(theJson, "localtime"));
+  return times;
+}
+
+TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
+{
+  TableLayer::Cell cell;
+  cell.type = getString(theJson, "type");
+  if (cell.type.empty())
+    cell.type = "number";
+
+  if (cell.type == "number")
+    checkKeys(
+        theJson,
+        {"type", "parameter", "class", "dx", "dy", "format", "classes", "missing", "aggregate"},
+        "number cell");
+  else if (cell.type == "symbol")
+    checkKeys(theJson,
+              {"type",
+               "parameter",
+               "class",
+               "dx",
+               "dy",
+               "scale",
+               "symbols",
+               "classes",
+               "missing",
+               "aggregate"},
+              "symbol cell");
+  else
+    throw Fmi::Exception(BCP, "Table layer: unknown cell type '" + cell.type + "'");
+
+  cell.parameter = getString(theJson, "parameter");
+  if (cell.parameter.empty())
+    throw Fmi::Exception(BCP, "Table layer: " + cell.type + " cell needs a parameter");
+  cell.param = static_cast<FmiParameterName>(
+      TS::ParameterFactory::instance().parse(cell.parameter).number());
+
+  cell.css_class = getString(theJson, "class");
+  cell.dx = getDouble(theJson, "dx", 0);
+  cell.dy = getDouble(theJson, "dy", 0);
+  cell.format_json = theJson["format"];
+  cell.format.init(cell.format_json, nullptr);
+  cell.classes = parseClasses(theJson["classes"]);
+
+  const auto& missing = theJson["missing"];
+  if (!missing.isNull())
+  {
+    checkKeys(missing, {"text", "class"}, "missing");
+    if (missing.isMember("text"))
+      cell.missing_text = getString(missing, "text");
+    cell.missing_class = getString(missing, "class");
+  }
+
+  if (theJson.isMember("aggregate"))
+    cell.aggregate = parseAggregate(theJson["aggregate"]);
+
+  if (cell.type == "symbol")
+  {
+    if (theJson.isMember("scale"))
+      cell.scale = getDouble(theJson, "scale", 1);
+    auto& symbols = theJson["symbols"];
+    if (!symbols.isArray() || symbols.empty())
+      throw Fmi::Exception(BCP, "Table layer: symbol cell needs a non-empty 'symbols' array");
+    JsonTools::extract_array("symbols", cell.symbols, symbols, theConfig);
+  }
+  return cell;
+}
+
+}  // namespace TableJson
+}  // namespace Press
+}  // namespace Dali
+}  // namespace Plugin
+}  // namespace SmartMet

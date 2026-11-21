@@ -9,15 +9,20 @@
 
 #pragma once
 
+#include "AttributeSelection.h"
 #include "Layer.h"
+#include "press/Aggregation.h"
 #include "press/NumberFormat.h"
 #include "press/TableModel.h"
+#include "press/TimeWindow.h"
 #include <json/value.h>
 #include <macgyver/DateTime.h>
 #include <macgyver/LocalDateTime.h>
+#include <newbase/NFmiParameterName.h>
 #include <cstddef>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 class NFmiFastQueryInfo;
@@ -47,19 +52,11 @@ class TableLayer : public Layer
 
   std::size_t hash_value(const State& theState) const override;
 
-  enum class LocalTime
-  {
-    Utc,      // the hour is UTC
-    Product,  // the hour is local time in the press time zone
-    Station,  // the hour is local time at the location
-    Legacy    // the hour is local time by the qdpress longitude rule
-  };
-
   struct Times
   {
-    std::vector<int> days;               // day offsets from the product day
-    int hour = 12;                       // hour of the day
-    std::optional<LocalTime> localtime;  // default depends on the page compat
+    std::vector<int> days;                   // day offsets from the product day
+    int hour = 12;                           // hour of the day
+    std::optional<LocalTimeMode> localtime;  // default depends on the page compat
   };
 
   struct Header
@@ -84,10 +81,24 @@ class TableLayer : public Layer
     std::string css_class;
   };
 
+  // qdpress time aggregation of a cell value
+  struct Aggregate
+  {
+    Modifier function = Modifier::Max;
+    HourWindow hours{0, 0, false};
+    std::optional<std::pair<int, int>> years;  // first and last year of the window
+    bool backup_day = false;                   // the window is one day earlier
+    ParamRules rules;
+
+    std::size_t hash_value() const;
+  };
+
   struct Cell
   {
-    std::string type;  // "number"
+    std::string type;  // "number" or "symbol"
     std::string parameter;
+    FmiParameterName param = kFmiBadParameter;
+    std::string css_class;  // base class, value classes are appended
     double dx = 0;
     double dy = 0;
     Json::Value format_json;  // resolved against the page settings when generating
@@ -95,6 +106,9 @@ class TableLayer : public Layer
     std::vector<ClassRule> classes;
     std::optional<std::string> missing_text;
     std::string missing_class;
+    std::optional<Aggregate> aggregate;
+    std::optional<double> scale;              // symbol cells
+    std::vector<AttributeSelection> symbols;  // symbol cells
   };
 
   std::vector<TableLocation> locations;
@@ -108,25 +122,27 @@ class TableLayer : public Layer
 
  private:
   struct Context;
-  struct CellText
-  {
-    std::string text;
-    std::optional<std::string> css_class;
-  };
 
-  LocalTime localTimeMode(const Settings& thePage) const;
-  Fmi::DateTime cellTime(const Context& theContext,
-                         const TableLocation& theLocation,
-                         std::size_t theTime) const;
+  LocalTimeMode localTimeMode(const Settings& thePage) const;
   Fmi::LocalDateTime headerTime(const Context& theContext, std::size_t theTime) const;
-  CellText cellText(const Context& theContext,
-                    std::size_t theCell,
-                    const TableLocation& theLocation,
-                    const Fmi::DateTime& theTime) const;
+  float cellValue(const Context& theContext,
+                  std::size_t theCell,
+                  const TableLocation& theLocation,
+                  const Fmi::DateTime& theTime) const;
+  void addCell(CTPP::CDT& theGlobals,
+               CTPP::CDT& theGroup,
+               State& theState,
+               const Context& theContext,
+               std::size_t theCell,
+               const CellRect& theRect,
+               float theValue) const;
 
   void addDecorations(CTPP::CDT& theGroup) const;
   void addHeaders(CTPP::CDT& theGroup, const Context& theContext) const;
-  void addCells(CTPP::CDT& theGroup, const Context& theContext) const;
+  void addCells(CTPP::CDT& theGlobals,
+                CTPP::CDT& theGroup,
+                State& theState,
+                const Context& theContext) const;
 
 };  // class TableLayer
 

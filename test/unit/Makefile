@@ -147,9 +147,10 @@ test_press_numberformat: test_press_numberformat.cpp ../../obj/press/NumberForma
 test_press_timeformat: test_press_timeformat.cpp ../../obj/press/TimeFormat.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TimeFormat.o -lsmartmet-macgyver -lfmt $(LIBS)
 
-# Press table model only needs press/TableModel.o, built by the top-level Makefile
-test_press_table: test_press_table.cpp ../../obj/press/TableModel.o
-	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TableModel.o -lsmartmet-macgyver -lfmt $(LIBS)
+# Press table model needs press/TableModel.o and press/TimeWindow.o, built by the top-level Makefile
+test_press_table: test_press_table.cpp ../../obj/press/TableModel.o ../../obj/press/TimeWindow.o
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TableModel.o ../../obj/press/TimeWindow.o \
+	  -lsmartmet-macgyver -lfmt $(LIBS)
 
 # Press time windows only need press/TimeWindow.o, built by the top-level Makefile
 test_press_timewindow: test_press_timewindow.cpp ../../obj/press/TimeWindow.o

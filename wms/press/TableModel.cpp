@@ -1,5 +1,8 @@
 #include "press/TableModel.h"
+#include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
+#include <macgyver/LocalDateTime.h>
+#include <macgyver/TimeZoneFactory.h>
 
 namespace SmartMet
 {
@@ -109,6 +112,106 @@ std::optional<std::string> cellClass(const std::vector<ClassRule>& theRules,
     return rule.css_class;
   }
   return {};
+}
+
+std::string joinClasses(const std::string& theBase, const std::optional<std::string>& theClass)
+{
+  if (!theClass || theClass->empty())
+    return theBase;
+  if (theBase.empty())
+    return *theClass;
+  return theBase + " " + *theClass;
+}
+
+namespace
+{
+Fmi::TimeZonePtr zone(const std::string& theName)
+{
+  return Fmi::TimeZoneFactory::instance().time_zone_from_string(theName);
+}
+
+// Local wall clock time to UTC, a nonexistent local time moves one hour forward
+Fmi::DateTime localToUtc(const Fmi::DateTime& theLocal, const Fmi::TimeZonePtr& theZone)
+{
+  auto t = Fmi::LocalDateTime(theLocal.date(), theLocal.time_of_day(), theZone).utc_time();
+  if (!t.is_not_a_date_time())
+    return t;
+  const auto later = theLocal + Fmi::Hours(1);
+  t = Fmi::LocalDateTime(later.date(), later.time_of_day(), theZone).utc_time();
+  if (t.is_not_a_date_time())
+    throw Fmi::Exception(BCP, "Table layer: local time does not exist")
+        .addParameter("time", Fmi::date_time::to_iso_string(theLocal));
+  return t;
+}
+
+Fmi::DateTime withYear(const Fmi::DateTime& theTime, int theYear)
+{
+  const auto date = theTime.date();
+  const int month = date.month();
+  int day = date.day();
+  const bool leap = (theYear % 4 == 0 && theYear % 100 != 0) || theYear % 400 == 0;
+  if (month == 2 && day == 29 && !leap)
+    day = 28;
+  return {Fmi::Date(theYear, month, day), theTime.time_of_day()};
+}
+}  // namespace
+
+Fmi::DateTime cellTime(const Fmi::DateTime& theProductDay,
+                       int theDay,
+                       int theHour,
+                       const TableLocation& theLocation,
+                       LocalTimeMode theMode,
+                       const std::string& theProductTz)
+{
+  try
+  {
+    const auto date = theProductDay.date() + theDay;
+    const Fmi::DateTime local(date, Fmi::Hours(theHour));
+
+    switch (theMode)
+    {
+      case LocalTimeMode::Utc:
+        return local;
+      case LocalTimeMode::Product:
+        return localToUtc(local, zone(theProductTz));
+      case LocalTimeMode::Station:
+        if (!theLocation.tz)
+          throw Fmi::Exception(BCP, "Table layer: location has no time zone")
+              .addParameter("location", theLocation.name);
+        return localToUtc(local, zone(*theLocation.tz));
+      case LocalTimeMode::Legacy:
+      {
+        // As in qdpress the DST flag is the same for the whole product
+        const bool dst =
+            Fmi::LocalDateTime(theProductDay.date(), Fmi::Hours(12), zone("Europe/Helsinki"))
+                .dst_on();
+        return local - Fmi::Hours(legacyUtcOffsetHours(theLocation.longitude, dst));
+      }
+    }
+    throw Fmi::Exception(BCP, "Table layer: unknown local time mode");
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+TimeRange adjustWindow(const TimeRange& theRange,
+                       bool theBackupDay,
+                       const std::optional<std::pair<int, int>>& theYears)
+{
+  auto range = theRange;
+  if (theBackupDay)
+  {
+    range.start -= Fmi::Hours(24);
+    range.end -= Fmi::Hours(24);
+  }
+  if (theYears)
+  {
+    range.start = withYear(range.start, theYears->first);
+    range.end = withYear(range.end, theYears->second);
+  }
+  return range;
 }
 
 }  // namespace Press
