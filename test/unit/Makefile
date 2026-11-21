@@ -1,9 +1,16 @@
+# The CMYK PDF rewriter needs qpdf >= 11, see the top level Makefile
+WMS_PRESS_CMYK ?= $(shell pkg-config --atleast-version=11 libqpdf 2>/dev/null && echo 1 || echo 0)
+
 PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation \
         test_smoother_options test_mvt_geometry test_mapboxstyle \
         test_empty_layer_hash test_time_intervals test_press_settings test_press_timewindow \
         test_press_aggregation press_aggregate_tool press_cmyk_tool test_press_colour \
         test_press_pdfcmyk test_press_paths \
         test_colormap
+        test_press_aggregation press_aggregate_tool test_press_colour test_press_paths
+ifeq ($(WMS_PRESS_CMYK),1)
+PROGS += press_cmyk_tool test_press_pdfcmyk
+endif
 
 CXX      = g++
 CXXFLAGS = -std=c++17 -O0 -g -Wall -Wextra \
@@ -38,7 +45,15 @@ SUBDIVIDE_SRCS = test_subdivide_gate.cpp
 ISOFILTER_OBJS = ../../obj/IsolineFilter.o ../../obj/BezierFit.o ../../obj/BezierCache.o \
                  ../../obj/JsonTools.o ../../obj/Time.o
 
-.PHONY: all test clean
+.PHONY: all test clean FORCE
+
+# The press objects (and Config.o) are always delegated to the top level Makefile, whose
+# dependency files rebuild them when their sources or headers change. Make relinks a test
+# only if the object was actually rebuilt.
+../../obj/press/%.o: FORCE
+	$(MAKE) -C ../.. obj/press/$*.o
+
+../../obj/Config.o: FORCE
 
 all: $(PROGS)
 
@@ -119,9 +134,6 @@ test_colormap: test_colormap.cpp $(COLORMAP_OBJS)
 # Press settings parsing needs press/Settings.o + Config.o, built by the top-level Makefile
 PRESS_SETTINGS_OBJS = ../../obj/press/Settings.o ../../obj/Config.o
 
-../../obj/press/Settings.o:
-	$(MAKE) -C ../.. obj/press/Settings.o
-
 test_press_settings: test_press_settings.cpp $(PRESS_SETTINGS_OBJS)
 	$(CXX) $(CXXFLAGS) $(if $(LIBCONFIG_INC),-I$(LIBCONFIG_INC)) -o $@ $< $(PRESS_SETTINGS_OBJS) \
 	  -lsmartmet-spine -lsmartmet-gis -lsmartmet-macgyver -lsmartmet-newbase \
@@ -129,24 +141,15 @@ test_press_settings: test_press_settings.cpp $(PRESS_SETTINGS_OBJS)
 	  $(if $(LIBCONFIG_LIB),-L$(LIBCONFIG_LIB) -Wl$(comma)-rpath$(comma)$(LIBCONFIG_LIB)) -lconfig++ $(LIBS)
 
 # Press time windows only need press/TimeWindow.o, built by the top-level Makefile
-../../obj/press/TimeWindow.o:
-	$(MAKE) -C ../.. obj/press/TimeWindow.o
-
 test_press_timewindow: test_press_timewindow.cpp ../../obj/press/TimeWindow.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TimeWindow.o -lsmartmet-macgyver -lfmt $(LIBS)
 
 # Press aggregation needs press/Aggregation.o, built by the top-level Makefile
-../../obj/press/Aggregation.o:
-	$(MAKE) -C ../.. obj/press/Aggregation.o
-
 test_press_aggregation: test_press_aggregation.cpp ../../obj/press/Aggregation.o press/SyntheticData.h
 	$(CXX) $(CXXFLAGS) -I. -o $@ $< ../../obj/press/Aggregation.o \
 	  -lsmartmet-newbase -lsmartmet-macgyver -lfmt $(LIBS)
 
 # Press colour converter needs press/ColourConverter.o and lcms2
-../../obj/press/ColourConverter.o:
-	$(MAKE) -C ../.. obj/press/ColourConverter.o
-
 test_press_colour: test_press_colour.cpp ../../obj/press/ColourConverter.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/ColourConverter.o \
 	  -lsmartmet-macgyver -ljsoncpp -llcms2 -lfmt $(LIBS)
@@ -156,18 +159,12 @@ test_press_colour: test_press_colour.cpp ../../obj/press/ColourConverter.o
 QPDF_CFLAGS := $(shell pkg-config --cflags libqpdf 2>/dev/null)
 QPDF_LIBS   := $(or $(shell pkg-config --libs libqpdf 2>/dev/null),-lqpdf)
 
-../../obj/press/PdfCmyk.o:
-	$(MAKE) -C ../.. obj/press/PdfCmyk.o
-
 test_press_pdfcmyk: test_press_pdfcmyk.cpp ../../obj/press/PdfCmyk.o ../../obj/press/ColourConverter.o
 	$(CXX) $(CXXFLAGS) $(QPDF_CFLAGS) -DPOINTERHOLDER_TRANSITION=4 -o $@ $< \
 	  ../../obj/press/PdfCmyk.o ../../obj/press/ColourConverter.o \
 	  -lsmartmet-giza -lsmartmet-macgyver -ljsoncpp -llcms2 $(QPDF_LIBS) -lfmt $(LIBS)
 
 # Press path resolution needs press/ConverterCache.o and press/ColourConverter.o
-../../obj/press/ConverterCache.o:
-	$(MAKE) -C ../.. obj/press/ConverterCache.o
-
 test_press_paths: test_press_paths.cpp ../../obj/press/ConverterCache.o ../../obj/press/ColourConverter.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/ConverterCache.o ../../obj/press/ColourConverter.o \
 	  -lsmartmet-macgyver -ljsoncpp -llcms2 -lfmt $(LIBS)
@@ -198,8 +195,12 @@ test: $(PROGS)
 	./test_press_timewindow --log_level=message
 	./test_press_aggregation --log_level=message
 	./test_press_colour --log_level=message
-	./test_press_pdfcmyk --log_level=message
 	./test_press_paths --log_level=message
+ifeq ($(WMS_PRESS_CMYK),1)
+	./test_press_pdfcmyk --log_level=message
+else
+	@echo "*** qpdf >= 11 not available: test_press_pdfcmyk skipped"
+endif
 
 clean:
-	rm -f $(PROGS)
+	rm -f $(PROGS) press_cmyk_tool test_press_pdfcmyk

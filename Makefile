@@ -2,7 +2,7 @@ SUBNAME = wms
 SPEC = smartmet-plugin-$(SUBNAME)
 INCDIR = smartmet/plugins/$(SUBNAME)
 
-REQUIRES = gdal jsoncpp cairo fmt librsvg ctpp2 configpp webp libqpdf lcms2
+REQUIRES = gdal jsoncpp cairo fmt librsvg ctpp2 configpp webp
 
 include $(or $(PREFIX),$(shell smartbuildcfg --prefix))/share/smartmet/devel/makefile.inc
 
@@ -13,6 +13,15 @@ sysconfdir ?= /etc
 FLAGS += -Wno-maybe-uninitialized -Wno-variadic-macros -Wno-deprecated-declarations
 
 DEFINES = -DUNIX -D_REENTRANT
+
+# CMYK PDF output of press products needs qpdf >= 11 (only EL10 has it). Without it the
+# plugin is built without the PDF rewriter and CMYK PDF requests fail with an error.
+# Override with WMS_PRESS_CMYK=0 to test the build without it.
+WMS_PRESS_CMYK ?= $(shell pkg-config --atleast-version=11 libqpdf 2>/dev/null && echo 1 || echo 0)
+ifeq ($(WMS_PRESS_CMYK),1)
+  DEFINES += -DWMS_WITH_PRESS_CMYK
+  PRESS_QPDF_LIBS := -lqpdf
+endif
 
 # Local-build override for smartmet-library-dynlib: point DYNLIB_STAGE at
 # a staging tree (e.g. $HOME/smartmet-dynlib-staging) to link against a
@@ -43,7 +52,7 @@ LIBS += $(PREFIX_LDFLAGS) \
 	-lboost_iostreams \
 	-lbz2 -lz \
 	-lheatmap \
-	-llcms2 -lqpdf \
+	-llcms2 $(PRESS_QPDF_LIBS) \
 	-lprotobuf
 
 # Templates
@@ -82,6 +91,9 @@ GRIDDING_SRCS = $(wildcard $(SUBNAME)/gridding/*.cpp)
 GRIDDING_OBJS = $(patsubst $(SUBNAME)/gridding/%.cpp, obj/gridding/%.o, $(GRIDDING_SRCS))
 
 PRESS_SRCS = $(wildcard $(SUBNAME)/press/*.cpp)
+ifneq ($(WMS_PRESS_CMYK),1)
+  PRESS_SRCS := $(filter-out $(SUBNAME)/press/PdfCmyk.cpp, $(PRESS_SRCS))
+endif
 PRESS_OBJS = $(patsubst $(SUBNAME)/press/%.cpp, obj/press/%.o, $(PRESS_SRCS))
 
 OBJS += $(WMS_OBJS) $(OGC_OBJS) $(WMTS_OBJS) $(TILES_OBJS) $(GRIDDING_OBJS) $(PRESS_OBJS)

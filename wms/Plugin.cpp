@@ -16,7 +16,9 @@
 #include "gridding/Gridder.h"
 #include "ogc/QueryStatus.h"
 #include "press/ConverterCache.h"
+#ifdef WMS_WITH_PRESS_CMYK
 #include "press/PdfCmyk.h"
+#endif
 #include "tiles/Config.h"
 #include "tiles/Handler.h"
 #include "wms/Config.h"
@@ -498,10 +500,14 @@ void Dali::Plugin::daliQuery(Spine::Reactor & /* theReactor */,
     // Press paths are relative to the customer directory. Reject bad ones for any output type,
     // and make changes to the palette or profile files change the hash of CMYK PDFs so that
     // stale cached results are never served.
-    std::string customer_root =
-        itsConfig.rootDirectory(theState.useWms()) + "/customers/" + check_attack(theState.getCustomer());
+    std::string customer_root = itsConfig.rootDirectory(theState.useWms()) + "/customers/" +
+                                check_attack(theState.getCustomer());
     const bool press_cmyk_pdf = (product.press && product.type == "pdf" &&
                                  product.press->colour_mode == Press::ColourMode::Cmyk);
+#ifndef WMS_WITH_PRESS_CMYK
+    if (press_cmyk_pdf)
+      throw Fmi::Exception(BCP, "This server was built without CMYK PDF support");
+#endif
     if (product.press)
     {
       auto paths = Press::resolvePaths(customer_root, *product.press);
@@ -684,9 +690,14 @@ std::string convertSvg(const std::string &theSvg,
     {
       if (theCustomerRoot.empty())
         throw Fmi::Exception(BCP, "Press products are only available through the Dali interface");
+#ifdef WMS_WITH_PRESS_CMYK
       const auto paths = Press::resolvePaths(theCustomerRoot, *theProduct.press);
       const auto converter = theConverters.get(paths);
       return Press::pdfToCmyk(pdf, *converter);
+#else
+      (void)theConverters;
+      throw Fmi::Exception(BCP, "This server was built without CMYK PDF support");
+#endif
     }
     return pdf;
   }
@@ -755,7 +766,8 @@ void Plugin::formatResponse(const std::string &theSvg,
         mytimer = std::make_unique<boost::timer::auto_cpu_timer>(2, report);
       }
 
-      auto buffer = std::make_shared<std::string>(convertSvg(theSvg, theType, theProduct, theCustomerRoot, itsPressConverters));
+      auto buffer = std::make_shared<std::string>(
+          convertSvg(theSvg, theType, theProduct, theCustomerRoot, itsPressConverters));
 
       auto etag = (theHash != Fmi::bad_hash) ? theHash : Fmi::hash_value(*buffer);
       itsImageCache->insert(etag, buffer);

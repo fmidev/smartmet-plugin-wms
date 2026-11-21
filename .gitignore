@@ -19,3 +19,4 @@ local.conf
 test/unit/test_*
 !test/unit/test_*.cpp
 test/unit/press_aggregate_tool
+test/unit/press_cmyk_tool
