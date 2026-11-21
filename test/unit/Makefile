@@ -1,5 +1,5 @@
-# The CMYK PDF rewriter needs qpdf >= 11, see the top level Makefile
-WMS_PRESS_CMYK ?= $(shell pkg-config --atleast-version=11 libqpdf 2>/dev/null && echo 1 || echo 0)
+# The CMYK PDF rewriter needs qpdf, sets WMS_PRESS_CMYK
+include ../../press-cmyk.mk
 
 PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation \
         test_smoother_options test_mvt_geometry test_mapboxstyle \
@@ -199,7 +199,7 @@ test: $(PROGS)
 ifeq ($(WMS_PRESS_CMYK),1)
 	./test_press_pdfcmyk --log_level=message
 else
-	@echo "*** qpdf >= 11 not available: test_press_pdfcmyk skipped"
+	@echo "*** CMYK PDF support off (needs qpdf >= $(WMS_PRESS_QPDF_MIN_VERSION)): test_press_pdfcmyk skipped"
 endif
 
 clean:

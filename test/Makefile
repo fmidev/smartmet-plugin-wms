@@ -51,9 +51,9 @@ FULL_GLOBAL_OSM_ALL_TESTS := $(wildcard input/full_global_osm_*.get)
 FULL_GLOBAL_OSM_TESTS := $(if $(wildcard $(OSM_DATA_DIR)/protomaps),$(FULL_GLOBAL_OSM_ALL_TESTS))
 ALL_TESTS := $(filter-out $(FULL_GLOBAL_OSM_ALL_TESTS), $(ALL_TESTS)) $(FULL_GLOBAL_OSM_TESTS)
 
-# CMYK PDF output needs qpdf >= 11, see the top level Makefile. Without it the CMYK test is
-# skipped; with it the response is also verified to contain no RGB colours (checks/*.sh).
-WMS_PRESS_CMYK ?= $(shell pkg-config --atleast-version=11 libqpdf 2>/dev/null && echo 1 || echo 0)
+# CMYK PDF output needs qpdf, see ../press-cmyk.mk (sets WMS_PRESS_CMYK). Without it the CMYK
+# test is skipped; with it the response is also verified to contain no RGB colours (checks/*.sh).
+include ../press-cmyk.mk
 ifneq ($(WMS_PRESS_CMYK),1)
 ALL_TESTS := $(filter-out input/press_cmyk.get, $(ALL_TESTS))
 endif

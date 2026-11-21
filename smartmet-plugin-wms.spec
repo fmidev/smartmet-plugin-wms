@@ -55,10 +55,11 @@ BuildRequires: %{smartmet_fmt_devel}
 BuildRequires: ctpp2 >= 2.8.8
 BuildRequires: jsoncpp-devel
 BuildRequires: lcms2-devel
-%if 0%{?rhel} && 0%{rhel} >= 10
-# CMYK PDF output of press products needs qpdf 11, which only RHEL 10 has. Elsewhere the plugin
-# is built without it (see the Makefile) and CMYK PDF requests fail with an error.
-BuildRequires: qpdf-devel >= 11.8
+%if 0%{?rhel} && 0%{rhel} >= 9
+# CMYK PDF output of press products needs qpdf >= 10.3 (RHEL 9: 10.3 from CRB, RHEL 10: 11.x).
+# RHEL 8 has no usable qpdf: there the plugin is built without it (see press-cmyk.mk, keep the
+# minimum version in sync) and CMYK PDF requests fail with an error.
+BuildRequires: qpdf-devel >= 10.3
 %endif
 # BuildRequires: flex-devel
 BuildRequires: cairo-devel
@@ -81,8 +82,8 @@ Requires: jsoncpp
 Requires: lcms2
 # The default CMYK ICC profile /usr/share/ghostscript/iccprofiles/default_cmyk.icc
 Requires: libgs
-%if 0%{?rhel} && 0%{rhel} >= 10
-Requires: qpdf-libs >= 11.8
+%if 0%{?rhel} && 0%{rhel} >= 9
+Requires: qpdf-libs >= 10.3
 %endif
 Requires: ctpp2 >= 2.8.8
 Requires: libconfig17
@@ -178,8 +179,8 @@ Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: valkey
 #TestRequires: lcms2-devel
 #TestRequires: libgs
-%if 0%{?rhel} && 0%{rhel} >= 10
-#TestRequires: qpdf-devel >= 11.8
+%if 0%{?rhel} && 0%{rhel} >= 9
+#TestRequires: qpdf-devel >= 10.3
 %endif
 %if %{with observation}
 #TestRequires: smartmet-engine-observation-devel >= 26.12.3-2
@@ -194,7 +195,11 @@ rm -rf $RPM_BUILD_ROOT
 %setup -q -n %{SPECNAME}
 
 %build -q -n %{SPECNAME}
+# On RHEL >= 9 CMYK PDF support is required, not auto-detected, so that it cannot silently drop out
 make %{_smp_mflags} \
+%if 0%{?rhel} && 0%{rhel} >= 9
+     WMS_PRESS_CMYK=1 \
+%endif
      %{?!with_authentication:CFLAGS=-DWITHOUT_AUTHENTICATION} \
      %{?!with_observation:CFLAGS=-DWITHOUT_OBSERVATION}
 

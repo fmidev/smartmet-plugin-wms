@@ -159,14 +159,25 @@ for f in "${TEST_FILES[@]}"; do
 	    # comparison cannot see (CompareImages.pl removes the result when it passes)
 	    check_output=""
 	    check_ok=1
-	    if [[ -x checks/$name.sh && -f $result ]]; then
-		if ! check_output=$(checks/$name.sh $result 2>&1); then
+	    check_failed=0
+	    if [[ -x "checks/$name.sh" && -f "$result" ]]; then
+		if ! check_output=$(checks/"$name".sh "$result" 2>&1); then
 		    check_ok=0
+		    check_failed=1
 		    check_output="FAIL\n${check_output}"
+		    # Keep the result for inspection even if the comparison passes and removes it
+		    cp -p "$result" "$result.check-failed"
 		fi
 	    fi
 	    if ! ./CompareImages.pl $result $expected ; then
 	        check_ok=0
+	    fi
+	    if [[ $check_failed -eq 1 ]]; then
+		if [[ -f "$result" ]]; then
+		    rm -f "$result.check-failed"
+		else
+		    mv "$result.check-failed" "$result"
+		fi
 	    fi
 	    if [[ $check_ok -eq 0 ]]; then
 	        nfailures=$((nfailures+1))

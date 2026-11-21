@@ -16,7 +16,8 @@
 #include <giza/Svg.h>
 #include <macgyver/Exception.h>
 #include <qpdf/Buffer.hh>
-#include <qpdf/BufferInputSource.hh>
+#include <qpdf/Pl_Buffer.hh>
+#include <qpdf/Pl_QPDFTokenizer.hh>
 #include <qpdf/QPDF.hh>
 #include <qpdf/QPDFPageDocumentHelper.hh>
 #include <qpdf/QPDFPageObjectHelper.hh>
@@ -24,6 +25,7 @@
 #include <qpdf/QPDFWriter.hh>
 
 #include <fstream>
+#include <memory>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -61,6 +63,23 @@ void openPdf(QPDF& q, const std::string& pdf)
   q.processMemoryFile("test", pdf.data(), pdf.size());
 }
 
+// The helpers below use only qpdf API present in both 10.3 (RHEL 9) and 11 (RHEL 10).
+
+// QPDFWriter::getBufferSharedPointer is not available in qpdf 10.3
+std::string writeToString(QPDFWriter& w)
+{
+  w.setOutputMemory();
+  w.write();
+  std::unique_ptr<Buffer> buf(w.getBuffer());
+  return std::string(reinterpret_cast<const char*>(buf->getBuffer()), buf->getSize());
+}
+
+// QPDFObjectHandle::isNameAndEquals is not available in qpdf 10.3
+bool isName(QPDFObjectHandle obj, const char* name)
+{
+  return obj.isName() && obj.getName() == name;
+}
+
 std::string streamText(QPDFObjectHandle stream)
 {
   auto buf = stream.getStreamData(qpdf_dl_generalized);
@@ -80,22 +99,33 @@ std::string pageContent(QPDF& q, int index)
   return ret;
 }
 
+// Collects operators and names. QPDFTokenizer::readToken takes a PointerHolder in qpdf 10 and a
+// std::shared_ptr in qpdf 11, the token filter API is the same in both.
+class TokenCollector : public QPDFObjectHandle::TokenFilter
+{
+ public:
+  void handleToken(QPDFTokenizer::Token const& t) override
+  {
+    if (t.getType() == QPDFTokenizer::tt_bad)
+      bad = true;
+    if (!bad && (t.getType() == QPDFTokenizer::tt_word || t.getType() == QPDFTokenizer::tt_name))
+      tokens.push_back(t.getValue());
+  }
+  std::vector<std::string> tokens;
+  bool bad = false;
+};
+
 // Operators and names found in a content stream
 std::vector<std::string> contentTokens(const std::string& content)
 {
-  std::vector<std::string> ret;
-  QPDFTokenizer tok;
-  auto input =
-      std::shared_ptr<InputSource>(std::make_shared<BufferInputSource>("content", content));
-  while (true)
-  {
-    auto t = tok.readToken(input, "content", true);
-    if (t.getType() == QPDFTokenizer::tt_eof || t.getType() == QPDFTokenizer::tt_bad)
-      break;
-    if (t.getType() == QPDFTokenizer::tt_word || t.getType() == QPDFTokenizer::tt_name)
-      ret.push_back(t.getValue());
-  }
-  return ret;
+  TokenCollector collector;
+  Pl_Buffer out("tokens");
+  Pl_QPDFTokenizer tokenizer("tokens", &collector, &out);
+  // Pl_QPDFTokenizer::write takes a non-const pointer in qpdf 10; it only copies the data
+  tokenizer.write(reinterpret_cast<unsigned char*>(const_cast<char*>(content.data())),
+                  content.size());
+  tokenizer.finish();
+  return collector.tokens;
 }
 
 // Collect all problems: /DeviceRGB anywhere in object dictionaries, rg/RG or /DeviceRGB in any
@@ -121,11 +151,11 @@ std::vector<std::string> rgbLeftovers(const std::string& pdf)
   {
     auto text = (obj.isStream() ? obj.getDict().unparseResolved() : obj.unparseResolved());
     if (text.find("/DeviceRGB") != std::string::npos)
-      problems.push_back("/DeviceRGB in object " + obj.getObjGen().unparse(' '));
+      problems.push_back("/DeviceRGB in object " + std::to_string(obj.getObjGen().getObj()));
     if (obj.isStream())
     {
       auto dict = obj.getDict();
-      if (dict.getKey("/Subtype").isNameAndEquals("/Form"))
+      if (isName(dict.getKey("/Subtype"), "/Form"))
         contents.push_back(streamText(obj));
     }
   }
@@ -179,10 +209,10 @@ BOOST_AUTO_TEST_CASE(image_becomes_cmyk)
     if (!obj.isStream())
       continue;
     auto dict = obj.getDict();
-    if (!dict.getKey("/Subtype").isNameAndEquals("/Image"))
+    if (!isName(dict.getKey("/Subtype"), "/Image"))
       continue;
     ++images;
-    BOOST_CHECK(dict.getKey("/ColorSpace").isNameAndEquals("/DeviceCMYK"));
+    BOOST_CHECK(isName(dict.getKey("/ColorSpace"), "/DeviceCMYK"));
     BOOST_CHECK_EQUAL(dict.getKey("/Width").getIntValue(), 4);
     BOOST_CHECK_EQUAL(dict.getKey("/Height").getIntValue(), 4);
     auto data = obj.getStreamData(qpdf_dl_all);
@@ -238,10 +268,7 @@ std::string pdfWithShadingFunction(const std::string& function_dict, const std::
   page.replaceKey("/Contents", QPDFObjectHandle::newStream(&q, "100 0 0 100 0 0 cm /Sh1 sh\n"));
   QPDFPageDocumentHelper(q).addPage(QPDFPageObjectHelper(page), false);
   QPDFWriter w(q);
-  w.setOutputMemory();
-  w.write();
-  auto buf = w.getBufferSharedPointer();
-  return std::string(reinterpret_cast<const char*>(buf->getBuffer()), buf->getSize());
+  return writeToString(w);
 }
 }  // namespace
 
@@ -266,10 +293,7 @@ BOOST_AUTO_TEST_CASE(replacement_after_comment_is_separated)
                   QPDFObjectHandle::newStream(&q, "q%note\n0.2 0.4 0.6 rg 0 0 10 10 re f Q\n"));
   QPDFPageDocumentHelper(q).addPage(QPDFPageObjectHelper(page), false);
   QPDFWriter w(q);
-  w.setOutputMemory();
-  w.write();
-  auto buf = w.getBufferSharedPointer();
-  std::string pdf(reinterpret_cast<const char*>(buf->getBuffer()), buf->getSize());
+  const auto pdf = writeToString(w);
 
   ColourConverter conv(PALETTE, ICC);
   auto out = pdfToCmyk(pdf, conv);
@@ -306,10 +330,7 @@ BOOST_AUTO_TEST_CASE(indexed_rgb_image_throws)
   page.replaceKey("/Contents", QPDFObjectHandle::newStream(&q, "100 0 0 100 0 0 cm /Im1 Do\n"));
   QPDFPageDocumentHelper(q).addPage(QPDFPageObjectHelper(page), false);
   QPDFWriter w(q);
-  w.setOutputMemory();
-  w.write();
-  auto buf = w.getBufferSharedPointer();
-  std::string pdf(reinterpret_cast<const char*>(buf->getBuffer()), buf->getSize());
+  const auto pdf = writeToString(w);
 
   ColourConverter conv(PALETTE, ICC);
   BOOST_CHECK_THROW(pdfToCmyk(pdf, conv), Fmi::Exception);

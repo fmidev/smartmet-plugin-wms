@@ -4,7 +4,12 @@
  */
 // ======================================================================
 
-// Use the modern qpdf API without PointerHolder deprecation warnings
+// This file compiles against qpdf 10.3 (RHEL 9) and qpdf 11 (RHEL 10). It uses only API present
+// in both, so qpdf 11.x conveniences such as isNameAndEquals, getBufferSharedPointer and
+// QPDFObjGen::unparse(char) are avoided. Results of getStreamData are only dereferenced, so the
+// code works whether it returns PointerHolder<Buffer> (10.x) or std::shared_ptr<Buffer> (11.x).
+// POINTERHOLDER_TRANSITION 4 selects the std::shared_ptr API in qpdf 11 without deprecation
+// warnings; qpdf 10 ignores it.
 #ifndef POINTERHOLDER_TRANSITION
 #define POINTERHOLDER_TRANSITION 4
 #endif
@@ -23,6 +28,7 @@
 #include <qpdf/QPDFWriter.hh>
 #include <charconv>
 #include <cmath>
+#include <memory>
 #include <set>
 #include <vector>
 
@@ -40,11 +46,18 @@ namespace
 // Helpers
 // ----------------------------------------------------------------------
 
-std::string objectName(const QPDFObjectHandle& obj)
+// Takes a copy since the qpdf 10 accessors are not const
+std::string objectName(QPDFObjectHandle obj)
 {
   if (obj.isIndirect())
-    return "object " + obj.getObjGen().unparse(' ');
+    return fmt::format("object {} {}", obj.getObjGen().getObj(), obj.getObjGen().getGen());
   return "direct object";
+}
+
+// QPDFObjectHandle::isNameAndEquals is not available in qpdf 10.3
+bool isName(QPDFObjectHandle obj, const char* name)
+{
+  return obj.isName() && obj.getName() == name;
 }
 
 [[noreturn]] void fail(const std::string& what, const std::string& where)
@@ -125,9 +138,24 @@ void convertRgbKey(QPDFObjectHandle dict,
   dict.replaceKey(key, cmykArray(conv.convert(rgb[0], rgb[1], rgb[2])));
 }
 
-std::string bufferString(const std::shared_ptr<Buffer>& buf)
+std::string bufferString(const Buffer& buf)
 {
-  return std::string(reinterpret_cast<const char*>(buf->getBuffer()), buf->getSize());
+  return std::string(reinterpret_cast<const char*>(buf.getBuffer()), buf.getSize());
+}
+
+// Pl_Buffer/QPDFWriter::getBufferSharedPointer is not available in qpdf 10.3. getBuffer() exists
+// in both and transfers ownership to the caller.
+template <typename T>
+std::string takeBuffer(T& source)
+{
+  std::unique_ptr<Buffer> buf(source.getBuffer());
+  return bufferString(*buf);
+}
+
+// Pl_QPDFTokenizer::write takes a non-const pointer in qpdf 10 (const in 11); it only copies.
+void writeTokenizer(Pl_QPDFTokenizer& tokenizer, const std::string& data)
+{
+  tokenizer.write(reinterpret_cast<unsigned char*>(const_cast<char*>(data.data())), data.size());
 }
 
 // ----------------------------------------------------------------------
@@ -303,15 +331,15 @@ std::string filterContent(const std::string& content,
   // Run the tokenizer directly so that exceptions from the filter propagate (qpdf turns
   // exceptions thrown while piping stream data into warnings)
   Pl_QPDFTokenizer tokenizer("cmyk tokenizer", &filter, &out);
-  tokenizer.write(reinterpret_cast<const unsigned char*>(content.data()), content.size());
+  writeTokenizer(tokenizer, content);
   tokenizer.finish();
-  return bufferString(out.getBufferSharedPointer());
+  return takeBuffer(out);
 }
 
 void convertContentStream(QPDFObjectHandle stream, const ColourConverter& conv)
 {
   const auto where = objectName(stream);
-  auto data = bufferString(stream.getStreamData(qpdf_dl_generalized));
+  auto data = bufferString(*stream.getStreamData(qpdf_dl_generalized));
   stream.replaceStreamData(
       filterContent(data, conv, where), QPDFObjectHandle::newNull(), QPDFObjectHandle::newNull());
 }
@@ -322,7 +350,7 @@ void convertPageContents(QPDF& qpdf, QPDFObjectHandle page, const ColourConverte
   auto contents = page.getKey("/Contents");
   std::string data;
   if (contents.isStream())
-    data = bufferString(contents.getStreamData(qpdf_dl_generalized));
+    data = bufferString(*contents.getStreamData(qpdf_dl_generalized));
   else if (contents.isArray())
   {
     // Concatenate first, operators may be split across the streams
@@ -330,7 +358,7 @@ void convertPageContents(QPDF& qpdf, QPDFObjectHandle page, const ColourConverte
     {
       if (!s.isStream())
         fail("/Contents array item is not a stream", where);
-      data += bufferString(s.getStreamData(qpdf_dl_generalized));
+      data += bufferString(*s.getStreamData(qpdf_dl_generalized));
       data += '\n';
     }
   }
@@ -350,7 +378,7 @@ void convertPageContents(QPDF& qpdf, QPDFObjectHandle page, const ColourConverte
 void convertImage(QPDFObjectHandle image, const ColourConverter& conv)
 {
   auto dict = image.getDict();
-  if (!dict.getKey("/ColorSpace").isNameAndEquals("/DeviceRGB"))
+  if (!isName(dict.getKey("/ColorSpace"), "/DeviceRGB"))
     return;  // Anything else naming DeviceRGB is caught by the postcondition
 
   const auto where = "image " + objectName(image);
@@ -405,7 +433,7 @@ void convertShading(QPDFObjectHandle shading,
                     std::set<QPDFObjGen>& done)
 {
   auto dict = shading.isStream() ? shading.getDict() : shading;
-  if (!dict.getKey("/ColorSpace").isNameAndEquals("/DeviceRGB"))
+  if (!isName(dict.getKey("/ColorSpace"), "/DeviceRGB"))
     return;
 
   const auto where = "shading " + objectName(shading);
@@ -488,9 +516,9 @@ class Rewriter
 
     if (obj.isStream())
     {
-      if (subtype.isNameAndEquals("/Form"))
+      if (isName(subtype, "/Form"))
         convertContentStream(obj, itsConv);
-      else if (subtype.isNameAndEquals("/Image"))
+      else if (isName(subtype, "/Image"))
         convertImage(obj, itsConv);
       else if (dict.getKey("/PatternType").isInteger() &&
                dict.getKey("/PatternType").getIntValue() == 1)
@@ -501,7 +529,7 @@ class Rewriter
       convertShading(obj, itsConv, itsFunctions);
 
     // Type 3 font glyph procedures
-    if (subtype.isNameAndEquals("/Type3"))
+    if (isName(subtype, "/Type3"))
     {
       auto procs = dict.getKey("/CharProcs");
       if (procs.isDictionary())
@@ -514,13 +542,11 @@ class Rewriter
     }
 
     // Transparency groups
-    if (dict.getKey("/S").isNameAndEquals("/Transparency") &&
-        dict.getKey("/CS").isNameAndEquals("/DeviceRGB"))
+    if (isName(dict.getKey("/S"), "/Transparency") && isName(dict.getKey("/CS"), "/DeviceRGB"))
       dict.replaceKey("/CS", QPDFObjectHandle::newName("/DeviceCMYK"));
 
     // Soft mask backdrop colour, expressed in the (now CMYK) group colour space
-    if ((dict.getKey("/S").isNameAndEquals("/Luminosity") ||
-         dict.getKey("/S").isNameAndEquals("/Alpha")) &&
+    if ((isName(dict.getKey("/S"), "/Luminosity") || isName(dict.getKey("/S"), "/Alpha")) &&
         dict.getKey("/BC").isArray() && dict.getKey("/BC").getArrayNItems() == 3)
       convertRgbKey(dict, "/BC", itsConv, "soft mask " + objectName(obj));
   }
@@ -587,16 +613,15 @@ void checkNoRgb(QPDF& qpdf)
     if (!dict.isDictionary())
       continue;
     auto subtype = dict.getKey("/Subtype");
-    if (subtype.isNameAndEquals("/Type3") && dict.getKey("/CharProcs").isDictionary())
+    if (isName(subtype, "/Type3") && dict.getKey("/CharProcs").isDictionary())
     {
       auto procs = dict.getKey("/CharProcs");
       for (const auto& key : procs.getKeys())
         if (procs.getKey(key).isStream())
           checkContent(procs.getKey(key), "Type 3 glyph " + key + " of " + objectName(obj));
     }
-    if (stream &&
-        (subtype.isNameAndEquals("/Form") || (dict.getKey("/PatternType").isInteger() &&
-                                              dict.getKey("/PatternType").getIntValue() == 1)))
+    if (stream && (isName(subtype, "/Form") || (dict.getKey("/PatternType").isInteger() &&
+                                                dict.getKey("/PatternType").getIntValue() == 1)))
       checkContent(obj, objectName(obj));
   }
 }
@@ -608,7 +633,7 @@ std::string writePdf(QPDF& qpdf)
   writer.setCompressStreams(true);
   writer.setDeterministicID(true);
   writer.write();
-  return bufferString(writer.getBufferSharedPointer());
+  return takeBuffer(writer);
 }
 
 }  // namespace

@@ -14,12 +14,12 @@ FLAGS += -Wno-maybe-uninitialized -Wno-variadic-macros -Wno-deprecated-declarati
 
 DEFINES = -DUNIX -D_REENTRANT
 
-# CMYK PDF output of press products needs qpdf >= 11 (only EL10 has it). Without it the
-# plugin is built without the PDF rewriter and CMYK PDF requests fail with an error.
-# Override with WMS_PRESS_CMYK=0 to test the build without it.
-WMS_PRESS_CMYK ?= $(shell pkg-config --atleast-version=11 libqpdf 2>/dev/null && echo 1 || echo 0)
+# CMYK PDF output of press products (qpdf >= 10.3), sets WMS_PRESS_CMYK
+include press-cmyk.mk
 ifeq ($(WMS_PRESS_CMYK),1)
-  DEFINES += -DWMS_WITH_PRESS_CMYK
+  # "override" so that the define survives a command line CFLAGS=... (as the RPM build passes for
+  # the WITHOUT_* options); the source list and -lqpdf below follow the same variable
+  override CFLAGS += -DWMS_WITH_PRESS_CMYK
   PRESS_QPDF_LIBS := -lqpdf
 endif
 
