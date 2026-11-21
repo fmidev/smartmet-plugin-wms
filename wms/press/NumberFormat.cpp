@@ -5,6 +5,8 @@
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <cmath>
+#include <set>
+#include <string>
 
 namespace SmartMet
 {
@@ -64,6 +66,19 @@ void NumberFormat::init(const Json::Value& theJson, const Settings* thePage)
       return;
     if (!theJson.isObject())
       throw Fmi::Exception(BCP, "Number format JSON is not a JSON object");
+
+    static const std::set<std::string> known = {"precision",
+                                                "whole_from",
+                                                "plus",
+                                                "zero_sign",
+                                                "minus",
+                                                "decimal_separator",
+                                                "missing",
+                                                "prefix",
+                                                "suffix"};
+    for (const auto& name : theJson.getMemberNames())
+      if (known.count(name) == 0)
+        throw Fmi::Exception(BCP, "Table layer: unknown setting '" + name + "' in format");
 
     if (const auto& j = theJson["precision"]; !j.isNull())
       precision = j.asInt();

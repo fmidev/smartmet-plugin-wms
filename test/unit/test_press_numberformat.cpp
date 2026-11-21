@@ -136,3 +136,25 @@ BOOST_AUTO_TEST_CASE(number_format_init)
   h2.precision = 1;
   BOOST_CHECK_NE(h1.hash_value(), h2.hash_value());
 }
+
+BOOST_AUTO_TEST_CASE(number_format_unknown_key)
+{
+  Json::Value typo(Json::objectValue);
+  typo["precison"] = 1;
+  NumberFormat f;
+  BOOST_CHECK_THROW(f.init(typo, nullptr), Fmi::Exception);
+  try
+  {
+    NumberFormat g;
+    g.init(typo, nullptr);
+  }
+  catch (const Fmi::Exception& e)
+  {
+    // The message names the key (in the innermost exception)
+    const Fmi::Exception* p = &e;
+    bool found = false;
+    for (; p != nullptr; p = p->getPrevException())
+      found = found || std::string(p->what()).find("precison") != std::string::npos;
+    BOOST_CHECK(found);
+  }
+}

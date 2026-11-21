@@ -496,7 +496,8 @@ Window rules:
 
 ### 9.3 Number formatting (cell `format`)
 
-All keys optional. A non-object `format` throws; `precision` must be an int and `plus` a string.
+All keys optional. A non-object `format` and an unknown key (e.g. `precison`) throw at init;
+`precision` must be an int and `plus` a string.
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
