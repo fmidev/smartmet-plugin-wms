@@ -71,3 +71,35 @@ BOOST_AUTO_TEST_CASE(time_format_bad_tokens)
   BOOST_CHECK_THROW(formatTime(t, "abc%", "fi"), Fmi::Exception);
   BOOST_CHECK_THROW(formatTime(t, "%^d", "fi"), Fmi::Exception);
 }
+
+BOOST_AUTO_TEST_CASE(time_format_capitalised)
+{
+  auto t = helsinki("20261122T100000");
+  BOOST_CHECK_EQUAL(formatTime(t, "%~a", "fi"), "Su");
+  BOOST_CHECK_EQUAL(formatTime(t, "%~A", "fi"), "Sunnuntai");
+  BOOST_CHECK_EQUAL(formatTime(t, "%~B", "fi"), "Marraskuu");
+  BOOST_CHECK_EQUAL(formatTime(t, "%~#B", "fi"), "Marraskuuta");
+  BOOST_CHECK_EQUAL(formatTime(t, "%#~B", "fi"), "Marraskuuta");
+  BOOST_CHECK_EQUAL(formatTime(t, "%~A %-d.%-m.", "sv"), "Söndag 22.11.");
+  BOOST_CHECK_EQUAL(formatTime(t, "%~a", "sv"), "Sö");
+  BOOST_CHECK_EQUAL(formatTime(t, "%~A", "en"), "Sunday");
+  // Finnish and Swedish first letters
+  auto l = helsinki("20261121T100000");  // Saturday
+  BOOST_CHECK_EQUAL(formatTime(l, "%~A", "sv"), "Lördag");
+  BOOST_CHECK_EQUAL(formatTime(l, "%~a", "sv"), "Lö");
+  auto m = helsinki("20261123T100000");  // Monday
+  BOOST_CHECK_EQUAL(formatTime(m, "%~a", "sv"), "Må");
+  // ^ wins over ~
+  BOOST_CHECK_EQUAL(formatTime(t, "%^~A", "fi"), "SUNNUNTAI");
+  BOOST_CHECK_THROW(formatTime(t, "%~d", "fi"), Fmi::Exception);
+}
+
+BOOST_AUTO_TEST_CASE(capitalise_utf8_first_letter)
+{
+  BOOST_CHECK_EQUAL(capitaliseFirst("äiti"), "Äiti");
+  BOOST_CHECK_EQUAL(capitaliseFirst("öljy"), "Öljy");
+  BOOST_CHECK_EQUAL(capitaliseFirst("åbo"), "Åbo");
+  BOOST_CHECK_EQUAL(capitaliseFirst("élan"), "Élan");
+  BOOST_CHECK_EQUAL(capitaliseFirst("söndag"), "Söndag");
+  BOOST_CHECK_EQUAL(capitaliseFirst(""), "");
+}

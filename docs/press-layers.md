@@ -521,10 +521,13 @@ Token = `%` + optional flags + letter. Unknown tokens, a trailing `%` and an unk
 
 Flags (before the letter): `-` no zero padding (`d`, `m`, `H` only, ignored for others); `^`
 upper case (names only: `%^A`, `%^a`, `%^B`; throws for other tokens; Finnish and Swedish
-letters are upper-cased too); `#` partitive (`%#B` only: Finnish adds `ta`, so `tammikuuta`;
+letters are upper-cased too); `~` capitalised first letter (names only: `%~a` = `Su`, `%~A` =
+`Sunnuntai`, `%~B` = `Marraskuu`, `%~#B` = `Marraskuuta`, `%~A` in `sv` = `Söndag`; throws for
+other tokens; `^` wins when both are given); `#` partitive (`%#B` only: Finnish adds `ta`, so `tammikuuta`;
 nothing for `sv` and `en`; ignored on other tokens).
 
-Languages: `fi`, `sv`, `en` only. Names are lower case in Finnish and Swedish.
+Languages: `fi`, `sv`, `en` only. Names are lower case in Finnish and Swedish; use `~` for the
+capitalised forms of qdpress (`Ww`, `Wwww`, `Nnnn`).
 
 ### 9.5 CSS classes of cell texts
 

@@ -105,6 +105,19 @@ std::string upper(const std::string& s)
   return out;
 }
 
+}  // namespace
+
+// Upper case first letter (ASCII or one of ä ö å é), rest unchanged
+std::string capitaliseFirst(const std::string& s)
+{
+  if (s.empty())
+    return s;
+  const std::size_t n = (static_cast<unsigned char>(s[0]) == 0xC3 && s.size() > 1) ? 2 : 1;
+  return upper(s.substr(0, n)) + s.substr(n);
+}
+
+namespace
+{
 std::string num(int value, int width)
 {
   char buf[32];
@@ -139,6 +152,7 @@ std::string formatTime(const Fmi::LocalDateTime& theTime,
         continue;
       }
       bool up = false;
+      bool capital = false;
       bool unpadded = false;
       bool partitive = false;
       ++i;
@@ -146,6 +160,8 @@ std::string formatTime(const Fmi::LocalDateTime& theTime,
       {
         if (theFormat[i] == '^')
           up = true;
+        else if (theFormat[i] == '~')
+          capital = true;
         else if (theFormat[i] == '-')
           unpadded = true;
         else if (theFormat[i] == '#')
@@ -201,7 +217,14 @@ std::string formatTime(const Fmi::LocalDateTime& theTime,
       }
       if (up && !isName)
         throw Fmi::Exception(BCP, std::string("Flag '^' not allowed for token '%") + tok + "'");
-      out += up ? upper(piece) : piece;
+      if (capital && !isName)
+        throw Fmi::Exception(BCP, std::string("Flag '~' not allowed for token '%") + tok + "'");
+      if (up)
+        out += upper(piece);
+      else if (capital)
+        out += capitaliseFirst(piece);
+      else
+        out += piece;
     }
     return out;
   }
