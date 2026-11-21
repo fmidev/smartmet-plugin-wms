@@ -5,7 +5,7 @@ PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation 
         test_smoother_options test_mvt_geometry test_mapboxstyle \
         test_empty_layer_hash test_time_intervals test_press_settings test_press_timewindow \
         test_press_aggregation press_aggregate_tool test_press_colour test_press_paths \
-        test_press_numberformat test_press_timeformat \
+        test_press_numberformat test_press_timeformat test_press_table \
         test_colormap
 ifeq ($(WMS_PRESS_CMYK),1)
 PROGS += press_cmyk_tool test_press_pdfcmyk
@@ -147,6 +147,10 @@ test_press_numberformat: test_press_numberformat.cpp ../../obj/press/NumberForma
 test_press_timeformat: test_press_timeformat.cpp ../../obj/press/TimeFormat.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TimeFormat.o -lsmartmet-macgyver -lfmt $(LIBS)
 
+# Press table model only needs press/TableModel.o, built by the top-level Makefile
+test_press_table: test_press_table.cpp ../../obj/press/TableModel.o
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TableModel.o -lsmartmet-macgyver -lfmt $(LIBS)
+
 # Press time windows only need press/TimeWindow.o, built by the top-level Makefile
 test_press_timewindow: test_press_timewindow.cpp ../../obj/press/TimeWindow.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TimeWindow.o -lsmartmet-macgyver -lfmt $(LIBS)
@@ -205,6 +209,7 @@ test: $(PROGS)
 	./test_press_paths --log_level=message
 	./test_press_numberformat --log_level=message
 	./test_press_timeformat --log_level=message
+	./test_press_table --log_level=message
 ifeq ($(WMS_PRESS_CMYK),1)
 	./test_press_pdfcmyk --log_level=message
 else
