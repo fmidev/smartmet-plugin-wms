@@ -1,0 +1,552 @@
+# Press layers and the `press` block
+
+Reference of the press (newspaper page) additions to the Dali renderer, exactly as implemented on
+branch `dalipress`. It is the schema source for the Press workspace of the editor and for the
+`qdpress` converter. Where this text and the code disagree, the code is right; please report it.
+
+Contents: [conventions](#1-conventions) -
+[plugin configuration](#2-plugin-configuration) -
+[the `press` block](#3-the-press-block) -
+[`table`](#4-layer-table) - [`timetext`](#5-layer-timetext) -
+[`textblock`](#6-layer-textblock) - [`image`](#7-layer-image) -
+[`tag` array and groups](#8-tag-layer-tags-array-and-groups) -
+[semantics](#9-semantics) - [not yet supported](#10-not-yet-supported) -
+[editor support](#11-editor-support)
+
+## 1. Conventions
+
+- Press products are ordinary Dali product JSON files. They are served only through the Dali
+  interface (not WMS, tiles or WMTS: a product with a `press` block is rejected there).
+- All coordinates, sizes and offsets are SVG user units (pixels of the product's `projection`
+  `xsize`/`ysize`) relative to the parent: the page for a top level layer, the group origin inside a
+  `tag: "g"` group. The y axis points down. `x`,`y` of text-like layers is the SVG text anchor
+  position (baseline start, see CSS `text-anchor`), of `image` the top-left corner, of `table`
+  the top-left corner of the table including headers.
+- Type names: `number` is any JSON number, `int` is a JSON integer, `string`, `bool`, `object`,
+  `array`. "Required" means the layer throws at init if the key is missing. "Throws" means the
+  product request fails with that error; there is no silent fallback unless stated.
+- Layer selection: `"layer_type": "table" | "timetext" | "textblock" | "image"` (a layer without
+  `layer_type` is a `tag` layer). The four types throw `Press layer '<type>' requires
+  press.enabled` unless the plugin is configured with `press.enabled = true`.
+- Generic layer keys inherited from `Layer`/`Properties` and available on all four layers (not
+  described here): `qid`, `css` (style sheet path), `attributes` (SVG attributes, see below),
+  `language`, `producer`, `origintime`, `time`, `time_offset`, `tz`, `visible`, `enable`,
+  `disable`, `minresolution`, `maxresolution`, `source` (data source; `textblock` reuses the name,
+  see there) and the other Dali layer properties. Layer-level `language` selects the text language
+  (default: the product `language`, then the plugin's default language); layer-level `producer`
+  selects the querydata of `table` and of `timetext` kind `origintime`; `time`/`time_offset` give
+  the valid time all press time logic starts from (an unset time throws `Time has not been set for
+  all layers`).
+- `attributes` is the usual Dali attribute object (`{"font-size": "10px", "class": "x", ...}`).
+  On `table`, `textblock` and `timetext` the attributes go to the enclosing element (`<g>`
+  resp. `<text>`), so SVG presentation attributes and CSS classes are inherited by the content.
+  On `image` they go to the `<use>`.
+- A layer with a non-empty `qid` gets `id="<qid>"` on its group (`table`, `textblock`) or `<use>`
+  (`image`) unless `attributes.id` is given. `timetext` does not add an `id`.
+- Output is SVG text; numbers in coordinates are printed with at most two decimals (except the
+  `image` transform, which prints full precision).
+- Within `table`, `times`, `geometry`, headers, `stripes`, `grid`, `locations[]`, `cells[]`,
+  `missing`, `classes[]`, `aggregate` an unknown key throws `Table layer: unknown setting '<key>' in
+  <context>`. `press` rejects unknown keys too. The layer-level keys of `timetext`, `textblock`, `image`
+  and of `tags[]` entries are not checked for unknown names.
+
+## 2. Plugin configuration
+
+libconfig keys of the WMS plugin configuration (`Config.cpp`).
+
+| Key | Type | Default | Meaning / validation |
+|---|---|---|---|
+| `press.enabled` | bool | `false` | Master switch. When false a product with a `press` block, and any press layer, throws. |
+| `press.texts.<name>` | group | none | Named server side text for `textblock.source`. Must be a group with a non-empty `path`, otherwise the configuration fails to load. |
+| `press.texts.<name>.path` | string | required | File path. A relative path is resolved against the directory of the plugin configuration file. |
+| `press.texts.<name>.encoding` | string | `""` | Must be `"UTF-8"` or `"ISO-8859-1"`; the empty default is invalid, so it is effectively required. ISO-8859-1 is converted to UTF-8 when read. |
+
+Example (from the test configuration):
+
+```
+press:
+{
+   enabled = true;
+   texts:
+   {
+      forecast = { path = "../dali/texts/forecast_fi.txt"; encoding = "ISO-8859-1"; };
+   };
+}
+```
+
+The text file is read on every render. If it is unreadable the textblock is dropped and a warning
+is logged. The file size and modification time are part of the cache key.
+
+## 3. The `press` block
+
+Top level key of the product JSON. Its presence makes the product a press product. All keys are
+optional; an empty object `{}` is valid. An unknown key throws `Press does not have a setting named
+'<key>'`. The product-level hash includes all values.
+
+| Key | Type | Default | Allowed / validation | Effect |
+|---|---|---|---|---|
+| `colour_mode` | string | `"rgb"` | `"rgb"` or `"cmyk"`, else throws | `"cmyk"` converts PDF output (`type: pdf`) to DeviceCMYK. Other output types are unaffected. Throws at render if the server was built without CMYK PDF support. |
+| `palette` | string | `""` (none) | Path relative to the customer directory; absolute paths and `..` throw (checked for every output type) | CMYK palette JSON: an object whose keys are `"#rrggbb"` (case insensitive, unique) and values are arrays of four numbers 0-100 (C,M,Y,K). Palette colours are used as given; other colours go through the ICC profile. Read only for CMYK PDF. |
+| `icc_profile` | string | `""` (server default CMYK profile) | Path relative to the customer directory, same path rules; must be a CMYK profile | ICC profile for the colours not in the palette. |
+| `zero_sign` | bool | `true` | | Default of the number format `zero_sign`: print the sign of zero. |
+| `compat` | string | `"none"` | `"none"` or `"qdpress"`, else throws | `"qdpress"` makes the default table local time mode `legacy` (see 9.1). |
+| `tz` | string | `"UTC"` | Time zone name known to the time zone database (checked when used) | The product time zone: defines the product day, the `product` local time mode and the default zone of `timetext`. |
+| `decimal_separator` | string | `"."` | any string | Default of the number format `decimal_separator`. |
+
+Which keys reach the layers: `zero_sign` and `decimal_separator` only as defaults of the number
+format of `table` cells; `tz` and `compat` by `table` and `timetext`; `colour_mode`, `palette`
+and `icc_profile` only the PDF conversion. A press layer in a product without a `press` block uses
+the defaults in the table above.
+
+Minimal example (`press_cmyk.json`):
+
+```json
+"press": { "colour_mode": "cmyk", "palette": "palettes/press_test.json" }
+```
+
+and (`press_table_symbols.json`): `"press": { "tz": "Europe/Helsinki" }`.
+
+## 4. Layer `table`
+
+Replaces qdpress `#Segment` / `#Parameters` tables. One layer renders the whole table: headers,
+stripes, grid lines and all cells, as a single `<g>`. Rows are locations and columns are times,
+unless `geometry.transpose` is true. Requires querydata (`producer`) when `cells` is non-empty.
+
+### 4.1 Layer keys
+
+| Key | Type | Default | Validation |
+|---|---|---|---|
+| `x` | number | `0` | Left edge of the table. |
+| `y` | number | `0` | Top edge of the table. |
+| `locations` | array of object | required | Non-empty array, see 4.2. |
+| `times` | object | required | See 4.3. |
+| `geometry` | object | required | See 4.4. |
+| `row_header` | object | none | See 4.5; omitted = class empty, offsets 0. |
+| `column_header` | object | none | See 4.5. |
+| `stripes` | object | none | See 4.6. |
+| `grid` | object | none | See 4.7. |
+| `cells` | array of object | `[]` | Each entry see 4.8. Several cells in one array overlap in the same table cell and are placed with their own `dx`,`dy`. |
+
+A table without `cells` renders only headers, stripes and grid and needs no data.
+
+### 4.2 `locations[]`
+
+| Key | Type | Default | Validation |
+|---|---|---|---|
+| `name` | string | `""` | The row/column header text when there is no display name for the language. |
+| `display` | object | none | `{ "<language>": "<text>" }`, values must be strings. The language is the layer language. |
+| `longitude` | number | required | Throws `... needs coordinates` if missing. |
+| `latitude` | number | required | |
+| `tz` | string | none | Time zone name. For `localtime: "station"` a missing `tz` is looked up from the coordinates at init. |
+
+The data is read at the nearest point (point data) or interpolated (gridded data) at the location.
+A location outside the data gives missing cells (`missing` rendering).
+
+### 4.3 `times`
+
+| Key | Type | Default | Validation |
+|---|---|---|---|
+| `days` | array of int | required | Non-empty, integers only. Day offsets from the product day; one column per entry, in the given order. Negative offsets allowed. |
+| `hour` | int | `12` | 0-23, else throws. Wall clock hour of the cell time in the local time mode. |
+| `localtime` | string | by `press.compat`: `"product"`, or `"legacy"` for `compat: "qdpress"` | `"utc"`, `"product"`, `"station"` or `"legacy"`, else throws. See 9.1. |
+
+### 4.4 `geometry`
+
+| Key | Type | Default | Validation |
+|---|---|---|---|
+| `row_height` | number | required | Must be > 0, else throws. |
+| `column_width` | number | required | Must be > 0, else throws. |
+| `header_column_width` | number | `0` | Width of the left header column (0 = none). Not range checked. |
+| `header_row_height` | number | `0` | Height of the top header row (0 = none). Not range checked. |
+| `transpose` | bool | `false` | Rows = times and columns = locations when true. |
+
+Cell `(location i, time j)` has top-left `(x + header_column_width + col * column_width,
+y + header_row_height + row * row_height)` with `(row,col) = (i,j)`, or `(j,i)` if transposed.
+Cell `dx`,`dy` and header `dx`,`dy` are added to the rectangle's top-left to give the text/symbol
+position. The location header of row `i` is at `(x, y + header_row_height + i * row_height)`; the
+time header of column `j` at `(x + header_column_width + j * column_width, y)`.
+
+### 4.5 `row_header`, `column_header`
+
+When not transposed `row_header` holds the location names and `column_header` the times; when
+transposed they swap roles (rows are then times, columns locations). Either block may be given
+even when the matching header size is 0 (the text is then still emitted).
+
+| Key | Type | Default | Validation |
+|---|---|---|---|
+| `class` | string | `""` | CSS class of the header texts. |
+| `dx` | number | `0` | Offset from the header rectangle's top-left. |
+| `dy` | number | `0` | Text baseline offset. |
+| `format` | string | `"%a"` | Time format (9.4); used only by the block that shows times, ignored on the location block. Invalid format throws at render. |
+
+All time headers show the wall clock time of column `j` in the product time zone (UTC when
+`localtime` is `utc`), always computed for the first location. In `station` mode the header is
+therefore still in the product time zone.
+
+### 4.6 `stripes`
+
+| Key | Type | Default | Validation |
+|---|---|---|---|
+| `every` | number (int) | `0` | Row index `r` is striped when `every > 0`, `r >= offset` and `(r - offset) % every == 0`. 0 or negative: no stripes. |
+| `offset` | number (int) | `0` | First striped row. |
+| `class` | string | `""` | CSS class of the `<rect>`s (full table width, row height, header row excluded). Fill and colour come from CSS. |
+
+### 4.7 `grid`
+
+| Key | Type | Default | Validation |
+|---|---|---|---|
+| `vertical` | bool | `false` | `<line>` between adjacent columns, and at the header edge when `header_column_width > 0`. Spans the table height. |
+| `horizontal` | bool | `false` | Lines between rows, and under the column header when `header_row_height > 0`. |
+| `class` | string | `""` | CSS class of the lines. |
+
+### 4.8 `cells[]`
+
+Every cell definition is evaluated for every location and time. Common keys:
+
+| Key | Type | Default | Validation |
+|---|---|---|---|
+| `type` | string | `"number"` | `"number"` or `"symbol"`, else throws. Selects the allowed key set. |
+| `parameter` | string | required | Querydata parameter name (e.g. `Temperature`, `WeatherSymbol3`); malformed names throw at init; a parameter that is not in the data throws at render (`parameter not available in the data`). |
+| `class` | string | `""` | Base CSS class; the value class of `classes[]` is appended after a space. |
+| `dx`, `dy` | number | `0` | Offset of the text (`number`) or of the symbol origin (`symbol`) from the cell's top-left. |
+| `classes` | array | `[]` | Value dependent classes, see below. |
+| `missing` | object | none | `{ "text": string, "class": string }`, both optional, unknown keys throw. |
+| `aggregate` | object | none | See 9.2. Absent: the value at the cell time (momentary). |
+
+`number` cells additionally: `format` (object, see 9.3; default is the page defaults, precision
+0). `symbol` cells additionally:
+
+| Key | Type | Default | Validation |
+|---|---|---|---|
+| `symbols` | array | required | Non-empty. Each entry is an attribute selection as in the `symbol` layer: `value` (exact match) or `lolimit` (inclusive) / `hilimit` (exclusive), `symbol` (symbol name in the customer symbol directory), `attributes`, `translation`, `qid`; unknown keys throw. The first matching entry wins; value together with limits throws. A value without a matching entry or without `symbol` draws nothing. A missing value never matches limit based entries. |
+| `scale` | number | `1` | Multiplied with `symbols[].attributes.scale` (which is consumed) and written as `scale(s)` after `translate(x,y)` of the `<use>` transform. |
+
+A `symbol` cell does not accept `format`; a `number` cell does not accept `symbols`/`scale` (unknown
+key throws).
+
+`classes[]` entries (all keys optional, unknown keys throw, `class` is the output):
+
+| Key | Type | Meaning |
+|---|---|---|
+| `lolimit` | number | Matches if value >= lolimit. |
+| `hilimit` | number | Matches if value < hilimit. |
+| `negative` | bool | Matches if the printed text carries a minus sign (`true`) or not (`false`), after rounding and the `zero_sign` rule. |
+| `class` | string | CSS class returned. |
+
+An entry matches when all its given conditions hold; the first matching entry is used, later ones
+are ignored. Missing values use only `missing.class`; `classes` never apply to them.
+
+Rendering of a cell: `number` -> `<text class="<class> <value class>" x y>formatted</text>`;
+`symbol` -> `<use class=... xlink:href="#<symbol>" transform="translate(x,y)[ scale(s)]"/>` and
+the symbol is included once in the document defs. A missing value (or no data at the location or
+time) renders as `<text class="<class> <missing.class>">` with the format's missing text
+(`missing.text`, else `format.missing`, default `"-"`) for both cell types.
+
+### 4.9 Example
+
+Copied from `press_table_values.json` (`layers[]` entry):
+
+```json
+{
+  "qid": "taulukko", "layer_type": "table", "css": "press/table.css",
+  "attributes": { "font-family": "Roboto", "font-size": "11px", "text-anchor": "end" },
+  "x": 0, "y": 0,
+  "locations": [
+    {"name": "Helsinki", "longitude": 24.94, "latitude": 60.17,
+     "display": {"sv": "Helsingfors"}, "tz": "Europe/Helsinki"},
+    {"name": "Oulu", "longitude": 25.47, "latitude": 65.01}
+  ],
+  "times": { "days": [0, 1, 2], "hour": 12, "localtime": "utc" },
+  "geometry": { "row_height": 19.3, "column_width": 33, "header_column_width": 105,
+                "header_row_height": 16, "transpose": false },
+  "row_header": { "class": "name", "dx": 4, "dy": 13 },
+  "column_header": { "format": "%a", "class": "weekday", "dx": 16, "dy": 12 },
+  "stripes": { "every": 2, "offset": 0, "class": "stripe" },
+  "grid": { "vertical": true, "horizontal": false, "class": "gridline" },
+  "cells": [
+    { "type": "number", "parameter": "Temperature", "dx": 29, "dy": 13,
+      "format": { "precision": 0, "plus": "below_ten" },
+      "classes": [ {"negative": true, "class": "cold"}, {"lolimit": 20, "class": "hot"} ],
+      "missing": { "text": "-", "class": "missing" } }
+  ]
+}
+```
+
+A symbol cell (`press_table_symbols.json`) and an aggregate cell (`press_table_aggregate.json`):
+
+```json
+{ "type": "symbol", "parameter": "WeatherSymbol3", "class": "weathersymbol",
+  "dx": 16, "dy": 10, "scale": 0.3,
+  "symbols": [ { "value": 1, "symbol": "weather/1_II/1" },
+               { "lolimit": 21, "hilimit": 30, "symbol": "weather/1_II/21" } ],
+  "missing": { "text": "?", "class": "missing" } }
+
+{ "type": "number", "parameter": "Temperature", "class": "min", "dx": 38, "dy": 14,
+  "format": { "precision": 0 },
+  "aggregate": { "function": "min", "hours": [8, 19], "backup_day": true },
+  "missing": { "text": "-", "class": "missing" } }
+```
+
+## 5. Layer `timetext`
+
+Replaces `#TimeText`, `#ComputerTime` and `#SunTime`: one localised text. Emits
+`<text x y>` with the layer `attributes`.
+
+| Key | Type | Default | Validation |
+|---|---|---|---|
+| `kind` | string | `"valid"` | `valid`, `now`, `origintime`, `sunrise`, `sunset`, else throws. |
+| `x`, `y` | number | `0`, `0` | Text position. |
+| `day` | int | `0` | Day offset from the product day (`valid`, `sunrise`, `sunset`). |
+| `hour` | int | `12` | 0-23 else throws. Local wall clock hour (`valid` only). |
+| `format` | string | `"%A %-d.%-m."` | Time format (9.4). Checked at render. |
+| `longitude`, `latitude` | number | `24.94`, `60.17` | Location of the sun times. Not range checked. |
+| `polar` | string | `"-"` | Text when the sun does not rise or set on that local date. |
+
+Other keys used: layer `language` (`fi`, `sv`, `en`; other values throw at render), layer `tz`
+(time zone of the text, default the `press.tz`), layer `producer` (`origintime`), `time`.
+
+| `kind` | Text |
+|---|---|
+| `valid` | The time `day` days after the product day at `hour` local time in `tz`. |
+| `now` | The wall clock time of the request in `tz`. `day`, `hour` ignored. Fixed when the layer is initialised, and part of the cache key. |
+| `origintime` | Origin time of the producer's newest (or requested `origintime`) querydata in `tz`. Throws when there is no data. |
+| `sunrise`, `sunset` | The sun event of the local date (product day + `day`) in `tz`, at `longitude`/`latitude`. `polar` text when none exists. |
+
+Example (`press_timetext.json`):
+
+```json
+{ "qid": "t1", "layer_type": "timetext", "x": 10, "y": 15, "kind": "valid",
+  "day": 1, "hour": 12, "format": "%A %-d.%-m.", "language": "fi",
+  "tz": "Europe/Helsinki", "attributes": { "font-size": "10px" } }
+```
+
+## 6. Layer `textblock`
+
+Replaces `#Text`/`#ColumnText`: a wrapped paragraph block, either inline text or a named server
+side text. Emits `<g>` with one `<text>` per line.
+
+| Key | Type | Default | Validation |
+|---|---|---|---|
+| `x`, `y` | number | `0`, `0` | Position of the first line's baseline start. |
+| `width` | number | `100` | Wrap width, must be > 0. |
+| `line_height` | number | derived: `1.2 *` the height of "Ag" in the layer font | Must be > 0 when given. Distance between baselines. |
+| `text` | string or object | none | Inline text. A string, or `{ "fi": "...", "sv": "...", "default": "..." }` per language (strings only). Language choice: layer language, then `default`; a missing translation throws at render. |
+| `source` | string | `""` | Name in the plugin's `press.texts`. Unknown name throws at init. |
+
+Exactly one of `text` and `source` is required; both or neither throws. Font family and size come
+from the layer `attributes` (`font-family`, `font-size`, `font-weight`; the size is read as pixels
+and must be a plain number or `<n>px`), as the wrap width is measured with that font.
+
+Wrapping: words are packed greedily; a word wider than the box gets its own line; a blank line
+separates paragraphs (empty line kept as a gap, runs of blank lines collapse, leading and trailing
+blank lines dropped) and a single newline is a space. An empty or unreadable text emits nothing.
+
+Example (`press_textblock.json`):
+
+```json
+{ "qid": "b1", "layer_type": "textblock", "x": 10, "y": 15, "width": 200, "line_height": 12,
+  "text": { "fi": "Huomenna on pilvistä.", "sv": "I morgon är det molnigt." },
+  "attributes": { "font-family": "Roboto", "font-size": "10px" } }
+
+{ "qid": "b2", "layer_type": "textblock", "x": 10, "y": 80, "width": 200,
+  "line_height": 12, "source": "forecast" }
+```
+
+## 7. Layer `image`
+
+Replaces `#SubImage`/`#FixedSymbol`: places an SVG file from the customer's symbol directory as a
+`<use>`.
+
+| Key | Type | Default | Validation |
+|---|---|---|---|
+| `symbol` | string | required | Symbol name in the customer symbol directory (as for `symbol` layers, e.g. `press/legend`). Throws if empty. The file must have a valid `viewBox` (4 numbers, width and height > 0) on its root element, checked at render. |
+| `x`, `y` | number | `0`, `0` | Top-left corner of the artwork on the page. |
+| `width` | number | none | > 0 when given. |
+| `height` | number | none | > 0 when given. |
+| `rotate` | number | `0` | Degrees clockwise around `(x, y)`. |
+
+At least one of `width` and `height` is required. With both the artwork is stretched
+non-uniformly; with one the other follows the aspect ratio of the `viewBox`.
+
+The transform of the `<use>`, with `vb = (vbx, vby, vbw, vbh)`, `sx = width / vbw`,
+`sy = height / vbh` (a missing one takes the value of the other):
+
+```
+translate(x,y) [rotate(rotate)] scale(sx,sy) [translate(-vbx,-vby)]
+```
+
+`rotate(...)` appears only when `rotate != 0`, the last `translate` only when `vbx != 0 || vby != 0`.
+Layer `attributes` go to the `<use>`.
+
+Example (`press_image.json`):
+
+```json
+{ "qid": "i2", "layer_type": "image", "symbol": "press/legend", "x": 10, "y": 60,
+  "width": 80, "height": 50, "attributes": { "class": "stretched" } }
+```
+
+## 8. `tag` layer: `tags` array and groups
+
+### 8.1 `tags` (additional key of the generic `tag` layer)
+
+A set of plain elements in one layer, rendered as one `<g>` carrying the layer `attributes`, with
+one child element per entry. It exists so that a text/rect/line set is one editable item.
+
+| Key | Type | Default | Validation |
+|---|---|---|---|
+| `tags` | array of object | none | Must be an array. Mutually exclusive with `tag`, inner `layers` and `cdata` (each throws). The layer then needs no `tag`. |
+| `tags[].tag` | string | required | Element name; non-empty string else throws. Not validated as an SVG element. |
+| `tags[].attributes` | object | none | Element attributes (same format as layer `attributes`). |
+| `tags[].cdata` | string or object | none | Element content as for `cdata` of a tag layer (string or per language object), XML-escaped. Without it the element is self-closing. |
+
+Unknown keys in an entry are ignored. An entry that is not an object throws.
+
+```json
+{ "qid": "items", "layer_type": "tag",
+  "tags": [
+    { "tag": "rect", "attributes": { "x": "0", "y": "0", "width": "80", "height": "20",
+                                      "fill": "none", "stroke": "black" } },
+    { "tag": "text", "attributes": { "x": "4", "y": "14" }, "cdata": "Otsikko <&>" }
+  ] }
+```
+
+### 8.2 Groups: `tag: "g"` with `layers`
+
+Existing Dali mechanism, used to move or hide a panel as one unit. A layer with
+`"tag": "g"`, `attributes` (typically `transform`) and an inner `layers` array becomes `<g ...>`
+around the generated inner layers. The children use coordinates relative to the group origin, so
+moving a panel changes only `translate(x,y)`. Groups nest. Children inherit the properties of the
+group (producer, time, language, ...). From `press_tag_group.json`:
+
+```json
+{ "qid": "panel", "tag": "g",
+  "attributes": { "transform": "translate(100,50)" },
+  "layers": [ { "qid": "items", "layer_type": "tag", "tags": [ ... ] } ] }
+```
+
+Caveat: the Dali "negative x/y means from the right/bottom edge" rewrite of tag layers with both
+`x` and `y` attributes uses the view box, not the group, so avoid negative `x`/`y` attributes inside
+groups.
+
+## 9. Semantics
+
+### 9.1 Product day and local time modes
+
+The product day is the calendar date of the layer valid time (`time` + `time_offset`) in the
+`press.tz` zone. Table columns and `timetext` `day` offsets count from it. The table `hour` is
+interpreted by `times.localtime`:
+
+| Mode | Cell time (UTC) | Aggregate window hours | Default for |
+|---|---|---|---|
+| `utc` | `hour` UTC | UTC hours | |
+| `product` | `hour` local time in `press.tz` | local hours in `press.tz` | `compat: "none"` |
+| `station` | `hour` local time in the location's `tz` | local hours in the location's `tz` | |
+| `legacy` | `hour` minus the qdpress longitude offset | same offset | `compat: "qdpress"` |
+
+- Local times that do not exist (spring forward) resolve to one hour later; ambiguous times use
+  the library default.
+- `station` needs a zone for every location: from `locations[].tz`, else looked up by coordinates
+  at init; if none is found the render throws.
+- `legacy` reproduces qdpress: offset hours = `trunc((|lon| + 7.5) / 15 + dst)` negated for negative
+  longitudes, `dst` = 1 if daylight saving time is
+  in effect in `Europe/Helsinki` on the product day at 12:00 (one flag for the whole product),
+  else 0. This is deliberately qdpress-compatible, not geographically exact.
+- `timetext` always uses its own `tz` (default `press.tz`) and ignores `localtime`.
+
+### 9.2 The `aggregate` block (cell)
+
+Computes the cell value over a window of hours of the cell's local day instead of the momentary
+value at the cell time. It replaces the qdpress time integration on a parameter
+(`IntegrationPeriod`/`AllowMissing`/`TempNotMean`/backup day/year range).
+
+| Key | Type | Default | Validation | qdpress equivalent |
+|---|---|---|---|---|
+| `function` | string | required | `max`, `min`, `mean`, `sum`, else throws | the integration function (`Max`, `Min`, `Mean`, `Sum`) |
+| `hours` | array of 2 int | required | `[first, last]`, both ints, `first <= last` and `first >= -23`, else throws | the hour window of the day |
+| `relative` | bool | `false` | | hours are offsets from the hour of the cell time (`hour`) instead of hours of the day |
+| `years` | array of 2 int | none | two ints | climatology: set the year of the window start and end |
+| `backup_day` | bool | `false` | | move the window one day (24 h) earlier |
+| `allow_missing` | bool | `false` | | `AllowMissing`: missing hours are skipped; otherwise one missing hour makes the result missing |
+| `temp_not_mean` | bool | `false` | | `TempNotMean`: a Temperature parameter is not aggregated, the momentary value at the cell time is used |
+
+Window rules:
+- `hours` are hours of the local day of the cell time, in the mode of 9.1. Values above 23 run into
+  the following days (`[8, 31]` is 08:00 to 07:00 next day), `first` may be negative down to -23
+  (previous day). The window includes both ends.
+- With `relative: true` each hour is added to the local hour of the cell time first.
+- `backup_day` is applied first, then `years` replaces the years of the start and end (Feb 29 becomes
+  Feb 28 in a non-leap year).
+- Wind speed (the total wind speed parameter, `WindSpeedMS`) is never aggregated: the momentary value is
+  used (one warning per server run), whatever the function.
+- Without `aggregate`, the value at the cell time: interpolated in space for gridded data, the exact
+  time step for point data (missing if the time is not in the data).
+
+### 9.3 Number formatting (cell `format`)
+
+All keys optional. A non-object `format` throws; `precision` must be an int and `plus` a string.
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `precision` | int | `0` | Decimals, printf `%.<n>f` rounding. |
+| `whole_from` | number | none | When `abs(value) >= whole_from` the precision is 0 (qdpress `%.(1)f` style: decimals only for small values). Compared to the unrounded value. |
+| `plus` | string | `"none"` | `none`; `always` prefixes `+` to every non-zero value; `below_ten` prefixes `+` only when value `< 9.5` (qdpress `%(+)`), so `+3`, but `12`, and `-5` stays `-5`. |
+| `zero_sign` | bool | page `zero_sign` (`true`) | `true`: printf semantics, a value that rounds to zero keeps its sign (`-0`, `-0.0`). `false`: a minus sign is dropped when no digit 1-9 remains. |
+| `minus` | string | `"-"` | Text printed instead of the ASCII minus (e.g. U+2212). |
+| `decimal_separator` | string | page `decimal_separator` (`"."`) | Replaces the decimal point. |
+| `missing` | string | `"-"` | Text of a missing value (also overridden by the cell's `missing.text`). A value is missing when it is the data missing value (32700) or not finite. |
+| `prefix`, `suffix` | string | `""` | Printed before (before the minus sign) and after the number; not printed for a missing value. |
+
+Zero: an exact `0.0` prints as `0` (no decimals, no plus), a negative zero (`-0.0`, as stored in
+some data) prints `-0` when `zero_sign` is true. `plus` and `whole_from` use the unrounded value.
+The `negative` class condition tests the printed text after all these rules, so with
+`zero_sign: false` a `-0.2` at precision 0 is not negative.
+
+### 9.4 Time format tokens and languages
+
+Used by `timetext.format` and `row_header`/`column_header` `format`. Text outside tokens is copied.
+Token = `%` + optional flags + letter. Unknown tokens, a trailing `%` and an unknown language throw.
+
+| Token | Output |
+|---|---|
+| `%A` | weekday name (`maanantai`, `måndag`, `Monday`) |
+| `%a` | short weekday (`ma`, `må`, `Mon`) |
+| `%B` | month name (`tammikuu`, `januari`, `January`) |
+| `%d` | day of month, 2 digits |
+| `%m` | month number, 2 digits |
+| `%H` | hour 0-23, 2 digits |
+| `%M` | minute, 2 digits (always padded) |
+| `%Y` | year, 4 digits |
+| `%y` | year, 2 digits |
+| `%%` | a percent sign |
+
+Flags (before the letter): `-` no zero padding (`d`, `m`, `H` only, ignored for others); `^`
+upper case (names only: `%^A`, `%^a`, `%^B`; throws for other tokens; Finnish and Swedish
+letters are upper-cased too); `#` partitive (`%#B` only: Finnish adds `ta`, so `tammikuuta`;
+nothing for `sv` and `en`; ignored on other tokens).
+
+Languages: `fi`, `sv`, `en` only. Names are lower case in Finnish and Swedish.
+
+### 9.5 CSS classes of cell texts
+
+CSS is applied through the layer `css` style sheet and `attributes`. The class attribute of a cell
+text or symbol is, in order: the cell `class`; then the first matching `classes[]` rule; for a
+missing value instead `missing.class`. Joined with one space, empty parts omitted. Stripes, grid
+lines and headers use the `class` of their own blocks. There is no class derived from the
+parameter name.
+
+## 10. Not yet supported
+
+- `pointgrid` (map placed station cells), `extreme` (area min/max with place), `chart`
+  (fractile and precipitation graphs).
+- Conditions on layers and named switches (`#if` seasons, weekday, date range): a product must
+  select layers outside the renderer.
+- Page size and bleed on the SVG root (`width`/`height` in print units): the page is the
+  projection size (milestone 5).
+- Per-location time headers in `station` mode (all headers are in the product zone), weighted
+  means in `aggregate`, languages other than `fi`/`sv`/`en` in time formats.
+- Layer `data-qid` marking for the editor (see 11).
+
+## 11. Editor support
+
+Placeholder: filled in by Task 12 (the `qidattributes` request parameter and the `data-qid`
+attributes of rendered elements).
