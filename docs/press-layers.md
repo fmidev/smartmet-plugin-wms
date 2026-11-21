@@ -548,5 +548,48 @@ parameter name.
 
 ## 11. Editor support
 
-Placeholder: filled in by Task 12 (the `qidattributes` request parameter and the `data-qid`
-attributes of rendered elements).
+An editor preview can map a click on the rendered SVG back to the JSON node that produced it.
+Add `qidattributes=1` (or `qidattributes=true`) to a Dali request:
+
+```
+/dali?customer=test&product=press_qid_marking&time=200808051200&qidattributes=1
+```
+
+The rendered elements then carry `data-qid` attributes:
+
+- The outermost element a layer emits gets `data-qid="<qid>"`, where `<qid>` is the layer's
+  `qid`. This applies to every layer type, not only press layers, and to layers nested in
+  another layer's `layers` (for example inside a `tag: "g"` group), so a click on an inner
+  element can be resolved to the innermost layer by walking up to the nearest ancestor with a
+  `data-qid`.
+- Each entry of a tag layer's `tags` array gets `data-qid="<qid>/<index>"`, with a 0-based
+  index into the array; the group wrapping the entries gets the plain `<qid>`.
+- Layers without a `qid` get no attribute.
+
+```xml
+<g data-qid="panel" transform="translate(10,30)">
+  <g data-qid="items">
+   <rect data-qid="items/0" .../>
+   <text data-qid="items/1" x="4" y="14">Otsikko</text>
+  </g>
+  <g data-qid="taulukko" ... id="taulukko">...</g>
+</g>
+<circle cx="280" cy="180" data-qid="dot" r="5"/>
+<text data-qid="t1" font-size="10px" x="10" y="15">keskiviikko 6.8.</text>
+```
+
+The element marked is the first one the layer adds to the output. When that entry has no start
+tag of its own (a plain `tag` layer such as a single `circle`, or the background, map, grid and
+WKT layers which emit bare elements) the first of its child elements is marked instead. An
+element already marked by an inner layer keeps the inner, more specific qid. Known limitations:
+
+- A `group` layer emits no element of its own, so its qid lands on the first element of its
+  first child layer, and only if that child has no qid itself.
+- A layer that emits several sibling elements without a wrapping group gets only the first
+  element marked.
+- Layers that emit nothing (no data, not valid at the requested time) get no attribute.
+- Layers inside `defs` and the view groups are not marked.
+
+The marking is off by default and the output without the parameter is unchanged. The flag is
+part of the product hash, so marked and unmarked responses are cached and ETagged separately.
+WMS GetMap, WMTS and OGC API Tiles requests ignore the parameter.
