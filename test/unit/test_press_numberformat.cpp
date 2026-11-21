@@ -1,0 +1,138 @@
+// ======================================================================
+// Unit tests for the qdpress-compatible press number formatting.
+//
+// Run with: make test
+// ======================================================================
+
+#define BOOST_TEST_MODULE PressNumberFormatTest
+#include <boost/test/unit_test.hpp>
+
+#include "press/NumberFormat.h"
+#include "press/Settings.h"
+
+#include <json/json.h>
+#include <macgyver/Exception.h>
+#include <newbase/NFmiGlobals.h>
+#include <cmath>
+#include <limits>
+
+using namespace SmartMet::Plugin::Dali::Press;
+
+BOOST_AUTO_TEST_CASE(number_format_zero_cases)
+{
+  NumberFormat f;
+  BOOST_CHECK_EQUAL(format(-0.0, f), "-0");
+  BOOST_CHECK_EQUAL(format(0.0, f), "0");
+  NumberFormat a;
+  a.plus = PlusRule::Always;
+  BOOST_CHECK_EQUAL(format(0.0, a), "0");
+  BOOST_CHECK_EQUAL(format(-0.3, f), "-0");
+  BOOST_CHECK_EQUAL(format(0.3, a), "+0");
+  NumberFormat n;
+  n.zero_sign = false;
+  BOOST_CHECK_EQUAL(format(-0.0, n), "0");
+  BOOST_CHECK_EQUAL(format(-0.3, n), "0");
+}
+
+BOOST_AUTO_TEST_CASE(number_format_plus_below_ten)
+{
+  NumberFormat f;
+  f.plus = PlusRule::BelowTen;
+  BOOST_CHECK_EQUAL(format(9.4, f), "+9");
+  BOOST_CHECK_EQUAL(format(9.5, f), "10");
+  BOOST_CHECK_EQUAL(format(-12.0, f), "-12");
+  BOOST_CHECK_EQUAL(format(3.0, f), "+3");
+}
+
+BOOST_AUTO_TEST_CASE(number_format_decimals)
+{
+  NumberFormat f;
+  f.precision = 1;
+  f.decimal_separator = ",";
+  BOOST_CHECK_EQUAL(format(-34.0, f), "-34,0");
+
+  NumberFormat w;
+  w.precision = 1;
+  w.whole_from = 0.95;
+  BOOST_CHECK_EQUAL(format(0.5, w), "0.5");
+  BOOST_CHECK_EQUAL(format(0.95, w), "1");
+  BOOST_CHECK_EQUAL(format(-2.3, w), "-2");
+}
+
+BOOST_AUTO_TEST_CASE(number_format_minus_and_affixes)
+{
+  NumberFormat f;
+  f.minus = "\xE2\x88\x92";
+  f.suffix = "\xC2\xB0";
+  BOOST_CHECK_EQUAL(format(-5.0, f),
+                    "\xE2\x88\x92"
+                    "5\xC2\xB0");
+  BOOST_CHECK_EQUAL(format(5.0, f), "5\xC2\xB0");
+}
+
+BOOST_AUTO_TEST_CASE(number_format_missing)
+{
+  NumberFormat f;
+  f.suffix = "x";
+  BOOST_CHECK_EQUAL(format(std::numeric_limits<double>::quiet_NaN(), f), "-");
+  BOOST_CHECK_EQUAL(format(std::numeric_limits<double>::infinity(), f), "-");
+  BOOST_CHECK_EQUAL(format(32700.0, f), "-");
+  BOOST_CHECK_EQUAL(format(static_cast<double>(kFloatMissing), f), "-");
+  BOOST_CHECK(!printsNegative(32700.0, f));
+  BOOST_CHECK(printsNegative(-0.0, f));
+  BOOST_CHECK(!printsNegative(0.0, f));
+  BOOST_CHECK(printsNegative(-0.3, f));
+  BOOST_CHECK(!printsNegative(0.3, f));
+  NumberFormat n;
+  n.zero_sign = false;
+  BOOST_CHECK(!printsNegative(-0.3, n));
+  BOOST_CHECK(printsNegative(-3.0, n));
+}
+
+BOOST_AUTO_TEST_CASE(number_format_init)
+{
+  Settings page;
+  page.zero_sign = false;
+  page.decimal_separator = ",";
+
+  NumberFormat f;
+  Json::Value empty(Json::objectValue);
+  f.init(empty, &page);
+  BOOST_CHECK(!f.zero_sign);
+  BOOST_CHECK_EQUAL(f.decimal_separator, ",");
+
+  NumberFormat d;
+  d.init(empty, nullptr);
+  BOOST_CHECK(d.zero_sign);
+  BOOST_CHECK_EQUAL(d.decimal_separator, ".");
+
+  Json::Value j(Json::objectValue);
+  j["precision"] = 2;
+  j["whole_from"] = 0.95;
+  j["plus"] = "below_ten";
+  j["zero_sign"] = true;
+  j["decimal_separator"] = ".";
+  j["minus"] = "m";
+  j["missing"] = "n/a";
+  j["prefix"] = "<";
+  j["suffix"] = ">";
+  NumberFormat g;
+  g.init(j, &page);
+  BOOST_CHECK_EQUAL(g.precision, 2);
+  BOOST_CHECK(g.whole_from && *g.whole_from == 0.95);
+  BOOST_CHECK(g.plus == PlusRule::BelowTen);
+  BOOST_CHECK(g.zero_sign);
+  BOOST_CHECK_EQUAL(g.decimal_separator, ".");
+  BOOST_CHECK_EQUAL(format(-0.5, g), "<m0.50>");
+  BOOST_CHECK_EQUAL(format(32700.0, g), "n/a");
+
+  Json::Value bad(Json::objectValue);
+  bad["plus"] = "sometimes";
+  NumberFormat b;
+  BOOST_CHECK_THROW(b.init(bad, nullptr), Fmi::Exception);
+
+  NumberFormat h1, h2;
+  BOOST_CHECK_EQUAL(h1.hash_value(), h2.hash_value());
+  h2.precision = 1;
+  BOOST_CHECK_NE(h1.hash_value(), h2.hash_value());
+}

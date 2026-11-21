@@ -4,10 +4,9 @@ include ../../press-cmyk.mk
 PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation \
         test_smoother_options test_mvt_geometry test_mapboxstyle \
         test_empty_layer_hash test_time_intervals test_press_settings test_press_timewindow \
-        test_press_aggregation press_aggregate_tool press_cmyk_tool test_press_colour \
-        test_press_pdfcmyk test_press_paths \
+        test_press_aggregation press_aggregate_tool test_press_colour test_press_paths \
+        test_press_numberformat \
         test_colormap
-        test_press_aggregation press_aggregate_tool test_press_colour test_press_paths
 ifeq ($(WMS_PRESS_CMYK),1)
 PROGS += press_cmyk_tool test_press_pdfcmyk
 endif
@@ -140,6 +139,10 @@ test_press_settings: test_press_settings.cpp $(PRESS_SETTINGS_OBJS)
 	  -lsmartmet-trax -ljsoncpp -lfmt -lpqxx \
 	  $(if $(LIBCONFIG_LIB),-L$(LIBCONFIG_LIB) -Wl$(comma)-rpath$(comma)$(LIBCONFIG_LIB)) -lconfig++ $(LIBS)
 
+# Press number formatting needs press/NumberFormat.o, built by the top-level Makefile
+test_press_numberformat: test_press_numberformat.cpp ../../obj/press/NumberFormat.o
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/NumberFormat.o -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
+
 # Press time windows only need press/TimeWindow.o, built by the top-level Makefile
 test_press_timewindow: test_press_timewindow.cpp ../../obj/press/TimeWindow.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TimeWindow.o -lsmartmet-macgyver -lfmt $(LIBS)
@@ -196,6 +199,7 @@ test: $(PROGS)
 	./test_press_aggregation --log_level=message
 	./test_press_colour --log_level=message
 	./test_press_paths --log_level=message
+	./test_press_numberformat --log_level=message
 ifeq ($(WMS_PRESS_CMYK),1)
 	./test_press_pdfcmyk --log_level=message
 else
