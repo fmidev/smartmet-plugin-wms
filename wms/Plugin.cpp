@@ -504,13 +504,13 @@ void Dali::Plugin::daliQuery(Spine::Reactor & /* theReactor */,
                                 check_attack(theState.getCustomer());
     const bool press_cmyk_pdf = (product.press && product.type == "pdf" &&
                                  product.press->colour_mode == Press::ColourMode::Cmyk);
-#ifndef WMS_WITH_PRESS_CMYK
-    if (press_cmyk_pdf)
-      throw Fmi::Exception(BCP, "This server was built without CMYK PDF support");
-#endif
     if (product.press)
     {
       auto paths = Press::resolvePaths(customer_root, *product.press);
+#ifndef WMS_WITH_PRESS_CMYK
+      if (press_cmyk_pdf)
+        throw Fmi::Exception(BCP, "This server was built without CMYK PDF support");
+#endif
       if (press_cmyk_pdf && product_hash != Fmi::bad_hash)
         Fmi::hash_combine(product_hash, Press::filesHash(paths));
     }
