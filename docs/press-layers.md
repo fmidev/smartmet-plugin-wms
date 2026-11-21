@@ -549,7 +549,9 @@ parameter name.
 ## 11. Editor support
 
 An editor preview can map a click on the rendered SVG back to the JSON node that produced it.
-Add `qidattributes=1` (or `qidattributes=true`) to a Dali request:
+Add `qidattributes=1` (or `qidattributes=true`) to a Dali request. `0`, `false` or leaving the
+parameter out disables the marking; any other value makes a Dali request fail with an error
+naming the parameter:
 
 ```
 /dali?customer=test&product=press_qid_marking&time=200808051200&qidattributes=1
@@ -596,4 +598,4 @@ element already marked by an inner layer keeps the inner, more specific qid. Kno
 
 The marking is off by default and the output without the parameter is unchanged. The flag is
 part of the product hash, so marked and unmarked responses are cached and ETagged separately.
-WMS GetMap, WMTS and OGC API Tiles requests ignore the parameter.
+WMS GetMap, WMTS and OGC API Tiles requests ignore the parameter, whatever its value.

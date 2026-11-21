@@ -200,6 +200,7 @@ bool Layers::getProjection(CTPP::CDT& theGlobals,
         {
           CTPP::CDT tmpGlobals(theGlobals);
           State tmpState(theState.getPlugin(), theState.getRequest());
+          tmpState.useWms(theState.useWms());
           tmpState.setCustomer(theState.getCustomer());
           CTPP::CDT tmpLayersCdt;
 
@@ -260,6 +261,7 @@ Projection Layers::gridProjection(CTPP::CDT& theGlobals, State& theState)
     {
       CTPP::CDT tmpGlobals(theGlobals);
       State tmpState(theState.getPlugin(), theState.getRequest());
+      tmpState.useWms(theState.useWms());
       tmpState.setCustomer(theState.getCustomer());
       CTPP::CDT tmpLayersCdt;
       getProjection(tmpGlobals, tmpLayersCdt, tmpState, projection);

@@ -357,7 +357,7 @@ class State
 
   // Are we in the Defs section?
   bool itsInDefs = false;
-  bool itsQidAttributes = false;  // qidattributes request parameter
+  mutable std::optional<bool> itsQidAttributes;  // qidattributes, parsed on first use
 
   // Should we time execution?
   bool itUsesTimer = false;

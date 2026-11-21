@@ -15,7 +15,6 @@
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
-#include <spine/Convenience.h>
 #include <algorithm>
 #include <utility>
 #include <vector>
@@ -53,14 +52,14 @@ State::State(Plugin& thePlugin, const Spine::HTTP::Request& theRequest)
   auto prec = theRequest.getParameter("precision");
   if (prec)
     precision = Fmi::stod(*prec);
-  itsQidAttributes = Spine::optional_bool(theRequest.getParameter("qidattributes"), false);
 }
 
 // ----------------------------------------------------------------------
 /*!
  * \brief True if layer output should carry data-qid attributes
  *
- * Enabled by the Dali request parameter qidattributes (a boolean). The editor
+ * Enabled by the Dali request parameter qidattributes=1 or true (0 or false or absent
+ * disables it, anything else is an error). Parsed once on first use. The editor
  * preview uses the attributes to map clicks back to the product JSON. WMS,
  * WMTS and tile requests never get the attributes.
  */
@@ -68,7 +67,22 @@ State::State(Plugin& thePlugin, const Spine::HTTP::Request& theRequest)
 
 bool State::qidAttributes() const
 {
-  return itsQidAttributes && !itUsesWms;
+  if (itUsesWms)
+    return false;
+
+  if (!itsQidAttributes)
+  {
+    auto value = itsRequest.getParameter("qidattributes");
+    if (!value || *value == "0" || *value == "false")
+      itsQidAttributes = false;
+    else if (*value == "1" || *value == "true")
+      itsQidAttributes = true;
+    else
+      throw Fmi::Exception(BCP, "Invalid value for request parameter qidattributes")
+          .addParameter("qidattributes", *value)
+          .addDetail("Allowed values are 1, true, 0 and false");
+  }
+  return *itsQidAttributes;
 }
 
 // ----------------------------------------------------------------------
