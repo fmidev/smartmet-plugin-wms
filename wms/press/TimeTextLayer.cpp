@@ -62,6 +62,9 @@ void TimeTextLayer::init(Json::Value& theJson,
     if (!theJson.isObject())
       throw Fmi::Exception(BCP, "Timetext-layer JSON is not a JSON object");
 
+    // Only a tz of the layer itself overrides press.tz, the inherited one defaults to UTC
+    layer_tz = theJson.isMember("tz");
+
     Layer::init(theJson, theState, theConfig, theProperties);
 
     type = "timetext";
@@ -76,6 +79,9 @@ void TimeTextLayer::init(Json::Value& theJson,
     JsonTools::remove_int(hour, theJson, "hour", hour);
     if (hour < 0 || hour > 23)
       throw Fmi::Exception(BCP, "Timetext layer: hour must be 0-23");
+    JsonTools::remove_string(hour_tz, theJson, "hour_tz", hour_tz);
+    if (!hour_tz.empty())
+      Fmi::TimeZoneFactory::instance().time_zone_from_string(hour_tz);  // throws if unknown
     JsonTools::remove_string(format, theJson, "format", format);
     JsonTools::remove_double(longitude, theJson, "longitude");
     JsonTools::remove_double(latitude, theJson, "latitude");
@@ -85,6 +91,20 @@ void TimeTextLayer::init(Json::Value& theJson,
   {
     throw Fmi::Exception::Trace(BCP, "Operation failed!").addParameter("qid", qid);
   }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The name of the time zone of the text: the layer tz or press.tz
+ */
+// ----------------------------------------------------------------------
+
+std::string TimeTextLayer::effectiveZone(const State& theState) const
+{
+  if (layer_tz)
+    return tz ? tz->name() : std::string("UTC");
+  const auto* page = theState.pressSettings();
+  return page ? page->tz : Settings().tz;
 }
 
 // ----------------------------------------------------------------------
@@ -108,7 +128,7 @@ void TimeTextLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Sta
     const auto lang = language ? *language : theState.getConfig().defaultLanguage();
     // The time zone of the layer ("tz" is parsed by Properties), by default the press time zone
     const auto product_zone = Fmi::TimeZoneFactory::instance().time_zone_from_string(page->tz);
-    const Fmi::TimeZonePtr zone = (tz ? tz : product_zone);
+    const Fmi::TimeZonePtr zone = (layer_tz ? tz : product_zone);
 
     std::string content;
 
@@ -132,9 +152,11 @@ void TimeTextLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Sta
 
       if (kind == "valid")
       {
-        // Day and hour as wall clock time in tz
-        const auto local = product_day + Fmi::Hours(24 * day + hour);
-        const auto utc = localToUtc(local, zone);
+        // Day and hour as wall clock time in hour_tz, by default in the zone of the text
+        const auto hour_zone =
+            hour_tz.empty() ? zone
+                            : Fmi::TimeZoneFactory::instance().time_zone_from_string(hour_tz);
+        const auto utc = validTextTime(product_day, day, hour, hour_zone);
         content = formatTime(Fmi::LocalDateTime(utc, zone), format, lang);
       }
       else
@@ -180,7 +202,8 @@ std::size_t TimeTextLayer::hash_value(const State& theState) const
       Fmi::hash_combine(hash, getModelHashValueOrEmpty(theState));
     Fmi::hash_combine(hash, Fmi::hash_value(kind));
     // Properties::hash_value ignores the time zone, but it changes the text
-    Fmi::hash_combine(hash, Fmi::hash_value(tz ? tz->name() : std::string()));
+    Fmi::hash_combine(hash, Fmi::hash_value(effectiveZone(theState)));
+    Fmi::hash_combine(hash, Fmi::hash_value(hour_tz));
     if (kind == "now")
       Fmi::hash_combine(hash, Fmi::hash_value(now));
     Fmi::hash_combine(hash, Fmi::hash_value(x));

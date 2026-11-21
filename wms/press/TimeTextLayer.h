@@ -10,6 +10,7 @@
 #pragma once
 
 #include "Layer.h"
+#include "press/TableModel.h"
 #include <macgyver/Astronomy.h>
 #include <macgyver/DateTime.h>
 #include <macgyver/Exception.h>
@@ -52,6 +53,16 @@ inline std::optional<Fmi::LocalDateTime> sunEvent(const std::string& theKind,
   return t;
 }
 
+// The UTC time of a "valid" text: hour theHour wall clock time in theHourZone on the date
+// theDay days after the product day
+inline Fmi::DateTime validTextTime(const Fmi::DateTime& theProductDay,
+                                   int theDay,
+                                   int theHour,
+                                   const Fmi::TimeZonePtr& theHourZone)
+{
+  return localToUtc(theProductDay + Fmi::Hours(24 * theDay + theHour), theHourZone);
+}
+
 class TimeTextLayer : public Layer
 {
  public:
@@ -65,11 +76,16 @@ class TimeTextLayer : public Layer
 
   std::size_t hash_value(const State& theState) const override;
 
+  // The name of the time zone of the text: the layer tz or press.tz
+  std::string effectiveZone(const State& theState) const;
+
   std::string kind = "valid";  // valid, now, origintime, sunrise or sunset
   double x = 0;
   double y = 0;
-  int day = 0;    // offset from the product day
-  int hour = 12;  // hour of the day of the valid time
+  int day = 0;            // offset from the product day
+  int hour = 12;          // hour of the day of the valid time
+  std::string hour_tz;    // zone of the hour, empty = the zone of the text
+  bool layer_tz = false;  // "tz" given in the layer itself, otherwise press.tz
   std::string format = "%A %-d.%-m.";
   double longitude = 24.94;  // sun times
   double latitude = 60.17;

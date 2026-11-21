@@ -90,7 +90,7 @@ optional; an empty object `{}` is valid. An unknown key throws `Press does not h
 | `icc_profile` | string | `""` (server default CMYK profile) | Path relative to the customer directory, same path rules; must be a CMYK profile | ICC profile for the colours not in the palette. |
 | `zero_sign` | bool | `true` | | Default of the number format `zero_sign`: print the sign of zero. |
 | `compat` | string | `"none"` | `"none"` or `"qdpress"`, else throws | `"qdpress"` makes the default table local time mode `legacy` (see 9.1). |
-| `tz` | string | `"UTC"` | Time zone name known to the time zone database (checked when used) | The product time zone: defines the product day, the `product` local time mode and the default zone of `timetext`. |
+| `tz` | string | `"UTC"` | Time zone name known to the time zone database (checked when used) | The product time zone: defines the product day, the `product` local time mode and the zone of a `timetext` without its own `tz`. A product or view level `tz` (the Dali property) does not change it. |
 | `decimal_separator` | string | `"."` | any string | Default of the number format `decimal_separator`. |
 
 Which keys reach the layers: `zero_sign` and `decimal_separator` only as defaults of the number
@@ -297,17 +297,21 @@ Replaces `#TimeText`, `#ComputerTime` and `#SunTime`: one localised text. Emits
 | `kind` | string | `"valid"` | `valid`, `now`, `origintime`, `sunrise`, `sunset`, else throws. |
 | `x`, `y` | number | `0`, `0` | Text position. |
 | `day` | int | `0` | Day offset from the product day (`valid`, `sunrise`, `sunset`). |
-| `hour` | int | `12` | 0-23 else throws. Local wall clock hour (`valid` only). |
+| `hour` | int | `12` | 0-23 else throws. Wall clock hour in `hour_tz` (`valid` only). |
+| `hour_tz` | string | `""` (the zone of the text) | Time zone name, unknown throws at init. The zone in which `hour` is given (`valid` only, ignored by the other kinds): `hour: 12, hour_tz: "UTC"` with the text in `Europe/Helsinki` and format `klo %-H` prints `klo 14` in winter and `klo 15` in summer. |
 | `format` | string | `"%A %-d.%-m."` | Time format (9.4). Checked at render. |
 | `longitude`, `latitude` | number | `24.94`, `60.17` | Location of the sun times. Not range checked. |
 | `polar` | string | `"-"` | Text when the sun does not rise or set on that local date. |
 
 Other keys used: layer `language` (`fi`, `sv`, `en`; other values throw at render), layer `tz`
-(time zone of the text, default the `press.tz`), layer `producer` (`origintime`), `time`.
+(time zone of the text; only a `tz` key in the timetext layer itself counts, otherwise the text
+is in `press.tz`; a `tz` inherited from the product or a view is ignored, as Dali defaults it to
+UTC), layer `producer` (`origintime`), `time`. The cache key includes the zone of the text and
+`hour_tz`.
 
 | `kind` | Text |
 |---|---|
-| `valid` | The time `day` days after the product day at `hour` local time in `tz`. |
+| `valid` | The time `day` days after the product day at `hour` wall clock time in `hour_tz` (default `tz`), shown in `tz`. |
 | `now` | The wall clock time of the request in `tz`. `day`, `hour` ignored. Fixed when the layer is initialised, and part of the cache key. |
 | `origintime` | Origin time of the producer's newest (or requested `origintime`) querydata in `tz`. Throws when there is no data. |
 | `sunrise`, `sunset` | The sun event of the local date (product day + `day`) in `tz`, at `longitude`/`latitude`. `polar` text when none exists. |

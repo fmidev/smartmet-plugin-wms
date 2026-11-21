@@ -152,9 +152,12 @@ test_press_table: test_press_table.cpp ../../obj/press/TableModel.o ../../obj/pr
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TableModel.o ../../obj/press/TimeWindow.o \
 	  -lsmartmet-macgyver -lfmt $(LIBS)
 
-# The sunrise and sunset helper is inline in TimeTextLayer.h, which needs the plugin include paths
-test_press_timetext: test_press_timetext.cpp ../../wms/press/TimeTextLayer.h
+# The sunrise, sunset and valid time helpers are inline in TimeTextLayer.h, which needs the
+# plugin include paths; the valid time uses localToUtc from press/TableModel.o
+test_press_timetext: test_press_timetext.cpp ../../wms/press/TimeTextLayer.h \
+                     ../../obj/press/TableModel.o ../../obj/press/TimeWindow.o
 	$(CXX) $(CXXFLAGS) $(GDAL_CFLAGS) $(if $(LIBCONFIG_INC),-I$(LIBCONFIG_INC)) -o $@ $< \
+	  ../../obj/press/TableModel.o ../../obj/press/TimeWindow.o -lfmt \
 	  -lsmartmet-spine -lsmartmet-newbase -lsmartmet-gis -lsmartmet-timeseries \
 	  -lsmartmet-macgyver -lpqxx $(GDAL_LIBS) -Wl,-rpath,$(GDAL_PREFIX)/lib $(LIBS)
 
