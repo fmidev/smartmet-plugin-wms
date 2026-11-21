@@ -56,6 +56,9 @@ void TimeTextLayer::init(Json::Value& theJson,
   {
     requireEnabled(theConfig, "timetext");
 
+    // Initialize only once, used both for the hash and for the text
+    now = Fmi::SecondClock::universal_time();
+
     if (!theJson.isObject())
       throw Fmi::Exception(BCP, "Timetext-layer JSON is not a JSON object");
 
@@ -111,10 +114,7 @@ void TimeTextLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Sta
 
     if (kind == "now")
     {
-      content =
-          formatTime(Fmi::LocalDateTime(Fmi::DateTime(Fmi::SecondClock::universal_time()), zone),
-                     format,
-                     lang);
+      content = formatTime(Fmi::LocalDateTime(now, zone), format, lang);
     }
     else if (kind == "origintime")
     {
@@ -179,6 +179,10 @@ std::size_t TimeTextLayer::hash_value(const State& theState) const
     if (kind == "origintime")
       Fmi::hash_combine(hash, getModelHashValueOrEmpty(theState));
     Fmi::hash_combine(hash, Fmi::hash_value(kind));
+    // Properties::hash_value ignores the time zone, but it changes the text
+    Fmi::hash_combine(hash, Fmi::hash_value(tz ? tz->name() : std::string()));
+    if (kind == "now")
+      Fmi::hash_combine(hash, Fmi::hash_value(now));
     Fmi::hash_combine(hash, Fmi::hash_value(x));
     Fmi::hash_combine(hash, Fmi::hash_value(y));
     Fmi::hash_combine(hash, Fmi::hash_value(day));

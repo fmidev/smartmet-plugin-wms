@@ -5645,7 +5645,7 @@
         {
           "image" : 
           {
-            "height" : 100,
+            "height" : 110,
             "width" : 220
           },
           "name" : "press_timetext",
@@ -5659,7 +5659,7 @@
           {
             "crs" : "data",
             "xsize" : 220,
-            "ysize" : 100
+            "ysize" : 110
           },
           "time" : 
           {

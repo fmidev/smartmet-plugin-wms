@@ -73,6 +73,7 @@ class TimeTextLayer : public Layer
   std::string format = "%A %-d.%-m.";
   double longitude = 24.94;  // sun times
   double latitude = 60.17;
+  Fmi::DateTime now;        // wall clock of the request, set once in init
   std::string polar = "-";  // text if the sun does not rise or set
 
 };  // class TimeTextLayer
