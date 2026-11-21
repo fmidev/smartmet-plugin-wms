@@ -1,7 +1,7 @@
 PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation \
         test_smoother_options test_mvt_geometry test_mapboxstyle \
         test_empty_layer_hash test_time_intervals test_press_settings test_press_timewindow \
-        test_press_aggregation press_aggregate_tool test_press_colour \
+        test_press_aggregation press_aggregate_tool press_cmyk_tool test_press_colour \
         test_press_pdfcmyk test_press_paths \
         test_colormap
 
@@ -177,6 +177,12 @@ test_press_paths: test_press_paths.cpp ../../obj/press/ConverterCache.o ../../ob
 press_aggregate_tool: press_aggregate_tool.cpp ../../obj/press/TimeWindow.o ../../obj/press/Aggregation.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TimeWindow.o ../../obj/press/Aggregation.o \
 	  -lsmartmet-newbase -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
+
+# CLI: SVG to CMYK PDF with a palette and ICC profile, for CMYK proofs of real press maps
+press_cmyk_tool: press_cmyk_tool.cpp ../../obj/press/PdfCmyk.o ../../obj/press/ColourConverter.o
+	$(CXX) $(CXXFLAGS) $(QPDF_CFLAGS) -DPOINTERHOLDER_TRANSITION=4 -o $@ $< \
+	  ../../obj/press/PdfCmyk.o ../../obj/press/ColourConverter.o \
+	  -lsmartmet-giza -lsmartmet-macgyver -ljsoncpp -llcms2 $(QPDF_LIBS) -lfmt $(LIBS)
 
 test: $(PROGS)
 	./test_label_placement --log_level=message
