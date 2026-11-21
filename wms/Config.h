@@ -103,6 +103,14 @@ class Config
   // Press (newspaper) products are served only when press.enabled = true
   bool pressEnabled() const { return itsPressEnabled; }
 
+  // Named server side texts of press textblock layers, from press.texts
+  struct PressText
+  {
+    std::string path;
+    std::string encoding = "UTF-8";  // UTF-8 or ISO-8859-1
+  };
+  const std::map<std::string, PressText>& pressTexts() const { return itsPressTexts; }
+
  private:
   libconfig::Config itsConfig;
   std::string itsDefaultUrl = "/dali";
@@ -157,6 +165,7 @@ class Config
 #endif
   bool itsGridEngineDisabled = false;
   bool itsPressEnabled = false;
+  std::map<std::string, PressText> itsPressTexts;
 
   std::map<std::string, UnitConversion> itsUnitConversionMap;
 

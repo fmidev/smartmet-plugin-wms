@@ -5645,6 +5645,34 @@
         {
           "image" : 
           {
+            "height" : 200,
+            "width" : 220
+          },
+          "name" : "press_textblock",
+          "path" : 
+          [
+            "test",
+            "press_textblock"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 200
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press textblock",
+          "url_template" : "/dali?customer=test&product=press_textblock&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 110,
             "width" : 220
           },

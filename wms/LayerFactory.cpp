@@ -40,6 +40,7 @@
 #include "WeatherObjectsLayer.h"
 #include "WindRoseLayer.h"
 #include "press/TableLayer.h"
+#include "press/TextBlockLayer.h"
 #include "press/TimeTextLayer.h"
 #include <macgyver/Exception.h>
 #include <map>
@@ -106,6 +107,7 @@ Layer* create(const Json::Value& theJson)
         {"table", make_layer<Press::TableLayer>},
         {"tag", make_layer<TagLayer>},
         {"time", make_layer<TimeLayer>},
+        {"textblock", make_layer<Press::TextBlockLayer>},
         {"timetext", make_layer<Press::TimeTextLayer>},
         {"translation", make_layer<TranslationLayer>},
         {"wkt", make_layer<WKTLayer>},

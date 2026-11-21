@@ -151,6 +151,38 @@ Config::Config(const string& configfile)
     itsConfig.lookupValue("gridengine_disabled", itsGridEngineDisabled);
     itsConfig.lookupValue("press.enabled", itsPressEnabled);
 
+    // Named texts for press textblock layers: press.texts.<name> = { path = ""; encoding = ""; }
+    if (itsConfig.exists("press.texts"))
+    {
+      const auto& texts = itsConfig.lookup("press.texts");
+      if (!texts.isGroup())
+        throw Fmi::Exception::Trace(BCP, "Configuration error!")
+            .addParameter("Configuration file", configfile)
+            .addDetail("Configured value of 'press.texts' must be a group");
+
+      const std::filesystem::path configdir = std::filesystem::path(configfile).parent_path();
+      for (int i = 0; i < texts.getLength(); ++i)
+      {
+        const auto& setting = texts[i];
+        const std::string name = setting.getName();
+        PressText text;
+        if (!setting.isGroup() || !setting.lookupValue("path", text.path) || text.path.empty())
+          throw Fmi::Exception::Trace(BCP, "Configuration error!")
+              .addParameter("Configuration file", configfile)
+              .addDetail("press.texts." + name + " must be a group with a path");
+        setting.lookupValue("encoding", text.encoding);
+        if (text.encoding != "UTF-8" && text.encoding != "ISO-8859-1")
+          throw Fmi::Exception::Trace(BCP, "Configuration error!")
+              .addParameter("Configuration file", configfile)
+              .addDetail("press.texts." + name + ".encoding must be UTF-8 or ISO-8859-1");
+        std::filesystem::path path = text.path;
+        if (path.is_relative())
+          path = configdir / path;
+        text.path = path.string();
+        itsPressTexts[name] = text;
+      }
+    }
+
     // Default templates for various types
 
     {
