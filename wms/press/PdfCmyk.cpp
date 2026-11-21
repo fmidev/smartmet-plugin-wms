@@ -191,11 +191,14 @@ class CmykTokenFilter : public QPDFObjectHandle::TokenFilter
     return true;
   }
 
-  // Emit the operands' leading whitespace so that line structure is roughly kept
+  // Emit the operands' leading whitespace so that line structure is roughly kept. Anything else
+  // (e.g. a comment) is dropped, and a space keeps the text apart from the preceding token.
   void replaceWith(const std::string& text)
   {
     if (!itsOperands.empty() && itsOperands.front().getType() == QPDFTokenizer::tt_space)
       writeToken(itsOperands.front());
+    else
+      write(" ");
     itsOperands.clear();
     write(text);
   }
@@ -622,16 +625,28 @@ std::string pdfToCmyk(const std::string& pdf, const ColourConverter& conv)
     auto ret = writePdf(qpdf);
 
     // Verify the written result, not the in-memory state
-    QPDF check;
-    check.setSuppressWarnings(true);
-    check.processMemoryFile("cmyk pdf", ret.data(), ret.size());
-    checkNoRgb(check);
+    checkPdfIsCmyk(ret);
 
     return ret;
   }
   catch (...)
   {
     throw Fmi::Exception::Trace(BCP, "PDF RGB to CMYK conversion failed");
+  }
+}
+
+void checkPdfIsCmyk(const std::string& pdf)
+{
+  try
+  {
+    QPDF check;
+    check.setSuppressWarnings(true);
+    check.processMemoryFile("cmyk pdf", pdf.data(), pdf.size());
+    checkNoRgb(check);
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "PDF is not pure CMYK");
   }
 }
 

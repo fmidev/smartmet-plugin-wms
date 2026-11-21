@@ -28,6 +28,11 @@ class ColourConverter;
 
 std::string pdfToCmyk(const std::string& pdf, const ColourConverter& conv);
 
+// Throws Fmi::Exception naming the object if the PDF contains /DeviceRGB or /CalRGB names or
+// rg/RG operators. This is the postcondition pdfToCmyk applies to its own output; the tests use
+// it to verify that the plugin's CMYK PDF responses really are CMYK.
+void checkPdfIsCmyk(const std::string& pdf);
+
 }  // namespace Press
 }  // namespace Dali
 }  // namespace Plugin

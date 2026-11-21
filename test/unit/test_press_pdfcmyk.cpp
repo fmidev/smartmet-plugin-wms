@@ -253,6 +253,40 @@ BOOST_AUTO_TEST_CASE(unsupported_shading_throws)
   BOOST_CHECK_THROW(pdfToCmyk(pdf, conv), Fmi::Exception);
 }
 
+BOOST_AUTO_TEST_CASE(replacement_after_comment_is_separated)
+{
+  // A comment before the operands is dropped; the replacement must not be glued to the previous
+  // token ("q0.7 0.4 0 0.1 k" would be a single unknown operator)
+  QPDF q;
+  q.emptyPDF();
+  auto page =
+      q.makeIndirectObject(QPDFObjectHandle::parse("<< /Type /Page /MediaBox [0 0 100 100] >>"));
+  page.replaceKey("/Resources", QPDFObjectHandle::parse("<< >>"));
+  page.replaceKey("/Contents",
+                  QPDFObjectHandle::newStream(&q, "q%note\n0.2 0.4 0.6 rg 0 0 10 10 re f Q\n"));
+  QPDFPageDocumentHelper(q).addPage(QPDFPageObjectHelper(page), false);
+  QPDFWriter w(q);
+  w.setOutputMemory();
+  w.write();
+  auto buf = w.getBufferSharedPointer();
+  std::string pdf(reinterpret_cast<const char*>(buf->getBuffer()), buf->getSize());
+
+  ColourConverter conv(PALETTE, ICC);
+  auto out = pdfToCmyk(pdf, conv);
+  QPDF result;
+  openPdf(result, out);
+  const auto tokens = contentTokens(pageContent(result, 0));
+  const std::vector<std::string> expected{"q", "k", "re", "f", "Q"};
+  BOOST_CHECK_EQUAL_COLLECTIONS(tokens.begin(), tokens.end(), expected.begin(), expected.end());
+}
+
+BOOST_AUTO_TEST_CASE(check_pdf_is_cmyk)
+{
+  // The cairo output is RGB and must be rejected, the converted one accepted
+  BOOST_CHECK_THROW(checkPdfIsCmyk(renderFixture("flat")), Fmi::Exception);
+  BOOST_CHECK_NO_THROW(checkPdfIsCmyk(convertFixture("flat")));
+}
+
 BOOST_AUTO_TEST_CASE(indexed_rgb_image_throws)
 {
   // An Indexed colour space over DeviceRGB is not converted and must not be left behind silently

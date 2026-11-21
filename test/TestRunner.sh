@@ -155,11 +155,26 @@ for f in "${TEST_FILES[@]}"; do
         failed_tests+=("$request_name")
 	    echo -e "FAIL - NO OUTPUT\t$elapsed sec"
 	else
+	    # An optional checks/<name>.sh verifies properties of the raw result that the
+	    # comparison cannot see (CompareImages.pl removes the result when it passes)
+	    check_output=""
+	    check_ok=1
+	    if [[ -x checks/$name.sh && -f $result ]]; then
+		if ! check_output=$(checks/$name.sh $result 2>&1); then
+		    check_ok=0
+		fi
+	    fi
 	    if ! ./CompareImages.pl $result $expected ; then
+	        check_ok=0
+	    fi
+	    if [[ $check_ok -eq 0 ]]; then
 	        nfailures=$((nfailures+1))
 	        failed_tests+=("$request_name")
 	    fi
 	    echo -e "\t$elapsed sec"
+	    if [[ -n "$check_output" ]]; then
+		echo "$check_output" | sed -e 's/^/\tchecks\/'$name'.sh: /'
+	    fi
 	fi
 
 	# Print extra messages collected during the test after the actual comparison
