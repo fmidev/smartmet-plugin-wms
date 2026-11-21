@@ -162,6 +162,7 @@ for f in "${TEST_FILES[@]}"; do
 	    if [[ -x checks/$name.sh && -f $result ]]; then
 		if ! check_output=$(checks/$name.sh $result 2>&1); then
 		    check_ok=0
+		    check_output="FAIL\n${check_output}"
 		fi
 	    fi
 	    if ! ./CompareImages.pl $result $expected ; then
@@ -173,7 +174,7 @@ for f in "${TEST_FILES[@]}"; do
 	    fi
 	    echo -e "\t$elapsed sec"
 	    if [[ -n "$check_output" ]]; then
-		echo "$check_output" | sed -e 's/^/\tchecks\/'$name'.sh: /'
+		echo -e "$check_output" | sed -e 's/^/\tchecks\/'$name'.sh: /'
 	    fi
 	fi
 
