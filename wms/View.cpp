@@ -114,6 +114,9 @@ void View::generate(CTPP::CDT& theGlobals, CTPP::CDT& theViewCdt, State& theStat
 
     theState.addAttributes(theGlobals, theViewCdt, attributes);
 
+    if (theState.qidAttributes() && !qid.empty())
+      theViewCdt["attributes"]["data-qid"] = qid;
+
     theViewCdt["layers"] = CTPP::CDT(CTPP::CDT::ARRAY_VAL);
 
     layers.generate(theGlobals, theViewCdt["layers"], theState);

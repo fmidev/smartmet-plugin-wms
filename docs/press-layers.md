@@ -564,18 +564,22 @@ The rendered elements then carry `data-qid` attributes:
   `data-qid`.
 - Each entry of a tag layer's `tags` array gets `data-qid="<qid>/<index>"`, with a 0-based
   index into the array; the group wrapping the entries gets the plain `<qid>`.
-- Layers without a `qid` get no attribute.
+- Each view's `<g>` gets `data-qid="<qid>"` with the view's `qid`, so a click on a positioned
+  map resolves to its view node.
+- Layers and views without a `qid` get no attribute.
 
 ```xml
-<g data-qid="panel" transform="translate(10,30)">
+<g data-qid="v1">
+ <g data-qid="panel" transform="translate(10,30)">
   <g data-qid="items">
    <rect data-qid="items/0" .../>
    <text data-qid="items/1" x="4" y="14">Otsikko</text>
   </g>
   <g data-qid="taulukko" ... id="taulukko">...</g>
+ </g>
+ <circle cx="280" cy="180" data-qid="dot" r="5"/>
+ <text data-qid="t1" font-size="10px" x="10" y="15">keskiviikko 6.8.</text>
 </g>
-<circle cx="280" cy="180" data-qid="dot" r="5"/>
-<text data-qid="t1" font-size="10px" x="10" y="15">keskiviikko 6.8.</text>
 ```
 
 The element marked is the first one the layer adds to the output. When that entry has no start
@@ -588,7 +592,7 @@ element already marked by an inner layer keeps the inner, more specific qid. Kno
 - A layer that emits several sibling elements without a wrapping group gets only the first
   element marked.
 - Layers that emit nothing (no data, not valid at the requested time) get no attribute.
-- Layers inside `defs` and the view groups are not marked.
+- Layers inside `defs` are not marked.
 
 The marking is off by default and the output without the parameter is unchanged. The flag is
 part of the product hash, so marked and unmarked responses are cached and ETagged separately.

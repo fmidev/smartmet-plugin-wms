@@ -357,6 +357,7 @@ class State
 
   // Are we in the Defs section?
   bool itsInDefs = false;
+  bool itsQidAttributes = false;  // qidattributes request parameter
 
   // Should we time execution?
   bool itUsesTimer = false;

@@ -15,6 +15,7 @@
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
+#include <spine/Convenience.h>
 #include <algorithm>
 #include <utility>
 #include <vector>
@@ -52,13 +53,14 @@ State::State(Plugin& thePlugin, const Spine::HTTP::Request& theRequest)
   auto prec = theRequest.getParameter("precision");
   if (prec)
     precision = Fmi::stod(*prec);
+  itsQidAttributes = Spine::optional_bool(theRequest.getParameter("qidattributes"), false);
 }
 
 // ----------------------------------------------------------------------
 /*!
  * \brief True if layer output should carry data-qid attributes
  *
- * Enabled by the Dali request parameter qidattributes=1 (or true). The editor
+ * Enabled by the Dali request parameter qidattributes (a boolean). The editor
  * preview uses the attributes to map clicks back to the product JSON. WMS,
  * WMTS and tile requests never get the attributes.
  */
@@ -66,10 +68,7 @@ State::State(Plugin& thePlugin, const Spine::HTTP::Request& theRequest)
 
 bool State::qidAttributes() const
 {
-  if (itUsesWms)
-    return false;
-  auto value = itsRequest.getParameter("qidattributes");
-  return value && (*value == "1" || *value == "true");
+  return itsQidAttributes && !itUsesWms;
 }
 
 // ----------------------------------------------------------------------
