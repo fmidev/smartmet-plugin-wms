@@ -560,7 +560,6 @@ parameter name.
   projection size (milestone 5).
 - Per-location time headers in `station` mode (all headers are in the product zone), weighted
   means in `aggregate`, languages other than `fi`/`sv`/`en` in time formats.
-- Layer `data-qid` marking for the editor (see 11).
 
 ## 11. Editor support
 
