@@ -338,8 +338,14 @@ side text. Emits `<g>` with one `<text>` per line.
 | `source` | string | `""` | Name in the plugin's `press.texts`. Unknown name throws at init. |
 
 Exactly one of `text` and `source` is required; both or neither throws. Font family and size come
-from the layer `attributes` (`font-family`, `font-size`, `font-weight`; the size is read as pixels
-and must be a plain number or `<n>px`), as the wrap width is measured with that font.
+from the layer `attributes` (`font-family`, `font-size`, `font-style`, `font-weight`), as the wrap
+width is measured with that font. The size may be fractional: a plain number or `<n>px` (pixels),
+or `<n>pt` (converted to pixels, 1pt = 4/3 px); other units (`em`, `%`, keywords) and values not
+> 0 throw at init. Without `font-size` the text is measured at the default 10px and
+`font-size="10px"` is written on the `<g>`, so the rendered size matches the wrapping (a CSS rule
+setting another size would break the wrapping; set the size in `attributes`). Missing
+`font-family` is measured as Roboto. The measurement uses the cairo toy font API: `bold`,
+`bolder` and numeric weights >= 600 are measured bold, all others regular (e.g. light).
 
 Wrapping: words are packed greedily; a word wider than the box gets its own line; a blank line
 separates paragraphs (empty line kept as a gap, runs of blank lines collapse, leading and trailing

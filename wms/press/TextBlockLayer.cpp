@@ -5,6 +5,7 @@
 #include "State.h"
 #include "TextUtility.h"
 #include "press/Settings.h"
+#include "press/TextMeasure.h"
 #include "press/TextWrap.h"
 #include <ctpp2/CDT.hpp>
 #include <fmt/format.h>
@@ -110,6 +111,10 @@ void TextBlockLayer::init(Json::Value& theJson,
     if (!source.empty() && theConfig.pressTexts().find(source) == theConfig.pressTexts().end())
       throw Fmi::Exception(BCP, "Textblock layer: unknown source, not in press.texts")
           .addParameter("source", source);
+
+    // The font size must be measurable: px or pt
+    if (!attributes.value("font-size").empty())
+      parseFontSize(attributes.value("font-size"));
   }
   catch (...)
   {
@@ -167,26 +172,30 @@ void TextBlockLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
     if (content.empty())
       return;
 
-    // getTextDimension wants a plain number as the font size
-    auto style = getTextStyle(attributes, text_style_t());
-    if (style.fontsize.size() > 2 &&
-        style.fontsize.compare(style.fontsize.size() - 2, 2, "px") == 0)
-      style.fontsize.resize(style.fontsize.size() - 2);
-    const auto measure = [&style](const std::string& s)
-    { return static_cast<double>(getTextDimension(s, style).width); };
+    // The text is measured with the font of the attributes. The size may be fractional px or pt;
+    // without one the default size is measured, and emitted below so that the rendering matches.
+    const auto style = getTextStyle(attributes, text_style_t());
+    const bool has_size = !attributes.value("font-size").empty();
+    const double size = has_size ? parseFontSize(attributes.value("font-size")) : default_font_size;
+    const auto measure = [&style, size](const std::string& s)
+    { return measureText(s, style.fontfamily, size, style.fontstyle, style.fontweight).width; };
 
     const auto lines = wrapText(content, width, measure);
     if (lines.empty())
       return;
 
-    const double step = line_height
-                            ? *line_height
-                            : 1.2 * static_cast<double>(getTextDimension("Ag", style).height);
+    const double step =
+        line_height
+            ? *line_height
+            : 1.2 * measureText("Ag", style.fontfamily, size, style.fontstyle, style.fontweight)
+                        .height;
 
     // One group with the layer attributes, the qid is the default id
     Attributes attrs = attributes;
     if (!qid.empty() && attrs.value("id").empty())
       attrs.add("id", qid);
+    if (!has_size)
+      attrs.add("font-size", fmt::format("{}px", default_font_size));
 
     CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
     group_cdt["start"] = "<g";

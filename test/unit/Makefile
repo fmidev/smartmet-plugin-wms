@@ -6,6 +6,7 @@ PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation 
         test_empty_layer_hash test_time_intervals test_press_settings test_press_timewindow \
         test_press_aggregation press_aggregate_tool test_press_colour test_press_paths \
         test_press_numberformat test_press_timeformat test_press_table test_press_timetext test_press_textwrap test_press_image \
+        test_press_textmeasure \
         test_colormap
 ifeq ($(WMS_PRESS_CMYK),1)
 PROGS += press_cmyk_tool test_press_pdfcmyk
@@ -168,6 +169,13 @@ test_press_image: test_press_image.cpp ../../wms/press/ImageLayer.h
 	  -lsmartmet-macgyver -lfmt -lpqxx $(GDAL_LIBS) -Wl,-rpath,$(GDAL_PREFIX)/lib $(LIBS)
 
 # Press text wrapping needs press/TextWrap.o, built by the top-level Makefile
+# Press font size parsing and cairo text measuring need press/TextMeasure.o
+CAIRO_CFLAGS := $(shell pkg-config --cflags cairo)
+CAIRO_LIBS := $(shell pkg-config --libs cairo)
+test_press_textmeasure: test_press_textmeasure.cpp ../../obj/press/TextMeasure.o
+	$(CXX) $(CXXFLAGS) $(CAIRO_CFLAGS) -o $@ $< ../../obj/press/TextMeasure.o \
+	  $(CAIRO_LIBS) -lsmartmet-macgyver -lfmt $(LIBS)
+
 test_press_textwrap: test_press_textwrap.cpp ../../obj/press/TextWrap.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TextWrap.o $(LIBS)
 
