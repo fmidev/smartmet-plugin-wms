@@ -5757,6 +5757,34 @@
         {
           "image" : 
           {
+            "height" : 80,
+            "width" : 220
+          },
+          "name" : "press_timetext_tz",
+          "path" : 
+          [
+            "test",
+            "press_timetext_tz"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 80
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press timetext zones",
+          "url_template" : "/dali?customer=test&product=press_timetext_tz&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 800,
             "width" : 800
           },
