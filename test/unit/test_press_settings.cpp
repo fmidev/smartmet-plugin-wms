@@ -120,3 +120,44 @@ BOOST_AUTO_TEST_CASE(settings_rejected_when_disabled)
                 std::string::npos);
   }
 }
+
+BOOST_AUTO_TEST_CASE(settings_defaults)
+{
+  auto s = make("{}");
+  BOOST_CHECK(s.zero_sign);
+  BOOST_CHECK(s.compat == Press::Compat::None);
+  BOOST_CHECK_EQUAL(s.tz, "UTC");
+  BOOST_CHECK_EQUAL(s.decimal_separator, ".");
+}
+
+BOOST_AUTO_TEST_CASE(settings_parse_all)
+{
+  auto s = make(
+      R"({"zero_sign":false,"compat":"qdpress","tz":"Europe/Helsinki","decimal_separator":","})");
+  BOOST_CHECK(!s.zero_sign);
+  BOOST_CHECK(s.compat == Press::Compat::Qdpress);
+  BOOST_CHECK_EQUAL(s.tz, "Europe/Helsinki");
+  BOOST_CHECK_EQUAL(s.decimal_separator, ",");
+  BOOST_CHECK_NE(s.hash_value(), make("{}").hash_value());
+}
+
+BOOST_AUTO_TEST_CASE(settings_bad_compat)
+{
+  BOOST_CHECK_THROW(make(R"({"compat":"x"})"), Fmi::Exception);
+}
+
+BOOST_AUTO_TEST_CASE(require_enabled_throws)
+{
+  const Config disabled("");
+  try
+  {
+    Press::requireEnabled(disabled, "table");
+    BOOST_FAIL("expected an exception");
+  }
+  catch (const Fmi::Exception& e)
+  {
+    BOOST_CHECK(std::string(e.what()).find("Press layer 'table' requires press.enabled") !=
+                std::string::npos);
+  }
+  BOOST_CHECK_NO_THROW(Press::requireEnabled(enabled.config(), "table"));
+}

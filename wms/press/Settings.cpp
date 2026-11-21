@@ -48,6 +48,23 @@ void Settings::init(Json::Value& theJson, const Config& theConfig)
         palette = json.asString();
       else if (name == "icc_profile")
         icc_profile = json.asString();
+      else if (name == "zero_sign")
+        zero_sign = json.asBool();
+      else if (name == "compat")
+      {
+        const auto value = json.asString();
+        if (value == "none")
+          compat = Compat::None;
+        else if (value == "qdpress")
+          compat = Compat::Qdpress;
+        else
+          throw Fmi::Exception(BCP, "Press 'compat' must be 'none' or 'qdpress'")
+              .addParameter("Value", value);
+      }
+      else if (name == "tz")
+        tz = json.asString();
+      else if (name == "decimal_separator")
+        decimal_separator = json.asString();
       else
         throw Fmi::Exception(BCP, "Press does not have a setting named '" + name + "'");
     }
@@ -72,6 +89,23 @@ void rejectOutsideDali(const std::optional<Settings>& theSettings)
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Reject press layers when press is disabled
+ */
+// ----------------------------------------------------------------------
+
+void requireEnabled(bool theEnabled, const std::string& theLayerType)
+{
+  if (!theEnabled)
+    throw Fmi::Exception(BCP, "Press layer '" + theLayerType + "' requires press.enabled");
+}
+
+void requireEnabled(const Config& theConfig, const std::string& theLayerType)
+{
+  requireEnabled(theConfig.pressEnabled(), theLayerType);
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Hash value
  */
 // ----------------------------------------------------------------------
@@ -83,6 +117,10 @@ std::size_t Settings::hash_value() const
     auto hash = Fmi::hash_value(static_cast<int>(colour_mode));
     Fmi::hash_combine(hash, Fmi::hash_value(palette));
     Fmi::hash_combine(hash, Fmi::hash_value(icc_profile));
+    Fmi::hash_combine(hash, Fmi::hash_value(zero_sign));
+    Fmi::hash_combine(hash, Fmi::hash_value(static_cast<int>(compat)));
+    Fmi::hash_combine(hash, Fmi::hash_value(tz));
+    Fmi::hash_combine(hash, Fmi::hash_value(decimal_separator));
     return hash;
   }
   catch (...)

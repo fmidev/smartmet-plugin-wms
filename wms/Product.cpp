@@ -167,6 +167,8 @@ void Product::generate(CTPP::CDT& theGlobals, State& theState)
 {
   try
   {
+    theState.setPressSettings(press ? &*press : nullptr);
+
     // Initialize the structure
 
     theGlobals["styles"] = CTPP::CDT(CTPP::CDT::HASH_VAL);

@@ -98,6 +98,10 @@ namespace Dali
 {
 class Config;
 class Plugin;
+namespace Press
+{
+struct Settings;
+}
 
 class State
 {
@@ -243,6 +247,10 @@ class State
   void useWms(bool flag) { itUsesWms = flag; }
   bool useWms() const { return itUsesWms; }
 
+  // Page-wide press options of the product being generated; nullptr without a 'press' block
+  const Press::Settings* pressSettings() const { return itsPressSettings; }
+  void setPressSettings(const Press::Settings* theSettings) { itsPressSettings = theSettings; }
+
   // Generate an unique ID when one cannot be generated from a qid
   std::string generateUniqueId() const;
 
@@ -305,6 +313,7 @@ class State
 
  private:
   Plugin& itsPlugin;
+  const Press::Settings* itsPressSettings = nullptr;
   mutable std::map<Engine::Querydata::Producer, Engine::Querydata::Q> itsQCache;
 
   // Model hash values of this request, keyed exactly as itsQCache
