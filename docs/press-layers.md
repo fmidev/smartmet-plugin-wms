@@ -218,7 +218,7 @@ Every cell definition is evaluated for every location and time. Common keys:
 
 | Key | Type | Default | Validation |
 |---|---|---|---|
-| `symbols` | array | required | Non-empty. Each entry is an attribute selection as in the `symbol` layer: `value` (exact match) or `lolimit` (inclusive) / `hilimit` (exclusive), `symbol` (symbol name in the customer symbol directory), `attributes`, `translation`, `qid`; unknown keys throw. The first matching entry wins; value together with limits throws. A value without a matching entry or without `symbol` draws nothing. A missing value never matches limit based entries. |
+| `symbols` | array | required | Non-empty. Each entry is an attribute selection as in the `symbol` layer: `value` (exact match) or `lolimit` (inclusive) / `hilimit` (exclusive), `symbol` (symbol name in the customer symbol directory), `attributes`, `translation`, `qid`; unknown keys throw. The first matching entry wins. An entry with neither `value` nor limits matches every value (catch-all). An entry with `value` together with limits throws when it is matched, at render time, not at init. A value without a matching entry or without `symbol` draws nothing. A missing value never matches limit based entries. |
 | `scale` | number | `1` | Multiplied with `symbols[].attributes.scale` (which is consumed) and written as `scale(s)` after `translate(x,y)` of the `<use>` transform. |
 
 A `symbol` cell does not accept `format`; a `number` cell does not accept `symbols`/`scale` (unknown
@@ -330,7 +330,7 @@ side text. Emits `<g>` with one `<text>` per line.
 | `x`, `y` | number | `0`, `0` | Position of the first line's baseline start. |
 | `width` | number | `100` | Wrap width, must be > 0. |
 | `line_height` | number | derived: `1.2 *` the height of "Ag" in the layer font | Must be > 0 when given. Distance between baselines. |
-| `text` | string or object | none | Inline text. A string, or `{ "fi": "...", "sv": "...", "default": "..." }` per language (strings only). Language choice: layer language, then `default`; a missing translation throws at render. |
+| `text` | string or object | none | Inline text. A string, or `{ "fi": "...", "sv": "...", "default": "..." }` per language (string values; an `attributes` key is also accepted and ignored here). Language choice, in order: the layer language, the plugin's default language, then `default`; if none exists the render throws. |
 | `source` | string | `""` | Name in the plugin's `press.texts`. Unknown name throws at init. |
 
 Exactly one of `text` and `source` is required; both or neither throws. Font family and size come
@@ -394,10 +394,10 @@ one child element per entry. It exists so that a text/rect/line set is one edita
 
 | Key | Type | Default | Validation |
 |---|---|---|---|
-| `tags` | array of object | none | Must be an array. Mutually exclusive with `tag`, inner `layers` and `cdata` (each throws). The layer then needs no `tag`. |
+| `tags` | array of object | none | Must be an array. Mutually exclusive with `tag`, inner `layers` and `cdata` (each throws). The layer then needs no `tag`. An empty array does not count as given: the layer falls through to the `TagLayer tag must be defined and be non-empty` error unless `tag` is set. |
 | `tags[].tag` | string | required | Element name; non-empty string else throws. Not validated as an SVG element. |
 | `tags[].attributes` | object | none | Element attributes (same format as layer `attributes`). |
-| `tags[].cdata` | string or object | none | Element content as for `cdata` of a tag layer (string or per language object), XML-escaped. Without it the element is self-closing. |
+| `tags[].cdata` | string or object | none | Element content as for `cdata` of a tag layer (string or per language object, language chosen as for `textblock.text`: layer language, plugin default language, `default`), XML-escaped. Without it the element is self-closing. |
 
 Unknown keys in an entry are ignored. An entry that is not an object throws.
 
