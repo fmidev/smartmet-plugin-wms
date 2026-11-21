@@ -149,8 +149,8 @@ inline std::string imageTransform(double x,
   if (rotate != 0)
     ret += fmt::format(" rotate({})", rotate);
   ret += fmt::format(" scale({},{})", sx, sy);
-  if (vb.x != 0 || vb.y != 0)
-    ret += fmt::format(" translate({},{})", -vb.x, -vb.y);
+  // The <use> has the viewBox size as width and height, so the symbol or svg viewport maps the
+  // viewBox origin to the origin of the <use>: no translation by the viewBox origin.
   return ret;
 }
 

@@ -115,6 +115,9 @@ void ImageLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     theState.addAttributes(theGlobals, use_cdt, attrs);
     use_cdt["attributes"]["xlink:href"] = "#" + IRI;
     use_cdt["attributes"]["transform"] = imageTransform(x, y, width, height, rotate, vb);
+    // Without width and height the viewport of a symbol or svg would be the whole page (100%)
+    use_cdt["attributes"]["width"] = fmt::format("{}", vb.width);
+    use_cdt["attributes"]["height"] = fmt::format("{}", vb.height);
 
     theLayersCdt.PushBack(use_cdt);
   }

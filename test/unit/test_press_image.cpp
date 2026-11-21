@@ -65,11 +65,11 @@ BOOST_AUTO_TEST_CASE(transform_rotate)
                     "translate(150,20) rotate(90) scale(2,2)");
 }
 
+// The viewBox of the symbol maps its origin to the <use> origin, the transform must not move it
 BOOST_AUTO_TEST_CASE(transform_non_zero_origin)
 {
   const ViewBox vb{10, -5, 40, 20};
-  BOOST_CHECK_EQUAL(imageTransform(0, 0, 80.0, std::nullopt, 0, vb),
-                    "translate(0,0) scale(2,2) translate(-10,5)");
+  BOOST_CHECK_EQUAL(imageTransform(0, 0, 80.0, std::nullopt, 0, vb), "translate(0,0) scale(2,2)");
 }
 
 BOOST_AUTO_TEST_CASE(transform_needs_size)

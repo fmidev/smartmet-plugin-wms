@@ -372,11 +372,14 @@ The transform of the `<use>`, with `vb = (vbx, vby, vbw, vbh)`, `sx = width / vb
 `sy = height / vbh` (a missing one takes the value of the other):
 
 ```
-translate(x,y) [rotate(rotate)] scale(sx,sy) [translate(-vbx,-vby)]
+translate(x,y) [rotate(rotate)] scale(sx,sy)
 ```
 
-`rotate(...)` appears only when `rotate != 0`, the last `translate` only when `vbx != 0 || vby != 0`.
-Layer `attributes` go to the `<use>`.
+`rotate(...)` appears only when `rotate != 0`. The `<use>` also gets `width="vbw" height="vbh"`:
+the viewport of the referenced `<symbol>` or `<svg>` is then the viewBox size, and its viewBox
+maps `(vbx, vby)` to the `<use>` origin (without them the viewport would be the whole page). The
+root element of the file must therefore be a `<symbol>` or `<svg>` with the `viewBox`; a `<g>`
+root has no viewport, its `viewBox` would be ignored. Layer `attributes` go to the `<use>`.
 
 Example (`press_image.json`):
 
