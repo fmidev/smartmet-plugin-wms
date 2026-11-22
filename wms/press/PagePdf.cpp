@@ -49,20 +49,21 @@ std::string pageSvgToPdf(const std::string& theSvg, const PageGeometry& thePage)
         appendToBuffer, &buffer, thePage.totalWidth(), thePage.totalHeight());
     cairo_t* cr = cairo_create(surface);
 
-    RsvgRectangle viewport = {0, 0, thePage.totalWidth(), thePage.totalHeight()};
-    GError* error = nullptr;
-    const bool ok = rsvg_handle_render_document(handle, cr, &viewport, &error);
-    std::string message = (error ? error->message : "");
-    if (error)
-      g_error_free(error);
-
+    // Only librsvg API available in RHEL8 (2.42): the SVG is rendered in user units at its own
+    // (exact) size onto a surface of the same exact size
+    const bool rendered = rsvg_handle_render_cairo(handle, cr);
+    const auto cr_status = cairo_status(cr);
     cairo_destroy(cr);
+    cairo_surface_finish(surface);
+    const auto surface_status = cairo_surface_status(surface);
     cairo_surface_destroy(surface);
     g_object_unref(handle);
 
-    if (!ok)
+    if (!rendered || cr_status != CAIRO_STATUS_SUCCESS || surface_status != CAIRO_STATUS_SUCCESS)
       throw Fmi::Exception(BCP, "Rendering the press page PDF failed")
-          .addParameter("Error", message);
+          .addParameter("Cairo",
+                        cairo_status_to_string(cr_status != CAIRO_STATUS_SUCCESS ? cr_status
+                                                                                 : surface_status));
 
     return buffer;
   }

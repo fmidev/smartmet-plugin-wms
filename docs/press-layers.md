@@ -139,6 +139,9 @@ They need bleed: the marks reach 4 mm from the trim, so with a bleed smaller tha
 clipped by the page edge (acceptable, not an error). The page settings are part of the product
 hash. Without `press.page` the output is unchanged.
 
+Only PDF output (`type=pdf`) has the exact page size. `type=ps` (EPS) is produced by the shared
+SVG converter and still gives a page rounded to whole points.
+
 ## 4. Layer `table`
 
 Replaces qdpress `#Segment` / `#Parameters` tables. One layer renders the whole table: headers,
