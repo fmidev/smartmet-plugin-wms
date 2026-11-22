@@ -7,7 +7,7 @@ PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation 
         test_press_aggregation press_aggregate_tool test_press_colour test_press_paths \
         test_press_numberformat test_press_timeformat test_press_table test_press_timetext test_press_textwrap test_press_image \
         test_press_textmeasure test_press_page test_press_condition test_press_customersettings \
-        test_press_extreme test_press_localextrema \
+        test_press_extreme test_press_localextrema test_press_chart \
         test_colormap
 ifeq ($(WMS_PRESS_CMYK),1)
 PROGS += press_cmyk_tool test_press_pdfcmyk
@@ -207,6 +207,10 @@ test_press_localextrema: test_press_localextrema.cpp ../../obj/press/LocalExtrem
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/LocalExtrema.o \
 	  -lsmartmet-newbase -lsmartmet-macgyver -lfmt $(LIBS)
 
+# Press chart axes, polylines and period need press/ChartModel.o, built by the top-level Makefile
+test_press_chart: test_press_chart.cpp ../../obj/press/ChartModel.o
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/ChartModel.o -lsmartmet-macgyver -lfmt $(LIBS)
+
 test_press_textwrap: test_press_textwrap.cpp ../../obj/press/TextWrap.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TextWrap.o $(LIBS)
 
@@ -277,6 +281,7 @@ test: $(PROGS)
 	./test_press_customersettings --log_level=message
 	./test_press_extreme --log_level=message
 	./test_press_localextrema --log_level=message
+	./test_press_chart --log_level=message
 ifeq ($(WMS_PRESS_CMYK),1)
 	./test_press_pdfcmyk --log_level=message
 else

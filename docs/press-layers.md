@@ -13,7 +13,7 @@ Contents: [conventions](#1-conventions) -
 [semantics](#9-semantics) - [conditions](#96-conditions) -
 [not yet supported](#10-not-yet-supported) -
 [editor support](#11-editor-support) - [`pointgrid`](#12-layer-pointgrid) -
-[`extreme`](#13-layer-extreme) - [`centres`](#14-layer-centres)
+[`extreme`](#13-layer-extreme) - [`centres`](#14-layer-centres) - [`chart`](#15-layer-chart)
 
 ## 1. Conventions
 
@@ -27,16 +27,18 @@ Contents: [conventions](#1-conventions) -
 - Type names: `number` is any JSON number, `int` is a JSON integer, `string`, `bool`, `object`,
   `array`. "Required" means the layer throws at init if the key is missing. "Throws" means the
   product request fails with that error; there is no silent fallback unless stated.
-- Layer selection: `"layer_type": "table" | "pointgrid" | "extreme" | "centres" | "timetext" |
-  "textblock" | "image"` (a layer without `layer_type` is a `tag` layer). The seven types throw `Press layer
-  '<type>' requires press.enabled` unless the plugin is configured with `press.enabled = true`.
-- Generic layer keys inherited from `Layer`/`Properties` and available on all seven layers (not
+- Layer selection: `"layer_type": "table" | "pointgrid" | "extreme" | "centres" | "chart" |
+  "timetext" | "textblock" | "image"` (a layer without `layer_type` is a `tag` layer). The eight
+  types throw `Press layer '<type>' requires press.enabled` unless the plugin is configured with
+  `press.enabled = true`.
+- Generic layer keys inherited from `Layer`/`Properties` and available on all eight layers (not
   described here): `qid`, `css` (style sheet path), `attributes` (SVG attributes, see below),
   `language`, `producer`, `origintime`, `time`, `time_offset`, `tz`, `visible`, `enable`,
   `disable`, `minresolution`, `maxresolution`, `source` (data source; `textblock` reuses the name,
   see there) and the other Dali layer properties. Layer-level `language` selects the text language
   (default: the product `language`, then the plugin's default language); layer-level `producer`
-  selects the querydata of `table`, `pointgrid`, `extreme`, `centres` and of `timetext` kind `origintime`;
+  selects the querydata of `table`, `pointgrid`, `extreme`, `centres`, of `timetext` kind
+  `origintime` and the default producer of the `chart` series;
   `time`/`time_offset` give the valid time all press time logic starts from. Precedence: the
   request `time`, then a `time` in the product, view or layer, then (only for a product with a
   `press` block) the default product time: the run time (request `runtime`, else the wall clock
@@ -44,11 +46,12 @@ Contents: [conventions](#1-conventions) -
   without a time still throws `Time has not been set for all layers`. The default is part of the
   product hash, so a page changes hourly.
 - `attributes` is the usual Dali attribute object (`{"font-size": "10px", "class": "x", ...}`).
-  On `table`, `pointgrid`, `centres`, `extreme`, `textblock` and `timetext` the attributes go to
+  On `table`, `pointgrid`, `centres`, `chart`, `extreme`, `textblock` and `timetext` the attributes go to
   the enclosing element (`<g>` resp. `<text>`), so SVG presentation attributes and CSS classes are
   inherited by the content. On `image` they go to the `<use>`.
 - A layer with a non-empty `qid` gets `id="<qid>"` on its group (`table`, `pointgrid`,
-  `centres`, `textblock`), `<text>` (`extreme`) or `<use>` (`image`) unless `attributes.id` is given.
+  `centres`, `chart`, `textblock`), `<text>` (`extreme`) or `<use>` (`image`) unless `attributes.id`
+  is given.
   `timetext` does not add an `id`.
 - Output is SVG text; numbers in coordinates are printed with at most two decimals (except the
   `image` transform, which prints full precision).
@@ -747,7 +750,7 @@ Test products: `press_conditions` (with `runtime` and `dayshift` variants, setti
 
 ## 10. Not yet supported
 
-- `chart` (fractile and precipitation graphs).
+- `chart` bar series (precipitation graphs); line series are in 15.
 - Per-location time headers in `station` mode (all headers are in the product zone), weighted
   means in `aggregate`, languages other than `fi`/`sv`/`en` in time formats.
 
@@ -1068,3 +1071,173 @@ centres: two lows 984 and 997 hPa, one high 1017 hPa):
   "value": { "format": { "precision": 0 }, "dy": 14, "class": "centrevalue" },
   "attributes": { "font-family": "Roboto", "font-size": "16px", "text-anchor": "middle" } }
 ```
+
+## 15. Layer `chart`
+
+A small time series chart of one location over a period of days, e.g. the monthly fractile graph
+of the newspaper weather page (replaces the matplotlib `plot_fractiles` graph of the press
+production): the daily minimum and maximum temperatures of the month as thick lines, the
+climatological normal minimum and maximum as thin lines and the normal mean dashed. Each series
+reads its own querydata, so observations, forecasts and climatology can share one chart.
+
+Period and values:
+- The period is the days from `period.from` to `period.to`, both relative to the product day
+  (9.1, including the day shift). A period that ends before it starts (`"month_start"` after
+  `to`) has no days: the chart draws only its frame and title.
+- Each series has one value per day: the value of its `parameter` at the chart `location`
+  (gridded data: interpolated, point data: the nearest station, exactly as a table cell) at
+  `hour` of the day in the series `localtime` mode, or with `aggregate` the aggregation over the
+  hour window of that day (9.2), e.g. the maximum over `[8, 19]` or the minimum over `[-12, 6]`.
+- A missing value (no data at the time, an incomplete window without `allow_missing`) breaks the
+  line: each run of consecutive days with values is one `<polyline>`; a single day between
+  missing days draws nothing.
+
+Geometry: the chart occupies `x`, `y`, `width`, `height`. The plot area is inset by `margins`,
+which leave room for the tick labels and the title. Day `i` of `n` is at
+`plot_left + i * plot_width / (n - 1)`, so the first day is on the left edge and the last on the
+right edge (a single day is in the middle). The y axis is a nice axis over all values of all
+series: ticks at multiples of a 1, 2 or 5 times power of ten step (so 0 is a tick when the values
+cross it), at most `y_axis.max_ticks` of them, the axis ending at the first ticks at or outside the
+values (a single value is widened by 10 % of its magnitude, 1 for zero). The axis minimum is at
+the bottom of the plot area, the maximum at the top. Without any value there is no y axis, no
+grid and no lines.
+
+Output: one `<g>` with the layer `attributes` and `id="<qid>"` unless `attributes.id` is given,
+containing in this order: the grid `<line>`s, the series `<polyline>`s in `series` order, the
+frame `<rect>` of the plot area, the y tick labels, the x tick labels and the title `<text>`.
+Lines, polylines and the frame have `fill="none" stroke="black"` presentation attributes: the
+default look, overridden by any CSS rule of their class (set `stroke`, `stroke-width` etc. in the
+layer `css`). A dashed series has `stroke-dasharray`. Texts have `text-anchor` attributes (`end`
+for the y labels, `middle` for the x labels and the title); fonts come from CSS or `attributes`.
+
+### 15.1 Layer keys
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `x` | number | `0` | Left edge of the chart. |
+| `y` | number | `0` | Top edge of the chart. |
+| `width` | number | `0` | Width of the chart. The plot area inside the margins must have a positive width and height, else throws. |
+| `height` | number | `0` | Height of the chart. |
+| `margins` | object | `{}` | Insets of the plot area, see `margins`. |
+| `location` | object | required | The location of all series, a table location (4.2): `name`, `display`, `longitude`, `latitude`, `tz`. The time zone is looked up by coordinates when a series uses `localtime: "station"` and `tz` is not given. |
+| `period` | object | `{}` | The days of the chart, see `period`. |
+| `series` | array of object | required | Non-empty array of series, see `series[]`, else throws. |
+| `x_axis` | object | `{}` | The day labels, see `x_axis`. |
+| `y_axis` | object | `{}` | The value axis and its labels, see `y_axis`. |
+| `grid` | object | none | Horizontal grid lines at the y ticks across the plot area, see `grid`. Omitted: no grid. |
+| `frame` | object | `{}` | The frame of the plot area, see `frame`. The frame is always drawn; hide it with CSS. |
+| `title` | object | none | A text centred below the plot area, see `title`. Omitted: no title. |
+
+The generic `producer` key is the default producer of the series, a generic `origintime` selects
+the origin time of the data of every series. Unknown keys in `margins`,
+`period`, `period.from`, `period.to`, `series`, `x_axis`, `y_axis`, `grid`, `frame`, `title`,
+`location` (reported as `locations`) and `aggregate` throw `Table layer: unknown setting '<key>'
+in <context>`. A nested block that is not an object throws.
+
+### `margins`
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `left` | number | `12` | Room for the y tick labels. |
+| `right` | number | `2` | |
+| `top` | number | `2` | |
+| `bottom` | number | `8` | Room for the x tick labels and the title. |
+
+### `period`
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `from` | string or object | `"month_start"` | `"month_start"` (the first day of the month of the product day) or `{"day": N}` (N days from the product day, an int within ±366), else throws. |
+| `to` | object | `{"day": 0}` | `{"day": N}`, the last day of the period; a string throws. A `from.day` greater than `to.day` throws, a period of more than 366 days throws at render. |
+
+### `series[]`
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `type` | string | required | `line`, else throws. |
+| `producer` | string | layer producer | The querydata of the series, else the layer `producer`, else the plugin default model. An observation producer throws. |
+| `parameter` | string | required | The parameter, e.g. `Temperature`, `NormalMaxTemperatureF50`. Not available in the data throws at render. |
+| `hour` | int | `12` | The hour of each day, 0-23, else throws. Without `aggregate` the value at this hour; with it the window is resolved on the local day of this hour (and from it with `relative`). |
+| `localtime` | string | by the page `compat` | The local time mode of `hour` and of the aggregate window (9.1): `utc`, `product`, `station` or `legacy`, else throws. |
+| `aggregate` | object | none | Time aggregation over a window of each day, the table cell `aggregate` block (9.2), e.g. `{"function": "max", "hours": [8, 19]}`. Climatology: `years` reads the same day of the given year. |
+| `class` | string | `"series"` | CSS class of the `<polyline>`s. |
+| `dash` | array of number | none | `stroke-dasharray` of the line, e.g. `[2, 1]`. Not a non-empty array of non-negative numbers throws. |
+
+### `x_axis`
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `format` | string | `"%-d"` | Time format (9.4) of the day labels, in the layer language. The day is formatted at 12:00 in `press.tz`. |
+| `every` | int | `5` | A label on every N-th day, starting from the first day of the period. Less than 1 throws. |
+| `class` | string | `"x_axis"` | CSS class of the labels. |
+| `dy` | number | `4` | Baseline of the labels below the plot area. |
+
+### `y_axis`
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `max_ticks` | int | `6` | The most ticks (and labels) of the axis, at least 2, else throws. |
+| `format` | object | `{}` | Number format of the tick labels (9.3) with the page defaults (`zero_sign`, `decimal_separator`). Set `precision` when the step can be below 1. |
+| `class` | string | `"y_axis"` | CSS class of the labels. |
+| `dx` | number | `-1.5` | Offset of the label anchor (its right end) from the left edge of the plot area. |
+| `dy` | number | `1.5` | Offset of the label baseline from the tick, about half the font size centres the label. |
+
+### `grid`
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `class` | string | `"grid"` | CSS class of the grid `<line>`s. |
+
+### `frame`
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `class` | string | `"frame"` | CSS class of the frame `<rect>`. |
+
+### `title`
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `text` | string or object | none | The title, or per language `{"fi": "...", "sv": "..."}`: the layer language, then the plugin's default language, else empty. Exactly one of `text` and `format` is required, else throws. |
+| `format` | string | none | Time format (9.4) of the product day in the layer language, e.g. `"%~B %Y"` = `Elokuu 2008`. |
+| `class` | string | `"title"` | CSS class of the title. |
+| `dy` | number | `0` | Baseline of the title from the bottom edge of the chart (`y + height`), negative is up. |
+
+### 15.2 Example
+
+Test product `press_chart_lines` (Helsinki 1.-14.8.2008, product day 14.8., `press.tz`
+`Europe/Helsinki`; the forecast data starts on 4.8. 12 UTC, so the first days are missing):
+
+```json
+{ "qid": "fractiles", "layer_type": "chart", "css": "press/chart.css",
+  "producer": "ecmwf_eurooppa_pinta", "time": "2008-08-14T12:00:00Z",
+  "x": 0, "y": 0, "width": 240, "height": 150,
+  "margins": { "left": 24, "right": 4, "top": 4, "bottom": 22 },
+  "location": { "name": "Helsinki", "longitude": 24.94, "latitude": 60.17 },
+  "period": { "from": "month_start", "to": { "day": 0 } },
+  "series": [
+    { "type": "line", "parameter": "Temperature", "class": "tmax",
+      "aggregate": { "function": "max", "hours": [8, 19], "allow_missing": true } },
+    { "type": "line", "parameter": "Temperature", "class": "tmin",
+      "aggregate": { "function": "min", "hours": [-6, 6], "allow_missing": true } },
+    { "type": "line", "producer": "climate_tmax", "parameter": "NormalMaxTemperatureF50",
+      "class": "normalmax", "dash": [2, 1],
+      "aggregate": { "function": "max", "hours": [0, 23], "years": [2001, 2001] } } ],
+  "x_axis": { "format": "%-d", "every": 2, "dy": 9 },
+  "y_axis": { "max_ticks": 6, "format": { "minus": "−" }, "dx": -3, "dy": 3 },
+  "grid": { "class": "grid" },
+  "title": { "format": "%~B %Y", "dy": -2 } }
+```
+
+with the CSS
+
+```css
+.tmax { stroke: #ed1c24; stroke-width: 2; }
+.tmin { stroke: #00aeef; stroke-width: 2; }
+.normalmax { stroke: #ed1c24; stroke-width: 0.5; }
+.grid { stroke: #b0b0b0; stroke-width: 0.3; }
+```
+
+draws three lines (11, 10 and 14 days), y labels 10, 15, 20, 25, x labels 1, 3, ..., 13 and the
+title `Elokuu 2008`. The production fractile graph is 1.575 x 1 in (113 x 72 pt) with font size
+4, axes line width 0.5 and grid line width 0.3; the normal mean is dashed (`#DE2D92`).

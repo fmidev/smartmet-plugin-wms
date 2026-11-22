@@ -1,0 +1,623 @@
+#include "press/ChartLayer.h"
+#include "Config.h"
+#include "JsonTools.h"
+#include "State.h"
+#include "press/Settings.h"
+#include "press/TableJson.h"
+#include "press/TimeFormat.h"
+#include <ctpp2/CDT.hpp>
+#include <engines/geonames/Engine.h>
+#include <macgyver/Exception.h>
+#include <macgyver/Hash.h>
+#include <macgyver/LocalDateTime.h>
+#include <macgyver/StringConversion.h>
+#include <timeseries/ParameterFactory.h>
+#include <algorithm>
+#include <cmath>
+#include <limits>
+
+namespace SmartMet
+{
+namespace Plugin
+{
+namespace Dali
+{
+namespace Press
+{
+namespace
+{
+const char* layer_name = "Chart layer";
+
+// The longest period, as the day shift range
+const int max_days = 366;
+
+FmiParameterName parseParameter(const std::string& theName)
+{
+  return static_cast<FmiParameterName>(TS::ParameterFactory::instance().parse(theName).number());
+}
+
+double number(const Json::Value& theJson, const char* theName, double theDefault)
+{
+  return TableJson::getDouble(theJson, theName, theDefault);
+}
+
+int integer(const Json::Value& theJson, const char* theName, int theDefault)
+{
+  const auto& j = theJson[theName];
+  if (j.isNull())
+    return theDefault;
+  if (!j.isInt())
+    throw Fmi::Exception(BCP, std::string("Chart layer: '") + theName + "' must be an integer");
+  return j.asInt();
+}
+
+std::string string(const Json::Value& theJson, const char* theName, const std::string& theDefault)
+{
+  if (theJson[theName].isNull())
+    return theDefault;
+  return TableJson::getString(theJson, theName);
+}
+
+const Json::Value& object(const Json::Value& theJson, const std::string& theName)
+{
+  if (!theJson.isObject())
+    throw Fmi::Exception(BCP, "Chart layer: '" + theName + "' must be a JSON object");
+  return theJson;
+}
+
+ChartPeriodEnd parsePeriodEnd(const Json::Value& theJson, const std::string& theName, bool theTo)
+{
+  if (theJson.isString())
+  {
+    if (!theTo && theJson.asString() == "month_start")
+      return ChartPeriodEnd{true, 0};
+    throw Fmi::Exception(
+        BCP, "Chart layer: unknown period." + theName + " '" + theJson.asString() + "'");
+  }
+  TableJson::checkKeys(object(theJson, "period." + theName), {"day"}, "period." + theName);
+  const int day = integer(theJson, "day", 0);
+  if (std::abs(day) > max_days)
+    throw Fmi::Exception(BCP, "Chart layer: period." + theName + ".day out of range")
+        .addParameter("day", std::to_string(day));
+  return ChartPeriodEnd{false, day};
+}
+
+ChartLayer::Series parseSeries(const Json::Value& theJson)
+{
+  TableJson::checkKeys(
+      object(theJson, "series"),
+      {"type", "producer", "parameter", "hour", "localtime", "aggregate", "class", "dash"},
+      "series");
+  ChartLayer::Series s;
+  s.type = string(theJson, "type", "");
+  if (s.type != "line")
+    throw Fmi::Exception(BCP, "Chart layer: unknown series type '" + s.type + "'");
+  if (theJson.isMember("producer"))
+    s.producer = TableJson::getString(theJson, "producer");
+  s.parameter = TableJson::getString(theJson, "parameter");
+  if (s.parameter.empty())
+    throw Fmi::Exception(BCP, "Chart layer: series needs a 'parameter'");
+  s.param = parseParameter(s.parameter);
+  s.hour = integer(theJson, "hour", s.hour);
+  if (s.hour < 0 || s.hour > 23)
+    throw Fmi::Exception(BCP, "Chart layer: series 'hour' must be in the range 0-23");
+  if (theJson.isMember("localtime"))
+    s.localtime = TableJson::parseLocalTime(TableJson::getString(theJson, "localtime"));
+  if (theJson.isMember("aggregate"))
+    s.aggregate = TableJson::parseAggregate(object(theJson["aggregate"], "aggregate"));
+  s.css_class = string(theJson, "class", s.css_class);
+  const auto& dash = theJson["dash"];
+  if (!dash.isNull())
+  {
+    if (!dash.isArray() || dash.empty())
+      throw Fmi::Exception(BCP, "Chart layer: 'dash' must be a non-empty array of numbers");
+    for (const auto& d : dash)
+    {
+      if (!d.isNumeric() || d.asDouble() < 0)
+        throw Fmi::Exception(BCP, "Chart layer: 'dash' must be a non-empty array of numbers");
+      s.dash.push_back(d.asDouble());
+    }
+  }
+  return s;
+}
+
+// A line, rect or polyline with the default stroke the CSS of the class can override
+CTPP::CDT stroked(const std::string& theTag, const std::string& theClass)
+{
+  auto cdt = element(theTag, theClass);
+  cdt["attributes"]["fill"] = "none";
+  cdt["attributes"]["stroke"] = "black";
+  return cdt;
+}
+
+CTPP::CDT anchoredText(double theX,
+                       double theY,
+                       const std::string& theClass,
+                       const std::string& theText,
+                       const char* theAnchor)
+{
+  auto cdt = text(theX, theY, theClass, theText);
+  cdt["attributes"]["text-anchor"] = theAnchor;
+  return cdt;
+}
+
+void hash_location(std::size_t& hash, const TableLocation& loc)
+{
+  Fmi::hash_combine(hash, Fmi::hash_value(loc.name));
+  for (const auto& name_value : loc.display)
+  {
+    Fmi::hash_combine(hash, Fmi::hash_value(name_value.first));
+    Fmi::hash_combine(hash, Fmi::hash_value(name_value.second));
+  }
+  Fmi::hash_combine(hash, Fmi::hash_value(loc.longitude));
+  Fmi::hash_combine(hash, Fmi::hash_value(loc.latitude));
+  Fmi::hash_combine(hash, Fmi::hash_value(loc.tz));
+}
+
+}  // namespace
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Initialize from JSON
+ */
+// ----------------------------------------------------------------------
+
+void ChartLayer::init(Json::Value& theJson,
+                      const State& theState,
+                      const Config& theConfig,
+                      const Properties& theProperties)
+{
+  try
+  {
+    requireEnabled(theConfig, "chart");
+
+    if (!theJson.isObject())
+      throw Fmi::Exception(BCP, "Chart-layer JSON is not a JSON object");
+
+    Layer::init(theJson, theState, theConfig, theProperties);
+
+    type = "chart";
+
+    // Geometry
+    Json::Value geometry(Json::objectValue);
+    for (const char* name : {"x", "y", "width", "height"})
+      geometry[name] = JsonTools::remove(theJson, name);
+    x = number(geometry, "x", 0);
+    y = number(geometry, "y", 0);
+    width = number(geometry, "width", 0);
+    height = number(geometry, "height", 0);
+
+    auto json = JsonTools::remove(theJson, "margins");
+    if (!json.isNull())
+    {
+      TableJson::checkKeys(object(json, "margins"), {"left", "right", "top", "bottom"}, "margins");
+      margin_left = number(json, "left", margin_left);
+      margin_right = number(json, "right", margin_right);
+      margin_top = number(json, "top", margin_top);
+      margin_bottom = number(json, "bottom", margin_bottom);
+    }
+    if (width - margin_left - margin_right <= 0 || height - margin_top - margin_bottom <= 0)
+      throw Fmi::Exception(BCP, "Chart layer: the plot area inside the margins is empty")
+          .addParameter("width", Fmi::to_string(width))
+          .addParameter("height", Fmi::to_string(height));
+
+    json = JsonTools::remove(theJson, "location");
+    if (json.isNull())
+      throw Fmi::Exception(BCP, "Chart layer: 'location' is required");
+    location = TableJson::parseLocation(object(json, "location"));
+
+    json = JsonTools::remove(theJson, "period");
+    if (!json.isNull())
+    {
+      TableJson::checkKeys(object(json, "period"), {"from", "to"}, "period");
+      if (json.isMember("from"))
+        from = parsePeriodEnd(json["from"], "from", false);
+      if (json.isMember("to"))
+        to = parsePeriodEnd(json["to"], "to", true);
+      if (!from.month_start && from.day > to.day)
+        throw Fmi::Exception(BCP, "Chart layer: period.from is after period.to");
+    }
+
+    json = JsonTools::remove(theJson, "series");
+    if (!json.isArray() || json.empty())
+      throw Fmi::Exception(BCP, "Chart layer: 'series' must be a non-empty array");
+    for (const auto& j : json)
+      series.push_back(parseSeries(j));
+
+    // Station local time needs the time zone of the location
+    for (const auto& s : series)
+      if (s.localtime == LocalTimeMode::Station && !location.tz)
+        location.tz =
+            theState.getGeoEngine().getTimeZoneName(location.longitude, location.latitude);
+
+    json = JsonTools::remove(theJson, "x_axis");
+    if (!json.isNull())
+    {
+      TableJson::checkKeys(object(json, "x_axis"), {"format", "every", "class", "dy"}, "x_axis");
+      x_axis.format = string(json, "format", x_axis.format);
+      x_axis.every = integer(json, "every", x_axis.every);
+      if (x_axis.every < 1)
+        throw Fmi::Exception(BCP, "Chart layer: 'x_axis.every' must be at least 1");
+      x_axis.css_class = string(json, "class", x_axis.css_class);
+      x_axis.dy = number(json, "dy", x_axis.dy);
+    }
+
+    json = JsonTools::remove(theJson, "y_axis");
+    if (!json.isNull())
+    {
+      TableJson::checkKeys(
+          object(json, "y_axis"), {"max_ticks", "format", "class", "dx", "dy"}, "y_axis");
+      y_axis.max_ticks = integer(json, "max_ticks", y_axis.max_ticks);
+      if (y_axis.max_ticks < 2)
+        throw Fmi::Exception(BCP, "Chart layer: 'y_axis.max_ticks' must be at least 2");
+      y_axis.format_json = json["format"];
+      y_axis.css_class = string(json, "class", y_axis.css_class);
+      y_axis.dx = number(json, "dx", y_axis.dx);
+      y_axis.dy = number(json, "dy", y_axis.dy);
+    }
+    y_axis.format.init(y_axis.format_json, nullptr);
+
+    json = JsonTools::remove(theJson, "grid");
+    if (!json.isNull())
+    {
+      TableJson::checkKeys(object(json, "grid"), {"class"}, "grid");
+      grid_class = string(json, "class", "grid");
+    }
+
+    json = JsonTools::remove(theJson, "frame");
+    if (!json.isNull())
+    {
+      TableJson::checkKeys(object(json, "frame"), {"class"}, "frame");
+      frame_class = string(json, "class", frame_class);
+    }
+
+    json = JsonTools::remove(theJson, "title");
+    if (!json.isNull())
+    {
+      TableJson::checkKeys(object(json, "title"), {"text", "format", "class", "dy"}, "title");
+      Title t;
+      const auto& txt = json["text"];
+      if (txt.isString())
+        t.text[""] = txt.asString();
+      else if (txt.isObject())
+      {
+        for (const auto& lang : txt.getMemberNames())
+          t.text[lang] = TableJson::getString(txt, lang.c_str());
+      }
+      else if (!txt.isNull())
+        throw Fmi::Exception(BCP, "Chart layer: 'title.text' must be a string or an object");
+      if (json.isMember("format"))
+        t.format = TableJson::getString(json, "format");
+      if (txt.isNull() == !t.format.has_value())
+        throw Fmi::Exception(BCP, "Chart layer: title needs exactly one of 'text' and 'format'");
+      t.css_class = string(json, "class", t.css_class);
+      t.dy = number(json, "dy", t.dy);
+      title = t;
+    }
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!").addParameter("qid", qid);
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The querydata of a series: its producer, else the layer producer, else the default
+ */
+// ----------------------------------------------------------------------
+
+std::string ChartLayer::seriesProducer(const Series& theSeries, const State& theState) const
+{
+  if (theSeries.producer)
+    return *theSeries.producer;
+  if (paraminfo.producer)
+    return *paraminfo.producer;
+  return theState.getConfig().defaultModel();
+}
+
+Engine::Querydata::Q ChartLayer::seriesModel(const Series& theSeries, const State& theState) const
+{
+  const auto producer = seriesProducer(theSeries, theState);
+  if (theState.isObservation(producer))
+    throw Fmi::Exception(BCP, "Chart layer: the series producer is not querydata")
+        .addParameter("producer", producer);
+  if (origintime)
+    return theState.getModel(producer, *origintime);
+  return theState.getModel(producer);
+}
+
+std::size_t ChartLayer::seriesModelHash(const Series& theSeries, const State& theState) const
+{
+  const auto producer = seriesProducer(theSeries, theState);
+  if (theState.isObservation(producer))
+    return Engine::Querydata::hash_value(Engine::Querydata::Q());
+  if (origintime)
+    return theState.getModelHashValue(producer, *origintime);
+  return theState.getModelHashValue(producer);
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Generate the layer details into the template hash
+ */
+// ----------------------------------------------------------------------
+
+void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+{
+  try
+  {
+    if (!validLayer(theState))
+      return;
+
+    static const Settings default_settings;
+    const auto* page = theState.pressSettings();
+    if (!page)
+      page = &default_settings;
+
+    const std::vector<TableLocation> locations{location};
+
+    // Context without data: language, product day and zone
+    const auto base = makeCellContext(*this, theState, {}, layer_name, std::nullopt, locations, {});
+    const auto days = chartDays(base.product_day.date(), from, to);
+    if (days.size() > static_cast<std::size_t>(max_days))
+      throw Fmi::Exception(BCP, "Chart layer: the period is too long")
+          .addParameter("days", Fmi::to_string(days.size()));
+
+    // The daily values of every series
+    std::vector<std::vector<std::optional<double>>> values;
+    double vmin = std::numeric_limits<double>::infinity();
+    double vmax = -std::numeric_limits<double>::infinity();
+    for (const auto& s : series)
+    {
+      auto q = seriesModel(s, theState);
+      if (!q)
+        throw Fmi::Exception(BCP, "Chart layer: no querydata for the series producer")
+            .addParameter("producer", seriesProducer(s, theState));
+      if (!q->firstLevel())
+        throw Fmi::Exception(BCP, "Chart layer: unable to set the first level in querydata");
+
+      auto ctx = makeCellContext(*this, theState, q, layer_name, s.localtime, locations, {});
+      ctx.info = q->info();
+
+      Cell cell;
+      cell.type = "number";
+      cell.parameter = s.parameter;
+      cell.param = s.param;
+      cell.aggregate = s.aggregate;
+
+      std::vector<std::optional<double>> ys;
+      for (int day : days)
+      {
+        const auto t =
+            cellTime(ctx.product_day, day, s.hour, location, ctx.localtime, ctx.product_tz);
+        const float v = cellValue(cell, location, t, ctx);
+        if (v == kFloatMissing || !std::isfinite(v))
+          ys.emplace_back(std::nullopt);
+        else
+        {
+          ys.emplace_back(v);
+          vmin = std::min(vmin, static_cast<double>(v));
+          vmax = std::max(vmax, static_cast<double>(v));
+        }
+      }
+      values.push_back(ys);
+    }
+
+    // Plot area
+    const double left = x + margin_left;
+    const double right = x + width - margin_right;
+    const double top = y + margin_top;
+    const double bottom = y + height - margin_bottom;
+
+    addCss(theGlobals, theState);
+
+    Attributes attrs = attributes;
+    if (!qid.empty() && attrs.value("id").empty())
+      attrs.add("id", qid);
+
+    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    group_cdt["start"] = "<g";
+    group_cdt["end"] = "</g>";
+    group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    theState.addAttributes(theGlobals, group_cdt, attrs);
+
+    // No values at all: no y axis and no lines
+    std::optional<Axis> axis;
+    if (vmin <= vmax)
+      axis = niceAxis(vmin, vmax, y_axis.max_ticks);
+
+    if (axis && grid_class)
+    {
+      for (double tick : axis->ticks)
+      {
+        const double ty = valueY(tick, *axis, top, bottom);
+        auto line = stroked("line", *grid_class);
+        line["attributes"]["x1"] = coord(left);
+        line["attributes"]["y1"] = coord(ty);
+        line["attributes"]["x2"] = coord(right);
+        line["attributes"]["y2"] = coord(ty);
+        group_cdt["tags"].PushBack(line);
+      }
+    }
+
+    if (axis)
+    {
+      for (std::size_t i = 0; i < series.size(); i++)
+      {
+        const auto& s = series[i];
+        for (const auto& run : polylines(values[i]))
+        {
+          // A single day between missing ones has no line
+          if (run.size() < 2)
+            continue;
+          std::string points;
+          for (const auto& xy : run)
+          {
+            if (!points.empty())
+              points += ' ';
+            points += coord(dayX(static_cast<std::size_t>(xy.first), days.size(), left, right));
+            points += ',';
+            points += coord(valueY(xy.second, *axis, top, bottom));
+          }
+          auto cdt = stroked("polyline", s.css_class);
+          cdt["attributes"]["points"] = points;
+          if (!s.dash.empty())
+          {
+            std::string dash;
+            for (double d : s.dash)
+              dash += (dash.empty() ? "" : " ") + coord(d);
+            cdt["attributes"]["stroke-dasharray"] = dash;
+          }
+          group_cdt["tags"].PushBack(cdt);
+        }
+      }
+    }
+
+    // The frame of the plot area
+    auto frame = stroked("rect", frame_class);
+    frame["attributes"]["x"] = coord(left);
+    frame["attributes"]["y"] = coord(top);
+    frame["attributes"]["width"] = coord(right - left);
+    frame["attributes"]["height"] = coord(bottom - top);
+    group_cdt["tags"].PushBack(frame);
+
+    if (axis)
+    {
+      NumberFormat fmt;
+      fmt.init(y_axis.format_json, page);
+      for (double tick : axis->ticks)
+        group_cdt["tags"].PushBack(anchoredText(left + y_axis.dx,
+                                                valueY(tick, *axis, top, bottom) + y_axis.dy,
+                                                y_axis.css_class,
+                                                format(tick, fmt),
+                                                "end"));
+    }
+
+    for (std::size_t i = 0; i < days.size(); i += static_cast<std::size_t>(x_axis.every))
+    {
+      const auto date = base.product_day.date() + days[i];
+      const Fmi::LocalDateTime t(date, Fmi::Hours(12), base.product_zone);
+      group_cdt["tags"].PushBack(anchoredText(dayX(i, days.size(), left, right),
+                                              bottom + x_axis.dy,
+                                              x_axis.css_class,
+                                              formatTime(t, x_axis.format, base.language),
+                                              "middle"));
+    }
+
+    if (title)
+    {
+      std::string txt;
+      if (title->format)
+      {
+        const Fmi::LocalDateTime t(base.product_day.date(), Fmi::Hours(12), base.product_zone);
+        txt = formatTime(t, *title->format, base.language);
+      }
+      else
+      {
+        for (const auto& lang : {base.language, base.default_language, std::string()})
+        {
+          const auto it = title->text.find(lang);
+          if (it != title->text.end())
+          {
+            txt = it->second;
+            break;
+          }
+        }
+      }
+      group_cdt["tags"].PushBack(anchoredText(
+          (left + right) / 2, y + height + title->dy, title->css_class, txt, "middle"));
+    }
+
+    theLayersCdt.PushBack(group_cdt);
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!").addParameter("qid", qid);
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief GetFeatureInfo
+ */
+// ----------------------------------------------------------------------
+
+void ChartLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+{
+  // no info available
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Hash value
+ */
+// ----------------------------------------------------------------------
+
+std::size_t ChartLayer::hash_value(const State& theState) const
+{
+  try
+  {
+    auto hash = Layer::hash_value(theState);
+
+    for (double v : {x, y, width, height, margin_left, margin_right, margin_top, margin_bottom})
+      Fmi::hash_combine(hash, Fmi::hash_value(v));
+    hash_location(hash, location);
+    for (const auto& end : {from, to})
+    {
+      Fmi::hash_combine(hash, Fmi::hash_value(end.month_start));
+      Fmi::hash_combine(hash, Fmi::hash_value(end.day));
+    }
+    for (const auto& s : series)
+    {
+      Fmi::hash_combine(hash, seriesModelHash(s, theState));
+      Fmi::hash_combine(hash, Fmi::hash_value(s.type));
+      Fmi::hash_combine(hash, Fmi::hash_value(s.producer));
+      Fmi::hash_combine(hash, Fmi::hash_value(s.parameter));
+      Fmi::hash_combine(hash, Fmi::hash_value(s.hour));
+      Fmi::hash_combine(hash, Fmi::hash_value(s.localtime ? static_cast<int>(*s.localtime) : -1));
+      Fmi::hash_combine(hash, Fmi::hash_value(s.aggregate.has_value()));
+      if (s.aggregate)
+        Fmi::hash_combine(hash, s.aggregate->hash_value());
+      Fmi::hash_combine(hash, Fmi::hash_value(s.css_class));
+      for (double d : s.dash)
+        Fmi::hash_combine(hash, Fmi::hash_value(d));
+      Fmi::hash_combine(hash, Fmi::hash_value(s.dash.size()));
+    }
+    Fmi::hash_combine(hash, Fmi::hash_value(x_axis.format));
+    Fmi::hash_combine(hash, Fmi::hash_value(x_axis.every));
+    Fmi::hash_combine(hash, Fmi::hash_value(x_axis.css_class));
+    Fmi::hash_combine(hash, Fmi::hash_value(x_axis.dy));
+    Fmi::hash_combine(hash, Fmi::hash_value(y_axis.max_ticks));
+    Fmi::hash_combine(hash, y_axis.format.hash_value());
+    Fmi::hash_combine(hash, Fmi::hash_value(y_axis.css_class));
+    Fmi::hash_combine(hash, Fmi::hash_value(y_axis.dx));
+    Fmi::hash_combine(hash, Fmi::hash_value(y_axis.dy));
+    Fmi::hash_combine(hash, Fmi::hash_value(grid_class));
+    Fmi::hash_combine(hash, Fmi::hash_value(frame_class));
+    Fmi::hash_combine(hash, Fmi::hash_value(title.has_value()));
+    if (title)
+    {
+      for (const auto& lang_text : title->text)
+      {
+        Fmi::hash_combine(hash, Fmi::hash_value(lang_text.first));
+        Fmi::hash_combine(hash, Fmi::hash_value(lang_text.second));
+      }
+      Fmi::hash_combine(hash, Fmi::hash_value(title->format));
+      Fmi::hash_combine(hash, Fmi::hash_value(title->css_class));
+      Fmi::hash_combine(hash, Fmi::hash_value(title->dy));
+    }
+    if (theState.dayShift() != 0)
+      Fmi::hash_combine(hash, Fmi::hash_value(theState.dayShift()));
+    return hash;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Calculating hash_value for the layer failed!");
+  }
+}
+
+}  // namespace Press
+}  // namespace Dali
+}  // namespace Plugin
+}  // namespace SmartMet
