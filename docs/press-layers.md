@@ -45,10 +45,10 @@ Contents: [conventions](#1-conventions) -
   captured once per request) truncated to the full hour. A product without a `press` block and
   without a time still throws `Time has not been set for all layers`. The default is part of the
   product hash, so a page changes hourly.
-- `attributes` is the usual Dali attribute object (`{"font-size": "10px", "class": "x", ...}`).
-  On `table`, `pointgrid`, `centres`, `chart`, `extreme`, `textblock` and `timetext` the attributes go to
-  the enclosing element (`<g>` resp. `<text>`), so SVG presentation attributes and CSS classes are
-  inherited by the content. On `image` they go to the `<use>`.
+- `attributes` is the usual Dali attribute object (`{"font-size": "10px", "class": "x", ...}`). On
+  `table`, `pointgrid`, `centres`, `chart`, `extreme`, `textblock` and `timetext` the attributes go
+  to the enclosing element (`<g>` resp. `<text>`), so SVG presentation attributes and CSS classes
+  are inherited by the content. On `image` they go to the `<use>`.
 - A layer with a non-empty `qid` gets `id="<qid>"` on its group (`table`, `pointgrid`,
   `centres`, `chart`, `textblock`), `<text>` (`extreme`) or `<use>` (`image`) unless `attributes.id`
   is given.
@@ -106,9 +106,9 @@ optional; an empty object `{}` is valid. An unknown key throws `Press does not h
 | `settings` | string | none | Path relative to the customer directory, same path rules as `palette` (checked for every output type) | The customer switches file read by layer and view conditions, see 9.6. A missing file means empty settings. |
 
 Which keys reach the layers: `zero_sign` and `decimal_separator` only as defaults of the number
-format of `table` cells; `tz` and `compat` by `table` and `timetext`; `colour_mode`, `palette`
-and `icc_profile` only the PDF conversion; `settings` and `tz` by conditions (9.6). A press layer in a product without a `press` block uses
-the defaults in the table above.
+format of `table` cells; `tz` and `compat` by `table` and `timetext`; `colour_mode`, `palette` and
+`icc_profile` only the PDF conversion; `settings` and `tz` by conditions (9.6). A press layer in a
+product without a `press` block uses the defaults in the table above.
 
 Minimal example (`press_cmyk.json`):
 
@@ -616,12 +616,12 @@ Token = `%` + optional flags + letter. Unknown tokens, a trailing `%` and an unk
 | `%y` | year, 2 digits |
 | `%%` | a percent sign |
 
-Flags (before the letter): `-` no zero padding (`d`, `m`, `H` only, ignored for others); `^`
-upper case (names only: `%^A`, `%^a`, `%^B`, `%^b`; throws for other tokens; Finnish and Swedish
-letters are upper-cased too); `~` capitalised first letter (names only: `%~a` = `Su`, `%~b` = `Kesä`, `%~A` =
-`Sunnuntai`, `%~B` = `Marraskuu`, `%~#B` = `Marraskuuta`, `%~A` in `sv` = `Söndag`; throws for
-other tokens; `^` wins when both are given); `#` partitive (`%#B` only: Finnish adds `ta`, so `tammikuuta`;
-nothing for `sv` and `en`; ignored on other tokens).
+Flags (before the letter): `-` no zero padding (`d`, `m`, `H` only, ignored for others); `^` upper
+case (names only: `%^A`, `%^a`, `%^B`, `%^b`; throws for other tokens; Finnish and Swedish letters
+are upper-cased too); `~` capitalised first letter (names only: `%~a` = `Su`, `%~b` = `Kesä`,
+`%~A` = `Sunnuntai`, `%~B` = `Marraskuu`, `%~#B` = `Marraskuuta`, `%~A` in `sv` = `Söndag`;
+throws for other tokens; `^` wins when both are given); `#` partitive (`%#B` only: Finnish adds
+`ta`, so `tammikuuta`; nothing for `sv` and `en`; ignored on other tokens).
 
 Languages: `fi`, `sv`, `en` only. Names are lower case in Finnish and Swedish; use `~` for the
 capitalised forms of qdpress (`Ww`, `Wwww`, `Nnnn`).
@@ -630,9 +630,9 @@ capitalised forms of qdpress (`Ww`, `Wwww`, `Nnnn`).
 
 CSS is applied through the layer `css` style sheet and `attributes`. The class attribute of a cell
 text or symbol is, in order: the cell `class`; then the first matching `classes[]` rule; for a
-missing value instead `missing.class`; for a `text` cell the `class` of the matching `texts[]` entry comes last. Joined with one space, empty parts omitted. Stripes, grid
-lines and headers use the `class` of their own blocks. There is no class derived from the
-parameter name.
+missing value instead `missing.class`; for a `text` cell the `class` of the matching `texts[]` entry
+comes last. Joined with one space, empty parts omitted. Stripes, grid lines and headers use the
+`class` of their own blocks. There is no class derived from the parameter name.
 
 ### 9.6 Conditions
 
@@ -1024,12 +1024,11 @@ missing in the data throws. No data at the `at` time is not an error: the layer 
 outputs its empty `<g>` (with the `id`).
 
 Extrema: a grid point is a maximum (minimum) if its value is the strict maximum (minimum) of the
-square window of `radius` grid cells around it (clipped at the grid edge) and the range
-(maximum - minimum) of the window is at least `min_prominence`. Of equal values (a plateau) the
-first point in row-major order (rows first) is kept; a plateau wider than `radius` can give
-several points, one per window. Missing values are ignored in the windows
-and are never extrema. Points within `radius` cells of the grid edge are skipped, extrema there
-are artefacts of the clipped window. A centre whose point is outside the view is not drawn
+square window of `radius` grid cells around it and the range (maximum - minimum) of the window is
+at least `min_prominence`. Of equal values (a plateau) the first point in row-major order (rows
+first) is kept; a plateau wider than `radius` can give several points, one per window. Missing
+values are ignored in the windows and are never extrema. Points within `radius` cells of the grid
+edge are skipped (never extrema), so every tested window lies wholly inside the grid. A centre whose point is outside the view is not drawn
 (unlike the `pointgrid`, which draws what its `place` offsets bring inside).
 
 Output: one `<g>` with the layer `attributes` and `id="<qid>"` unless `attributes.id` is given.
@@ -1199,7 +1198,7 @@ in <context>`. A nested block that is not an object throws.
 | `hour` | int | `12` | The hour of each day, 0-23, else throws. Without `aggregate` the value at this hour; with it the window is resolved on the local day of this hour (and from it with `relative`). |
 | `localtime` | string | by the page `compat` | The local time mode of `hour` and of the aggregate window (9.1): `utc`, `product`, `station` or `legacy`, else throws. |
 | `aggregate` | object | none | Time aggregation over a window of each day, the table cell `aggregate` block (9.2), e.g. `{"function": "max", "hours": [8, 19]}`. Climatology: `years` reads the same day of the given year. Its `function` also combines the daily values of a month slot, and its `allow_missing` lets a slot skip missing days (see above). Required with `period.step: "month"`. |
-| `class` | string | `"series"` | CSS class of the `<polyline>`s, `<rect>`s or reference `<line>`s. |
+| `class` | string | `"series"` | CSS class of the `<polyline>`s, `<rect>`s or reference `<line>`s. Bars default to `fill="black"` and lines to `fill="none" stroke="black"` presentation attributes, which any CSS rule of the class overrides. |
 | `dash` | array of number | none | `stroke-dasharray` of the line or reference mark, e.g. `[2, 1]`. Not a non-empty array of non-negative numbers throws. |
 | `width` | number | `0.8` | `bar` and `reference`: the width as a fraction of the slot, in (0, 1], else throws. Given on a `line` series throws. |
 | `offset` | number | `0` | `bar` and `reference`: the shift of the bar centre from the slot centre as a fraction of the slot, in [-1, 1], else throws, e.g. `-0.2` and `0.2` for two side by side series of width 0.4. Given on a `line` series throws. |
@@ -1281,9 +1280,10 @@ with the CSS
 ```
 
 draws three lines (11, 10 and 14 days), y labels 10, 15, 20, 25, x labels 1, 3, ..., 13 and the
-title `Elokuu 2008`. A second chart of the product (2.-4.8., only 4.8. has data) shows a single
-day as a dot and y labels `14.0` ... `17.5` with the decimals of the step 0.5. The production fractile graph is 1.575 x 1 in (113 x 72 pt) with font size
-4, axes line width 0.5 and grid line width 0.3; the normal mean is dashed (`#DE2D92`).
+title `Elokuu 2008`. A second chart of the product (2.-4.8., only 4.8. has data) shows a single day
+as a dot and y labels `14.0` ... `17.5` with the decimals of the step 0.5. The production fractile
+graph is 1.575 x 1 in (113 x 72 pt) with font size 4, axes line width 0.5 and grid line width 0.3;
+the normal mean is dashed (`#DE2D92`).
 
 ### 15.3 Example: precipitation bars
 
