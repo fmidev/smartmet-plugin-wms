@@ -5796,6 +5796,35 @@
         {
           "image" : 
           {
+            "height" : 600,
+            "width" : 350
+          },
+          "name" : "press_pointgrid",
+          "path" : 
+          [
+            "test",
+            "press_pointgrid"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "bboxcrs" : "EPSG:3067",
+            "crs" : "EPSG:3067",
+            "xsize" : 350,
+            "ysize" : 600
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press pointgrid",
+          "url_template" : "/dali?customer=test&product=press_pointgrid&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 200,
             "width" : 300
           },

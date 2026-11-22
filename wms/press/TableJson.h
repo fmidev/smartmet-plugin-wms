@@ -34,7 +34,9 @@ void checkKeys(const Json::Value& theJson,
 double getDouble(const Json::Value& theJson, const char* theName, double theDefault);
 std::string getString(const Json::Value& theJson, const char* theName);
 
-TableLocation parseLocation(const Json::Value& theJson);
+// With thePlace the pointgrid 'place' key is allowed
+TableLocation parseLocation(const Json::Value& theJson, bool thePlace = false);
+LocalTimeMode parseLocalTime(const std::string& theName);
 TableLayer::Times parseTimes(const Json::Value& theJson);
 TableLayer::Header parseHeader(const Json::Value& theJson, const std::string& theName);
 TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig);

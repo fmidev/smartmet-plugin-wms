@@ -36,19 +36,6 @@ std::pair<int, int> getIntPair(const Json::Value& theJson, const char* theName)
   return {j[0].asInt(), j[1].asInt()};
 }
 
-LocalTimeMode parseLocalTime(const std::string& theName)
-{
-  if (theName == "utc")
-    return LocalTimeMode::Utc;
-  if (theName == "product")
-    return LocalTimeMode::Product;
-  if (theName == "station")
-    return LocalTimeMode::Station;
-  if (theName == "legacy")
-    return LocalTimeMode::Legacy;
-  throw Fmi::Exception(BCP, "Table layer: unknown localtime '" + theName + "'");
-}
-
 Modifier parseFunction(const std::string& theName)
 {
   if (theName == "max")
@@ -193,9 +180,25 @@ TableLayer::Header parseHeader(const Json::Value& theJson, const std::string& th
   return h;
 }
 
-TableLocation parseLocation(const Json::Value& theJson)
+LocalTimeMode parseLocalTime(const std::string& theName)
 {
-  checkKeys(theJson, {"name", "display", "longitude", "latitude", "tz"}, "locations");
+  if (theName == "utc")
+    return LocalTimeMode::Utc;
+  if (theName == "product")
+    return LocalTimeMode::Product;
+  if (theName == "station")
+    return LocalTimeMode::Station;
+  if (theName == "legacy")
+    return LocalTimeMode::Legacy;
+  throw Fmi::Exception(BCP, "Table layer: unknown localtime '" + theName + "'");
+}
+
+TableLocation parseLocation(const Json::Value& theJson, bool thePlace)
+{
+  if (thePlace)
+    checkKeys(theJson, {"name", "display", "longitude", "latitude", "tz", "place"}, "locations");
+  else
+    checkKeys(theJson, {"name", "display", "longitude", "latitude", "tz"}, "locations");
   TableLocation loc;
   loc.name = getString(theJson, "name");
   if (!theJson.isMember("longitude") || !theJson.isMember("latitude"))
@@ -204,6 +207,31 @@ TableLocation parseLocation(const Json::Value& theJson)
   loc.latitude = getDouble(theJson, "latitude", 0);
   if (theJson.isMember("tz"))
     loc.tz = getString(theJson, "tz");
+  const auto& place = theJson["place"];
+  if (!place.isNull())
+  {
+    checkKeys(place, {"longitude", "latitude", "x", "y"}, "place");
+    const bool lonlat = place.isMember("longitude") || place.isMember("latitude");
+    const bool xy = place.isMember("x") || place.isMember("y");
+    if (lonlat == xy)
+      throw Fmi::Exception(BCP,
+                           "Table layer: 'place' needs either longitude and latitude or x and y")
+          .addParameter("location", loc.name);
+    if (lonlat)
+    {
+      if (!place.isMember("longitude") || !place.isMember("latitude"))
+        throw Fmi::Exception(BCP, "Table layer: 'place' needs both longitude and latitude")
+            .addParameter("location", loc.name);
+      loc.place = NFmiPoint(getDouble(place, "longitude", 0), getDouble(place, "latitude", 0));
+    }
+    else
+    {
+      if (!place.isMember("x") || !place.isMember("y"))
+        throw Fmi::Exception(BCP, "Table layer: 'place' needs both x and y")
+            .addParameter("location", loc.name);
+      loc.page_xy = std::make_pair(getDouble(place, "x", 0), getDouble(place, "y", 0));
+    }
+  }
   const auto& display = theJson["display"];
   if (!display.isNull())
   {

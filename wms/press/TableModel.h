@@ -9,6 +9,7 @@
 #include "press/TimeWindow.h"
 #include <macgyver/DateTime.h>
 #include <macgyver/LocalDateTime.h>
+#include <newbase/NFmiPoint.h>
 #include <cstddef>
 #include <map>
 #include <optional>
@@ -31,6 +32,10 @@ struct TableLocation
   double longitude = 0;
   double latitude = 0;
   std::optional<std::string> tz;
+
+  // Pointgrid placement, the data point when neither is set
+  std::optional<NFmiPoint> place;                    // longitude and latitude
+  std::optional<std::pair<double, double>> page_xy;  // view pixel coordinates
 
   // The display name in the given language, the name if there is none
   const std::string& displayName(const std::string& theLanguage) const;

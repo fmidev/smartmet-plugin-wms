@@ -12,7 +12,7 @@ Contents: [conventions](#1-conventions) -
 [`tag` array and groups](#8-tag-layer-tags-array-and-groups) -
 [semantics](#9-semantics) - [conditions](#96-conditions) -
 [not yet supported](#10-not-yet-supported) -
-[editor support](#11-editor-support)
+[editor support](#11-editor-support) - [`pointgrid`](#12-layer-pointgrid)
 
 ## 1. Conventions
 
@@ -26,8 +26,8 @@ Contents: [conventions](#1-conventions) -
 - Type names: `number` is any JSON number, `int` is a JSON integer, `string`, `bool`, `object`,
   `array`. "Required" means the layer throws at init if the key is missing. "Throws" means the
   product request fails with that error; there is no silent fallback unless stated.
-- Layer selection: `"layer_type": "table" | "timetext" | "textblock" | "image"` (a layer without
-  `layer_type` is a `tag` layer). The four types throw `Press layer '<type>' requires
+- Layer selection: `"layer_type": "table" | "pointgrid" | "timetext" | "textblock" | "image"` (a
+  layer without `layer_type` is a `tag` layer). The five types throw `Press layer '<type>' requires
   press.enabled` unless the plugin is configured with `press.enabled = true`.
 - Generic layer keys inherited from `Layer`/`Properties` and available on all four layers (not
   described here): `qid`, `css` (style sheet path), `attributes` (SVG attributes, see below),
@@ -46,7 +46,7 @@ Contents: [conventions](#1-conventions) -
   On `table`, `textblock` and `timetext` the attributes go to the enclosing element (`<g>`
   resp. `<text>`), so SVG presentation attributes and CSS classes are inherited by the content.
   On `image` they go to the `<use>`.
-- A layer with a non-empty `qid` gets `id="<qid>"` on its group (`table`, `textblock`) or `<use>`
+- A layer with a non-empty `qid` gets `id="<qid>"` on its group (`table`, `pointgrid`, `textblock`) or `<use>`
   (`image`) unless `attributes.id` is given. `timetext` does not add an `id`.
 - Output is SVG text; numbers in coordinates are printed with at most two decimals (except the
   `image` transform, which prints full precision).
@@ -737,7 +737,7 @@ switch of its own in the settings file, e.g. `pollen_or_snow_season`.
 **Caching.** The hash of a layer or view with a condition includes the condition, the product day
 (when `weekdays`, `dates` or `switch` is used), the run hour (only with `min_run_hour`), and for a
 switch the path, modification time and size of the settings file, so editing the file or the
-clock passing the hour invalidates cached products. `dayshift` is also in the hash of `table` and
+clock passing the hour invalidates cached products. `dayshift` is also in the hash of `table`, `pointgrid` and
 `timetext` layers.
 
 Test products: `press_conditions` (with `runtime` and `dayshift` variants, settings in
@@ -745,8 +745,7 @@ Test products: `press_conditions` (with `runtime` and `dayshift` variants, setti
 
 ## 10. Not yet supported
 
-- `pointgrid` (map placed station cells), `extreme` (area min/max with place), `chart`
-  (fractile and precipitation graphs).
+- `extreme` (area min/max with place), `chart` (fractile and precipitation graphs).
 - Per-location time headers in `station` mode (all headers are in the product zone), weighted
   means in `aggregate`, languages other than `fi`/`sv`/`en` in time formats.
 
@@ -804,3 +803,100 @@ element already marked by an inner layer keeps the inner, more specific qid. Kno
 The marking is off by default and the output without the parameter is unchanged. The flag is
 part of the product hash, so marked and unmarked responses are cached and ETagged separately.
 WMS GetMap, WMTS and OGC API Tiles requests ignore the parameter, whatever its value.
+
+## 12. Layer `pointgrid`
+
+Replaces the qdpress `#Segment` station placement (`PlaceOnMap`): the cells of a `table` (numbers,
+symbols, texts) drawn at the locations on a map instead of in a grid. The layer belongs inside a
+view with a map projection: positions are computed with the layer's projection (the view's, or the
+product's), as for the `longitude`/`latitude` of a `tag` layer. Requires querydata (`producer`) when
+`cells` is non-empty.
+
+The data point and the drawing position are separate: the value is read at the location's
+`longitude`/`latitude` and drawn at its `place` (default: the data point). qdpress products
+deliberately read a climatologically representative point (for example inland) and show it at the
+named town on the coast.
+
+Output: one `<g>` with the layer `attributes` (and `id="<qid>"` unless `attributes.id` is given,
+`data-qid` with `qidattributes`, see 11), the cells of all locations directly inside it, in
+location order and within a location in `cells` order. There is no position based culling: every
+location is drawn even if its place is outside the view, so that a cell `dx`/`dy` can bring it
+onto the map; the view clips the pixels. A place that cannot be projected to the view throws
+`Pointgrid layer: the place cannot be projected to the view`.
+
+Nested objects (`locations[]`, `place`, `time`, `cells[]` and their blocks) reject unknown keys
+with the same `Table layer: unknown setting '<key>' in <context>` messages as the table.
+
+### 12.1 Layer keys
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `locations` | array of object | required | Non-empty array, else throws. See 12.2. |
+| `time` | object | none | The one time of all locations, see 12.4. Only an object value is the pointgrid time; a string `time` is the generic layer valid time (1). |
+| `cells` | array of object | `[]` | Cell definitions exactly as in the table (4.8, including `texts[]`, `classes[]`, `missing` and `aggregate`), evaluated for every location. `dx`,`dy` are offsets from the location's place. Not an array throws. |
+
+A pointgrid without `cells` draws nothing and needs no data.
+
+### 12.2 `locations[]`
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `name` | string | `""` | Name of the location, used in error messages only. |
+| `display` | object | none | Accepted as in the table (4.2), not drawn. |
+| `longitude` | number | required | Data point: the value is read here. Throws `... needs coordinates` if missing. |
+| `latitude` | number | required | |
+| `tz` | string | none | Time zone name. For `localtime: "station"` a missing `tz` is looked up from the data point at init. |
+| `place` | object | none | Drawing position, see 12.3. Omitted: the data point projected to the view. |
+
+The data is read at the nearest point (point data) or interpolated (gridded data) at the data
+point. A data point outside the data gives missing cells (`missing` rendering).
+
+### 12.3 `place`
+
+Either `longitude` and `latitude`, or `x` and `y`. Giving keys of both kinds, neither, or only one
+key of a pair throws.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `longitude` | number | none | Drawing position, projected with the view projection. Requires `latitude`. |
+| `latitude` | number | none | Requires `longitude`. |
+| `x` | number | none | Drawing position in view pixel coordinates (SVG user units), not projected. Requires `y`. |
+| `y` | number | none | Requires `x`. |
+
+### 12.4 `time`
+
+As the table `times` (4.3), but with a single day.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `day` | int | `0` | Day offset from the product day (9.1). Not an integer throws. Negative offsets allowed. |
+| `hour` | int | `12` | 0-23, else throws. Wall clock hour of the cell time in the local time mode. |
+| `localtime` | string | by `press.compat`: `"product"`, or `"legacy"` for `compat: "qdpress"` | `"utc"`, `"product"`, `"station"` or `"legacy"`, else throws. See 9.1. |
+
+An `aggregate` block of a cell (9.2) uses the local day of this time, as in a table column.
+
+### 12.5 Example
+
+Test product `press_pointgrid` (EPSG:3067 view of Finland):
+
+```json
+{ "qid": "kartta", "layer_type": "pointgrid", "css": "press/table.css",
+  "attributes": { "font-family": "Roboto", "font-size": "11px", "text-anchor": "start" },
+  "locations": [
+    {"name": "Helsinki", "longitude": 24.94, "latitude": 60.17},
+    {"name": "Kokkola", "longitude": 24.55, "latitude": 63.70,
+     "place": {"longitude": 23.13, "latitude": 63.84}},
+    {"name": "Edge", "longitude": 21.6, "latitude": 63.1, "place": {"x": -5, "y": 200}}
+  ],
+  "time": { "day": 0, "hour": 12, "localtime": "utc" },
+  "cells": [
+    { "type": "number", "parameter": "Temperature", "class": "temp", "dx": 8, "dy": 0,
+      "format": { "precision": 1 }, "missing": { "text": "-", "class": "missing" } },
+    { "type": "symbol", "parameter": "WeatherSymbol3", "class": "weathersymbol",
+      "dx": 8, "dy": -16, "scale": 0.3,
+      "symbols": [ { "value": 1, "symbol": "weather/1_II/1" } ] }
+  ] }
+```
+
+Kokkola shows the value of the inland point at the coast; Edge is placed 5 pixels left of the map
+and its cells are drawn at `x = 3`.
