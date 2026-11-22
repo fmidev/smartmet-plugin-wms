@@ -44,8 +44,8 @@ const CustomerSettings& customerSettings(const State& theState)
       theState.customerSettings(std::make_shared<const CustomerSettings>());
     else
     {
-      const auto root = theState.getConfig().rootDirectory(theState.useWms()) + "/customers/" +
-                        theState.getCustomer();
+      const auto root = customerRoot(theState.getConfig().rootDirectory(theState.useWms()),
+                                     theState.getCustomer());
       const auto path = resolveCustomerPath(root, settings.settings);
       theState.customerSettings(
           std::make_shared<const CustomerSettings>(CustomerSettings::load(path)));

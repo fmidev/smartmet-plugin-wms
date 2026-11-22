@@ -303,3 +303,13 @@ BOOST_AUTO_TEST_CASE(data_at_time_require_time_or_value)
   // A location outside the grid has no value
   BOOST_CHECK(!dataAtTime(*g.info, T(11), NFmiPoint(0, 0), DataRequire::Value));
 }
+
+BOOST_AUTO_TEST_CASE(extreme_has_place_rule)
+{
+  // As qdpress AreaMaximum: a precipitation extreme has a place only when positive
+  BOOST_CHECK(extremeHasPlace(kFmiPrecipitationAmount, 0.1f));
+  BOOST_CHECK(!extremeHasPlace(kFmiPrecipitationAmount, 0.0f));
+  BOOST_CHECK(!extremeHasPlace(kFmiPrecipitationAmount, -1.0f));
+  BOOST_CHECK(extremeHasPlace(kFmiTemperature, 0.0f));
+  BOOST_CHECK(extremeHasPlace(kFmiTemperature, -30.0f));
+}

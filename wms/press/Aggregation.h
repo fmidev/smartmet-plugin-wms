@@ -11,6 +11,7 @@
 #include "TimeWindow.h"
 #include <macgyver/DateTime.h>
 #include <newbase/NFmiLocation.h>
+#include <newbase/NFmiParameterName.h>
 #include <newbase/NFmiPoint.h>
 #include <optional>
 
@@ -71,6 +72,10 @@ struct AreaExtreme
 // Min/max over all stations of point data at the given time, with the station where it occurs
 // (qdpress AreaMaximum/AreaMinimum). info must have the wanted parameter active. m must be Min
 // or Max. place is empty if the value is missing or, for precipitation, not positive.
+// As qdpress AreaMaximum/AreaMinimum: a precipitation extreme has a place only when it is
+// positive, other parameters always
+bool extremeHasPlace(FmiParameterName theParam, float theValue);
+
 // What a data availability test requires at the time
 enum class DataRequire
 {

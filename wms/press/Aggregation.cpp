@@ -140,6 +140,11 @@ AggregateResult aggregateStationTime(NFmiFastQueryInfo& info,
   return aggregateHere(info, info.LatLon(), m, range, segment_time, rules);
 }
 
+bool extremeHasPlace(FmiParameterName theParam, float theValue)
+{
+  return theParam != kFmiPrecipitationAmount || theValue > 0;
+}
+
 bool dataAtTime(NFmiFastQueryInfo& info,
                 const Fmi::DateTime& time,
                 const std::optional<NFmiPoint>& lonlat,
@@ -192,7 +197,7 @@ AreaExtreme areaExtreme(NFmiFastQueryInfo& info, Modifier m, const Fmi::DateTime
   result.value = modif->CalculationResult();
 
   const auto par = static_cast<FmiParameterName>(info.Param().GetParamIdent());
-  if (result.value != kFloatMissing && (par != kFmiPrecipitationAmount || result.value > 0))
+  if (result.value != kFloatMissing && extremeHasPlace(par, result.value))
     result.place = modif->GetLocation();
   return result;
 }

@@ -311,7 +311,7 @@ void ExtremeLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
       zone_name = c.location.tz;
 
       // As qdpress AreaMaximum: no place for a precipitation extreme that is not positive
-      if (param != kFmiPrecipitationAmount || result.value > 0)
+      if (extremeHasPlace(param, result.value))
       {
         result.place = (c.index ? stationName(c.location.name, ctx.language, ctx.default_language)
                                 : c.location.displayName(ctx.language));

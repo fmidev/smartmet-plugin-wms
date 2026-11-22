@@ -39,10 +39,20 @@ std::string pageSvgToPdf(const std::string& theSvg, const PageGeometry& thePage)
 
     const auto* indata = reinterpret_cast<const guint8*>(theSvg.c_str());
     GInputStream* stream = g_memory_input_stream_new_from_data(indata, theSvg.size(), nullptr);
-    RsvgHandle* handle = rsvg_handle_new_from_stream_sync(stream, nullptr, flags, nullptr, nullptr);
+    GError* error = nullptr;
+    RsvgHandle* handle = rsvg_handle_new_from_stream_sync(stream, nullptr, flags, nullptr, &error);
     g_object_unref(stream);
     if (handle == nullptr)
-      throw Fmi::Exception(BCP, "Failed to get rsvg handle on the SVG data");
+    {
+      const std::string message =
+          (error != nullptr && error->message != nullptr) ? error->message : "unknown error";
+      if (error != nullptr)
+        g_error_free(error);
+      throw Fmi::Exception(BCP, "Failed to get rsvg handle on the SVG data")
+          .addParameter("Error", message);
+    }
+    if (error != nullptr)
+      g_error_free(error);
 
     std::string buffer;
     cairo_surface_t* surface = cairo_pdf_surface_create_for_stream(

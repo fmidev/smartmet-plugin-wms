@@ -8,6 +8,7 @@
 #include <boost/test/unit_test.hpp>
 
 #include "press/Page.h"
+#include "press/PagePdf.h"
 
 #include <json/json.h>
 #include <macgyver/Exception.h>
@@ -95,4 +96,22 @@ BOOST_AUTO_TEST_CASE(page_svg_strings)
   BOOST_CHECK(marks.find("x1=\"5.6693\" y1=\"8.5039\" x2=\"-2.8346\" y2=\"8.5039\"") !=
               std::string::npos);
   BOOST_CHECK_EQUAL(cropMarks(parse(R"({"width":148,"height":210,"bleed":3})")), "");
+}
+
+BOOST_AUTO_TEST_CASE(page_pdf_bad_svg_reports_the_rsvg_error)
+{
+  PageGeometry page;
+  try
+  {
+    pageSvgToPdf("<svg xmlns=\"http://www.w3.org/2000/svg\"><g></svg>", page);
+    BOOST_FAIL("Expected an exception");
+  }
+  catch (const Fmi::Exception& e)
+  {
+    const auto* ex = e.getExceptionByParameterName("Error");
+    BOOST_REQUIRE(ex != nullptr);
+    const std::string message = ex->getParameterValue("Error");
+    BOOST_CHECK(!message.empty());
+    BOOST_CHECK(message != "unknown error");
+  }
 }

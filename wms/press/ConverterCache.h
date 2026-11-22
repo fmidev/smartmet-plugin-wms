@@ -30,6 +30,10 @@ struct Settings;
 // Default output ICC profile when a product does not name one
 extern const char* DEFAULT_ICC_PROFILE;
 
+// The customer directory <root>/customers/<customer>. Throws for a customer name with '..' or
+// './', as Plugin.cpp check_attack.
+std::string customerRoot(const std::string& theRoot, const std::string& theCustomer);
+
 // Join a relative path to the customer root. Throws for an empty, absolute or '..' path.
 std::string resolveCustomerPath(const std::string& theCustomerRoot, const std::string& thePath);
 

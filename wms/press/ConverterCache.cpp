@@ -43,6 +43,14 @@ std::string readFile(const std::string& thePath)
 }
 }  // namespace
 
+std::string customerRoot(const std::string& theRoot, const std::string& theCustomer)
+{
+  if (theCustomer.find("./") != std::string::npos || theCustomer.find("..") != std::string::npos)
+    throw Fmi::Exception(
+        BCP, "Attack IRI detected, relative paths upwards are not safe: '" + theCustomer + "'");
+  return theRoot + "/customers/" + theCustomer;
+}
+
 std::string resolveCustomerPath(const std::string& theCustomerRoot, const std::string& thePath)
 {
   try

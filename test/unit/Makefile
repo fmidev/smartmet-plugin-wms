@@ -190,9 +190,12 @@ test_press_textmeasure: test_press_textmeasure.cpp ../../obj/press/TextMeasure.o
 	$(CXX) $(CXXFLAGS) $(CAIRO_CFLAGS) -o $@ $< ../../obj/press/TextMeasure.o \
 	  $(CAIRO_LIBS) -lsmartmet-macgyver -lfmt $(LIBS)
 
-# Press page geometry needs press/Page.o, built by the top-level Makefile
-test_press_page: test_press_page.cpp ../../obj/press/Page.o
-	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/Page.o -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
+# Press page geometry and PDF need press/Page.o and press/PagePdf.o, built by the top-level
+# Makefile
+RSVG_LIBS := $(shell pkg-config --libs librsvg-2.0 cairo)
+test_press_page: test_press_page.cpp ../../obj/press/Page.o ../../obj/press/PagePdf.o
+	$(CXX) $(CXXFLAGS) $(CAIRO_CFLAGS) -o $@ $< ../../obj/press/Page.o ../../obj/press/PagePdf.o \
+	  $(RSVG_LIBS) -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
 
 # Press extreme selection and text need press/ExtremeText.o, press/NumberFormat.o and
 # press/TimeFormat.o, built by the top-level Makefile
@@ -277,6 +280,7 @@ test: $(PROGS)
 	./test_press_textwrap --log_level=message
 	./test_press_image --log_level=message
 	./test_press_textmeasure --log_level=message
+	./test_press_page --log_level=message
 	./test_press_condition --log_level=message
 	./test_press_customersettings --log_level=message
 	./test_press_extreme --log_level=message

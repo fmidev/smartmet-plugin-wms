@@ -56,3 +56,10 @@ BOOST_AUTO_TEST_CASE(missing_files_name_the_path)
     BOOST_CHECK(std::string(e.what()).find("Press file not found") != std::string::npos);
   }
 }
+
+BOOST_AUTO_TEST_CASE(customer_root_rejects_attacks)
+{
+  BOOST_CHECK_EQUAL(customerRoot("/srv/dali", "test"), "/srv/dali/customers/test");
+  for (const char* bad : {"..", "../x", "a/../b", "./x"})
+    BOOST_CHECK_THROW(customerRoot("/srv/dali", bad), std::exception);
+}
