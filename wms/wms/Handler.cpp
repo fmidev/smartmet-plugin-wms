@@ -1150,8 +1150,14 @@ QueryStatus Handler::wmsGetCapabilitiesQuery(Dali::State& theState,
     // ETag from our hash instead of falling back to its placeholder (which
     // would render as ETag: "0" and break the frontend's ResponseCache by
     // making the probe ETag differ from the content-response ETag).
-    theState.getPlugin().formatResponse(
-        *body, format, theRequest, theResponse, theState.useTimer(), Dali::Product(), product_hash);
+    // The requested format is a MIME type such as text/xml, the response is formatted by type
+    theState.getPlugin().formatResponse(*body,
+                                        getCapabilityFormat(format),
+                                        theRequest,
+                                        theResponse,
+                                        theState.useTimer(),
+                                        Dali::Product(),
+                                        product_hash);
     return QueryStatus::OK;
   }
   catch (const Fmi::Exception& wmsException)
