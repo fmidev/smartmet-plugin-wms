@@ -125,6 +125,106 @@ std::vector<int> chartDays(const Fmi::Date& theProductDay,
   return days;
 }
 
+// ----------------------------------------------------------------------
+/*!
+ * \brief The slots of the chart period
+ */
+// ----------------------------------------------------------------------
+
+std::vector<ChartSlot> chartSlots(const Fmi::Date& theProductDay,
+                                  const ChartPeriodEnd& theFrom,
+                                  const ChartPeriodEnd& theTo,
+                                  ChartStep theStep)
+{
+  std::vector<ChartSlot> slots;
+  for (int day : chartDays(theProductDay, theFrom, theTo))
+  {
+    if (theStep == ChartStep::Month && !slots.empty())
+    {
+      const auto date = theProductDay + day;
+      if (date.day() != 1)
+      {
+        slots.back().end = day + 1;
+        continue;
+      }
+    }
+    slots.push_back(ChartSlot{day, day + 1});
+  }
+  return slots;
+}
+
+std::optional<double> combineSlot(const std::vector<std::optional<double>>& theDays,
+                                  SlotCombine theCombine,
+                                  bool theAllowMissing)
+{
+  std::optional<double> result;
+  std::size_t n = 0;
+  for (const auto& v : theDays)
+  {
+    if (!v)
+    {
+      if (!theAllowMissing)
+        return std::nullopt;
+      continue;
+    }
+    ++n;
+    if (!result)
+      result = *v;
+    else if (theCombine == SlotCombine::Min)
+      result = std::min(*result, *v);
+    else if (theCombine == SlotCombine::Max)
+      result = std::max(*result, *v);
+    else
+      *result += *v;
+  }
+  if (result && theCombine == SlotCombine::Mean)
+    *result /= static_cast<double>(n);
+  return result;
+}
+
+namespace
+{
+double barLeft(std::size_t i, double slot_width, double bar_width, double offset)
+{
+  return slot_width * (static_cast<double>(i) + 0.5 + offset - bar_width / 2);
+}
+}  // namespace
+
+std::vector<BarRect> barRects(const std::vector<std::optional<double>>& ys,
+                              const Axis& axis,
+                              double slot_width,
+                              double bar_width,
+                              double offset)
+{
+  const double base = std::clamp(0.0, axis.min, axis.max);
+  std::vector<BarRect> rects;
+  for (std::size_t i = 0; i < ys.size(); i++)
+  {
+    if (!ys[i] || *ys[i] == 0)
+      continue;
+    const double v = std::clamp(*ys[i], axis.min, axis.max);
+    rects.push_back(BarRect{i,
+                            barLeft(i, slot_width, bar_width, offset),
+                            slot_width * bar_width,
+                            std::min(base, v),
+                            std::max(base, v)});
+  }
+  return rects;
+}
+
+std::vector<BarRect> referenceMarks(const std::vector<std::optional<double>>& ys,
+                                    double slot_width,
+                                    double bar_width,
+                                    double offset)
+{
+  std::vector<BarRect> marks;
+  for (std::size_t i = 0; i < ys.size(); i++)
+    if (ys[i])
+      marks.push_back(BarRect{
+          i, barLeft(i, slot_width, bar_width, offset), slot_width * bar_width, *ys[i], *ys[i]});
+  return marks;
+}
+
 double dayX(std::size_t i, std::size_t n, double left, double right)
 {
   return left + (right - left) * (static_cast<double>(i) + 0.5) / static_cast<double>(n);

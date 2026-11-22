@@ -177,3 +177,121 @@ BOOST_AUTO_TEST_CASE(chart_step_decimals)
   BOOST_CHECK_EQUAL(stepDecimals(niceAxis(-0.7, 0.4, 7).ticks[1] - niceAxis(-0.7, 0.4, 7).ticks[0]),
                     1);
 }
+
+BOOST_AUTO_TEST_CASE(chart_slots_day)
+{
+  // Day slots are the days of the period, each a window of one day
+  const Fmi::Date day(2008, 8, 14);
+  const auto slots =
+      chartSlots(day, ChartPeriodEnd{true, 0}, ChartPeriodEnd{false, 0}, ChartStep::Day);
+  BOOST_REQUIRE_EQUAL(slots.size(), 14u);
+  BOOST_CHECK_EQUAL(slots.front().start, -13);
+  BOOST_CHECK_EQUAL(slots.front().end, -12);
+  BOOST_CHECK_EQUAL(slots.back().start, 0);
+  BOOST_CHECK_EQUAL(slots.back().end, 1);
+  BOOST_CHECK(
+      chartSlots(
+          Fmi::Date(2008, 8, 2), ChartPeriodEnd{true, 0}, ChartPeriodEnd{false, -3}, ChartStep::Day)
+          .empty());
+}
+
+BOOST_AUTO_TEST_CASE(chart_slots_month)
+{
+  // 31.12.2007, 365 days back: the whole year 2007 as 12 month slots
+  const Fmi::Date day(2007, 12, 31);
+  auto slots =
+      chartSlots(day, ChartPeriodEnd{false, -364}, ChartPeriodEnd{false, 0}, ChartStep::Month);
+  BOOST_REQUIRE_EQUAL(slots.size(), 12u);
+  BOOST_CHECK_EQUAL(slots[0].start, -364);  // 1.1.
+  BOOST_CHECK_EQUAL(slots[0].end, -333);    // 1.2.
+  BOOST_CHECK_EQUAL(slots[1].end - slots[1].start, 28);
+  BOOST_CHECK_EQUAL(slots[11].start, -30);  // 1.12.
+  BOOST_CHECK_EQUAL(slots[11].end, 1);
+
+  // Partial months at both ends: 20.1.-10.3.2008 is 12 + 29 + 10 days
+  slots = chartSlots(Fmi::Date(2008, 3, 10),
+                     ChartPeriodEnd{false, -50},
+                     ChartPeriodEnd{false, 0},
+                     ChartStep::Month);
+  BOOST_REQUIRE_EQUAL(slots.size(), 3u);
+  BOOST_CHECK_EQUAL(slots[0].end - slots[0].start, 12);
+  BOOST_CHECK_EQUAL(slots[1].end - slots[1].start, 29);
+  BOOST_CHECK_EQUAL(slots[2].end - slots[2].start, 10);
+  BOOST_CHECK_EQUAL(slots[2].end, 1);
+
+  // Month start of the product day: one slot
+  slots = chartSlots(
+      Fmi::Date(2008, 8, 14), ChartPeriodEnd{true, 0}, ChartPeriodEnd{false, 0}, ChartStep::Month);
+  BOOST_REQUIRE_EQUAL(slots.size(), 1u);
+  BOOST_CHECK_EQUAL(slots[0].start, -13);
+  BOOST_CHECK_EQUAL(slots[0].end, 1);
+}
+
+BOOST_AUTO_TEST_CASE(chart_slot_combine)
+{
+  const std::vector<std::optional<double>> full{1.0, 2.5, 0.0, 4.0};
+  BOOST_CHECK_EQUAL(*combineSlot(full, SlotCombine::Sum, false), 7.5);
+  BOOST_CHECK_EQUAL(*combineSlot(full, SlotCombine::Min, false), 0.0);
+  BOOST_CHECK_EQUAL(*combineSlot(full, SlotCombine::Max, false), 4.0);
+  BOOST_CHECK_EQUAL(*combineSlot(full, SlotCombine::Mean, false), 7.5 / 4);
+
+  // A missing day makes the slot missing unless missing values are allowed
+  const std::vector<std::optional<double>> gap{1.0, std::nullopt, 3.0};
+  BOOST_CHECK(!combineSlot(gap, SlotCombine::Sum, false));
+  BOOST_CHECK_EQUAL(*combineSlot(gap, SlotCombine::Sum, true), 4.0);
+  BOOST_CHECK_EQUAL(*combineSlot(gap, SlotCombine::Mean, true), 2.0);
+  BOOST_CHECK(!combineSlot({std::nullopt, std::nullopt}, SlotCombine::Sum, true));
+  BOOST_CHECK(!combineSlot({}, SlotCombine::Sum, true));
+}
+
+BOOST_AUTO_TEST_CASE(bar_rects_negative_and_missing)
+{
+  const Axis axis{-10, 20, {-10, 0, 10, 20}};
+  // Slots of 10 units, bars of 0.8 slots
+  const std::vector<std::optional<double>> ys{5.0, std::nullopt, -4.0, 0.0, 30.0};
+  const auto rects = barRects(ys, axis, 10, 0.8, 0);
+  BOOST_REQUIRE_EQUAL(rects.size(), 3u);  // no bar for missing and zero
+
+  // Positive: from 0 up, centred in the slot
+  BOOST_CHECK_EQUAL(rects[0].slot, 0u);
+  BOOST_CHECK_CLOSE(rects[0].x, 1, 1e-9);
+  BOOST_CHECK_CLOSE(rects[0].width, 8, 1e-9);
+  BOOST_CHECK_EQUAL(rects[0].low, 0);
+  BOOST_CHECK_EQUAL(rects[0].high, 5);
+
+  // Negative: from 0 down
+  BOOST_CHECK_EQUAL(rects[1].slot, 2u);
+  BOOST_CHECK_CLOSE(rects[1].x, 21, 1e-9);
+  BOOST_CHECK_EQUAL(rects[1].low, -4);
+  BOOST_CHECK_EQUAL(rects[1].high, 0);
+
+  // Clipped to the axis
+  BOOST_CHECK_EQUAL(rects[2].slot, 4u);
+  BOOST_CHECK_EQUAL(rects[2].high, 20);
+
+  // Offset by a fraction of the slot for side by side bars
+  const auto shifted = barRects({1.0}, axis, 10, 0.4, -0.2);
+  BOOST_REQUIRE_EQUAL(shifted.size(), 1u);
+  BOOST_CHECK_CLOSE(shifted[0].x, 1, 1e-9);
+  BOOST_CHECK_CLOSE(shifted[0].width, 4, 1e-9);
+
+  // An axis without 0: the bar starts at the nearest axis end
+  const Axis above{10, 20, {10, 20}};
+  const auto r = barRects({15.0}, above, 10, 0.8, 0);
+  BOOST_REQUIRE_EQUAL(r.size(), 1u);
+  BOOST_CHECK_EQUAL(r[0].low, 10);
+  BOOST_CHECK_EQUAL(r[0].high, 15);
+}
+
+BOOST_AUTO_TEST_CASE(reference_marks)
+{
+  // A mark per slot with a value, as wide as the bars
+  const auto marks = referenceMarks({std::nullopt, 7.0, -2.0}, 10, 0.8, 0.1);
+  BOOST_REQUIRE_EQUAL(marks.size(), 2u);
+  BOOST_CHECK_EQUAL(marks[0].slot, 1u);
+  BOOST_CHECK_CLOSE(marks[0].x, 12, 1e-9);
+  BOOST_CHECK_CLOSE(marks[0].width, 8, 1e-9);
+  BOOST_CHECK_EQUAL(marks[0].low, 7);
+  BOOST_CHECK_EQUAL(marks[0].high, 7);
+  BOOST_CHECK_EQUAL(marks[1].low, -2);
+}

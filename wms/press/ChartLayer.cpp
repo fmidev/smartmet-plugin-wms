@@ -84,15 +84,23 @@ ChartPeriodEnd parsePeriodEnd(const Json::Value& theJson, const std::string& the
 
 ChartLayer::Series parseSeries(const Json::Value& theJson)
 {
-  TableJson::checkKeys(
-      object(theJson, "series"),
-      {"type", "producer", "parameter", "hour", "localtime", "aggregate", "class", "dash"},
-      "series");
+  TableJson::checkKeys(object(theJson, "series"),
+                       {"type",
+                        "producer",
+                        "parameter",
+                        "hour",
+                        "localtime",
+                        "aggregate",
+                        "class",
+                        "dash",
+                        "width",
+                        "offset"},
+                       "series");
   ChartLayer::Series s;
   if (theJson["type"].isNull())
     throw Fmi::Exception(BCP, "Chart layer: chart series needs a 'type'");
   s.type = TableJson::getString(theJson, "type");
-  if (s.type != "line")
+  if (s.type != "line" && s.type != "bar" && s.type != "reference")
     throw Fmi::Exception(BCP, "Chart layer: unknown series type '" + s.type + "'");
   if (theJson.isMember("producer"))
     s.producer = TableJson::getString(theJson, "producer");
@@ -120,7 +128,42 @@ ChartLayer::Series parseSeries(const Json::Value& theJson)
       s.dash.push_back(d.asDouble());
     }
   }
+  if (s.type == "line" && (theJson.isMember("width") || theJson.isMember("offset")))
+    throw Fmi::Exception(BCP, "Chart layer: 'width' and 'offset' are for bar and reference series");
+  s.width = number(theJson, "width", s.width);
+  if (!(s.width > 0 && s.width <= 1))
+    throw Fmi::Exception(BCP, "Chart layer: series 'width' must be in the range (0, 1]");
+  s.offset = number(theJson, "offset", s.offset);
+  if (!std::isfinite(s.offset) || std::abs(s.offset) > 1)
+    throw Fmi::Exception(BCP, "Chart layer: series 'offset' must be in the range [-1, 1]");
   return s;
+}
+
+ChartStep parseStep(const std::string& theStep)
+{
+  if (theStep == "day")
+    return ChartStep::Day;
+  if (theStep == "month")
+    return ChartStep::Month;
+  throw Fmi::Exception(BCP, "Chart layer: unknown period.step '" + theStep + "'");
+}
+
+SlotCombine slotCombine(Modifier theFunction)
+{
+  switch (theFunction)
+  {
+    case Modifier::Min:
+      return SlotCombine::Min;
+    case Modifier::Max:
+      return SlotCombine::Max;
+    case Modifier::Mean:
+      return SlotCombine::Mean;
+    case Modifier::Sum:
+      return SlotCombine::Sum;
+    case Modifier::None:
+      break;
+  }
+  throw Fmi::Exception(BCP, "Chart layer: month slots need an aggregate function");
 }
 
 // A line, rect or polyline with the default stroke the CSS of the class can override
@@ -141,6 +184,16 @@ CTPP::CDT anchoredText(double theX,
   auto cdt = text(theX, theY, theClass, theText);
   cdt["attributes"]["text-anchor"] = theAnchor;
   return cdt;
+}
+
+void addDash(CTPP::CDT& theCdt, const std::vector<double>& theDash)
+{
+  if (theDash.empty())
+    return;
+  std::string dash;
+  for (double d : theDash)
+    dash += (dash.empty() ? "" : " ") + coord(d);
+  theCdt["attributes"]["stroke-dasharray"] = dash;
 }
 
 void hash_location(std::size_t& hash, const TableLocation& loc)
@@ -211,13 +264,15 @@ void ChartLayer::init(Json::Value& theJson,
     json = JsonTools::remove(theJson, "period");
     if (!json.isNull())
     {
-      TableJson::checkKeys(object(json, "period"), {"from", "to"}, "period");
+      TableJson::checkKeys(object(json, "period"), {"from", "to", "step"}, "period");
       if (json.isMember("from"))
         from = parsePeriodEnd(json["from"], "from", false);
       if (json.isMember("to"))
         to = parsePeriodEnd(json["to"], "to", true);
       if (!from.month_start && from.day > to.day)
         throw Fmi::Exception(BCP, "Chart layer: period.from is after period.to");
+      if (json.isMember("step"))
+        step = parseStep(TableJson::getString(json, "step"));
     }
 
     json = JsonTools::remove(theJson, "series");
@@ -225,6 +280,14 @@ void ChartLayer::init(Json::Value& theJson,
       throw Fmi::Exception(BCP, "Chart layer: 'series' must be a non-empty array");
     for (const auto& j : json)
       series.push_back(parseSeries(j));
+
+    // A month slot combines the daily aggregates of its days
+    if (step == ChartStep::Month)
+      for (const auto& s : series)
+        if (!s.aggregate)
+          throw Fmi::Exception(
+              BCP, "Chart layer: period.step 'month' needs an aggregate in every series")
+              .addParameter("parameter", s.parameter);
 
     // Station local time needs the time zone of the location
     for (const auto& s : series)
@@ -361,12 +424,12 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
 
     // Context without data: language, product day and zone
     const auto base = makeCellContext(*this, theState, {}, layer_name, std::nullopt, locations, {});
-    const auto days = chartDays(base.product_day.date(), from, to);
-    if (days.size() > static_cast<std::size_t>(max_days))
+    const auto slots = chartSlots(base.product_day.date(), from, to, step);
+    if (!slots.empty() && slots.back().end - slots.front().start > max_days)
       throw Fmi::Exception(BCP, "Chart layer: the period is too long")
-          .addParameter("days", Fmi::to_string(days.size()));
+          .addParameter("days", Fmi::to_string(slots.back().end - slots.front().start));
 
-    // The daily values of every series
+    // The slot values of every series: the combined daily values of the days of the slot
     std::vector<std::vector<std::optional<double>>> values;
     double vmin = std::numeric_limits<double>::infinity();
     double vmax = -std::numeric_limits<double>::infinity();
@@ -388,19 +451,36 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
       cell.param = s.param;
       cell.aggregate = s.aggregate;
 
+      // Day slots have one day, so the combination is the daily value itself
+      const auto combine = (s.aggregate ? slotCombine(s.aggregate->function) : SlotCombine::Sum);
+      const bool allow_missing = (s.aggregate && s.aggregate->rules.allow_missing);
+
       std::vector<std::optional<double>> ys;
-      for (int day : days)
+      for (const auto& slot : slots)
       {
-        const auto t =
-            cellTime(ctx.product_day, day, s.hour, location, ctx.localtime, ctx.product_tz);
-        const float v = cellValue(cell, location, t, ctx);
-        if (v == kFloatMissing || !std::isfinite(v))
-          ys.emplace_back(std::nullopt);
-        else
+        std::vector<std::optional<double>> daily;
+        for (int day = slot.start; day < slot.end; day++)
         {
-          ys.emplace_back(v);
-          vmin = std::min(vmin, static_cast<double>(v));
-          vmax = std::max(vmax, static_cast<double>(v));
+          const auto t =
+              cellTime(ctx.product_day, day, s.hour, location, ctx.localtime, ctx.product_tz);
+          const float v = cellValue(cell, location, t, ctx);
+          if (v == kFloatMissing || !std::isfinite(v))
+            daily.emplace_back(std::nullopt);
+          else
+            daily.emplace_back(v);
+        }
+        const auto value = combineSlot(daily, combine, allow_missing);
+        ys.push_back(value);
+        if (value)
+        {
+          vmin = std::min(vmin, *value);
+          vmax = std::max(vmax, *value);
+          // Bars start at 0, so the axis includes it
+          if (s.type == "bar")
+          {
+            vmin = std::min(vmin, 0.0);
+            vmax = std::max(vmax, 0.0);
+          }
         }
       }
       values.push_back(ys);
@@ -445,12 +525,43 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
 
     if (axis)
     {
+      const double slot_width = (slots.empty() ? 0.0 : (right - left) / slots.size());
       for (std::size_t i = 0; i < series.size(); i++)
       {
         const auto& s = series[i];
+        if (s.type == "bar")
+        {
+          for (const auto& bar : barRects(values[i], *axis, slot_width, s.width, s.offset))
+          {
+            const double ytop = valueY(bar.high, *axis, top, bottom);
+            auto cdt = element("rect", s.css_class);
+            cdt["attributes"]["x"] = coord(left + bar.x);
+            cdt["attributes"]["y"] = coord(ytop);
+            cdt["attributes"]["width"] = coord(bar.width);
+            cdt["attributes"]["height"] = coord(valueY(bar.low, *axis, top, bottom) - ytop);
+            cdt["attributes"]["fill"] = "black";
+            group_cdt["tags"].PushBack(cdt);
+          }
+          continue;
+        }
+        if (s.type == "reference")
+        {
+          for (const auto& mark : referenceMarks(values[i], slot_width, s.width, s.offset))
+          {
+            const double ty = valueY(mark.low, *axis, top, bottom);
+            auto cdt = stroked("line", s.css_class);
+            cdt["attributes"]["x1"] = coord(left + mark.x);
+            cdt["attributes"]["y1"] = coord(ty);
+            cdt["attributes"]["x2"] = coord(left + mark.x + mark.width);
+            cdt["attributes"]["y2"] = coord(ty);
+            addDash(cdt, s.dash);
+            group_cdt["tags"].PushBack(cdt);
+          }
+          continue;
+        }
         for (const auto& run : polylines(values[i]))
         {
-          // A single day between missing ones is a zero length line with round caps
+          // A single slot between missing ones is a zero length line with round caps
           auto points_run = run;
           if (run.size() == 1)
             points_run.push_back(run.front());
@@ -459,7 +570,7 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
           {
             if (!points.empty())
               points += ' ';
-            points += coord(dayX(static_cast<std::size_t>(xy.first), days.size(), left, right));
+            points += coord(dayX(static_cast<std::size_t>(xy.first), slots.size(), left, right));
             points += ',';
             points += coord(valueY(xy.second, *axis, top, bottom));
           }
@@ -467,13 +578,7 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
           cdt["attributes"]["points"] = points;
           if (run.size() == 1)
             cdt["attributes"]["stroke-linecap"] = "round";
-          if (!s.dash.empty())
-          {
-            std::string dash;
-            for (double d : s.dash)
-              dash += (dash.empty() ? "" : " ") + coord(d);
-            cdt["attributes"]["stroke-dasharray"] = dash;
-          }
+          addDash(cdt, s.dash);
           group_cdt["tags"].PushBack(cdt);
         }
       }
@@ -502,11 +607,12 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
                                                 "end"));
     }
 
-    for (std::size_t i = 0; i < days.size(); i += static_cast<std::size_t>(x_axis.every))
+    // The label of a slot is its first day
+    for (std::size_t i = 0; i < slots.size(); i += static_cast<std::size_t>(x_axis.every))
     {
-      const auto date = base.product_day.date() + days[i];
+      const auto date = base.product_day.date() + slots[i].start;
       const Fmi::LocalDateTime t(date, Fmi::Hours(12), base.product_zone);
-      group_cdt["tags"].PushBack(anchoredText(dayX(i, days.size(), left, right),
+      group_cdt["tags"].PushBack(anchoredText(dayX(i, slots.size(), left, right),
                                               bottom + x_axis.dy,
                                               x_axis.css_class,
                                               formatTime(t, x_axis.format, base.language),
@@ -576,6 +682,7 @@ std::size_t ChartLayer::hash_value(const State& theState) const
       Fmi::hash_combine(hash, Fmi::hash_value(end.month_start));
       Fmi::hash_combine(hash, Fmi::hash_value(end.day));
     }
+    Fmi::hash_combine(hash, Fmi::hash_value(static_cast<int>(step)));
     for (const auto& s : series)
     {
       Fmi::hash_combine(hash, seriesModelHash(s, theState));
@@ -591,6 +698,8 @@ std::size_t ChartLayer::hash_value(const State& theState) const
       for (double d : s.dash)
         Fmi::hash_combine(hash, Fmi::hash_value(d));
       Fmi::hash_combine(hash, Fmi::hash_value(s.dash.size()));
+      Fmi::hash_combine(hash, Fmi::hash_value(s.width));
+      Fmi::hash_combine(hash, Fmi::hash_value(s.offset));
     }
     Fmi::hash_combine(hash, Fmi::hash_value(x_axis.format));
     Fmi::hash_combine(hash, Fmi::hash_value(x_axis.every));

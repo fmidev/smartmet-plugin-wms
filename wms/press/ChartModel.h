@@ -3,13 +3,15 @@
  * \brief Press chart model: axes, polylines and the chart period
  *
  * Pure helpers of the press chart layer, which replaces the matplotlib
- * graphs of the press production (the monthly fractile graph).
+ * graphs of the press production (the monthly fractile graph and the
+ * precipitation bar graphs).
  */
 // ======================================================================
 
 #pragma once
 
 #include <macgyver/DateTime.h>
+#include <cstddef>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -52,7 +54,70 @@ std::vector<int> chartDays(const Fmi::Date& theProductDay,
                            const ChartPeriodEnd& theFrom,
                            const ChartPeriodEnd& theTo);
 
-// x of day index i of n days: the centre of the i-th of n equal slots between left and right
+// The step of the chart slots
+enum class ChartStep
+{
+  Day,
+  Month
+};
+
+// A slot of the chart: the day offsets [start, end) from the product day
+struct ChartSlot
+{
+  int start = 0;
+  int end = 0;
+};
+
+// The slots of the period: one per day, or one per calendar month holding the days of the
+// month within the period. Empty if the period ends before it starts.
+std::vector<ChartSlot> chartSlots(const Fmi::Date& theProductDay,
+                                  const ChartPeriodEnd& theFrom,
+                                  const ChartPeriodEnd& theTo,
+                                  ChartStep theStep);
+
+// How the daily values of a slot are combined
+enum class SlotCombine
+{
+  Sum,
+  Min,
+  Max,
+  Mean
+};
+
+// The value of a slot from its daily values: a missing day makes the slot missing unless
+// theAllowMissing, then missing days are skipped. No values at all is missing.
+std::optional<double> combineSlot(const std::vector<std::optional<double>>& theDays,
+                                  SlotCombine theCombine,
+                                  bool theAllowMissing);
+
+// A bar or reference mark of a slot: x and width relative to the left edge of the plot area,
+// low and high in data units
+struct BarRect
+{
+  std::size_t slot = 0;
+  double x = 0;
+  double width = 0;
+  double low = 0;
+  double high = 0;
+};
+
+// The bars of a series: bar_width (fraction of the slot) wide, centred in the slot and moved
+// by offset (fraction of the slot), from 0 to the value clipped to the axis (from the nearest
+// axis end if the axis excludes 0). Missing values and zeros have no bar.
+std::vector<BarRect> barRects(const std::vector<std::optional<double>>& ys,
+                              const Axis& axis,
+                              double slot_width,
+                              double bar_width,
+                              double offset);
+
+// The reference marks of a series: placed as the bars, low = high = the value. Missing values
+// have no mark.
+std::vector<BarRect> referenceMarks(const std::vector<std::optional<double>>& ys,
+                                    double slot_width,
+                                    double bar_width,
+                                    double offset);
+
+// x of slot index i of n slots: the centre of the i-th of n equal slots between left and right
 double dayX(std::size_t i, std::size_t n, double left, double right);
 
 // The decimals needed to print multiples of the step exactly (0.5 -> 1, 0.25 -> 2, 5 -> 0)

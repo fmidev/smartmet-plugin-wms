@@ -597,6 +597,7 @@ Token = `%` + optional flags + letter. Unknown tokens, a trailing `%` and an unk
 | `%A` | weekday name (`maanantai`, `måndag`, `Monday`) |
 | `%a` | short weekday (`ma`, `må`, `Mon`) |
 | `%B` | month name (`tammikuu`, `januari`, `January`) |
+| `%b` | short month name (`tammi helmi maalis huhti touko kesä heinä elo syys loka marras joulu`, `jan feb mar apr maj jun jul aug sep okt nov dec`, `Jan` ... `Dec`) |
 | `%d` | day of month, 2 digits |
 | `%m` | month number, 2 digits |
 | `%H` | hour 0-23, 2 digits |
@@ -606,8 +607,8 @@ Token = `%` + optional flags + letter. Unknown tokens, a trailing `%` and an unk
 | `%%` | a percent sign |
 
 Flags (before the letter): `-` no zero padding (`d`, `m`, `H` only, ignored for others); `^`
-upper case (names only: `%^A`, `%^a`, `%^B`; throws for other tokens; Finnish and Swedish
-letters are upper-cased too); `~` capitalised first letter (names only: `%~a` = `Su`, `%~A` =
+upper case (names only: `%^A`, `%^a`, `%^B`, `%^b`; throws for other tokens; Finnish and Swedish
+letters are upper-cased too); `~` capitalised first letter (names only: `%~a` = `Su`, `%~b` = `Kesä`, `%~A` =
 `Sunnuntai`, `%~B` = `Marraskuu`, `%~#B` = `Marraskuuta`, `%~A` in `sv` = `Söndag`; throws for
 other tokens; `^` wins when both are given); `#` partitive (`%#B` only: Finnish adds `ta`, so `tammikuuta`;
 nothing for `sv` and `en`; ignored on other tokens).
@@ -750,7 +751,6 @@ Test products: `press_conditions` (with `runtime` and `dayshift` variants, setti
 
 ## 10. Not yet supported
 
-- `chart` bar series (precipitation graphs); line series are in 15.
 - Per-location time headers in `station` mode (all headers are in the product zone), weighted
   means in `aggregate`, languages other than `fi`/`sv`/`en` in time formats.
 
@@ -1077,39 +1077,66 @@ centres: two lows 984 and 997 hPa, one high 1017 hPa):
 A small time series chart of one location over a period of days, e.g. the monthly fractile graph
 of the newspaper weather page (replaces the matplotlib `plot_fractiles` graph of the press
 production): the daily minimum and maximum temperatures of the month as thick lines, the
-climatological normal minimum and maximum as thin lines and the normal mean dashed. Each series
-reads its own querydata, so forecasts and climatology (querydata) can share one chart.
+climatological normal minimum and maximum as thin lines and the normal mean dashed; or the
+precipitation bar graphs (replace `plot_year_precipitation_bars` and
+`plot_month_precipitation_bars`): the monthly precipitation sums of a year, or the daily sums of a
+month, as bars with the climatological normal of each month or day as a reference mark. Each
+series reads its own querydata, so forecasts, observations and climatology (querydata) can share
+one chart.
 
-Period and values:
+Period, slots and values:
 - The period is the days from `period.from` to `period.to`, both relative to the product day
   (9.1, including the day shift). A period that ends before it starts (`"month_start"` after
   `to`) has no days: the chart draws only its frame and title.
-- Each series has one value per day: the value of its `parameter` at the chart `location`
+- The period is divided into slots by `period.step`: `day` gives one slot per day, `month` one
+  slot per calendar month holding the days of that month within the period (a period starting
+  or ending mid-month has partial first and last months, e.g. 20.1.-10.3. has slots of 12, 29
+  and 10 days).
+- Each series has one daily value per day: the value of its `parameter` at the chart `location`
   (gridded data: interpolated, point data: the nearest station, exactly as a table cell) at
   `hour` of the day in the series `localtime` mode, or with `aggregate` the aggregation over the
   hour window of that day (9.2), e.g. the maximum over `[8, 19]` or the minimum over `[-12, 6]`.
-- A missing value (no data at the time, an incomplete window without `allow_missing`) breaks the
-  line: each run of consecutive days with values is one `<polyline>`. A single day between
-  missing days is a zero length `<polyline>` (its point twice) with `stroke-linecap="round"`, a
-  dot of the stroke width.
+- The value of a slot combines the daily values of its days with the `aggregate` `function`:
+  `sum` sums them (the monthly precipitation sum is the sum of the daily `sum` aggregates),
+  `min` and `max` take the extreme of the daily values, `mean` their mean. A missing daily value
+  makes the slot missing, unless the aggregate has `allow_missing`: then missing days are
+  skipped and only a slot without any daily value is missing. A day slot is the daily value
+  itself. `period.step: "month"` requires an `aggregate` in every series, else throws.
+- A missing value (no data at the time, an incomplete window without `allow_missing`) breaks a
+  line: each run of consecutive slots with values is one `<polyline>`. A single slot between
+  missing slots is a zero length `<polyline>` (its point twice) with `stroke-linecap="round"`, a
+  dot of the stroke width. A missing value has no bar and no reference mark.
+- Note that aggregation sums over an empty window are 0, not missing (as in qdpress): days before
+  the data have zero bars, which are not drawn. With climatology `years`, a local day window
+  that starts on the previous UTC day (e.g. `[0, 23]` in Finnish time starts on 31.12. 22 UTC
+  for 1.1.) gets the given year on both ends and is empty; use `"localtime": "utc"` for daily
+  climatology.
 
 Geometry: the chart occupies `x`, `y`, `width`, `height`. The plot area is inset by `margins`,
-which leave room for the tick labels and the title. The plot width is divided into one slot per
-day and day `i` of `n` is at the slot centre `plot_left + (i + 0.5) * plot_width / n` (as
-matplotlib `xlim(0, n)`), for every series and the x labels. The y axis is a nice axis over all
-values of all series: ticks at multiples of a 1, 2 or 5 times power of ten step (so 0 is a tick
-when the values cross it), at most `y_axis.max_ticks` of them, the axis ending at the first ticks
-at or outside the values, with a maximum always above the minimum (a single value, also all
-zeros, is widened by 10 % of its magnitude, 1 for zero). The axis minimum is at
-the bottom of the plot area, the maximum at the top. Without any value there is no y axis, no
-grid and no lines.
+which leave room for the tick labels and the title. The plot width is divided into `n` equal
+slots and slot `i` is at the slot centre `plot_left + (i + 0.5) * plot_width / n` (as
+matplotlib `xlim(0, n)`), for the line points and the x labels. A bar is `width` slots wide,
+centred at the slot centre moved by `offset` slots: its left edge is
+`plot_left + (i + 0.5 + offset - width / 2) * plot_width / n`, so two series with `width: 0.4`
+and offsets `-0.2` and `0.2` stand side by side. A bar goes from 0 to the value (downwards for
+a negative value); a zero value has no bar. A reference mark is a horizontal `<line>` at the
+value with the position and width of a bar of the same `width` and `offset`. The y axis is a
+nice axis over all values of all series, and 0 when there is a `bar` series with values (bars
+start at 0; reference and line values alone do not force 0): ticks at multiples of a 1, 2 or 5
+times power of ten step (so 0 is a tick when the values cross it), at most `y_axis.max_ticks` of
+them, the axis ending at the first ticks at or outside the values, with a maximum always above
+the minimum (a single value, also all zeros, is widened by 10 % of its magnitude, 1 for zero).
+The axis minimum is at the bottom of the plot area, the maximum at the top; bars are clipped to
+the axis. Without any value there is no y axis, no grid, no lines, no bars and no marks.
 
 Output: one `<g>` with the layer `attributes` and `id="<qid>"` unless `attributes.id` is given,
-containing in this order: the grid `<line>`s, the series `<polyline>`s in `series` order, the
-frame `<rect>` of the plot area, the y tick labels, the x tick labels and the title `<text>`.
-Lines, polylines and the frame have `fill="none" stroke="black"` presentation attributes: the
-default look, overridden by any CSS rule of their class (set `stroke`, `stroke-width` etc. in the
-layer `css`). A dashed series has `stroke-dasharray`. Texts have `text-anchor` attributes (`end`
+containing in this order: the grid `<line>`s; per series in `series` order its `<polyline>`s
+(`line`), `<rect>`s (`bar`, in slot order) or `<line>`s (`reference`, in slot order); the frame
+`<rect>` of the plot area, the y tick labels, the x tick labels and the title `<text>`.
+Lines, polylines, reference marks and the frame have `fill="none" stroke="black"` presentation
+attributes, bars `fill="black"`: the default look, overridden by any CSS rule of their class
+(set `fill`, `stroke`, `stroke-width` etc. in the layer `css`). A dashed series has
+`stroke-dasharray`. Texts have `text-anchor` attributes (`end`
 for the y labels, `middle` for the x labels and the title); fonts come from CSS or `attributes`.
 
 ### 15.1 Layer keys
@@ -1122,9 +1149,9 @@ for the y labels, `middle` for the x labels and the title); fonts come from CSS 
 | `height` | number | `0` | Height of the chart. |
 | `margins` | object | `{}` | Insets of the plot area, see `margins`. |
 | `location` | object | required | The location of all series, a table location (4.2): `name`, `display`, `longitude`, `latitude`, `tz`. The time zone is looked up by coordinates when a series uses `localtime: "station"` and `tz` is not given. |
-| `period` | object | `{}` | The days of the chart, see `period`. |
+| `period` | object | `{}` | The days and slots of the chart, see `period`. |
 | `series` | array of object | required | Non-empty array of series, see `series[]`, else throws. |
-| `x_axis` | object | `{}` | The day labels, see `x_axis`. |
+| `x_axis` | object | `{}` | The slot labels, see `x_axis`. |
 | `y_axis` | object | `{}` | The value axis and its labels, see `y_axis`. |
 | `grid` | object | none | Horizontal grid lines at the y ticks across the plot area, see `grid`. Omitted: no grid. |
 | `frame` | object | `{}` | The frame of the plot area, see `frame`. The frame is always drawn; hide it with CSS. |
@@ -1151,26 +1178,29 @@ in <context>`. A nested block that is not an object throws.
 |---|---|---|---|
 | `from` | string or object | `"month_start"` | `"month_start"` (the first day of the month of the product day) or `{"day": N}` (N days from the product day, an int within ±366), else throws. |
 | `to` | object | `{"day": 0}` | `{"day": N}`, the last day of the period; a string throws. A `from.day` greater than `to.day` throws, a period of more than 366 days throws at render. |
+| `step` | string | `"day"` | The slots: `day` (one per day) or `month` (one per calendar month, the days of the month within the period), else throws. `month` needs an `aggregate` in every series, else throws. |
 
 ### `series[]`
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `type` | string | required | `line`, else throws; a missing `type` throws `chart series needs a 'type'`. |
+| `type` | string | required | `line` (a polyline through the slot values), `bar` (a `<rect>` per slot from 0 to the value) or `reference` (a horizontal `<line>` per slot at the value, e.g. the normals), else throws; a missing `type` throws `chart series needs a 'type'`. |
 | `producer` | string | layer producer | The querydata of the series, else the layer `producer`, else the plugin default model. An observation producer throws. |
 | `parameter` | string | required | The parameter, e.g. `Temperature`, `NormalMaxTemperatureF50`. Not available in the data throws at render. |
 | `hour` | int | `12` | The hour of each day, 0-23, else throws. Without `aggregate` the value at this hour; with it the window is resolved on the local day of this hour (and from it with `relative`). |
 | `localtime` | string | by the page `compat` | The local time mode of `hour` and of the aggregate window (9.1): `utc`, `product`, `station` or `legacy`, else throws. |
-| `aggregate` | object | none | Time aggregation over a window of each day, the table cell `aggregate` block (9.2), e.g. `{"function": "max", "hours": [8, 19]}`. Climatology: `years` reads the same day of the given year. |
-| `class` | string | `"series"` | CSS class of the `<polyline>`s. |
-| `dash` | array of number | none | `stroke-dasharray` of the line, e.g. `[2, 1]`. Not a non-empty array of non-negative numbers throws. |
+| `aggregate` | object | none | Time aggregation over a window of each day, the table cell `aggregate` block (9.2), e.g. `{"function": "max", "hours": [8, 19]}`. Climatology: `years` reads the same day of the given year. Its `function` also combines the daily values of a month slot, and its `allow_missing` lets a slot skip missing days (see above). Required with `period.step: "month"`. |
+| `class` | string | `"series"` | CSS class of the `<polyline>`s, `<rect>`s or reference `<line>`s. |
+| `dash` | array of number | none | `stroke-dasharray` of the line or reference mark, e.g. `[2, 1]`. Not a non-empty array of non-negative numbers throws. |
+| `width` | number | `0.8` | `bar` and `reference`: the width as a fraction of the slot, in (0, 1], else throws. Given on a `line` series throws. |
+| `offset` | number | `0` | `bar` and `reference`: the shift of the bar centre from the slot centre as a fraction of the slot, in [-1, 1], else throws, e.g. `-0.2` and `0.2` for two side by side series of width 0.4. Given on a `line` series throws. |
 
 ### `x_axis`
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `format` | string | `"%-d"` | Time format (9.4) of the day labels, in the layer language. The day is formatted at 12:00 in `press.tz`. |
-| `every` | int | `5` | A label on every N-th day, starting from the first day of the period. Less than 1 throws. |
+| `format` | string | `"%-d"` | Time format (9.4) of the slot labels, in the layer language: the first day of the slot at 12:00 in `press.tz`, e.g. `"%~b"` = `Tammi` for month slots. |
+| `every` | int | `5` | A label on every N-th slot, starting from the first slot of the period. Less than 1 throws. |
 | `class` | string | `"x_axis"` | CSS class of the labels. |
 | `dy` | number | `4` | Baseline of the labels below the plot area. |
 
@@ -1244,3 +1274,36 @@ draws three lines (11, 10 and 14 days), y labels 10, 15, 20, 25, x labels 1, 3, 
 title `Elokuu 2008`. A second chart of the product (2.-4.8., only 4.8. has data) shows a single
 day as a dot and y labels `14.0` ... `17.5` with the decimals of the step 0.5. The production fractile graph is 1.575 x 1 in (113 x 72 pt) with font size
 4, axes line width 0.5 and grid line width 0.3; the normal mean is dashed (`#DE2D92`).
+
+### 15.3 Example: precipitation bars
+
+Test product `press_chart_bars` (Helsinki, product day 31.12.2007, `press.tz` `Europe/Helsinki`;
+`press_precipitation` is synthetic daily `Precipitation24h` of 2007 at 06 UTC with 17.10.
+missing, `press_precipitation_normal` daily normals of 2001):
+
+```json
+{ "qid": "year", "layer_type": "chart", "css": "press/chartbars.css",
+  "time": "2007-12-31T12:00:00Z",
+  "x": 0, "y": 0, "width": 240, "height": 150,
+  "margins": { "left": 24, "right": 4, "top": 4, "bottom": 22 },
+  "location": { "name": "Helsinki", "longitude": 24.94, "latitude": 60.17 },
+  "period": { "from": { "day": -364 }, "to": { "day": 0 }, "step": "month" },
+  "series": [
+    { "type": "bar", "producer": "press_precipitation", "parameter": "Precipitation24h",
+      "class": "rain", "aggregate": { "function": "sum", "hours": [0, 23] } },
+    { "type": "reference", "producer": "press_precipitation_normal",
+      "parameter": "Precipitation24h", "class": "normal", "localtime": "utc",
+      "aggregate": { "function": "sum", "hours": [0, 23], "years": [2001, 2001] } } ],
+  "x_axis": { "format": "%~b", "every": 1, "dy": 9 },
+  "y_axis": { "max_ticks": 6, "dx": -3, "dy": 3 },
+  "grid": { "class": "grid" },
+  "title": { "format": "%Y", "dy": -2 } }
+```
+
+with the CSS `.rain { fill: #1bb31b; }` and `.normal { stroke: #000000; stroke-width: 1; }`
+draws 11 monthly bars (October has a missing day and no `allow_missing`, so no bar), 12 normal
+marks, y labels 0 ... 80 and x labels `Tammi` ... `Joulu`. A second chart of the product shows the
+daily ECMWF precipitation of 1.-14.8.2008 as two side by side bar series, daytime
+`{"function": "sum", "hours": [8, 19]}` with `"width": 0.4, "offset": -0.2` and night
+`[-6, 6]` with `"offset": 0.2`. The production year graph is 1.8 x 0.8 in with bars of 0.9
+slots (`"width": 0.9`), colour `#1BB31B`, font size 4 and grid line width 0.3.

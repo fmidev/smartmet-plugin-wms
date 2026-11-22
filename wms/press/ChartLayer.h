@@ -5,8 +5,9 @@
  * A small time series chart of one location over a period of days, e.g.
  * the monthly fractile graph of the newspaper weather page: daily minimum
  * and maximum temperatures of the month as thick lines, the climatological
- * normals as thin and dashed lines. Replaces the matplotlib graphs of the
- * press production.
+ * normals as thin and dashed lines, or the monthly precipitation sums of a
+ * year as bars with the normals as reference marks. Replaces the matplotlib
+ * graphs of the press production.
  */
 // ======================================================================
 
@@ -49,7 +50,7 @@ class ChartLayer : public Layer
 
   struct Series
   {
-    std::string type = "line";
+    std::string type = "line";            // line, bar or reference
     std::optional<std::string> producer;  // default: the layer producer
     std::string parameter;
     FmiParameterName param = kFmiBadParameter;
@@ -58,6 +59,8 @@ class ChartLayer : public Layer
     std::optional<CellAggregate> aggregate;
     std::string css_class = "series";
     std::vector<double> dash;
+    double width = 0.8;  // bar and reference: fraction of the slot
+    double offset = 0;   // bar and reference: shift from the slot centre, fraction of the slot
   };
 
   struct XAxis
@@ -97,6 +100,7 @@ class ChartLayer : public Layer
   TableLocation location;
   ChartPeriodEnd from{true, 0};
   ChartPeriodEnd to{false, 0};
+  ChartStep step = ChartStep::Day;
   std::vector<Series> series;
   XAxis x_axis;
   YAxis y_axis;

@@ -19,6 +19,7 @@ struct Names
   std::array<const char*, 7> weekdays;  // Monday first
   std::array<const char*, 7> abbrevs;
   std::array<const char*, 12> months;
+  std::array<const char*, 12> month_abbrevs;
   const char* partitiveSuffix;
 };
 
@@ -39,22 +40,36 @@ const Names& names(const std::string& lang)
        "lokakuu",
        "marraskuu",
        "joulukuu"},
+      {"tammi",
+       "helmi",
+       "maalis",
+       "huhti",
+       "touko",
+       "kesä",
+       "heinä",
+       "elo",
+       "syys",
+       "loka",
+       "marras",
+       "joulu"},
       "ta"};
-  static const Names sv{{"måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag", "söndag"},
-                        {"må", "ti", "on", "to", "fr", "lö", "sö"},
-                        {"januari",
-                         "februari",
-                         "mars",
-                         "april",
-                         "maj",
-                         "juni",
-                         "juli",
-                         "augusti",
-                         "september",
-                         "oktober",
-                         "november",
-                         "december"},
-                        ""};
+  static const Names sv{
+      {"måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag", "söndag"},
+      {"må", "ti", "on", "to", "fr", "lö", "sö"},
+      {"januari",
+       "februari",
+       "mars",
+       "april",
+       "maj",
+       "juni",
+       "juli",
+       "augusti",
+       "september",
+       "oktober",
+       "november",
+       "december"},
+      {"jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"},
+      ""};
   static const Names en{
       {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"},
       {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"},
@@ -70,6 +85,7 @@ const Names& names(const std::string& lang)
        "October",
        "November",
        "December"},
+      {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"},
       ""};
   if (lang == "fi")
     return fi;
@@ -189,6 +205,10 @@ std::string formatTime(const Fmi::LocalDateTime& theTime,
           piece = n.months[month - 1];
           if (partitive)
             piece += n.partitiveSuffix;
+          isName = true;
+          break;
+        case 'b':
+          piece = n.month_abbrevs[month - 1];
           isName = true;
           break;
         case 'd':
