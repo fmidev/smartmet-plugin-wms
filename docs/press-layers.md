@@ -649,7 +649,7 @@ customer settings), but is meant for press products.
 | `dates` | array of string | none (any date) | Non-empty, each `"ddmm-ddmm"` with a valid day and month (2902 allowed), else throws. Holds when the product day is in any of the inclusive ranges; a range whose end is before its start wraps the year (`"0112-2802"` = 1.12. - 28.2.). |
 | `min_run_hour` | int | none (any hour) | 0-23, else throws. Holds when the hour of the run time in `press.tz` is at least this. |
 | `switch` | string | none | Any non-empty name, else throws. Holds when the customer switch is on for the product day (see `settings` below). |
-| `data` | object | none | Data availability, see `condition.data` below. Holds when the producer's querydata has a non-missing value of the parameter at the given time. |
+| `data` | object | none | Data availability, see `condition.data` below. Holds when the producer's querydata has the given time and, by default, a non-missing value of the parameter at it. |
 | `not` | bool | `false` | `true` or `false`, else throws. `true` negates the result of all the other keys. |
 
 All given keys must hold (AND); `{}` always holds and `{"not": true}` never. Unknown keys and bad
@@ -673,10 +673,12 @@ arrived yet): put the same `condition` on the layers that depend on that data.
 | `parameter` | string | required | Parameter name as in `table` cells, for example `Temperature`. An unknown name or a parameter the data does not have throws. |
 | `day` | int | required | Days from the product day (9.1, including `dayshift`), negative for earlier days. |
 | `hour` | int | required | 0-23 else throws. Wall clock hour in `press.tz` on that day; a nonexistent local hour (spring forward) moves one hour forward, as in `table`. |
-| `location` | object | none (any location) | `{"longitude": 24.94, "latitude": 60.17}`, both required numbers. Tests that point only: the nearest station of point data, or the interpolated value of grid data (missing outside the grid). Without it any location or grid point with a value at that time makes the condition hold; grid data is scanned until the first valid value. |
+| `location` | object | none (any location) | `{"longitude": 24.94, "latitude": 60.17}`, both required numbers. Tests that point only: the nearest station of point data (without a distance limit: any station of the data counts, however far), or the value of grid data interpolated in space at the exact time (missing outside the grid). Without it any location or grid point with a value at that time makes the condition hold; grid data is scanned until the first valid value. Not used with `require: "time"`. |
+| `require` | string | `"value"` | `value`, `time`, else throws. `value`: the data has the time and a non-missing value. `time`: the data has the time, whatever the values (as qdpress, which keeps a segment whose data time exists). |
 
-Holds when the data has exactly that time and a non-missing value. A time not in the data, or only
-missing values, gives false (the layer is dropped); `"not": true` inverts that. All four of
+Holds when the data has exactly that time (never interpolated in time, also with `location`) and,
+with `require: "value"`, a non-missing value. A time not in the data, or only missing values with
+`require: "value"`, gives false (the layer is dropped); `"not": true` inverts that. All four of
 `producer`, `parameter`, `day` and `hour` are required and unknown keys throw. The newest data
 of the producer is used. The layer hash includes the hash of the producer's model and the
 evaluated result, so a cached image changes when the data arrives.

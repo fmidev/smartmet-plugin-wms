@@ -140,6 +140,37 @@ AggregateResult aggregateStationTime(NFmiFastQueryInfo& info,
   return aggregateHere(info, info.LatLon(), m, range, segment_time, rules);
 }
 
+bool dataAtTime(NFmiFastQueryInfo& info,
+                const Fmi::DateTime& time,
+                const std::optional<NFmiPoint>& lonlat,
+                DataRequire require)
+{
+  try
+  {
+    if (!info.Time(NFmiMetTime(time)))
+      return false;
+    if (require == DataRequire::Time)
+      return true;
+
+    if (lonlat)
+    {
+      if (info.IsGrid())
+        return info.InterpolatedValue(*lonlat) != kFloatMissing;
+      return info.NearestLocation(NFmiLocation(*lonlat)) && info.FloatValue() != kFloatMissing;
+    }
+
+    // The first valid value is enough
+    for (info.ResetLocation(); info.NextLocation();)
+      if (info.FloatValue() != kFloatMissing)
+        return true;
+    return false;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
 AreaExtreme areaExtreme(NFmiFastQueryInfo& info, Modifier m, const Fmi::DateTime& time)
 {
   if (m != Modifier::Min && m != Modifier::Max)

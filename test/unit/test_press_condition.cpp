@@ -22,6 +22,7 @@ using namespace SmartMet::Plugin::Dali;
 using Press::Condition;
 using Press::ConditionContext;
 using Press::CustomerSettings;
+using Press::DataRequire;
 
 namespace
 {
@@ -203,4 +204,18 @@ BOOST_AUTO_TEST_CASE(condition_hash)
                  cond(R"({"weekdays": [2], "not": true})").hash_value());
   BOOST_CHECK_EQUAL(cond(R"({"switch": "summer"})").hash_value(),
                     cond(R"({"switch": "summer"})").hash_value());
+}
+
+BOOST_AUTO_TEST_CASE(condition_data_require)
+{
+  const std::string base = R"("producer": "p", "parameter": "Temperature", "day": 0, "hour": 12)";
+  BOOST_CHECK(cond("{\"data\": {" + base + "}}").data->require == DataRequire::Value);
+  BOOST_CHECK(cond("{\"data\": {" + base + R"(, "require": "value"}})").data->require ==
+              DataRequire::Value);
+  BOOST_CHECK(cond("{\"data\": {" + base + R"(, "require": "time"}})").data->require ==
+              DataRequire::Time);
+  BOOST_CHECK_THROW(cond("{\"data\": {" + base + R"(, "require": "values"}})"), Fmi::Exception);
+  BOOST_CHECK_THROW(cond("{\"data\": {" + base + R"(, "require": 1}})"), Fmi::Exception);
+  BOOST_CHECK_NE(cond("{\"data\": {" + base + "}}").hash_value(),
+                 cond("{\"data\": {" + base + R"(, "require": "time"}})").hash_value());
 }

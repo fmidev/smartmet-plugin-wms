@@ -69,6 +69,16 @@ DataCondition DataCondition::parse(const Json::Value& theJson)
               BCP, "Condition data 'location' must have numeric 'longitude' and 'latitude'");
         ret.location = std::make_pair(json["longitude"].asDouble(), json["latitude"].asDouble());
       }
+      else if (name == "require")
+      {
+        const auto value = (json.isString() ? json.asString() : std::string());
+        if (value == "value")
+          ret.require = DataRequire::Value;
+        else if (value == "time")
+          ret.require = DataRequire::Time;
+        else
+          throw Fmi::Exception(BCP, "Condition data 'require' must be 'value' or 'time'");
+      }
       else
         throw Fmi::Exception(BCP, "Condition data does not have a setting named '" + name + "'");
     }
@@ -95,6 +105,8 @@ std::size_t DataCondition::hash_value() const
     Fmi::hash_combine(hash, Fmi::hash_value(location->first));
     Fmi::hash_combine(hash, Fmi::hash_value(location->second));
   }
+  if (require != DataRequire::Value)
+    Fmi::hash_combine(hash, Fmi::hash_value(static_cast<int>(require)));
   return hash;
 }
 

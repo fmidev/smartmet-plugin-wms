@@ -79,21 +79,10 @@ bool dataAvailable(const State& theState,
     const auto time = localToUtc(
         Fmi::DateTime(theProductDay) + Fmi::Hours(24 * theCondition.day + theCondition.hour), zone);
 
+    std::optional<NFmiPoint> lonlat;
     if (theCondition.location)
-    {
-      const NFmiPoint lonlat(theCondition.location->first, theCondition.location->second);
-      return aggregateTime(*info, lonlat, Modifier::None, TimeRange{time, time}, time, {}).value !=
-             kFloatMissing;
-    }
-
-    if (!info->Time(NFmiMetTime(time)))
-      return false;
-
-    // The first valid value is enough
-    for (info->ResetLocation(); info->NextLocation();)
-      if (info->FloatValue() != kFloatMissing)
-        return true;
-    return false;
+      lonlat = NFmiPoint(theCondition.location->first, theCondition.location->second);
+    return dataAtTime(*info, time, lonlat, theCondition.require);
   }
   catch (...)
   {

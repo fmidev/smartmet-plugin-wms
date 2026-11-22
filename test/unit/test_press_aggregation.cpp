@@ -268,3 +268,38 @@ BOOST_AUTO_TEST_CASE(station_time_uses_current_location)
   BOOST_CHECK_THROW(aggregateStationTime(*g.info, Modifier::Max, window(6, 9), T(6), {}),
                     std::exception);
 }
+
+BOOST_AUTO_TEST_CASE(data_at_time_require_time_or_value)
+{
+  // Values missing at 12 everywhere, present at other hours
+  const auto f = [](int h, unsigned long) { return h == 12 ? kFloatMissing : 1.0f; };
+  auto g = SynthData::grid(f);
+  auto p = SynthData::points(f);
+  const std::optional<NFmiPoint> any;
+  const std::optional<NFmiPoint> at(gridPoint);
+
+  for (auto* info : {g.info.get(), p.info.get()})
+  {
+    // The time exists but the values are missing
+    BOOST_CHECK(dataAtTime(*info, T(12), any, DataRequire::Time));
+    BOOST_CHECK(!dataAtTime(*info, T(12), any, DataRequire::Value));
+    BOOST_CHECK(dataAtTime(*info, T(12), at, DataRequire::Time));
+    BOOST_CHECK(!dataAtTime(*info, T(12), at, DataRequire::Value));
+
+    // Time and values exist
+    BOOST_CHECK(dataAtTime(*info, T(11), any, DataRequire::Value));
+    BOOST_CHECK(dataAtTime(*info, T(11), at, DataRequire::Value));
+
+    // A time between the time steps is not in the data: no time interpolation, also for a
+    // location
+    const auto between = T(11) + Fmi::Minutes(30);
+    BOOST_CHECK(!dataAtTime(*info, between, any, DataRequire::Time));
+    BOOST_CHECK(!dataAtTime(*info, between, at, DataRequire::Value));
+
+    // A time outside the data
+    BOOST_CHECK(!dataAtTime(*info, T(24 * 3), any, DataRequire::Time));
+  }
+
+  // A location outside the grid has no value
+  BOOST_CHECK(!dataAtTime(*g.info, T(11), NFmiPoint(0, 0), DataRequire::Value));
+}

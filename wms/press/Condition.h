@@ -16,6 +16,7 @@
 
 #pragma once
 
+#include "press/Aggregation.h"
 #include "press/CustomerSettings.h"
 #include <json/forwards.h>
 #include <macgyver/DateTime.h>
@@ -33,8 +34,8 @@ namespace Dali
 {
 namespace Press
 {
-// Data availability: the producer's querydata has a non-missing value of the parameter at the
-// given local time of a day relative to the product day
+// Data availability: the producer's querydata has the exact time and (with require "value") a
+// non-missing value of the parameter at the given local time of a day relative to the product day
 struct DataCondition
 {
   std::string producer;
@@ -42,6 +43,7 @@ struct DataCondition
   int day = 0;                                        // relative to the product day
   int hour = 0;                                       // 0-23 wall clock hour in press.tz
   std::optional<std::pair<double, double>> location;  // longitude, latitude; default any
+  DataRequire require = DataRequire::Value;           // a value, or just the time
 
   // Throws on unknown keys and bad values
   static DataCondition parse(const Json::Value& theJson);

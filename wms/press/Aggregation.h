@@ -71,6 +71,22 @@ struct AreaExtreme
 // Min/max over all stations of point data at the given time, with the station where it occurs
 // (qdpress AreaMaximum/AreaMinimum). info must have the wanted parameter active. m must be Min
 // or Max. place is empty if the value is missing or, for precipitation, not positive.
+// What a data availability test requires at the time
+enum class DataRequire
+{
+  Value,  // the exact time and a non-missing value
+  Time    // the exact time, whatever the values
+};
+
+// True if the data has exactly the time (no time interpolation) and, with DataRequire::Value, a
+// non-missing value at it: at the location if given (the nearest station of point data without a
+// distance limit, the interpolated value of grid data), else at any location. The location is
+// not used with DataRequire::Time.
+bool dataAtTime(NFmiFastQueryInfo& info,
+                const Fmi::DateTime& time,
+                const std::optional<NFmiPoint>& lonlat,
+                DataRequire require);
+
 AreaExtreme areaExtreme(NFmiFastQueryInfo& info, Modifier m, const Fmi::DateTime& time);
 
 }  // namespace Press
