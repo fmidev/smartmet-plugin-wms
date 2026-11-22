@@ -16,8 +16,8 @@
 #include "gridding/Gridder.h"
 #include "ogc/QueryStatus.h"
 #include "press/ConverterCache.h"
-#ifdef WMS_WITH_PRESS_CMYK
 #include "press/PagePdf.h"
+#ifdef WMS_WITH_PRESS_CMYK
 #include "press/PdfCmyk.h"
 #endif
 #include "tiles/Config.h"
