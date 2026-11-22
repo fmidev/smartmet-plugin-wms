@@ -5533,7 +5533,7 @@
         {
           "image" : 
           {
-            "height" : 300,
+            "height" : 450,
             "width" : 240
           },
           "name" : "press_chart_bars",
@@ -5547,7 +5547,7 @@
           {
             "crs" : "data",
             "xsize" : 240,
-            "ysize" : 300
+            "ysize" : 450
           },
           "time" : 
           {
@@ -5813,7 +5813,7 @@
         {
           "image" : 
           {
-            "height" : 110,
+            "height" : 125,
             "width" : 260
           },
           "name" : "press_extreme",
@@ -5827,7 +5827,7 @@
           {
             "crs" : "data",
             "xsize" : 260,
-            "ysize" : 110
+            "ysize" : 125
           },
           "time" : 
           {
