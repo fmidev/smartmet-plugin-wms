@@ -13,7 +13,7 @@ Contents: [conventions](#1-conventions) -
 [semantics](#9-semantics) - [conditions](#96-conditions) -
 [not yet supported](#10-not-yet-supported) -
 [editor support](#11-editor-support) - [`pointgrid`](#12-layer-pointgrid) -
-[`extreme`](#13-layer-extreme)
+[`extreme`](#13-layer-extreme) - [`centres`](#14-layer-centres)
 
 ## 1. Conventions
 
@@ -27,16 +27,16 @@ Contents: [conventions](#1-conventions) -
 - Type names: `number` is any JSON number, `int` is a JSON integer, `string`, `bool`, `object`,
   `array`. "Required" means the layer throws at init if the key is missing. "Throws" means the
   product request fails with that error; there is no silent fallback unless stated.
-- Layer selection: `"layer_type": "table" | "pointgrid" | "extreme" | "timetext" | "textblock" |
-  "image"` (a layer without `layer_type` is a `tag` layer). The six types throw `Press layer
+- Layer selection: `"layer_type": "table" | "pointgrid" | "extreme" | "centres" | "timetext" |
+  "textblock" | "image"` (a layer without `layer_type` is a `tag` layer). The seven types throw `Press layer
   '<type>' requires press.enabled` unless the plugin is configured with `press.enabled = true`.
-- Generic layer keys inherited from `Layer`/`Properties` and available on all six layers (not
+- Generic layer keys inherited from `Layer`/`Properties` and available on all seven layers (not
   described here): `qid`, `css` (style sheet path), `attributes` (SVG attributes, see below),
   `language`, `producer`, `origintime`, `time`, `time_offset`, `tz`, `visible`, `enable`,
   `disable`, `minresolution`, `maxresolution`, `source` (data source; `textblock` reuses the name,
   see there) and the other Dali layer properties. Layer-level `language` selects the text language
   (default: the product `language`, then the plugin's default language); layer-level `producer`
-  selects the querydata of `table`, `pointgrid`, `extreme` and of `timetext` kind `origintime`;
+  selects the querydata of `table`, `pointgrid`, `extreme`, `centres` and of `timetext` kind `origintime`;
   `time`/`time_offset` give the valid time all press time logic starts from. Precedence: the
   request `time`, then a `time` in the product, view or layer, then (only for a product with a
   `press` block) the default product time: the run time (request `runtime`, else the wall clock
@@ -44,11 +44,11 @@ Contents: [conventions](#1-conventions) -
   without a time still throws `Time has not been set for all layers`. The default is part of the
   product hash, so a page changes hourly.
 - `attributes` is the usual Dali attribute object (`{"font-size": "10px", "class": "x", ...}`).
-  On `table`, `pointgrid`, `extreme`, `textblock` and `timetext` the attributes go to the
-  enclosing element (`<g>` resp. `<text>`), so SVG presentation attributes and CSS classes are
+  On `table`, `pointgrid`, `centres`, `extreme`, `textblock` and `timetext` the attributes go to
+  the enclosing element (`<g>` resp. `<text>`), so SVG presentation attributes and CSS classes are
   inherited by the content. On `image` they go to the `<use>`.
 - A layer with a non-empty `qid` gets `id="<qid>"` on its group (`table`, `pointgrid`,
-  `textblock`), `<text>` (`extreme`) or `<use>` (`image`) unless `attributes.id` is given.
+  `centres`, `textblock`), `<text>` (`extreme`) or `<use>` (`image`) unless `attributes.id` is given.
   `timetext` does not add an `id`.
 - Output is SVG text; numbers in coordinates are printed with at most two decimals (except the
   `image` transform, which prints full precision).
@@ -997,3 +997,72 @@ Test product `press_extreme` (records from the test data `test/data/press/record
 draws `+9,9 °C Maarianhamina 1967`. The same product shows the warmest synop station at a time
 mapped through `names`, the coldest 06-18 UTC minimum with its time (`aggregate` with
 `allow_missing`), the minimum over five locations of gridded data and the `missing` text.
+
+## 14. Layer `centres`
+
+The pressure highs and lows of a gridded parameter, e.g. the letters of a marine weather fax
+isobar map (replaces the centres qdpress got from an external job). The layer reads the whole
+grid of the `parameter` at the `at` time, finds the local extrema in grid index space, converts
+each extremum's grid point to the view projection and draws a letter or a symbol, optionally with
+the value. Requires gridded querydata (`producer`) with the `parameter`: point data, a parameter
+missing in the data or no data at the time throws.
+
+Extrema: a grid point is a maximum (minimum) if its value is the strict maximum (minimum) of the
+square window of `radius` grid cells around it (clipped at the grid edge) and the range
+(maximum - minimum) of the window is at least `min_prominence`. Of equal values (a plateau) the
+first point in row-major order (rows first) is kept. Missing values are ignored in the windows
+and are never extrema. Points within `radius` cells of the grid edge are skipped, extrema there
+are artefacts of the clipped window. A centre whose point is outside the view is not drawn
+(unlike the `pointgrid`, which draws what its `place` offsets bring inside).
+
+Output: one `<g>` with the layer `attributes` and `id="<qid>"` unless `attributes.id` is given.
+For each centre in grid row-major order a `<text>` (letter) or `<use>` (symbol, as in the table
+symbol cells, with `transform="translate(x,y)"`) at the projected position, then, with `value`,
+a `<text>` with the extremum's value at the position plus `value.dx`,`value.dy`. The page
+settings give the number format defaults (9.3).
+
+### 14.1 Layer keys
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `parameter` | string | required | The grid parameter (generic layer key), e.g. `Pressure`. |
+| `radius` | int | `8` | Half width of the window in grid cells, at least 1, else throws. |
+| `min_prominence` | number | `0` | Minimum range of the window, in the unit of the parameter. Negative throws. |
+| `at` | object | none | The time, as in the pointgrid (12.4): `day`, `hour`, `localtime`. `localtime: "station"` throws (there are no locations). The generic `time` key keeps its usual meaning, the valid time (1). |
+| `high` | object | none | The mark of the maxima, see `high` / `low`. |
+| `low` | object | none | The mark of the minima. At least one of `high` and `low` is required, else throws; the kind that is not given is not drawn. |
+| `value` | object | none | Draw the value at each centre, see `value`. Omitted: no values. |
+
+### `high` / `low`
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `text` | string | none | The letter (or text) drawn at the centre. Exactly one of `text` and `symbol` is required, else throws. |
+| `symbol` | string | none | Symbol path, as in a table symbol cell, e.g. `weather/1_II/1`. |
+| `scale` | number | `1` | Symbol scale. Used with `symbol` only. |
+| `class` | string | none | CSS class of the `<text>` or `<use>`. |
+
+Unknown keys throw `Table layer: unknown setting '<key>' in high` (resp. `low`, `value`).
+
+### `value`
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `format` | object | `{}` | Number format of the value (9.3) with the page defaults. |
+| `dx` | number | `0` | Offset of the value text from the centre. |
+| `dy` | number | `0` | |
+| `class` | string | none | CSS class of the value `<text>`. |
+
+### 14.2 Example
+
+Test product `press_centres` (producer `pal_skandinavia`, `Pressure` at 5.8.2008 03 UTC, 3
+centres: two lows 984 and 997 hPa, one high 1017 hPa):
+
+```json
+{ "qid": "letters", "layer_type": "centres", "parameter": "Pressure",
+  "at": { "day": 0, "hour": 3, "localtime": "utc" },
+  "radius": 6, "min_prominence": 2,
+  "high": { "text": "K", "class": "high" }, "low": { "text": "M", "class": "low" },
+  "value": { "format": { "precision": 0 }, "dy": 14, "class": "centrevalue" },
+  "attributes": { "font-family": "Roboto", "font-size": "16px", "text-anchor": "middle" } }
+```

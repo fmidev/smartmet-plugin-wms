@@ -5477,6 +5477,34 @@
         {
           "image" : 
           {
+            "height" : 600,
+            "width" : 600
+          },
+          "name" : "press_centres",
+          "path" : 
+          [
+            "test",
+            "press_centres"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 600,
+            "ysize" : 600
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press centres",
+          "url_template" : "/dali?customer=test&product=press_centres&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 300,
             "width" : 300
           },
