@@ -771,6 +771,10 @@ The rendered elements then carry `data-qid` attributes:
   `data-qid`.
 - Each entry of a tag layer's `tags` array gets `data-qid="<qid>/<index>"`, with a 0-based
   index into the array; the group wrapping the entries gets the plain `<qid>`.
+- Each location of a `pointgrid` layer is wrapped in a `<g data-qid="<qid>/<index>" data-x="<X>"
+  data-y="<Y>">`, with a 0-based index into `locations` and the projected anchor of the place
+  before its `dx`, `dy` offset in view pixels (12.3), so an editor can drag the station and write
+  the offset back to `place`.
 - Each view's `<g>` gets `data-qid="<qid>"` with the view's `qid`, so a click on a positioned
   map resolves to its view node.
 - Layers and views without a `qid` get no attribute.
@@ -856,8 +860,9 @@ point. A data point outside the data gives missing cells (`missing` rendering).
 
 ### 12.3 `place`
 
-Either `longitude` and `latitude`, or `x` and `y`. Giving keys of both kinds, neither, or only one
-key of a pair throws.
+Either `longitude` and `latitude`, or `x` and `y`, optionally with an offset `dx`, `dy`. A place
+with only `dx` and/or `dy` means the data point moved by the offset. Giving coordinates of both
+kinds, an empty place, or only one key of a pair throws.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
@@ -865,6 +870,14 @@ key of a pair throws.
 | `latitude` | number | none | Requires `longitude`. |
 | `x` | number | none | Drawing position in view pixel coordinates (SVG user units), not projected. Requires `y`. |
 | `y` | number | none | Requires `x`. |
+| `dx` | number | `0` | Offset in pixels added to the projected position (or to `x`), after the projection and before the `dx` of each cell. Allowed with both forms and alone. The editor writes the dragged station here. |
+| `dy` | number | `0` | As `dx`, vertical. |
+
+With `qidattributes=1` (11) each location is wrapped in `<g data-qid="<qid>/<index>"
+data-x="<X>" data-y="<Y>">`, with `<index>` the 0-based index in `locations` and `data-x`,
+`data-y` the projected anchor in view pixels before the `dx`, `dy` offset, rounded to 0.01 (for
+example `167.85`, `-5`). All the cells of the location are inside the group. Without the flag
+there is no wrapper.
 
 ### 12.4 `at`
 

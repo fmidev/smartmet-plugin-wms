@@ -9,6 +9,7 @@
 #include <engines/geonames/Engine.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
+#include <macgyver/StringConversion.h>
 
 namespace SmartMet
 {
@@ -139,6 +140,21 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
               .addParameter("latitude", std::to_string(lonlat.Y()));
       }
 
+      // Editor: the location as a group with the anchor before the place offset
+      const bool mark = theState.qidAttributes() && !theState.inDefs() && !qid.empty();
+      if (mark)
+      {
+        auto open = element("g", "");
+        open["end"] = ">";
+        open["attributes"]["data-qid"] =
+            Fmi::safexmlescape(qid + "/" + Fmi::to_string(&loc - locations.data()));
+        open["attributes"]["data-x"] = coord(x);
+        open["attributes"]["data-y"] = coord(y);
+        group_cdt["tags"].PushBack(open);
+      }
+      x += loc.place_dx;
+      y += loc.place_dy;
+
       const auto t = cellTime(
           ctx.product_day, point_time.day, point_time.hour, loc, ctx.localtime, ctx.product_tz);
       for (std::size_t k = 0; k < cells.size(); k++)
@@ -151,6 +167,15 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
                 x,
                 y,
                 cellValue(cells[k], loc, t, ctx));
+
+      if (mark)
+      {
+        CTPP::CDT close(CTPP::CDT::HASH_VAL);
+        close["start"] = "</g";
+        close["end"] = ">";
+        close["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+        group_cdt["tags"].PushBack(close);
+      }
     }
 
     theLayersCdt.PushBack(group_cdt);
@@ -203,6 +228,8 @@ std::size_t PointGridLayer::hash_value(const State& theState) const
         Fmi::hash_combine(hash, Fmi::hash_value(loc.place->X()));
         Fmi::hash_combine(hash, Fmi::hash_value(loc.place->Y()));
       }
+      Fmi::hash_combine(hash, Fmi::hash_value(loc.place_dx));
+      Fmi::hash_combine(hash, Fmi::hash_value(loc.place_dy));
       Fmi::hash_combine(hash, Fmi::hash_value(loc.page_xy.has_value()));
       if (loc.page_xy)
       {

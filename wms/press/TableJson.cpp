@@ -187,13 +187,17 @@ TableLocation parseLocation(const Json::Value& theJson, bool thePlace)
   const auto& place = theJson["place"];
   if (!place.isNull())
   {
-    checkKeys(place, {"longitude", "latitude", "x", "y"}, "place");
+    checkKeys(place, {"longitude", "latitude", "x", "y", "dx", "dy"}, "place");
     const bool lonlat = place.isMember("longitude") || place.isMember("latitude");
     const bool xy = place.isMember("x") || place.isMember("y");
-    if (lonlat == xy)
+    const bool offset = place.isMember("dx") || place.isMember("dy");
+    // Only dx and dy: the data point and an offset
+    if ((lonlat && xy) || (!lonlat && !xy && !offset))
       throw Fmi::Exception(BCP,
                            "Table layer: 'place' needs either longitude and latitude or x and y")
           .addParameter("location", loc.name);
+    loc.place_dx = getDouble(place, "dx", 0);
+    loc.place_dy = getDouble(place, "dy", 0);
     if (lonlat)
     {
       if (!place.isMember("longitude") || !place.isMember("latitude"))
@@ -201,7 +205,7 @@ TableLocation parseLocation(const Json::Value& theJson, bool thePlace)
             .addParameter("location", loc.name);
       loc.place = NFmiPoint(getDouble(place, "longitude", 0), getDouble(place, "latitude", 0));
     }
-    else
+    else if (xy)
     {
       if (!place.isMember("x") || !place.isMember("y"))
         throw Fmi::Exception(BCP, "Table layer: 'place' needs both x and y")
