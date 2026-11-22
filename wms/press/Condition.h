@@ -6,7 +6,9 @@
  * #ifWinterTime and weekday conditions:
  *
  *   "condition": {"weekdays": [2, 4], "dates": ["3103-2909"], "min_run_hour": 14,
- *                 "switch": "snow_season", "not": false}
+ *                 "switch": "snow_season", "not": false,
+ *                 "data": {"producer": "pal_skandinavia", "parameter": "Temperature",
+ *                          "day": -1, "hour": 18}}
  *
  * All given parts must hold; "not": true negates the result.
  */
@@ -20,6 +22,7 @@
 #include <cstddef>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace SmartMet
@@ -30,12 +33,29 @@ namespace Dali
 {
 namespace Press
 {
+// Data availability: the producer's querydata has a non-missing value of the parameter at the
+// given local time of a day relative to the product day
+struct DataCondition
+{
+  std::string producer;
+  std::string parameter;
+  int day = 0;                                        // relative to the product day
+  int hour = 0;                                       // 0-23 wall clock hour in press.tz
+  std::optional<std::pair<double, double>> location;  // longitude, latitude; default any
+
+  // Throws on unknown keys and bad values
+  static DataCondition parse(const Json::Value& theJson);
+
+  std::size_t hash_value() const;
+};
+
 struct ConditionContext
 {
   Fmi::Date product_day;                       // product day including the day shift
   int run_hour = 0;                            // hour of the run time in the product time zone
   const CustomerSettings* settings = nullptr;  // nullptr means empty settings
   std::string tz = "UTC";                      // product time zone (winter_time default)
+  std::optional<bool> data_available;          // result of the data condition, if it has one
 };
 
 struct Condition
@@ -44,6 +64,7 @@ struct Condition
   std::vector<DayRange> dates;               // inclusive, may wrap the year; any matches
   std::optional<int> min_run_hour;           // run hour >= N
   std::optional<std::string> switch_name;    // snow_season, winter_time, summer, ...
+  std::optional<DataCondition> data;         // data availability
   bool negate = false;
 
   // Throws on unknown keys and bad values
@@ -52,7 +73,7 @@ struct Condition
   bool holds(const ConditionContext& theContext) const;
 
   // True if the result depends on the product day
-  bool usesDay() const { return weekdays || !dates.empty() || switch_name; }
+  bool usesDay() const { return weekdays || !dates.empty() || switch_name || data; }
 
   std::size_t hash_value() const;
 };

@@ -2,14 +2,18 @@
 #include "Config.h"
 #include "Properties.h"
 #include "State.h"
+#include "press/Aggregation.h"
 #include "press/ConverterCache.h"
 #include "press/CustomerSettings.h"
 #include "press/Settings.h"
+#include "press/TableModel.h"
 #include <json/value.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/LocalDateTime.h>
 #include <macgyver/TimeZoneFactory.h>
+#include <newbase/NFmiFastQueryInfo.h>
+#include <timeseries/ParameterFactory.h>
 #include <memory>
 
 namespace SmartMet
@@ -51,6 +55,54 @@ const CustomerSettings& customerSettings(const State& theState)
 }
 }  // namespace
 
+bool dataAvailable(const State& theState,
+                   const DataCondition& theCondition,
+                   Fmi::Date theProductDay)
+{
+  try
+  {
+    const auto q = theState.getModel(theCondition.producer);
+    if (!q)
+      throw Fmi::Exception(BCP, "No querydata for the data condition producer");
+    if (!q->firstLevel())
+      throw Fmi::Exception(BCP, "Unable to set the first level in querydata");
+
+    // A per request copy
+    const auto info = q->info();
+    const auto param = static_cast<FmiParameterName>(
+        TS::ParameterFactory::instance().parse(theCondition.parameter).number());
+    if (!info->Param(param))
+      throw Fmi::Exception(BCP, "Parameter not available in the data");
+
+    const auto zone =
+        Fmi::TimeZoneFactory::instance().time_zone_from_string(pressSettings(theState).tz);
+    const auto time = localToUtc(
+        Fmi::DateTime(theProductDay) + Fmi::Hours(24 * theCondition.day + theCondition.hour), zone);
+
+    if (theCondition.location)
+    {
+      const NFmiPoint lonlat(theCondition.location->first, theCondition.location->second);
+      return aggregateTime(*info, lonlat, Modifier::None, TimeRange{time, time}, time, {}).value !=
+             kFloatMissing;
+    }
+
+    if (!info->Time(NFmiMetTime(time)))
+      return false;
+
+    // The first valid value is enough
+    for (info->ResetLocation(); info->NextLocation();)
+      if (info->FloatValue() != kFloatMissing)
+        return true;
+    return false;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Evaluating the press data condition failed!")
+        .addParameter("producer", theCondition.producer)
+        .addParameter("parameter", theCondition.parameter);
+  }
+}
+
 std::optional<Condition> parseCondition(const Json::Value& theJson, const Config& theConfig)
 {
   try
@@ -85,6 +137,8 @@ ConditionContext conditionContext(const Condition& theCondition,
     ctx.tz = settings.tz;
     if (theCondition.switch_name)
       ctx.settings = &customerSettings(theState);
+    if (theCondition.data)
+      ctx.data_available = dataAvailable(theState, *theCondition.data, ctx.product_day);
     return ctx;
   }
   catch (...)
@@ -127,6 +181,11 @@ std::size_t conditionHash(const std::optional<Condition>& theCondition,
     {
       Fmi::hash_combine(hash, Fmi::hash_value(ctx.tz));
       Fmi::hash_combine(hash, ctx.settings->hash_value());
+    }
+    if (theCondition->data)
+    {
+      Fmi::hash_combine(hash, theState.getModelHashValue(theCondition->data->producer));
+      Fmi::hash_combine(hash, Fmi::hash_value(*ctx.data_available));
     }
     Fmi::hash_combine(hash, Fmi::hash_value(theCondition->holds(ctx)));
     return hash;

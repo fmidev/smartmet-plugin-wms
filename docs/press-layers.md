@@ -617,11 +617,37 @@ customer settings), but is meant for press products.
 | `dates` | array of string | none (any date) | Non-empty, each `"ddmm-ddmm"` with a valid day and month (2902 allowed), else throws. Holds when the product day is in any of the inclusive ranges; a range whose end is before its start wraps the year (`"0112-2802"` = 1.12. - 28.2.). |
 | `min_run_hour` | int | none (any hour) | 0-23, else throws. Holds when the hour of the run time in `press.tz` is at least this. |
 | `switch` | string | none | Any non-empty name, else throws. Holds when the customer switch is on for the product day (see `settings` below). |
+| `data` | object | none | Data availability, see `condition.data` below. Holds when the producer's querydata has a non-missing value of the parameter at the given time. |
 | `not` | bool | `false` | `true` or `false`, else throws. `true` negates the result of all the other keys. |
 
 All given keys must hold (AND); `{}` always holds and `{"not": true}` never. Unknown keys and bad
 values throw `Condition does not have a setting named '<key>'` or a message naming the key.
 For OR, use several layers.
+
+#### `condition.data`
+
+Replaces the qdpress behaviour of silently dropping the texts of a segment whose data time is
+missing (for example "coldest the night before last" when last night's observations have not
+arrived yet): put the same `condition` on the layers that depend on that data.
+
+```json
+"condition": { "data": { "producer": "pal_skandinavia", "parameter": "Temperature",
+                         "day": -1, "hour": 18 } }
+```
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `producer` | string | required | Querydata producer. An unknown producer (no data for it) throws; it is a configuration error, not a false condition. |
+| `parameter` | string | required | Parameter name as in `table` cells, for example `Temperature`. An unknown name or a parameter the data does not have throws. |
+| `day` | int | required | Days from the product day (9.1, including `dayshift`), negative for earlier days. |
+| `hour` | int | required | 0-23 else throws. Wall clock hour in `press.tz` on that day; a nonexistent local hour (spring forward) moves one hour forward, as in `table`. |
+| `location` | object | none (any location) | `{"longitude": 24.94, "latitude": 60.17}`, both required numbers. Tests that point only: the nearest station of point data, or the interpolated value of grid data (missing outside the grid). Without it any location or grid point with a value at that time makes the condition hold; grid data is scanned until the first valid value. |
+
+Holds when the data has exactly that time and a non-missing value. A time not in the data, or only
+missing values, gives false (the layer is dropped); `"not": true` inverts that. All four of
+`producer`, `parameter`, `day` and `hour` are required and unknown keys throw. The newest data
+of the producer is used. The layer hash includes the hash of the producer's model and the
+evaluated result, so a cached image changes when the data arrives.
 
 **Context.** The product day is that of 9.1 (valid time of the layer or view in `press.tz` plus
 `dayshift`); a layer without a valid time uses the run time instead. The run time is the Dali

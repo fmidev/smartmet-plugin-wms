@@ -14,6 +14,92 @@ namespace Press
 {
 // ----------------------------------------------------------------------
 /*!
+ * \brief Parse a data availability condition from JSON
+ */
+// ----------------------------------------------------------------------
+
+DataCondition DataCondition::parse(const Json::Value& theJson)
+{
+  try
+  {
+    if (!theJson.isObject())
+      throw Fmi::Exception(BCP, "Condition 'data' must be a JSON object");
+
+    DataCondition ret;
+    bool has_producer = false;
+    bool has_parameter = false;
+    bool has_day = false;
+    bool has_hour = false;
+    for (const auto& name : theJson.getMemberNames())
+    {
+      const auto& json = theJson[name];
+      if (name == "producer")
+      {
+        if (!json.isString() || json.asString().empty())
+          throw Fmi::Exception(BCP, "Condition data 'producer' must be a non-empty string");
+        ret.producer = json.asString();
+        has_producer = true;
+      }
+      else if (name == "parameter")
+      {
+        if (!json.isString() || json.asString().empty())
+          throw Fmi::Exception(BCP, "Condition data 'parameter' must be a non-empty string");
+        ret.parameter = json.asString();
+        has_parameter = true;
+      }
+      else if (name == "day")
+      {
+        if (!json.isInt())
+          throw Fmi::Exception(BCP, "Condition data 'day' must be an integer");
+        ret.day = json.asInt();
+        has_day = true;
+      }
+      else if (name == "hour")
+      {
+        if (!json.isInt() || json.asInt() < 0 || json.asInt() > 23)
+          throw Fmi::Exception(BCP, "Condition data 'hour' must be an integer 0-23");
+        ret.hour = json.asInt();
+        has_hour = true;
+      }
+      else if (name == "location")
+      {
+        if (!json.isObject() || json.size() != 2 || !json["longitude"].isNumeric() ||
+            !json["latitude"].isNumeric())
+          throw Fmi::Exception(
+              BCP, "Condition data 'location' must have numeric 'longitude' and 'latitude'");
+        ret.location = std::make_pair(json["longitude"].asDouble(), json["latitude"].asDouble());
+      }
+      else
+        throw Fmi::Exception(BCP, "Condition data does not have a setting named '" + name + "'");
+    }
+    if (!has_producer || !has_parameter || !has_day || !has_hour)
+      throw Fmi::Exception(
+          BCP, "Condition data requires the settings 'producer', 'parameter', 'day' and 'hour'");
+    return ret;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+std::size_t DataCondition::hash_value() const
+{
+  auto hash = Fmi::hash_value(producer);
+  Fmi::hash_combine(hash, Fmi::hash_value(parameter));
+  Fmi::hash_combine(hash, Fmi::hash_value(day));
+  Fmi::hash_combine(hash, Fmi::hash_value(hour));
+  Fmi::hash_combine(hash, Fmi::hash_value(location.has_value()));
+  if (location)
+  {
+    Fmi::hash_combine(hash, Fmi::hash_value(location->first));
+    Fmi::hash_combine(hash, Fmi::hash_value(location->second));
+  }
+  return hash;
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Parse a condition from JSON
  */
 // ----------------------------------------------------------------------
@@ -65,6 +151,8 @@ Condition Condition::parse(const Json::Value& theJson)
           throw Fmi::Exception(BCP, "Condition 'switch' must be a non-empty string");
         ret.switch_name = json.asString();
       }
+      else if (name == "data")
+        ret.data = DataCondition::parse(json);
       else if (name == "not")
       {
         if (!json.isBool())
@@ -113,6 +201,13 @@ bool Condition::holds(const ConditionContext& theContext) const
       ok = settings->switchOn(*switch_name, theContext.product_day, theContext.tz);
     }
 
+    if (ok && data)
+    {
+      if (!theContext.data_available)
+        throw Fmi::Exception(BCP, "Internal error: data condition was not evaluated");
+      ok = *theContext.data_available;
+    }
+
     return negate ? !ok : ok;
   }
   catch (...)
@@ -134,6 +229,8 @@ std::size_t Condition::hash_value() const
   }
   Fmi::hash_combine(hash, Fmi::hash_value(min_run_hour));
   Fmi::hash_combine(hash, Fmi::hash_value(switch_name));
+  if (data)
+    Fmi::hash_combine(hash, data->hash_value());
   Fmi::hash_combine(hash, Fmi::hash_value(negate));
   return hash;
 }

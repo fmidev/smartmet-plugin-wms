@@ -32,6 +32,14 @@ ConditionContext conditionContext(const Condition& theCondition,
                                   const Properties& theProperties,
                                   const State& theState);
 
+// True if the producer's querydata has a non-missing value of the parameter at the given local
+// time (day relative to the product day, hour in press.tz): at the given location or, without
+// one, at any location or grid point. A time not in the data or only missing values gives false;
+// an unknown producer or parameter throws.
+bool dataAvailable(const State& theState,
+                   const DataCondition& theCondition,
+                   Fmi::Date theProductDay);
+
 // True if there is no condition or it holds
 bool conditionHolds(const std::optional<Condition>& theCondition,
                     const Properties& theProperties,
