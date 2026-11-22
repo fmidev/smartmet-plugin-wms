@@ -25,20 +25,19 @@ PointGridLayer::Time parseTime(const Json::Value& theJson)
   PointGridLayer::Time t;
   if (theJson.isNull())
     return t;
-  TableJson::checkKeys(theJson, {"day", "hour", "localtime"}, "time");
+  TableJson::checkKeys(theJson, {"day", "hour", "localtime"}, "at");
   const auto& day = theJson["day"];
   if (!day.isNull())
   {
     if (!day.isInt())
-      throw Fmi::Exception(BCP, "Pointgrid layer: 'time.day' must be an integer");
+      throw Fmi::Exception(BCP, "Pointgrid layer: 'at.day' must be an integer");
     t.day = day.asInt();
   }
   const auto& hour = theJson["hour"];
   if (!hour.isNull())
   {
     if (!hour.isInt() || hour.asInt() < 0 || hour.asInt() > 23)
-      throw Fmi::Exception(BCP,
-                           "Pointgrid layer: 'time.hour' must be an integer in the range 0-23");
+      throw Fmi::Exception(BCP, "Pointgrid layer: 'at.hour' must be an integer in the range 0-23");
     t.hour = hour.asInt();
   }
   if (theJson.isMember("localtime"))
@@ -66,13 +65,11 @@ void PointGridLayer::init(Json::Value& theJson,
     if (!theJson.isObject())
       throw Fmi::Exception(BCP, "Pointgrid-layer JSON is not a JSON object");
 
-    // An object 'time' is the pointgrid time, a string the generic layer valid time
-    if (theJson["time"].isObject())
-      point_time = parseTime(JsonTools::remove(theJson, "time"));
-
     Layer::init(theJson, theState, theConfig, theProperties);
 
     type = "pointgrid";
+
+    point_time = parseTime(JsonTools::remove(theJson, "at"));
 
     auto json = JsonTools::remove(theJson, "locations");
     if (!json.isArray() || json.empty())
@@ -103,6 +100,17 @@ void PointGridLayer::init(Json::Value& theJson,
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief True if the projection comes from the querydata (crs=data)
+ */
+// ----------------------------------------------------------------------
+
+bool PointGridLayer::dataProjection() const
+{
+  return projection.crs && *projection.crs == "data";
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Generate the layer details into the template hash
  */
 // ----------------------------------------------------------------------
@@ -114,11 +122,16 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
     if (!validLayer(theState))
       return;
 
-    const auto ctx =
-        makeCellContext(*this, theState, "Pointgrid layer", point_time.localtime, locations, cells);
+    // The querydata is needed for the cell values and for a crs=data projection only
+    Engine::Querydata::Q q;
+    if (!cells.empty() || dataProjection())
+      q = getModel(theState);
+
+    const auto ctx = makeCellContext(
+        *this, theState, q, "Pointgrid layer", point_time.localtime, locations, cells);
 
     // Update projection specs from querydata in case crs=data
-    projection.update(getModel(theState));
+    projection.update(q);
 
     addCss(theGlobals, theState);
 
@@ -199,7 +212,7 @@ std::size_t PointGridLayer::hash_value(const State& theState) const
   try
   {
     auto hash = Layer::hash_value(theState);
-    if (!cells.empty())
+    if (!cells.empty() || dataProjection())
       Fmi::hash_combine(hash, getModelHashValueOrEmpty(theState));
 
     for (const auto& loc : locations)

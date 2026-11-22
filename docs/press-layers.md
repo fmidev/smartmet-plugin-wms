@@ -29,7 +29,7 @@ Contents: [conventions](#1-conventions) -
 - Layer selection: `"layer_type": "table" | "pointgrid" | "timetext" | "textblock" | "image"` (a
   layer without `layer_type` is a `tag` layer). The five types throw `Press layer '<type>' requires
   press.enabled` unless the plugin is configured with `press.enabled = true`.
-- Generic layer keys inherited from `Layer`/`Properties` and available on all four layers (not
+- Generic layer keys inherited from `Layer`/`Properties` and available on all five layers (not
   described here): `qid`, `css` (style sheet path), `attributes` (SVG attributes, see below),
   `language`, `producer`, `origintime`, `time`, `time_offset`, `tz`, `visible`, `enable`,
   `disable`, `minresolution`, `maxresolution`, `source` (data source; `textblock` reuses the name,
@@ -43,11 +43,12 @@ Contents: [conventions](#1-conventions) -
   `Time has not been set for all layers`. The default is part of the product hash, so a page
   changes hourly.
 - `attributes` is the usual Dali attribute object (`{"font-size": "10px", "class": "x", ...}`).
-  On `table`, `textblock` and `timetext` the attributes go to the enclosing element (`<g>`
-  resp. `<text>`), so SVG presentation attributes and CSS classes are inherited by the content.
-  On `image` they go to the `<use>`.
-- A layer with a non-empty `qid` gets `id="<qid>"` on its group (`table`, `pointgrid`, `textblock`) or `<use>`
-  (`image`) unless `attributes.id` is given. `timetext` does not add an `id`.
+  On `table`, `pointgrid`, `textblock` and `timetext` the attributes go to the enclosing element
+  (`<g>` resp. `<text>`), so SVG presentation attributes and CSS classes are inherited by the
+  content. On `image` they go to the `<use>`.
+- A layer with a non-empty `qid` gets `id="<qid>"` on its group (`table`, `pointgrid`,
+  `textblock`) or `<use>` (`image`) unless `attributes.id` is given. `timetext` does not add an
+  `id`.
 - Output is SVG text; numbers in coordinates are printed with at most two decimals (except the
   `image` transform, which prints full precision).
 - Within `table`, `times`, `geometry`, headers, `stripes`, `grid`, `locations[]`, `cells[]`,
@@ -737,8 +738,8 @@ switch of its own in the settings file, e.g. `pollen_or_snow_season`.
 **Caching.** The hash of a layer or view with a condition includes the condition, the product day
 (when `weekdays`, `dates` or `switch` is used), the run hour (only with `min_run_hour`), and for a
 switch the path, modification time and size of the settings file, so editing the file or the
-clock passing the hour invalidates cached products. `dayshift` is also in the hash of `table`, `pointgrid` and
-`timetext` layers.
+clock passing the hour invalidates cached products. `dayshift` is also in the hash of `table`,
+`pointgrid` and `timetext` layers.
 
 Test products: `press_conditions` (with `runtime` and `dayshift` variants, settings in
 `test/dali/customers/test/press/settings.json`).
@@ -824,7 +825,7 @@ location is drawn even if its place is outside the view, so that a cell `dx`/`dy
 onto the map; the view clips the pixels. A place that cannot be projected to the view throws
 `Pointgrid layer: the place cannot be projected to the view`.
 
-Nested objects (`locations[]`, `place`, `time`, `cells[]` and their blocks) reject unknown keys
+Nested objects (`locations[]`, `place`, `at`, `cells[]` and their blocks) reject unknown keys
 with the same `Table layer: unknown setting '<key>' in <context>` messages as the table.
 
 ### 12.1 Layer keys
@@ -832,10 +833,11 @@ with the same `Table layer: unknown setting '<key>' in <context>` messages as th
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `locations` | array of object | required | Non-empty array, else throws. See 12.2. |
-| `time` | object | none | The one time of all locations, see 12.4. Only an object value is the pointgrid time; a string `time` is the generic layer valid time (1). |
+| `at` | object | none | The one time of all locations, see 12.4. Omitted: all defaults (day 0, hour 12). The generic `time` key keeps its usual meaning, the valid time (1). |
 | `cells` | array of object | `[]` | Cell definitions exactly as in the table (4.8, including `texts[]`, `classes[]`, `missing` and `aggregate`), evaluated for every location. `dx`,`dy` are offsets from the location's place. Not an array throws. |
 
-A pointgrid without `cells` draws nothing and needs no data.
+A pointgrid without `cells` draws nothing and needs no data, unless the projection is
+`crs: "data"` (the querydata of the layer producer then defines the view).
 
 ### 12.2 `locations[]`
 
@@ -863,7 +865,7 @@ key of a pair throws.
 | `x` | number | none | Drawing position in view pixel coordinates (SVG user units), not projected. Requires `y`. |
 | `y` | number | none | Requires `x`. |
 
-### 12.4 `time`
+### 12.4 `at`
 
 As the table `times` (4.3), but with a single day.
 
@@ -888,7 +890,7 @@ Test product `press_pointgrid` (EPSG:3067 view of Finland):
      "place": {"longitude": 23.13, "latitude": 63.84}},
     {"name": "Edge", "longitude": 21.6, "latitude": 63.1, "place": {"x": -5, "y": 200}}
   ],
-  "time": { "day": 0, "hour": 12, "localtime": "utc" },
+  "at": { "day": 0, "hour": 12, "localtime": "utc" },
   "cells": [
     { "type": "number", "parameter": "Temperature", "class": "temp", "dx": 8, "dy": 0,
       "format": { "precision": 1 }, "missing": { "text": "-", "class": "missing" } },

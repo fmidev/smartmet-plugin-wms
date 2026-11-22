@@ -43,8 +43,7 @@ class PointGridLayer : public Layer
 
   std::size_t hash_value(const State& theState) const override;
 
-  // The one time of all the locations, as in the table 'times' with a single day. The JSON key
-  // is 'time' when its value is an object, a string 'time' is the generic layer valid time.
+  // The one time of all the locations (JSON key 'at'), as in the table 'times' with a single day
   struct Time
   {
     int day = 0;                             // day offset from the product day
@@ -55,6 +54,9 @@ class PointGridLayer : public Layer
   std::vector<TableLocation> locations;
   Time point_time;
   std::vector<Cell> cells;
+
+ private:
+  bool dataProjection() const;
 
 };  // class PointGridLayer
 

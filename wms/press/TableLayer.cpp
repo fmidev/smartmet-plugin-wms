@@ -287,8 +287,13 @@ void TableLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     if (!validLayer(theState))
       return;
 
-    const auto ctx =
-        makeCellContext(*this, theState, "Table layer", times.localtime, locations, cells);
+    const auto ctx = makeCellContext(*this,
+                                     theState,
+                                     cells.empty() ? Engine::Querydata::Q() : getModel(theState),
+                                     "Table layer",
+                                     times.localtime,
+                                     locations,
+                                     cells);
 
     addCss(theGlobals, theState);
 

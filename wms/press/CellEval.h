@@ -15,6 +15,7 @@
 #include "press/NumberFormat.h"
 #include "press/TableModel.h"
 #include "press/TimeWindow.h"
+#include <engines/querydata/Q.h>
 #include <json/value.h>
 #include <macgyver/DateTime.h>
 #include <macgyver/LocalDateTime.h>
@@ -93,10 +94,12 @@ struct CellContext
 };
 
 // The context of a layer: language, local time mode (the given one, else by the page compat),
-// product day and, when there are cells, the querydata of the layer producer and the cell
-// formats with the page defaults. Throws if the station mode lacks a time zone.
+// product day and, when there are cells, the querydata theModel of the layer producer and the
+// cell formats with the page defaults. theModel is not used without cells and may then be empty.
+// Throws if the station mode lacks a time zone or the cells have no data.
 CellContext makeCellContext(const Layer& theLayer,
                             State& theState,
+                            const Engine::Querydata::Q& theModel,
                             const std::string& theLayerName,
                             const std::optional<LocalTimeMode>& theLocalTime,
                             const std::vector<TableLocation>& theLocations,

@@ -87,6 +87,7 @@ std::size_t CellAggregate::hash_value() const
 
 CellContext makeCellContext(const Layer& theLayer,
                             State& theState,
+                            const Engine::Querydata::Q& theModel,
                             const std::string& theLayerName,
                             const std::optional<LocalTimeMode>& theLocalTime,
                             const std::vector<TableLocation>& theLocations,
@@ -117,7 +118,7 @@ CellContext makeCellContext(const Layer& theLayer,
 
   if (!theCells.empty())
   {
-    auto q = theLayer.getModel(theState);
+    const auto& q = theModel;
     if (!q)
       throw Fmi::Exception(BCP, theLayerName + ": no querydata for the producer")
           .addParameter("producer",
