@@ -3,6 +3,7 @@
 #include <macgyver/Hash.h>
 #include <macgyver/LocalDateTime.h>
 #include <macgyver/TimeZoneFactory.h>
+#include <cmath>
 
 namespace SmartMet
 {
@@ -121,6 +122,83 @@ std::string joinClasses(const std::string& theBase, const std::optional<std::str
   if (theBase.empty())
     return *theClass;
   return theBase + " " + *theClass;
+}
+
+std::size_t TextRule::hash_value() const
+{
+  auto hash = Fmi::hash_value(value);
+  Fmi::hash_combine(hash, Fmi::hash_value(lolimit));
+  Fmi::hash_combine(hash, Fmi::hash_value(hilimit));
+  for (const auto& lang_text : text)
+  {
+    Fmi::hash_combine(hash, Fmi::hash_value(lang_text.first));
+    Fmi::hash_combine(hash, Fmi::hash_value(lang_text.second));
+  }
+  Fmi::hash_combine(hash, Fmi::hash_value(css_class));
+  return hash;
+}
+
+namespace
+{
+double normalise(double theValue, double theCircular)
+{
+  auto v = std::fmod(theValue, theCircular);
+  if (v < 0)
+    v += theCircular;
+  // fmod of a tiny negative value may round up to the period itself
+  if (v >= theCircular)
+    v = 0;
+  return v;
+}
+}  // namespace
+
+std::optional<std::size_t> matchText(double theValue,
+                                     const std::vector<TextRule>& theRules,
+                                     std::optional<double> theCircular)
+{
+  const bool circular = theCircular && *theCircular > 0;
+  const double v = circular ? normalise(theValue, *theCircular) : theValue;
+
+  for (std::size_t i = 0; i < theRules.size(); i++)
+  {
+    const auto& rule = theRules[i];
+    if (rule.value)
+    {
+      const double want = circular ? normalise(*rule.value, *theCircular) : *rule.value;
+      if (v == want)
+        return i;
+      continue;
+    }
+    if (circular && rule.lolimit && rule.hilimit && *rule.lolimit > *rule.hilimit)
+    {
+      if (v >= *rule.lolimit || v < *rule.hilimit)
+        return i;
+      continue;
+    }
+    if (rule.lolimit && v < *rule.lolimit)
+      continue;
+    if (rule.hilimit && v >= *rule.hilimit)
+      continue;
+    return i;
+  }
+  return {};
+}
+
+const std::string& ruleText(const TextRule& theRule,
+                            const std::string& theLanguage,
+                            const std::string& theDefaultLanguage)
+{
+  for (const auto* lang : {&theLanguage, &theDefaultLanguage})
+  {
+    auto it = theRule.text.find(*lang);
+    if (it != theRule.text.end())
+      return it->second;
+  }
+  auto it = theRule.text.find("default");
+  if (it != theRule.text.end())
+    return it->second;
+  throw Fmi::Exception(BCP, "Table layer: no text for the language")
+      .addParameter("language", theLanguage);
 }
 
 namespace

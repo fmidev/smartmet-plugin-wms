@@ -207,3 +207,68 @@ BOOST_AUTO_TEST_CASE(table_join_classes)
   BOOST_CHECK_EQUAL(joinClasses("base", std::string("cold")), "base cold");
   BOOST_CHECK_EQUAL(joinClasses("base", std::string("")), "base");
 }
+
+namespace
+{
+TextRule textRule(const std::string& theText,
+                  std::optional<double> theLo,
+                  std::optional<double> theHi)
+{
+  TextRule r;
+  r.lolimit = theLo;
+  r.hilimit = theHi;
+  r.text["default"] = theText;
+  return r;
+}
+}  // namespace
+
+BOOST_AUTO_TEST_CASE(text_rule_first_match)
+{
+  std::vector<TextRule> rules;
+  rules.push_back(textRule("a", 0, 10));
+  rules.push_back(textRule("b", 5, 20));
+  rules.push_back(textRule("c", {}, {}));  // catch-all
+  TextRule exact;
+  exact.value = 30;
+  exact.text["fi"] = "kolmekymmentä";
+  rules.push_back(exact);
+
+  BOOST_CHECK_EQUAL(*matchText(3, rules, {}), 0u);
+  BOOST_CHECK_EQUAL(*matchText(7, rules, {}), 0u);   // first wins
+  BOOST_CHECK_EQUAL(*matchText(10, rules, {}), 1u);  // hilimit exclusive
+  BOOST_CHECK_EQUAL(*matchText(20, rules, {}), 2u);
+  BOOST_CHECK_EQUAL(*matchText(-5, rules, {}), 2u);
+
+  rules.pop_back();
+  rules.pop_back();
+  BOOST_CHECK(!matchText(20, rules, {}));  // no match
+  BOOST_CHECK(!matchText(-1, rules, {}));
+
+  BOOST_CHECK_EQUAL(ruleText(exact, "sv", "fi"), "kolmekymmentä");
+  BOOST_CHECK_EQUAL(ruleText(rules[0], "sv", "fi"), "a");
+  BOOST_CHECK_THROW(ruleText(exact, "sv", "en"), Fmi::Exception);
+}
+
+BOOST_AUTO_TEST_CASE(text_rule_circular)
+{
+  std::vector<TextRule> rules;
+  rules.push_back(textRule("N", 337.5, 22.5));
+  rules.push_back(textRule("NE", 22.5, 67.5));
+  rules.push_back(textRule("rest", 67.5, 337.5));
+
+  BOOST_CHECK_EQUAL(*matchText(350, rules, 360.0), 0u);
+  BOOST_CHECK_EQUAL(*matchText(10, rules, 360.0), 0u);
+  BOOST_CHECK_EQUAL(*matchText(337.5, rules, 360.0), 0u);
+  BOOST_CHECK_EQUAL(*matchText(22.5, rules, 360.0), 1u);
+  BOOST_CHECK_EQUAL(*matchText(360, rules, 360.0), 0u);  // normalised
+  BOOST_CHECK_EQUAL(*matchText(-10, rules, 360.0), 0u);
+  BOOST_CHECK_EQUAL(*matchText(370, rules, 360.0), 0u);
+  BOOST_CHECK_EQUAL(*matchText(100, rules, 360.0), 2u);
+
+  // Exact value is normalised too
+  TextRule exact;
+  exact.value = 0;
+  exact.text["default"] = "zero";
+  BOOST_CHECK_EQUAL(*matchText(360, {exact}, 360.0), 0u);
+  BOOST_CHECK(!matchText(360, {exact}, {}));
+}

@@ -95,7 +95,7 @@ class TableLayer : public Layer
 
   struct Cell
   {
-    std::string type;  // "number" or "symbol"
+    std::string type;  // "number", "symbol" or "text"
     std::string parameter;
     FmiParameterName param = kFmiBadParameter;
     std::string css_class;  // base class, value classes are appended
@@ -109,6 +109,8 @@ class TableLayer : public Layer
     std::optional<Aggregate> aggregate;
     std::optional<double> scale;              // symbol cells
     std::vector<AttributeSelection> symbols;  // symbol cells
+    std::vector<TextRule> texts;              // text cells
+    std::optional<double> circular;           // text cells: period of the value, e.g. 360
   };
 
   std::vector<TableLocation> locations;

@@ -5880,6 +5880,34 @@
         {
           "image" : 
           {
+            "height" : 140,
+            "width" : 220
+          },
+          "name" : "press_table_text",
+          "path" : 
+          [
+            "test",
+            "press_table_text"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 140
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press table text cells (wind direction letters)",
+          "url_template" : "/dali?customer=test&product=press_table_text&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 100,
             "width" : 220
           },

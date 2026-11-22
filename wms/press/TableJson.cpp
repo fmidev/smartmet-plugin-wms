@@ -108,6 +108,44 @@ std::vector<ClassRule> parseClasses(const Json::Value& theJson)
   return rules;
 }
 
+std::vector<TextRule> parseTexts(const Json::Value& theJson, bool theCircular)
+{
+  if (!theJson.isArray() || theJson.empty())
+    throw Fmi::Exception(BCP, "Table layer: text cell needs a non-empty 'texts' array");
+  std::vector<TextRule> rules;
+  for (const auto& t : theJson)
+  {
+    checkKeys(t, {"value", "lolimit", "hilimit", "text", "class"}, "texts");
+    TextRule rule;
+    if (t.isMember("value"))
+      rule.value = getDouble(t, "value", 0);
+    if (t.isMember("lolimit"))
+      rule.lolimit = getDouble(t, "lolimit", 0);
+    if (t.isMember("hilimit"))
+      rule.hilimit = getDouble(t, "hilimit", 0);
+    if (rule.value && (rule.lolimit || rule.hilimit))
+      throw Fmi::Exception(BCP, "Table layer: texts entry has both 'value' and limits");
+    if (rule.lolimit && rule.hilimit && *rule.lolimit > *rule.hilimit && !theCircular)
+      throw Fmi::Exception(BCP, "Table layer: texts entry has lolimit > hilimit without 'circular'")
+          .addParameter("lolimit", std::to_string(*rule.lolimit))
+          .addParameter("hilimit", std::to_string(*rule.hilimit));
+
+    const auto& text = t["text"];
+    if (text.isString())
+      rule.text["default"] = text.asString();
+    else if (text.isObject() && !text.empty())
+      for (const auto& lang : text.getMemberNames())
+        rule.text[lang] = getString(text, lang.c_str());
+    else
+      throw Fmi::Exception(BCP,
+                           "Table layer: texts entry needs 'text' as a string or an object of "
+                           "translations");
+    rule.css_class = getString(t, "class");
+    rules.push_back(rule);
+  }
+  return rules;
+}
+
 }  // namespace
 
 void checkKeys(const Json::Value& theJson,
@@ -227,6 +265,19 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
                "missing",
                "aggregate"},
               "symbol cell");
+  else if (cell.type == "text")
+    checkKeys(theJson,
+              {"type",
+               "parameter",
+               "class",
+               "dx",
+               "dy",
+               "texts",
+               "circular",
+               "classes",
+               "missing",
+               "aggregate"},
+              "text cell");
   else
     throw Fmi::Exception(BCP, "Table layer: unknown cell type '" + cell.type + "'");
 
@@ -263,6 +314,16 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
     if (!symbols.isArray() || symbols.empty())
       throw Fmi::Exception(BCP, "Table layer: symbol cell needs a non-empty 'symbols' array");
     JsonTools::extract_array("symbols", cell.symbols, symbols, theConfig);
+  }
+  if (cell.type == "text")
+  {
+    if (theJson.isMember("circular"))
+    {
+      cell.circular = getDouble(theJson, "circular", 0);
+      if (*cell.circular <= 0)
+        throw Fmi::Exception(BCP, "Table layer: 'circular' must be positive");
+    }
+    cell.texts = parseTexts(theJson["texts"], cell.circular.has_value());
   }
   return cell;
 }

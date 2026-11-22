@@ -247,7 +247,7 @@ Every cell definition is evaluated for every location and time. Common keys:
 
 | Key | Type | Default | Validation |
 |---|---|---|---|
-| `type` | string | `"number"` | `"number"` or `"symbol"`, else throws. Selects the allowed key set. |
+| `type` | string | `"number"` | `"number"`, `"symbol"` or `"text"`, else throws. Selects the allowed key set. |
 | `parameter` | string | required | Querydata parameter name (e.g. `Temperature`, `WeatherSymbol3`); malformed names throw at init; a parameter that is not in the data throws at render (`parameter not available in the data`). |
 | `class` | string | `""` | Base CSS class; the value class of `classes[]` is appended after a space. |
 | `dx`, `dy` | number | `0` | Offset of the text (`number`) or of the symbol origin (`symbol`) from the cell's top-left. |
@@ -265,6 +265,28 @@ Every cell definition is evaluated for every location and time. Common keys:
 
 A `symbol` cell does not accept `format`; a `number` cell does not accept `symbols`/`scale` (unknown
 key throws).
+
+`text` cells map the value to a text by ranges (e.g. wind direction letters). Additional keys
+(`format`, `symbols` and `scale` are not accepted, unknown keys throw):
+
+| Key | Type | Default | Validation |
+|---|---|---|---|
+| `texts` | array | required | Non-empty, else throws. Entries are described below. The first matching entry wins. |
+| `circular` | number | none | Period of the value, e.g. `360` for directions; must be positive, else throws. The value (and a `value` of an entry) is normalised into [0, circular) before matching, and an entry with `lolimit` > `hilimit` wraps around (matches v >= lolimit or v < hilimit). Without `circular` a `lolimit` > `hilimit` throws at init. |
+
+#### `texts[]`
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `value` | number | none | Exact match. Together with `lolimit`/`hilimit` throws at init. |
+| `lolimit` | number | none | Matches if value >= lolimit (inclusive). |
+| `hilimit` | number | none | Matches if value < hilimit (exclusive). |
+| `text` | string or object | required | The output text. A string is used in every language; an object maps languages to texts, resolved as in other Dali texts: the layer `language`, then the plugin default language, then `default`; if none exists rendering throws. Anything else throws at init. The text is XML-escaped. |
+| `class` | string | `""` | CSS class appended after the cell `class` and the matching `classes[]` class. |
+
+An entry with neither `value` nor limits matches every value (catch-all). A value that no entry
+matches draws nothing (an empty cell). A missing value draws the missing text/class as in the other
+cell types. Unknown keys throw.
 
 `classes[]` entries (all keys optional, unknown keys throw, `class` is the output):
 
@@ -592,7 +614,7 @@ capitalised forms of qdpress (`Ww`, `Wwww`, `Nnnn`).
 
 CSS is applied through the layer `css` style sheet and `attributes`. The class attribute of a cell
 text or symbol is, in order: the cell `class`; then the first matching `classes[]` rule; for a
-missing value instead `missing.class`. Joined with one space, empty parts omitted. Stripes, grid
+missing value instead `missing.class`; for a `text` cell the `class` of the matching `texts[]` entry comes last. Joined with one space, empty parts omitted. Stripes, grid
 lines and headers use the `class` of their own blocks. There is no class derived from the
 parameter name.
 

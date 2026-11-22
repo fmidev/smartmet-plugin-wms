@@ -86,6 +86,30 @@ std::optional<std::string> cellClass(const std::vector<ClassRule>& theRules,
 // The base class followed by the value class, separated by a space
 std::string joinClasses(const std::string& theBase, const std::optional<std::string>& theClass);
 
+// A text rule of a text cell: value (exact) or lolimit <= v < hilimit; no conditions matches all.
+// With a circular range a lolimit > hilimit wraps around (v >= lolimit or v < hilimit).
+struct TextRule
+{
+  std::optional<double> value;
+  std::optional<double> lolimit;
+  std::optional<double> hilimit;
+  std::map<std::string, std::string> text;  // per language, "default" is the fallback
+  std::string css_class;
+
+  std::size_t hash_value() const;
+};
+
+// Index of the first matching rule. With theCircular (> 0) the value is first normalised into
+// [0, theCircular). The value must not be missing.
+std::optional<std::size_t> matchText(double theValue,
+                                     const std::vector<TextRule>& theRules,
+                                     std::optional<double> theCircular);
+
+// The text in the given language, the default language or "default"; throws if none
+const std::string& ruleText(const TextRule& theRule,
+                            const std::string& theLanguage,
+                            const std::string& theDefaultLanguage);
+
 enum class LocalTimeMode
 {
   Utc,      // the hour is UTC

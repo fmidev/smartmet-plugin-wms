@@ -98,6 +98,7 @@ std::size_t TableLayer::Aggregate::hash_value() const
 struct TableLayer::Context
 {
   std::string language;
+  std::string default_language;
   LocalTimeMode localtime = LocalTimeMode::Product;
   Fmi::DateTime product_day;  // midnight of the valid time's date in the press time zone
   std::string product_tz;
@@ -326,6 +327,21 @@ void TableLayer::addCell(CTPP::CDT& theGlobals,
     return;
   }
 
+  if (cell.type == "text")
+  {
+    // No matching rule draws nothing
+    const auto index = matchText(theValue, cell.texts, cell.circular);
+    if (!index)
+      return;
+    const auto& rule = cell.texts[*index];
+    theGroup["tags"].PushBack(
+        text(x,
+             y,
+             joinClasses(css_class, rule.css_class),
+             ruleText(rule, theContext.language, theContext.default_language)));
+    return;
+  }
+
   // A symbol as in SymbolLayer, no output if no symbol matches the value
   auto selection = Select::attribute(cell.symbols, theValue);
   if (!selection || !selection->symbol)
@@ -489,7 +505,8 @@ void TableLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
       page = &default_settings;
 
     Context ctx;
-    ctx.language = language ? *language : theState.getConfig().defaultLanguage();
+    ctx.default_language = theState.getConfig().defaultLanguage();
+    ctx.language = language ? *language : ctx.default_language;
     ctx.localtime = localTimeMode(*page);
     if (ctx.localtime == LocalTimeMode::Station)
       for (const auto& loc : locations)
@@ -617,6 +634,9 @@ std::size_t TableLayer::hash_value(const State& theState) const
       if (cell.aggregate)
         Fmi::hash_combine(hash, cell.aggregate->hash_value());
       Fmi::hash_combine(hash, Fmi::hash_value(cell.scale));
+      for (const auto& rule : cell.texts)
+        Fmi::hash_combine(hash, rule.hash_value());
+      Fmi::hash_combine(hash, Fmi::hash_value(cell.circular));
       // Includes the hashes of the symbol files
       Fmi::hash_combine(hash, Dali::hash_value(cell.symbols, theState));
     }
