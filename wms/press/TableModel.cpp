@@ -280,18 +280,33 @@ TimeRange adjustWindow(const TimeRange& theRange,
                        bool theBackupDay,
                        const std::optional<std::pair<int, int>>& theYears)
 {
-  auto range = theRange;
-  if (theBackupDay)
+  try
   {
-    range.start -= Fmi::Hours(24);
-    range.end -= Fmi::Hours(24);
+    auto range = theRange;
+    if (theBackupDay)
+    {
+      range.start -= Fmi::Hours(24);
+      range.end -= Fmi::Hours(24);
+    }
+    if (theYears)
+    {
+      // The years are relative to the year of the window midpoint so that a window crossing New
+      // Year keeps its length
+      const auto half = (range.end - range.start).total_seconds() / 2;
+      const int anchor = (range.start + Fmi::Seconds(half)).date().year();
+      range.start = withYear(range.start, theYears->first + (range.start.date().year() - anchor));
+      range.end = withYear(range.end, theYears->second + (range.end.date().year() - anchor));
+      if (range.end < range.start)
+        throw Fmi::Exception(BCP, "Table layer: aggregate years give an empty time window")
+            .addParameter("first", std::to_string(theYears->first))
+            .addParameter("last", std::to_string(theYears->second));
+    }
+    return range;
   }
-  if (theYears)
+  catch (...)
   {
-    range.start = withYear(range.start, theYears->first);
-    range.end = withYear(range.end, theYears->second);
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
   }
-  return range;
 }
 
 }  // namespace Press

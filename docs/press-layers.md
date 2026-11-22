@@ -559,8 +559,12 @@ Window rules:
   the following days (`[8, 31]` is 08:00 to 07:00 next day), `first` may be negative down to -23
   (previous day). The window includes both ends.
 - With `relative: true` each hour is added to the local hour of the cell time first.
-- `backup_day` is applied first, then `years` replaces the years of the start and end (Feb 29 becomes
-  Feb 28 in a non-leap year).
+- `backup_day` is applied first, then `years` sets the years of the start and end relative to the
+  year of the window midpoint: the start gets `first` plus its year difference to the midpoint,
+  the end `last` plus its difference. A window crossing New Year keeps its length, e.g. the
+  Finnish local day 1.1.2026 (31.12.2025 22 UTC to 1.1.2026 21 UTC) with `[1961, 1990]` runs
+  from 31.12.1960 22 UTC to 1.1.1990 21 UTC. Feb 29 becomes Feb 28 in a non-leap year. Years
+  giving an end before the start (`first > last`) throw.
 - Wind speed (the total wind speed parameter, `WindSpeedMS`) is never aggregated: the momentary value is
   used (one warning per server run), whatever the function.
 - Without `aggregate`, the value at the cell time: interpolated in space for gridded data, the exact
@@ -1107,10 +1111,7 @@ Period, slots and values:
   missing slots is a zero length `<polyline>` (its point twice) with `stroke-linecap="round"`, a
   dot of the stroke width. A missing value has no bar and no reference mark.
 - Note that aggregation sums over an empty window are 0, not missing (as in qdpress): days before
-  the data have zero bars, which are not drawn. With climatology `years`, a local day window
-  that starts on the previous UTC day (e.g. `[0, 23]` in Finnish time starts on 31.12. 22 UTC
-  for 1.1.) gets the given year on both ends and is empty; use `"localtime": "utc"` for daily
-  climatology.
+  the data have zero bars, which are not drawn.
 
 Geometry: the chart occupies `x`, `y`, `width`, `height`. The plot area is inset by `margins`,
 which leave room for the tick labels and the title. The plot width is divided into `n` equal

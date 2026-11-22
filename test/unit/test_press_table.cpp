@@ -199,6 +199,40 @@ BOOST_AUTO_TEST_CASE(table_aggregate_window_adjust)
   BOOST_CHECK_EQUAL(r.end, utc(1964, 2, 29, 17));
 }
 
+BOOST_AUTO_TEST_CASE(table_aggregate_window_years_new_year)
+{
+  // A local day crossing New Year keeps its length: the years are relative to the year of the
+  // window midpoint
+  const TimeRange range{utc(2025, 12, 31, 22), utc(2026, 1, 1, 21)};
+
+  auto r = adjustWindow(range, false, std::make_pair(1991, 1991));
+  BOOST_CHECK_EQUAL(r.start, utc(1990, 12, 31, 22));
+  BOOST_CHECK_EQUAL(r.end, utc(1991, 1, 1, 21));
+
+  r = adjustWindow(range, false, std::make_pair(1961, 1990));
+  BOOST_CHECK_EQUAL(r.start, utc(1960, 12, 31, 22));
+  BOOST_CHECK_EQUAL(r.end, utc(1990, 1, 1, 21));
+
+  // December 31st local day with hours [8,31] in Helsinki (UTC+2): 06Z to 05Z next day
+  const TimeRange dec31{utc(2026, 12, 31, 6), utc(2027, 1, 1, 5)};
+  r = adjustWindow(dec31, false, std::make_pair(1991, 1991));
+  BOOST_CHECK_EQUAL(r.start, utc(1991, 12, 31, 6));
+  BOOST_CHECK_EQUAL(r.end, utc(1992, 1, 1, 5));
+
+  r = adjustWindow(dec31, false, std::make_pair(1961, 1990));
+  BOOST_CHECK_EQUAL(r.start, utc(1961, 12, 31, 6));
+  BOOST_CHECK_EQUAL(r.end, utc(1991, 1, 1, 5));
+
+  // The backup day is applied first: 1.1. local day becomes 31.12.
+  const TimeRange jan1{utc(2026, 12, 31, 22), utc(2027, 1, 1, 21)};
+  r = adjustWindow(jan1, true, std::make_pair(1991, 1991));
+  BOOST_CHECK_EQUAL(r.start, utc(1991, 12, 30, 22));
+  BOOST_CHECK_EQUAL(r.end, utc(1991, 12, 31, 21));
+
+  // Years in the wrong order would give an empty window: an error, never a silent 0
+  BOOST_CHECK_THROW(adjustWindow(range, false, std::make_pair(1991, 1961)), std::exception);
+}
+
 BOOST_AUTO_TEST_CASE(table_join_classes)
 {
   BOOST_CHECK_EQUAL(joinClasses("", std::nullopt), "");
