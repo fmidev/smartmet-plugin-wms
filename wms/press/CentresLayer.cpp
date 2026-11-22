@@ -329,8 +329,6 @@ std::size_t CentresLayer::hash_value(const State& theState) const
     Fmi::hash_combine(hash, Fmi::hash_value(value.dx));
     Fmi::hash_combine(hash, Fmi::hash_value(value.dy));
     Fmi::hash_combine(hash, Fmi::hash_value(value.css_class));
-    if (theState.dayShift() != 0)
-      Fmi::hash_combine(hash, Fmi::hash_value(theState.dayShift()));
     return hash;
   }
   catch (...)

@@ -439,8 +439,6 @@ std::size_t ExtremeLayer::hash_value(const State& theState) const
     Fmi::hash_combine(hash, Fmi::hash_value(missing));
     Fmi::hash_combine(hash, Fmi::hash_value(x));
     Fmi::hash_combine(hash, Fmi::hash_value(y));
-    if (theState.dayShift() != 0)
-      Fmi::hash_combine(hash, Fmi::hash_value(theState.dayShift()));
     return hash;
   }
   catch (...)

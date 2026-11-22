@@ -515,10 +515,16 @@ groups.
 ### 9.1 Product day and local time modes
 
 The product day is the calendar date of the layer valid time (`time` + `time_offset`) in the
-`press.tz` zone, plus the Dali request parameter `dayshift` (integer days, default 0, may be
-negative; qdpress `Ennakko` / `qdpress -s`; anything else than an integer within ±366 makes the
-request fail). The day shift moves table columns, `timetext` `valid`/`sunrise`/`sunset` days and
-the day seen by conditions (9.6); it does not change the valid time of the data. Table columns and `timetext` `day` offsets count from it. The table `hour` is
+`press.tz` zone. The Dali request parameter `dayshift` (integer days, default 0, may be negative;
+qdpress `Ennakko` / `qdpress -s`; anything else than an integer within ±366 makes the request
+fail) moves the whole page: the product `time` (from the product or the request, or the default
+run hour of a press product) is moved by that many days in the wall clock of `press.tz` (UTC
+without a `press` block; a nonexistent local hour moves one hour forward) before the product is
+read, so every layer, press or not, and the product hash see the shifted valid time, and with it
+the shifted product day: table columns, `timetext` days, charts, conditions (9.6) and for
+example the `time` layer and the data times of isoband layers. A layer or view with an absolute
+`time` of its own is not shifted (a `time_offset` is relative and is). Table columns and
+`timetext` `day` offsets count from the product day. The table `hour` is
 interpreted by `times.localtime`:
 
 | Mode | Cell time (UTC) | Aggregate window hours | Default for |
@@ -683,11 +689,11 @@ with `require: "value"`, a non-missing value. A time not in the data, or only mi
 of the producer is used. The layer hash includes the hash of the producer's model and the
 evaluated result, so a cached image changes when the data arrives.
 
-**Context.** The product day is that of 9.1 (valid time of the layer or view in `press.tz` plus
-`dayshift`); a layer without a valid time uses the run time instead. The run time is the Dali
-request parameter `runtime` (an ISO time such as `20261122T1300`, UTC unless the string says
-otherwise; a value that does not parse makes the request fail), else the wall clock at the start
-of the request. WMS, WMTS and tile requests ignore `runtime` and `dayshift`.
+**Context.** The product day is that of 9.1 (valid time of the layer or view in `press.tz`, which
+includes `dayshift`); a layer without a valid time uses the run time moved by `dayshift` instead.
+The run time is the Dali request parameter `runtime` (an ISO time such as `20261122T1300`, UTC
+unless the string says otherwise; a value that does not parse makes the request fail), else the
+wall clock at the start of the request. WMS, WMTS and tile requests ignore `runtime` and `dayshift`.
 
 **Customer settings file.** `press.settings` names a JSON file in the customer directory (for
 example `press/settings.json`); it replaces the qdpress global `inc/season_status.txt` and is
@@ -749,8 +755,8 @@ switch of its own in the settings file, e.g. `pollen_or_snow_season`.
 **Caching.** The hash of a layer or view with a condition includes the condition, the product day
 (when `weekdays`, `dates` or `switch` is used), the run hour (only with `min_run_hour`), and for a
 switch the path, modification time and size of the settings file, so editing the file or the
-clock passing the hour invalidates cached products. `dayshift` is also in the hash of `table`,
-`pointgrid`, `extreme` and `timetext` layers.
+clock passing the hour invalidates cached products. `dayshift` is in the hash of every layer
+through the shifted valid time.
 
 Test products: `press_conditions` (with `runtime` and `dayshift` variants, settings in
 `test/dali/customers/test/press/settings.json`).

@@ -148,8 +148,7 @@ void TimeTextLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Sta
     else
     {
       // The product day is the date of the valid time in the press time zone
-      const auto product_day =
-          Fmi::DateTime(productDay(getValidTime(), *page, theState.dayShift()));
+      const auto product_day = Fmi::DateTime(productDay(getValidTime(), *page));
 
       if (kind == "valid")
       {
@@ -215,8 +214,6 @@ std::size_t TimeTextLayer::hash_value(const State& theState) const
     Fmi::hash_combine(hash, Fmi::hash_value(longitude));
     Fmi::hash_combine(hash, Fmi::hash_value(latitude));
     Fmi::hash_combine(hash, Fmi::hash_value(polar));
-    if (theState.dayShift() != 0)
-      Fmi::hash_combine(hash, Fmi::hash_value(theState.dayShift()));
     return hash;
   }
   catch (...)

@@ -724,8 +724,6 @@ std::size_t ChartLayer::hash_value(const State& theState) const
       Fmi::hash_combine(hash, Fmi::hash_value(title->css_class));
       Fmi::hash_combine(hash, Fmi::hash_value(title->dy));
     }
-    if (theState.dayShift() != 0)
-      Fmi::hash_combine(hash, Fmi::hash_value(theState.dayShift()));
     return hash;
   }
   catch (...)

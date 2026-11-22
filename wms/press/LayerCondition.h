@@ -26,8 +26,9 @@ namespace Press
 // Parse an optional "condition" value; throws if press is disabled in the plugin configuration
 std::optional<Condition> parseCondition(const Json::Value& theJson, const Config& theConfig);
 
-// The context of a layer or view: the product day is that of its valid time (the run time if it
-// has none) in press.tz plus the dayshift, the run hour is that of the run time in press.tz
+// The context of a layer or view: the product day is that of its valid time (which includes the
+// dayshift, or the run time plus the dayshift if it has none) in press.tz, the run hour is that of
+// the run time in press.tz
 ConditionContext conditionContext(const Condition& theCondition,
                                   const Properties& theProperties,
                                   const State& theState);

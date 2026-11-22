@@ -377,8 +377,6 @@ std::size_t TableLayer::hash_value(const State& theState) const
     Fmi::hash_combine(hash, Fmi::hash_value(grid.css_class));
 
     hash_combine_cells(hash, cells, theState);
-    if (theState.dayShift() != 0)
-      Fmi::hash_combine(hash, Fmi::hash_value(theState.dayShift()));
     return hash;
   }
   catch (...)

@@ -52,14 +52,14 @@ struct Settings
   std::string settings;  // customer switches file, path relative to the customer directory
 };
 
-// The product day: the date of the valid time in the press time zone plus the day shift
-// (request parameter dayshift, qdpress Ennakko / -s)
-Fmi::Date productDay(const Fmi::DateTime& theValidTime,
-                     const Settings& theSettings,
-                     int theDayShift = 0);
+// The product day: the date of the valid time in the press time zone. The day shift is already
+// in the valid time (see shiftDays).
+Fmi::Date productDay(const Fmi::DateTime& theValidTime, const Settings& theSettings);
 
-// The time of a press product without a time in the request or in the product: the run time
-// truncated to the full hour (the hour boundary is the same in every whole-hour zone)
+// The time moved by whole days in the local wall clock of the zone (request parameter dayshift,
+// qdpress Ennakko / -s). A nonexistent local time (spring forward) moves one hour forward.
+Fmi::DateTime shiftDays(const Fmi::DateTime& theTime, int theDays, const std::string& theTz);
+
 Fmi::DateTime defaultProductTime(const Fmi::DateTime& theRunTime);
 
 // Press products are only available through the Dali interface (WMS, tiles and WMTS do not

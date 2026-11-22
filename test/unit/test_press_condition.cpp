@@ -181,11 +181,13 @@ BOOST_AUTO_TEST_CASE(condition_weekday_product_tz)
   BOOST_CHECK(day == Fmi::Date(2026, 11, 23));
   BOOST_CHECK(cond(R"({"weekdays": [1]})").holds(context(2026, 11, 23)));
 
-  // In UTC the same time is still Sunday; the day shift moves the product day
+  // In UTC the same time is still Sunday; the day shift moves the valid time and so the day
   Press::Settings utc;
   BOOST_CHECK(Press::productDay(t, utc) == Fmi::Date(2026, 11, 22));
-  BOOST_CHECK(Press::productDay(t, settings, 1) == Fmi::Date(2026, 11, 24));
-  BOOST_CHECK(Press::productDay(t, settings, -2) == Fmi::Date(2026, 11, 21));
+  BOOST_CHECK(Press::productDay(Press::shiftDays(t, 1, settings.tz), settings) ==
+              Fmi::Date(2026, 11, 24));
+  BOOST_CHECK(Press::productDay(Press::shiftDays(t, -2, settings.tz), settings) ==
+              Fmi::Date(2026, 11, 21));
 }
 
 BOOST_AUTO_TEST_CASE(condition_unknown_key)

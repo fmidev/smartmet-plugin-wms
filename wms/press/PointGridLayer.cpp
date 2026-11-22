@@ -244,8 +244,6 @@ std::size_t PointGridLayer::hash_value(const State& theState) const
         hash, Fmi::hash_value(point_time.localtime ? static_cast<int>(*point_time.localtime) : -1));
 
     hash_combine_cells(hash, cells, theState);
-    if (theState.dayShift() != 0)
-      Fmi::hash_combine(hash, Fmi::hash_value(theState.dayShift()));
     return hash;
   }
   catch (...)

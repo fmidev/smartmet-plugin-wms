@@ -96,18 +96,40 @@ Fmi::DateTime defaultProductTime(const Fmi::DateTime& theRunTime)
   return Fmi::DateTime(theRunTime.date(), Fmi::Hours(theRunTime.time_of_day().hours()));
 }
 
-Fmi::Date productDay(const Fmi::DateTime& theValidTime,
-                     const Settings& theSettings,
-                     int theDayShift)
+Fmi::Date productDay(const Fmi::DateTime& theValidTime, const Settings& theSettings)
 {
   try
   {
     const auto zone = Fmi::TimeZoneFactory::instance().time_zone_from_string(theSettings.tz);
-    return Fmi::LocalDateTime(theValidTime, zone).local_time().date() + theDayShift;
+    return Fmi::LocalDateTime(theValidTime, zone).local_time().date();
   }
   catch (...)
   {
     throw Fmi::Exception::Trace(BCP, "Operation failed!").addParameter("tz", theSettings.tz);
+  }
+}
+
+Fmi::DateTime shiftDays(const Fmi::DateTime& theTime, int theDays, const std::string& theTz)
+{
+  try
+  {
+    if (theDays == 0)
+      return theTime;
+    const auto zone = Fmi::TimeZoneFactory::instance().time_zone_from_string(theTz);
+    const auto local = Fmi::LocalDateTime(theTime, zone).local_time() + Fmi::Hours(24 * theDays);
+    auto t = Fmi::LocalDateTime(local.date(), local.time_of_day(), zone).utc_time();
+    if (!t.is_not_a_date_time())
+      return t;
+    const auto later = local + Fmi::Hours(1);
+    t = Fmi::LocalDateTime(later.date(), later.time_of_day(), zone).utc_time();
+    if (t.is_not_a_date_time())
+      throw Fmi::Exception(BCP, "The shifted local time does not exist")
+          .addParameter("time", Fmi::date_time::to_iso_string(local));
+    return t;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!").addParameter("tz", theTz);
   }
 }
 

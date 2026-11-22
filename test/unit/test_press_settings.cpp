@@ -79,8 +79,8 @@ BOOST_AUTO_TEST_CASE(settings_defaults_to_rgb)
 
 BOOST_AUTO_TEST_CASE(settings_parses_cmyk)
 {
-  auto s = make(
-      R"({"colour_mode":"cmyk","palette":"palettes/hs.json","icc_profile":"icc/coated.icc"})");
+  auto s =
+      make(R"({"colour_mode":"cmyk","palette":"palettes/hs.json","icc_profile":"icc/coated.icc"})");
   BOOST_CHECK(s.colour_mode == Press::ColourMode::Cmyk);
   BOOST_CHECK_EQUAL(s.palette, "palettes/hs.json");
   BOOST_CHECK_EQUAL(s.icc_profile, "icc/coated.icc");
@@ -168,4 +168,18 @@ BOOST_AUTO_TEST_CASE(default_product_time_truncates)
   const auto t = Press::defaultProductTime(Fmi::DateTime::from_iso_string("20261122T134712"));
   BOOST_CHECK_EQUAL(Fmi::date_time::to_iso_string(t), "20261122T130000");
   BOOST_CHECK_EQUAL(Fmi::date_time::to_iso_string(Press::defaultProductTime(t)), "20261122T130000");
+}
+
+BOOST_AUTO_TEST_CASE(shift_days_keeps_the_local_wall_clock)
+{
+  const auto t = [](const char* s) { return Fmi::DateTime::from_iso_string(s); };
+  const std::string hki = "Europe/Helsinki";
+  BOOST_CHECK_EQUAL(Press::shiftDays(t("20080805T120000"), 0, hki), t("20080805T120000"));
+  BOOST_CHECK_EQUAL(Press::shiftDays(t("20080805T120000"), 1, hki), t("20080806T120000"));
+  BOOST_CHECK_EQUAL(Press::shiftDays(t("20080805T120000"), -2, "UTC"), t("20080803T120000"));
+  // Saturday 28.3.2026 23:30 EET is Sunday 29.3. 23:30 EEST a day later (23 hours), not Monday
+  BOOST_CHECK_EQUAL(Press::shiftDays(t("20260328T213000"), 1, hki), t("20260329T203000"));
+  BOOST_CHECK_EQUAL(Press::shiftDays(t("20260329T203000"), -1, hki), t("20260328T213000"));
+  // A nonexistent local hour moves one hour forward: 29.3.2026 03:00 local is 04:00 EEST
+  BOOST_CHECK_EQUAL(Press::shiftDays(t("20260328T010000"), 1, hki), t("20260329T010000"));
 }

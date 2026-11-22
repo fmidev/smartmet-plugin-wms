@@ -114,7 +114,7 @@ CellContext makeCellContext(const Layer& theLayer,
             .addParameter("location", loc.name);
   ctx.product_tz = page->tz;
   ctx.product_zone = Fmi::TimeZoneFactory::instance().time_zone_from_string(page->tz);
-  ctx.product_day = Fmi::DateTime(productDay(theLayer.getValidTime(), *page, theState.dayShift()));
+  ctx.product_day = Fmi::DateTime(productDay(theLayer.getValidTime(), *page));
 
   if (!theCells.empty())
   {

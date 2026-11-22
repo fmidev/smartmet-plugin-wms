@@ -340,6 +340,43 @@ void set_cache_headers(Spine::HTTP::Response& theResponse, const State& state)
   }
 }
 
+// Move the product time by the day shift in the press time zone (UTC without a press block).
+// The time is parsed as Properties::init does, so a product without a time stays without one.
+void shift_product_time(Json::Value& theJson, const State& theState, int theDays)
+{
+  try
+  {
+    if (!theJson.isMember("time"))
+      return;
+
+    Json::Value tmp(Json::objectValue);
+    tmp["time"] = theJson["time"];
+    if (theJson.isMember("tz"))
+      tmp["tz"] = theJson["tz"];
+
+    Fmi::TimeZonePtr tz;
+    JsonTools::remove_tz(tz, tmp, "tz", theState.getGeoEngine().getTimeZones());
+    std::optional<Fmi::DateTime> time;
+    JsonTools::remove_time(time, tmp, "time", tz);
+    if (!time)
+      return;
+
+    std::string press_tz = "UTC";
+    if (theJson.isMember("press"))
+    {
+      const auto& press = theJson["press"];
+      if (press.isObject() && press.isMember("tz") && press["tz"].isString())
+        press_tz = press["tz"].asString();
+    }
+
+    theJson["time"] = Fmi::to_iso_string(Press::shiftDays(*time, theDays, press_tz));
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Applying dayshift to the product time failed!");
+  }
+}
+
 }  // namespace
 
 // Keep only acceptable querystring replacements (allowed keys or names with dots, but not
@@ -485,6 +522,11 @@ void Dali::Plugin::daliQuery(Spine::Reactor & /* theReactor */,
     // A press product without a time gets the run hour, so that previews need no time
     if (json.isObject() && json.isMember("press") && !json.isMember("time"))
       json["time"] = Fmi::to_iso_string(Press::defaultProductTime(theState.runTime()));
+
+    // The day shift (qdpress -s) moves the whole page: the product valid time is shifted once
+    // here, so all layers and the product hash see the shifted time
+    if (const int dayshift = theState.dayShift(); dayshift != 0 && json.isObject())
+      shift_product_time(json, theState, dayshift);
 
     Product product;
     product.init(json, theState, itsConfig);

@@ -116,12 +116,14 @@ ConditionContext conditionContext(const Condition& theCondition,
   {
     const auto& settings = pressSettings(theState);
     const auto run_time = theState.runTime();
+    // The dayshift is already in the valid time of the product (Plugin.cpp)
     const auto valid_time =
-        (theProperties.hasValidTime() ? theProperties.getValidTime() : run_time);
+        (theProperties.hasValidTime() ? theProperties.getValidTime()
+                                      : shiftDays(run_time, theState.dayShift(), settings.tz));
     const auto zone = Fmi::TimeZoneFactory::instance().time_zone_from_string(settings.tz);
 
     ConditionContext ctx;
-    ctx.product_day = productDay(valid_time, settings, theState.dayShift());
+    ctx.product_day = productDay(valid_time, settings);
     ctx.run_hour = Fmi::LocalDateTime(run_time, zone).local_time().time_of_day().hours();
     ctx.tz = settings.tz;
     if (theCondition.switch_name)
