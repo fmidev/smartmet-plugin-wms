@@ -1203,6 +1203,7 @@ in <context>`. A nested block that is not an object throws.
 | `dash` | array of number | none | `stroke-dasharray` of the line or reference mark, e.g. `[2, 1]`. Not a non-empty array of non-negative numbers throws. |
 | `width` | number | `0.8` | `bar` and `reference`: the width as a fraction of the slot, in (0, 1], else throws. Given on a `line` series throws. |
 | `offset` | number | `0` | `bar` and `reference`: the shift of the bar centre from the slot centre as a fraction of the slot, in [-1, 1], else throws, e.g. `-0.2` and `0.2` for two side by side series of width 0.4. Given on a `line` series throws. |
+| `min_value` | number | none | A finite number, else throws. Daily values below it are raised to it before the days of a slot are combined: with `0`, trace precipitation (`-1` in FMI data) counts as 0, so a day slot of trace precipitation has no bar and the axis does not go below 0. |
 
 ### `x_axis`
 

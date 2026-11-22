@@ -94,7 +94,8 @@ ChartLayer::Series parseSeries(const Json::Value& theJson)
                         "class",
                         "dash",
                         "width",
-                        "offset"},
+                        "offset",
+                        "min_value"},
                        "series");
   ChartLayer::Series s;
   if (theJson["type"].isNull())
@@ -136,6 +137,13 @@ ChartLayer::Series parseSeries(const Json::Value& theJson)
   s.offset = number(theJson, "offset", s.offset);
   if (!std::isfinite(s.offset) || std::abs(s.offset) > 1)
     throw Fmi::Exception(BCP, "Chart layer: series 'offset' must be in the range [-1, 1]");
+  if (theJson.isMember("min_value"))
+  {
+    const auto& json = theJson["min_value"];
+    if (!json.isNumeric() || !std::isfinite(json.asDouble()))
+      throw Fmi::Exception(BCP, "Chart layer: series 'min_value' must be a number");
+    s.min_value = json.asDouble();
+  }
   return s;
 }
 
@@ -469,7 +477,7 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
           else
             daily.emplace_back(v);
         }
-        const auto value = combineSlot(daily, combine, allow_missing);
+        const auto value = combineSlot(daily, combine, allow_missing, s.min_value);
         ys.push_back(value);
         if (value)
         {
@@ -700,6 +708,8 @@ std::size_t ChartLayer::hash_value(const State& theState) const
       Fmi::hash_combine(hash, Fmi::hash_value(s.dash.size()));
       Fmi::hash_combine(hash, Fmi::hash_value(s.width));
       Fmi::hash_combine(hash, Fmi::hash_value(s.offset));
+      if (s.min_value)
+        Fmi::hash_combine(hash, Fmi::hash_value(*s.min_value));
     }
     Fmi::hash_combine(hash, Fmi::hash_value(x_axis.format));
     Fmi::hash_combine(hash, Fmi::hash_value(x_axis.every));

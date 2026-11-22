@@ -61,6 +61,7 @@ class ChartLayer : public Layer
     std::vector<double> dash;
     double width = 0.8;  // bar and reference: fraction of the slot
     double offset = 0;   // bar and reference: shift from the slot centre, fraction of the slot
+    std::optional<double> min_value;  // daily values below it are raised to it
   };
 
   struct XAxis

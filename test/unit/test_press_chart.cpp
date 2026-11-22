@@ -244,6 +244,23 @@ BOOST_AUTO_TEST_CASE(chart_slot_combine)
   BOOST_CHECK(!combineSlot({}, SlotCombine::Sum, true));
 }
 
+BOOST_AUTO_TEST_CASE(chart_slot_combine_min_value)
+{
+  using V = std::vector<std::optional<double>>;
+  // Trace precipitation -1 is clamped to 0 before combining
+  const V days{-1.0, 2.0, std::nullopt, -1.0};
+  BOOST_CHECK_CLOSE(*combineSlot(days, SlotCombine::Sum, true, 0.0), 2.0, 1e-9);
+  BOOST_CHECK_CLOSE(*combineSlot(days, SlotCombine::Sum, true), 0.0, 1e-9);
+  BOOST_CHECK_CLOSE(*combineSlot(days, SlotCombine::Min, true, 0.0), 0.0, 1e-9);
+  BOOST_CHECK_CLOSE(*combineSlot(days, SlotCombine::Mean, true, 0.0), 2.0 / 3, 1e-9);
+  // A single trace day is a zero slot, which draws no bar
+  BOOST_CHECK_EQUAL(*combineSlot(V{-1.0}, SlotCombine::Sum, false, 0.0), 0.0);
+  // Missing stays missing
+  BOOST_CHECK(!combineSlot(V{-1.0, std::nullopt}, SlotCombine::Sum, false, 0.0));
+  // Values above the minimum are unchanged
+  BOOST_CHECK_CLOSE(*combineSlot(V{3.0, 4.0}, SlotCombine::Max, false, 0.0), 4.0, 1e-9);
+}
+
 BOOST_AUTO_TEST_CASE(bar_rects_negative_and_missing)
 {
   const Axis axis{-10, 20, {-10, 0, 10, 20}};

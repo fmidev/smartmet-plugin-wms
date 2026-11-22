@@ -155,11 +155,12 @@ std::vector<ChartSlot> chartSlots(const Fmi::Date& theProductDay,
 
 std::optional<double> combineSlot(const std::vector<std::optional<double>>& theDays,
                                   SlotCombine theCombine,
-                                  bool theAllowMissing)
+                                  bool theAllowMissing,
+                                  std::optional<double> theMinValue)
 {
   std::optional<double> result;
   std::size_t n = 0;
-  for (const auto& v : theDays)
+  for (auto v : theDays)
   {
     if (!v)
     {
@@ -167,6 +168,8 @@ std::optional<double> combineSlot(const std::vector<std::optional<double>>& theD
         return std::nullopt;
       continue;
     }
+    if (theMinValue && *v < *theMinValue)
+      v = *theMinValue;
     ++n;
     if (!result)
       result = *v;

@@ -85,10 +85,12 @@ enum class SlotCombine
 };
 
 // The value of a slot from its daily values: a missing day makes the slot missing unless
-// theAllowMissing, then missing days are skipped. No values at all is missing.
+// theAllowMissing, then missing days are skipped. No values at all is missing. Daily values below
+// theMinValue are raised to it first (trace precipitation -1 becomes 0).
 std::optional<double> combineSlot(const std::vector<std::optional<double>>& theDays,
                                   SlotCombine theCombine,
-                                  bool theAllowMissing);
+                                  bool theAllowMissing,
+                                  std::optional<double> theMinValue = std::nullopt);
 
 // A bar or reference mark of a slot: x and width relative to the left edge of the plot area,
 // low and high in data units
