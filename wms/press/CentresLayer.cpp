@@ -227,12 +227,16 @@ void CentresLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
     // The grid at the 'at' time, no location involved
     const auto t =
         cellTime(ctx.product_day, at.day, at.hour, TableLocation{}, ctx.localtime, ctx.product_tz);
-    if (!info->Time(NFmiMetTime(t)))
-      throw Fmi::Exception(BCP, "Centres layer: no data at the time")
-          .addParameter("time", Fmi::to_iso_string(t));
 
-    const auto grid = info->Values();
-    const auto extrema = findLocalExtrema(grid, radius, min_prominence);
+    // No data at the time: the layer draws nothing, the empty group is kept for the editor.
+    // Grid convention: grid[i][j] = [x][y], the location index of a point is j * NX + i.
+    NFmiDataMatrix<float> grid;
+    std::vector<Extremum> extrema;
+    if (info->Time(NFmiMetTime(t)))
+    {
+      grid = info->Values();
+      extrema = findLocalExtrema(grid, radius, min_prominence);
+    }
 
     // Update projection specs from querydata in case crs=data
     projection.update(q);

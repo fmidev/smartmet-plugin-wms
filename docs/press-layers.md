@@ -1004,13 +1004,15 @@ The pressure highs and lows of a gridded parameter, e.g. the letters of a marine
 isobar map (replaces the centres qdpress got from an external job). The layer reads the whole
 grid of the `parameter` at the `at` time, finds the local extrema in grid index space, converts
 each extremum's grid point to the view projection and draws a letter or a symbol, optionally with
-the value. Requires gridded querydata (`producer`) with the `parameter`: point data, a parameter
-missing in the data or no data at the time throws.
+the value. Requires gridded querydata (`producer`) with the `parameter`: point data or a parameter
+missing in the data throws. No data at the `at` time is not an error: the layer draws nothing and
+outputs its empty `<g>` (with the `id`).
 
 Extrema: a grid point is a maximum (minimum) if its value is the strict maximum (minimum) of the
 square window of `radius` grid cells around it (clipped at the grid edge) and the range
 (maximum - minimum) of the window is at least `min_prominence`. Of equal values (a plateau) the
-first point in row-major order (rows first) is kept. Missing values are ignored in the windows
+first point in row-major order (rows first) is kept; a plateau wider than `radius` can give
+several points, one per window. Missing values are ignored in the windows
 and are never extrema. Points within `radius` cells of the grid edge are skipped, extrema there
 are artefacts of the clipped window. A centre whose point is outside the view is not drawn
 (unlike the `pointgrid`, which draws what its `place` offsets bring inside).

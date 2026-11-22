@@ -38,7 +38,9 @@ std::vector<Extremum> findLocalExtrema(const NFmiDataMatrix<float>& theGrid,
         float hi = v;
         float lo = v;
 
-        for (int jj = j - r; jj <= j + r; jj++)
+        // The window scan stops as soon as the point is neither, hi and lo are needed for the
+        // surviving candidates only
+        for (int jj = j - r; jj <= j + r && (is_max || is_min); jj++)
           for (int ii = i - r; ii <= i + r; ii++)
           {
             if (ii == i && jj == j)
@@ -54,6 +56,8 @@ std::vector<Extremum> findLocalExtrema(const NFmiDataMatrix<float>& theGrid,
               is_max = false;
             if (w < v || (w == v && earlier))
               is_min = false;
+            if (!is_max && !is_min)
+              break;
           }
 
         if (!is_max && !is_min)
