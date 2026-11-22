@@ -18,6 +18,7 @@
 #ifndef WITHOUT_OBSERVATION
 #include <engines/observation/Engine.h>
 #endif
+#include "press/LayerCondition.h"
 #include "wms/Exception.h"
 #include <ctpp2/CDT.hpp>
 #include <engines/grid/Engine.h>
@@ -243,6 +244,8 @@ void Layer::init(Json::Value& theJson,
     JsonTools::remove_string(legend_url_layer, theJson, "legend_url_layer");
 
     JsonTools::remove_bool(visible, theJson, "visible");
+
+    condition = Press::parseCondition(JsonTools::remove(theJson, "condition"), theConfig);
     JsonTools::remove_bool(animation_enabled, theJson, "animation_enabled");
 
     json = JsonTools::remove(theJson, "animation_effects");
@@ -1214,6 +1217,8 @@ std::size_t Layer::hash_value(const State& theState) const
     Fmi::hash_combine(hash, Dali::hash_value(attributes, theState));
     Fmi::hash_combine(hash, Dali::hash_value(layers, theState));
     Fmi::hash_combine(hash, Fmi::hash_value(visible));
+    if (condition)
+      Fmi::hash_combine(hash, Press::conditionHash(condition, *this, theState));
     return hash;
   }
   catch (...)

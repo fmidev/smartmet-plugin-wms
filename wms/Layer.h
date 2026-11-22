@@ -16,6 +16,7 @@
 #include "Layers.h"
 #include "ParameterInfo.h"
 #include "Properties.h"
+#include "press/Condition.h"
 #include <engines/querydata/Q.h>
 #include <json/forwards.h>
 #include <cstddef>
@@ -147,6 +148,9 @@ class Layer : public Properties
   // testing layers. I.e. you might have several layers in the same
   // file and you just turn them on/off with this attribute.
   bool visible = true;
+
+  // Press condition: the layer generates nothing when it does not hold
+  std::optional<Press::Condition> condition;
 
   // Controlling animation on the layer level
   bool animation_enabled = true;

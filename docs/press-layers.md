@@ -10,7 +10,8 @@ Contents: [conventions](#1-conventions) -
 [`table`](#4-layer-table) - [`timetext`](#5-layer-timetext) -
 [`textblock`](#6-layer-textblock) - [`image`](#7-layer-image) -
 [`tag` array and groups](#8-tag-layer-tags-array-and-groups) -
-[semantics](#9-semantics) - [not yet supported](#10-not-yet-supported) -
+[semantics](#9-semantics) - [conditions](#96-conditions-and-customer-switches) -
+[not yet supported](#10-not-yet-supported) -
 [editor support](#11-editor-support)
 
 ## 1. Conventions
@@ -93,10 +94,11 @@ optional; an empty object `{}` is valid. An unknown key throws `Press does not h
 | `tz` | string | `"UTC"` | Time zone name known to the time zone database (checked when used) | The product time zone: defines the product day, the `product` local time mode and the zone of a `timetext` without its own `tz`. A product or view level `tz` (the Dali property) does not change it. |
 | `decimal_separator` | string | `"."` | any string | Default of the number format `decimal_separator`. |
 | `page` | object | none | See 3.1; unknown keys throw | Print page: trim size, bleed and optional crop marks. |
+| `settings` | string | none | Path relative to the customer directory, same path rules as `palette` (checked for every output type) | The customer switches file read by layer and view conditions, see 9.6. A missing file means empty settings. |
 
 Which keys reach the layers: `zero_sign` and `decimal_separator` only as defaults of the number
 format of `table` cells; `tz` and `compat` by `table` and `timetext`; `colour_mode`, `palette`
-and `icc_profile` only the PDF conversion. A press layer in a product without a `press` block uses
+and `icc_profile` only the PDF conversion; `settings` and `tz` by conditions (9.6). A press layer in a product without a `press` block uses
 the defaults in the table above.
 
 Minimal example (`press_cmyk.json`):
@@ -482,7 +484,10 @@ groups.
 ### 9.1 Product day and local time modes
 
 The product day is the calendar date of the layer valid time (`time` + `time_offset`) in the
-`press.tz` zone. Table columns and `timetext` `day` offsets count from it. The table `hour` is
+`press.tz` zone, plus the Dali request parameter `dayshift` (integer days, default 0, may be
+negative; qdpress `Ennakko` / `qdpress -s`; anything else than an integer within ±366 makes the
+request fail). The day shift moves table columns, `timetext` `valid`/`sunrise`/`sunset` days and
+the day seen by conditions (9.6); it does not change the valid time of the data. Table columns and `timetext` `day` offsets count from it. The table `hour` is
 interpreted by `times.localtime`:
 
 | Mode | Cell time (UTC) | Aggregate window hours | Default for |
@@ -587,12 +592,97 @@ missing value instead `missing.class`. Joined with one space, empty parts omitte
 lines and headers use the `class` of their own blocks. There is no class derived from the
 parameter name.
 
+### 9.6 Conditions and customer switches
+
+Any layer (of any type, also nested ones) and any view may have a `condition`. When it does not
+hold, the layer or view generates nothing: no element, no empty group and, with
+`qidattributes=1`, no `data-qid` (the editor can tell switched-off nodes by their absence). It is
+evaluated when the layer or view is about to be generated. `condition` is a press feature: with
+`press.enabled = false` in the plugin configuration a `condition` key throws, like the press
+layers. It works in products without a `press` block (then `press.tz` is UTC and there are no
+customer settings), but is meant for press products.
+
+```json
+"condition": { "weekdays": [2, 4], "dates": ["3103-2909"], "min_run_hour": 14,
+               "switch": "snow_season", "not": false }
+```
+
+| Key | Type | Allowed / validation | Holds when |
+|---|---|---|---|
+| `weekdays` | array of int | non-empty, each 1-7 (ISO: 1 = Monday, 7 = Sunday) | the product day is one of the weekdays |
+| `dates` | array of string | non-empty, each `"ddmm-ddmm"` with a valid day and month (2902 allowed) | the product day is in any of the inclusive ranges; a range whose end is before its start wraps the year (`"0112-2802"` = 1.12. - 28.2.) |
+| `min_run_hour` | int | 0-23 | the hour of the run time in `press.tz` is at least this |
+| `switch` | string | any non-empty name | the customer switch is on for the product day (below) |
+| `not` | bool | | negates the result of all the other keys |
+
+All given keys must hold (AND); `{}` always holds and `{"not": true}` never. Unknown keys and bad
+values throw `Condition does not have a setting named '<key>'` or a message naming the key.
+For OR, use several layers.
+
+**Context.** The product day is that of 9.1 (valid time of the layer or view in `press.tz` plus
+`dayshift`); a layer without a valid time uses the run time instead. The run time is the Dali
+request parameter `runtime` (an ISO time such as `20261122T1300`, UTC unless the string says
+otherwise; a value that does not parse makes the request fail), else the wall clock at the start
+of the request. WMS, WMTS and tile requests ignore `runtime` and `dayshift`.
+
+**Customer settings file.** `press.settings` names a JSON file in the customer directory (for
+example `press/settings.json`); it replaces the qdpress global `inc/season_status.txt` and is
+meant to be edited by the editor. It is read once per request.
+
+```json
+{
+  "switches": {
+    "snow_season": { "value": "default", "default_dates": ["0111-3004"] },
+    "summer": { "value": "off" },
+    "pollen_season": { "value": "on" }
+  },
+  "variables": { "H": 0.04 }
+}
+```
+
+- `switches`: switch name to an object with `value` (`"on"`, `"off"` or `"default"`; absent means
+  `"default"`) and optional `default_dates` (array of `"ddmm-ddmm"` ranges as in `dates`).
+  `"default"` uses the default dates if given, else the switch is off. A switch not in the file,
+  and every switch of a product without `press.settings` or with a missing file, is off -
+  except `winter_time`, whose built-in default (no `value`/`default_dates` given) is "no daylight
+  saving time in `press.tz` on the product day at 12 UTC" (qdpress `Talviaika = OLETUS`,
+  "todellinen").
+- `variables`: name to number, the qdpress `$#` variables (precipitation thresholds). Read by
+  later press features; conditions do not use them.
+- Unknown keys, values other than the above, bad date ranges and invalid JSON throw an error
+  naming the file.
+
+Switch names are free strings. The qdpress `season_status.txt` names map to:
+
+| qdpress | switch | qdpress `#if` |
+|---|---|---|
+| `Lumikausi` | `snow_season` | `#ifSnowPeriod` |
+| `Talviaika` | `winter_time` | `#ifWinterTime` |
+| `Kesä` | `summer` | `#ifSummer` |
+| `Siitepölykausi` | `pollen_season` | `#ifPollenPeriod` |
+
+Other qdpress conditions: `#ifConditionDateDDMM-DDMM` → `dates`, `#ifConditionHourN` →
+`min_run_hour: N`, weekday conditions (`#ifFriday`, `#ifConditionDayTuTh`, ...) → `weekdays`,
+`#ifNot...` → `not: true`, `#...Else` blocks → a second layer with `not: true`.
+`Ennakko` / `-s` → request parameter `dayshift`. qdpress has built-in season defaults (for
+example summer 31.5.-31.8.); here only `winter_time` has one, so give the others
+`default_dates` in the settings file (`"summer": {"default_dates": ["3105-3108"]}`).
+`#ifPollenOrSnowPeriod` has no equivalent (a condition has one switch and no OR): define a
+switch of its own in the settings file, e.g. `pollen_or_snow_season`.
+
+**Caching.** The hash of a layer or view with a condition includes the condition, the product day
+(when `weekdays`, `dates` or `switch` is used), the run hour (only with `min_run_hour`), and for a
+switch the path, modification time and size of the settings file, so editing the file or the
+clock passing the hour invalidates cached products. `dayshift` is also in the hash of `table` and
+`timetext` layers.
+
+Test products: `press_conditions` (with `runtime` and `dayshift` variants, settings in
+`test/dali/customers/test/press/settings.json`).
+
 ## 10. Not yet supported
 
 - `pointgrid` (map placed station cells), `extreme` (area min/max with place), `chart`
   (fractile and precipitation graphs).
-- Conditions on layers and named switches (`#if` seasons, weekday, date range): a product must
-  select layers outside the renderer.
 - Per-location time headers in `station` mode (all headers are in the product zone), weighted
   means in `aggregate`, languages other than `fi`/`sv`/`en` in time formats.
 
@@ -619,6 +709,7 @@ The rendered elements then carry `data-qid` attributes:
 - Each view's `<g>` gets `data-qid="<qid>"` with the view's `qid`, so a click on a positioned
   map resolves to its view node.
 - Layers and views without a `qid` get no attribute.
+- Layers and views whose `condition` does not hold (9.6) emit nothing and get no attribute.
 
 ```xml
 <g data-qid="v1">

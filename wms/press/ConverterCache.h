@@ -37,6 +37,7 @@ struct ResolvedPaths
 {
   std::string palette;      // empty if the product names no palette
   std::string icc_profile;  // never empty, the default profile if the product names none
+  std::string settings;     // customer switches file, empty if the product names none
 };
 
 // Throws on bad paths. Does not check that the files exist.

@@ -26,6 +26,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
@@ -101,7 +102,8 @@ class Plugin;
 namespace Press
 {
 struct Settings;
-}
+class CustomerSettings;
+}  // namespace Press
 
 class State
 {
@@ -254,6 +256,22 @@ class State
   const Press::Settings* pressSettings() const { return itsPressSettings; }
   void setPressSettings(const Press::Settings* theSettings) { itsPressSettings = theSettings; }
 
+  // Press product day shift in days, Dali request parameter dayshift (default 0)
+  int dayShift() const;
+
+  // Press run time, Dali request parameter runtime (ISO time) or the wall clock at first use
+  Fmi::DateTime runTime() const;
+
+  // Press customer settings loaded for this request (see press/LayerCondition.cpp)
+  const std::shared_ptr<const Press::CustomerSettings>& customerSettings() const
+  {
+    return itsCustomerSettings;
+  }
+  void customerSettings(std::shared_ptr<const Press::CustomerSettings> theSettings) const
+  {
+    itsCustomerSettings = std::move(theSettings);
+  }
+
   // Generate an unique ID when one cannot be generated from a qid
   std::string generateUniqueId() const;
 
@@ -357,7 +375,10 @@ class State
 
   // Are we in the Defs section?
   bool itsInDefs = false;
-  mutable std::optional<bool> itsQidAttributes;  // qidattributes, parsed on first use
+  mutable std::optional<bool> itsQidAttributes;     // qidattributes, parsed on first use
+  mutable std::optional<int> itsDayShift;           // dayshift, parsed on first use
+  mutable std::optional<Fmi::DateTime> itsRunTime;  // runtime or wall clock, on first use
+  mutable std::shared_ptr<const Press::CustomerSettings> itsCustomerSettings;
 
   // Should we time execution?
   bool itUsesTimer = false;

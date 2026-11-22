@@ -3,6 +3,8 @@
 #include <json/value.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
+#include <macgyver/LocalDateTime.h>
+#include <macgyver/TimeZoneFactory.h>
 
 namespace SmartMet
 {
@@ -67,6 +69,12 @@ void Settings::init(Json::Value& theJson, const Config& theConfig)
         decimal_separator = json.asString();
       else if (name == "page")
         page = parsePage(json);
+      else if (name == "settings")
+      {
+        if (!json.isString() || json.asString().empty())
+          throw Fmi::Exception(BCP, "Press 'settings' must be a non-empty path string");
+        settings = json.asString();
+      }
       else
         throw Fmi::Exception(BCP, "Press does not have a setting named '" + name + "'");
     }
@@ -74,6 +82,27 @@ void Settings::init(Json::Value& theJson, const Config& theConfig)
   catch (...)
   {
     throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The product day
+ */
+// ----------------------------------------------------------------------
+
+Fmi::Date productDay(const Fmi::DateTime& theValidTime,
+                     const Settings& theSettings,
+                     int theDayShift)
+{
+  try
+  {
+    const auto zone = Fmi::TimeZoneFactory::instance().time_zone_from_string(theSettings.tz);
+    return Fmi::LocalDateTime(theValidTime, zone).local_time().date() + theDayShift;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!").addParameter("tz", theSettings.tz);
   }
 }
 
@@ -124,6 +153,7 @@ std::size_t Settings::hash_value() const
     Fmi::hash_combine(hash, Fmi::hash_value(tz));
     Fmi::hash_combine(hash, Fmi::hash_value(decimal_separator));
     Fmi::hash_combine(hash, page ? hashValue(*page) : 0);
+    Fmi::hash_combine(hash, Fmi::hash_value(settings));
     return hash;
   }
   catch (...)

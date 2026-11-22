@@ -5,6 +5,7 @@
 #include "Hash.h"
 #include "State.h"
 #include "Warnings.h"
+#include "press/LayerCondition.h"
 #include <ctpp2/CDT.hpp>
 #include <json/value.h>
 #include <macgyver/Exception.h>
@@ -60,6 +61,8 @@ void View::init(Json::Value& theJson,
     json = theJson.get("attributes", nulljson);
     if (!json.isNull())
       attributes.init(json, theConfig);
+
+    condition = Press::parseCondition(theJson.get("condition", nulljson), theConfig);
 
     json = theJson.get("layers", nulljson);
     if (!json.isNull())
@@ -167,6 +170,8 @@ std::size_t View::hash_value(const State& theState) const
     Fmi::hash_combine(hash, Fmi::hash_value(qid));
     Fmi::hash_combine(hash, Dali::hash_value(attributes, theState));
     Fmi::hash_combine(hash, Dali::hash_value(layers, theState));
+    if (condition)
+      Fmi::hash_combine(hash, Press::conditionHash(condition, *this, theState));
     return hash;
   }
   catch (...)

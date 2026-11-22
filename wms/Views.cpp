@@ -1,6 +1,7 @@
 #include "Views.h"
 #include "Hash.h"
 #include "View.h"
+#include "press/LayerCondition.h"
 #include <ctpp2/CDT.hpp>
 #include <json/value.h>
 #include <macgyver/Cancellation.h>
@@ -81,6 +82,10 @@ void Views::generate(CTPP::CDT& theGlobals, State& theState)
     for (auto& view : views)
     {
       Fmi::check_cancelled();
+      // A false press condition generates nothing, not even an empty group
+      if (!Press::conditionHolds(view->condition, *view, theState))
+        continue;
+
       CTPP::CDT view_hash(CTPP::CDT::HASH_VAL);
       view->generate(theGlobals, view_hash, theState);
       theGlobals["views"].PushBack(view_hash);

@@ -78,6 +78,8 @@ ResolvedPaths resolvePaths(const std::string& theCustomerRoot, const Settings& t
     ret.icc_profile = theSettings.icc_profile.empty()
                           ? std::string(DEFAULT_ICC_PROFILE)
                           : resolveCustomerPath(theCustomerRoot, theSettings.icc_profile);
+    if (!theSettings.settings.empty())
+      ret.settings = resolveCustomerPath(theCustomerRoot, theSettings.settings);
     return ret;
   }
   catch (...)

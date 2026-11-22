@@ -15,6 +15,7 @@
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
+#include <macgyver/TimeParser.h>
 #include <algorithm>
 #include <utility>
 #include <vector>
@@ -83,6 +84,79 @@ bool State::qidAttributes() const
           .addDetail("Allowed values are 1, true, 0 and false");
   }
   return *itsQidAttributes;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Press product day shift
+ *
+ * Dali request parameter dayshift (qdpress Ennakko / -s), an integer number of days.
+ * WMS, WMTS and tile requests never shift the day.
+ */
+// ----------------------------------------------------------------------
+
+int State::dayShift() const
+{
+  if (!itsDayShift)
+  {
+    itsDayShift = 0;
+    auto value = (itUsesWms ? std::optional<std::string>() : itsRequest.getParameter("dayshift"));
+    if (value)
+    {
+      try
+      {
+        std::size_t pos = 0;
+        const int shift = std::stoi(*value, &pos);
+        if (pos != value->size() || shift < -366 || shift > 366)
+          throw std::invalid_argument("dayshift");
+        itsDayShift = shift;
+      }
+      catch (...)
+      {
+        itsDayShift.reset();
+        throw Fmi::Exception(BCP, "Invalid value for request parameter dayshift")
+            .addParameter("dayshift", *value)
+            .addDetail("The value must be an integer number of days");
+      }
+    }
+  }
+  return *itsDayShift;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Press run time
+ *
+ * Dali request parameter runtime (an ISO time, used by tests and reruns), else the wall clock
+ * at first use so that the hash and the generated output agree.
+ */
+// ----------------------------------------------------------------------
+
+Fmi::DateTime State::runTime() const
+{
+  if (!itsRunTime)
+  {
+    auto value = (itUsesWms ? std::optional<std::string>() : itsRequest.getParameter("runtime"));
+    if (!value)
+      itsRunTime = Fmi::SecondClock::universal_time();
+    else
+    {
+      Fmi::DateTime t;
+      try
+      {
+        t = Fmi::TimeParser::parse_iso(*value);
+      }
+      catch (...)
+      {
+      }
+      if (t.is_not_a_date_time())
+        throw Fmi::Exception(BCP, "Invalid value for request parameter runtime")
+            .addParameter("runtime", *value)
+            .addDetail("The value must be an ISO time such as 20261122T1200");
+      itsRunTime = t;
+    }
+  }
+  return *itsRunTime;
 }
 
 // ----------------------------------------------------------------------

@@ -16,8 +16,10 @@
 #include "Layers.h"
 #include "ParameterInfo.h"
 #include "Properties.h"
+#include "press/Condition.h"
 #include <json/forwards.h>
 #include <cstddef>
+#include <optional>
 #include <string>
 
 namespace CTPP
@@ -67,6 +69,9 @@ class View : public Properties
   Attributes attributes;
 
   Layers layers;
+
+  // Press condition: the view generates nothing when it does not hold
+  std::optional<Press::Condition> condition;
 
  private:
 };  // class View

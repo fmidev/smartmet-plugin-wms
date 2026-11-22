@@ -498,8 +498,7 @@ void TableLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
               .addParameter("location", loc.name);
     ctx.product_tz = page->tz;
     ctx.product_zone = Fmi::TimeZoneFactory::instance().time_zone_from_string(page->tz);
-    ctx.product_day =
-        Fmi::DateTime(Fmi::LocalDateTime(getValidTime(), ctx.product_zone).local_time().date());
+    ctx.product_day = Fmi::DateTime(productDay(getValidTime(), *page, theState.dayShift()));
 
     if (!cells.empty())
     {
@@ -621,6 +620,8 @@ std::size_t TableLayer::hash_value(const State& theState) const
       // Includes the hashes of the symbol files
       Fmi::hash_combine(hash, Dali::hash_value(cell.symbols, theState));
     }
+    if (theState.dayShift() != 0)
+      Fmi::hash_combine(hash, Fmi::hash_value(theState.dayShift()));
     return hash;
   }
   catch (...)

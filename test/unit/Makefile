@@ -6,7 +6,7 @@ PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation 
         test_empty_layer_hash test_time_intervals test_press_settings test_press_timewindow \
         test_press_aggregation press_aggregate_tool test_press_colour test_press_paths \
         test_press_numberformat test_press_timeformat test_press_table test_press_timetext test_press_textwrap test_press_image \
-        test_press_textmeasure test_press_page \
+        test_press_textmeasure test_press_page test_press_condition test_press_customersettings \
         test_colormap
 ifeq ($(WMS_PRESS_CMYK),1)
 PROGS += press_cmyk_tool test_press_pdfcmyk
@@ -168,6 +168,19 @@ test_press_image: test_press_image.cpp ../../wms/press/ImageLayer.h
 	  -lsmartmet-spine -lsmartmet-newbase -lsmartmet-gis -lsmartmet-timeseries \
 	  -lsmartmet-macgyver -lfmt -lpqxx $(GDAL_LIBS) -Wl,-rpath,$(GDAL_PREFIX)/lib $(LIBS)
 
+# Press conditions need press/Condition.o, press/CustomerSettings.o and press/Settings.o (productDay)
+PRESS_CONDITION_OBJS = ../../obj/press/Condition.o ../../obj/press/CustomerSettings.o
+
+test_press_condition: test_press_condition.cpp $(PRESS_CONDITION_OBJS) $(PRESS_SETTINGS_OBJS)
+	$(CXX) $(CXXFLAGS) $(if $(LIBCONFIG_INC),-I$(LIBCONFIG_INC)) -o $@ $< \
+	  $(PRESS_CONDITION_OBJS) $(PRESS_SETTINGS_OBJS) \
+	  -lsmartmet-spine -lsmartmet-gis -lsmartmet-macgyver -lsmartmet-newbase \
+	  -lsmartmet-trax -ljsoncpp -lfmt -lpqxx \
+	  $(if $(LIBCONFIG_LIB),-L$(LIBCONFIG_LIB) -Wl$(comma)-rpath$(comma)$(LIBCONFIG_LIB)) -lconfig++ $(LIBS)
+
+test_press_customersettings: test_press_customersettings.cpp $(PRESS_CONDITION_OBJS)
+	$(CXX) $(CXXFLAGS) -o $@ $< $(PRESS_CONDITION_OBJS) -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
+
 # Press text wrapping needs press/TextWrap.o, built by the top-level Makefile
 # Press font size parsing and cairo text measuring need press/TextMeasure.o
 CAIRO_CFLAGS := $(shell pkg-config --cflags cairo)
@@ -246,6 +259,8 @@ test: $(PROGS)
 	./test_press_textwrap --log_level=message
 	./test_press_image --log_level=message
 	./test_press_textmeasure --log_level=message
+	./test_press_condition --log_level=message
+	./test_press_customersettings --log_level=message
 ifeq ($(WMS_PRESS_CMYK),1)
 	./test_press_pdfcmyk --log_level=message
 else

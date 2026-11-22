@@ -1,0 +1,48 @@
+// ======================================================================
+/*!
+ * \brief Evaluating press conditions of layers and views in a request
+ */
+// ======================================================================
+
+#pragma once
+
+#include "press/Condition.h"
+#include <json/forwards.h>
+#include <cstddef>
+#include <optional>
+
+namespace SmartMet
+{
+namespace Plugin
+{
+namespace Dali
+{
+class Config;
+class Properties;
+class State;
+
+namespace Press
+{
+// Parse an optional "condition" value; throws if press is disabled in the plugin configuration
+std::optional<Condition> parseCondition(const Json::Value& theJson, const Config& theConfig);
+
+// The context of a layer or view: the product day is that of its valid time (the run time if it
+// has none) in press.tz plus the dayshift, the run hour is that of the run time in press.tz
+ConditionContext conditionContext(const Condition& theCondition,
+                                  const Properties& theProperties,
+                                  const State& theState);
+
+// True if there is no condition or it holds
+bool conditionHolds(const std::optional<Condition>& theCondition,
+                    const Properties& theProperties,
+                    const State& theState);
+
+// Hash of the condition and the context values it reads, 0 without a condition
+std::size_t conditionHash(const std::optional<Condition>& theCondition,
+                          const Properties& theProperties,
+                          const State& theState);
+
+}  // namespace Press
+}  // namespace Dali
+}  // namespace Plugin
+}  // namespace SmartMet

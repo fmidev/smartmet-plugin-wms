@@ -494,6 +494,9 @@ void Dali::Plugin::daliQuery(Spine::Reactor & /* theReactor */,
 
     product.check_errors(theRequest.getURI(), itsWarnedURLs);
 
+    // Layer and view hashes may depend on the press settings (conditions)
+    theState.setPressSettings(product.press ? &*product.press : nullptr);
+
     // Calculate hash for the product
 
     auto product_hash = product.hash_value(theState);

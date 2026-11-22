@@ -8,6 +8,7 @@
 
 #include "press/Page.h"
 #include <json/forwards.h>
+#include <macgyver/DateTime.h>
 #include <cstddef>
 #include <optional>
 #include <string>
@@ -48,7 +49,14 @@ struct Settings
   std::string tz = "UTC";               // product time zone
   std::string decimal_separator = ".";  // decimal separator of formatted numbers
   std::optional<PageGeometry> page;     // print page size, bleed and crop marks
+  std::string settings;  // customer switches file, path relative to the customer directory
 };
+
+// The product day: the date of the valid time in the press time zone plus the day shift
+// (request parameter dayshift, qdpress Ennakko / -s)
+Fmi::Date productDay(const Fmi::DateTime& theValidTime,
+                     const Settings& theSettings,
+                     int theDayShift = 0);
 
 // Press products are only available through the Dali interface (WMS, tiles and WMTS do not
 // resolve the customer directory needed for palettes and profiles). Throws for a press product.

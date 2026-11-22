@@ -4,6 +4,7 @@
 #include "Layer.h"
 #include "LayerFactory.h"
 #include "State.h"
+#include "press/LayerCondition.h"
 #include <ctpp2/CDT.hpp>
 #include <fmt/format.h>
 #include <json/writer.h>
@@ -188,7 +189,8 @@ bool Layers::getProjection(CTPP::CDT& theGlobals,
       // std::cout << "PROJECTION (" << *layer->type <<  ") : " << *layer->projection.crs << "\n";
       if (*layer->type != "map" && *layer->type != "time" &&
           (layer->attributes.value("display") != "none" ||
-           theState.getRequest().getParameter("optimizesize") == std::string("0")))
+           theState.getRequest().getParameter("optimizesize") == std::string("0")) &&
+          Press::conditionHolds(layer->condition, *layer, theState))
       {
         layer->generate(theGlobals, theLayersCdt, theState);
         if (*layer->projection.crs != "data")
@@ -312,6 +314,10 @@ void Layers::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& the
 
       if (layer->attributes.value("display") == "none" &&
           theState.getRequest().getParameter("optimizesize") != std::string("0"))
+        continue;
+
+      // A false press condition generates nothing, and nothing is marked with a data-qid
+      if (!Press::conditionHolds(layer->condition, *layer, theState))
         continue;
 
       if (layer->paraminfo.source == std::string("grid"))
