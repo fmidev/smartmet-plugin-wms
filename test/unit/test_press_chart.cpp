@@ -73,6 +73,30 @@ BOOST_AUTO_TEST_CASE(nice_axis_degenerate)
   a = niceAxis(0, 0, 6);
   BOOST_CHECK(a.min < 0 && a.max > 0);
 
+  // All-zero data and a single value crossing nothing, with the fewest ticks allowed
+  a = niceAxis(0, 0, 3);
+  BOOST_CHECK(a.min < 0 && a.max > 0);
+  checkTicks(a, {-1, 0, 1});
+  a = niceAxis(-1, 1, 3);
+  checkTicks(a, {-1, 0, 1});
+  a = niceAxis(5, 5, 3);
+  BOOST_CHECK(a.min < 5 && a.max > 5);
+  BOOST_CHECK(a.ticks.size() >= 2 && a.ticks.size() <= 3);
+  // Tiny and huge ranges never give a degenerate axis
+  for (const auto& r : {std::make_pair(-1e-12, 1e-12),
+                        std::make_pair(0.0, 1e-12),
+                        std::make_pair(1e12, 1e12 + 1),
+                        std::make_pair(-1e-12, 5.0)})
+    for (int n : {3, 4, 6, 10})
+    {
+      a = niceAxis(r.first, r.second, n);
+      BOOST_CHECK(a.max > a.min);
+      BOOST_CHECK(a.ticks.size() >= 2 && a.ticks.size() <= static_cast<std::size_t>(n));
+    }
+
+  // Two ticks cannot cover a range crossing zero
+  BOOST_CHECK_THROW(niceAxis(-1, 1, 2), Fmi::Exception);
+  BOOST_CHECK_THROW(niceAxis(0, 0, 2), Fmi::Exception);
   BOOST_CHECK_THROW(niceAxis(0, 1, 1), Fmi::Exception);
   BOOST_CHECK_THROW(niceAxis(2, 1, 6), Fmi::Exception);
   BOOST_CHECK_THROW(niceAxis(NAN, 1, 6), Fmi::Exception);
@@ -129,13 +153,27 @@ BOOST_AUTO_TEST_CASE(chart_period_days)
 
 BOOST_AUTO_TEST_CASE(chart_scale)
 {
-  // Day index to x: the first and last day at the plot edges, a single day in the middle
-  BOOST_CHECK_EQUAL(dayX(0, 10, 10, 100), 10);
-  BOOST_CHECK_EQUAL(dayX(9, 10, 10, 100), 100);
+  // Day index to x: the centres of n equal slots (matplotlib xlim(0, n))
+  BOOST_CHECK_EQUAL(dayX(0, 10, 10, 110), 15);
+  BOOST_CHECK_EQUAL(dayX(9, 10, 10, 110), 105);
   BOOST_CHECK_EQUAL(dayX(0, 1, 10, 100), 55);
   // Value to y: the axis minimum at the bottom
   const Axis a{-5, 20, {}};
   BOOST_CHECK_EQUAL(valueY(-5, a, 10, 60), 60);
   BOOST_CHECK_EQUAL(valueY(20, a, 10, 60), 10);
   BOOST_CHECK_EQUAL(valueY(7.5, a, 10, 60), 35);
+}
+
+BOOST_AUTO_TEST_CASE(chart_step_decimals)
+{
+  BOOST_CHECK_EQUAL(stepDecimals(5), 0);
+  BOOST_CHECK_EQUAL(stepDecimals(10), 0);
+  BOOST_CHECK_EQUAL(stepDecimals(0.5), 1);
+  BOOST_CHECK_EQUAL(stepDecimals(0.2), 1);
+  BOOST_CHECK_EQUAL(stepDecimals(0.25), 2);
+  BOOST_CHECK_EQUAL(stepDecimals(0.05), 2);
+  // Ticks differences carry rounding noise
+  BOOST_CHECK_EQUAL(stepDecimals(0.4 - 0.2), 1);
+  BOOST_CHECK_EQUAL(stepDecimals(niceAxis(-0.7, 0.4, 7).ticks[1] - niceAxis(-0.7, 0.4, 7).ticks[0]),
+                    1);
 }

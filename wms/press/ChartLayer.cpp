@@ -89,7 +89,9 @@ ChartLayer::Series parseSeries(const Json::Value& theJson)
       {"type", "producer", "parameter", "hour", "localtime", "aggregate", "class", "dash"},
       "series");
   ChartLayer::Series s;
-  s.type = string(theJson, "type", "");
+  if (theJson["type"].isNull())
+    throw Fmi::Exception(BCP, "Chart layer: chart series needs a 'type'");
+  s.type = TableJson::getString(theJson, "type");
   if (s.type != "line")
     throw Fmi::Exception(BCP, "Chart layer: unknown series type '" + s.type + "'");
   if (theJson.isMember("producer"))
@@ -248,8 +250,8 @@ void ChartLayer::init(Json::Value& theJson,
       TableJson::checkKeys(
           object(json, "y_axis"), {"max_ticks", "format", "class", "dx", "dy"}, "y_axis");
       y_axis.max_ticks = integer(json, "max_ticks", y_axis.max_ticks);
-      if (y_axis.max_ticks < 2)
-        throw Fmi::Exception(BCP, "Chart layer: 'y_axis.max_ticks' must be at least 2");
+      if (y_axis.max_ticks < 3)
+        throw Fmi::Exception(BCP, "Chart layer: 'y_axis.max_ticks' must be at least 3");
       y_axis.format_json = json["format"];
       y_axis.css_class = string(json, "class", y_axis.css_class);
       y_axis.dx = number(json, "dx", y_axis.dx);
@@ -448,11 +450,12 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
         const auto& s = series[i];
         for (const auto& run : polylines(values[i]))
         {
-          // A single day between missing ones has no line
-          if (run.size() < 2)
-            continue;
+          // A single day between missing ones is a zero length line with round caps
+          auto points_run = run;
+          if (run.size() == 1)
+            points_run.push_back(run.front());
           std::string points;
-          for (const auto& xy : run)
+          for (const auto& xy : points_run)
           {
             if (!points.empty())
               points += ' ';
@@ -462,6 +465,8 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
           }
           auto cdt = stroked("polyline", s.css_class);
           cdt["attributes"]["points"] = points;
+          if (run.size() == 1)
+            cdt["attributes"]["stroke-linecap"] = "round";
           if (!s.dash.empty())
           {
             std::string dash;
@@ -486,6 +491,9 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     {
       NumberFormat fmt;
       fmt.init(y_axis.format_json, page);
+      // Without an explicit precision the decimals of the step, so labels never repeat
+      if (!y_axis.format_json.isObject() || !y_axis.format_json.isMember("precision"))
+        fmt.precision = stepDecimals(axis->ticks[1] - axis->ticks[0]);
       for (double tick : axis->ticks)
         group_cdt["tags"].PushBack(anchoredText(left + y_axis.dx,
                                                 valueY(tick, *axis, top, bottom) + y_axis.dy,

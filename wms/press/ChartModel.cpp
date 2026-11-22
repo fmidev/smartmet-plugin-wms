@@ -1,5 +1,6 @@
 #include "press/ChartModel.h"
 #include <macgyver/Exception.h>
+#include <algorithm>
 #include <cmath>
 
 namespace SmartMet
@@ -21,8 +22,9 @@ namespace Press
 
 Axis niceAxis(double data_min, double data_max, int max_ticks)
 {
-  if (max_ticks < 2)
-    throw Fmi::Exception(BCP, "Chart axis needs at least 2 ticks");
+  // Two ticks cannot cover a range crossing zero with multiples of a step
+  if (max_ticks < 3)
+    throw Fmi::Exception(BCP, "Chart axis needs at least 3 ticks");
   if (!std::isfinite(data_min) || !std::isfinite(data_max))
     throw Fmi::Exception(BCP, "Chart axis range is not finite");
   if (data_min > data_max)
@@ -40,7 +42,15 @@ Axis niceAxis(double data_min, double data_max, int max_ticks)
 
   const double raw = (hi - lo) / (max_ticks - 1);
   int e = static_cast<int>(std::floor(std::log10(raw)));
-  const double eps = 1e-9;
+  // Snap to a tick within rounding noise relative to the range in steps. The snapping keeps
+  // lo/step < hi/step, so the axis always has at least two ticks.
+  auto snap = [](double r, double tolerance, bool down)
+  {
+    const double k = std::round(r);
+    if (std::abs(r - k) <= tolerance)
+      return static_cast<long>(k);
+    return static_cast<long>(down ? std::floor(r) : std::ceil(r));
+  };
 
   for (;; ++e)
   {
@@ -48,9 +58,10 @@ Axis niceAxis(double data_min, double data_max, int max_ticks)
     for (int mult : {1, 2, 5})
     {
       const double step = (e >= 0 ? mult * p : mult / p);
-      const auto kmin = static_cast<long>(std::floor(lo / step + eps));
-      const auto kmax = static_cast<long>(std::ceil(hi / step - eps));
-      if (kmax - kmin + 1 > max_ticks)
+      const double tolerance = 1e-9 * (hi - lo) / step;
+      const auto kmin = snap(lo / step, tolerance, true);
+      const auto kmax = snap(hi / step, tolerance, false);
+      if (kmax <= kmin || kmax - kmin + 1 > max_ticks)
         continue;
 
       Axis axis;
@@ -62,6 +73,8 @@ Axis niceAxis(double data_min, double data_max, int max_ticks)
       }
       axis.min = axis.ticks.front();
       axis.max = axis.ticks.back();
+      if (!(axis.max > axis.min))
+        throw Fmi::Exception(BCP, "Internal error: degenerate chart axis");
       return axis;
     }
   }
@@ -114,9 +127,18 @@ std::vector<int> chartDays(const Fmi::Date& theProductDay,
 
 double dayX(std::size_t i, std::size_t n, double left, double right)
 {
-  if (n <= 1)
-    return (left + right) / 2;
-  return left + (right - left) * static_cast<double>(i) / static_cast<double>(n - 1);
+  return left + (right - left) * (static_cast<double>(i) + 0.5) / static_cast<double>(n);
+}
+
+int stepDecimals(double step)
+{
+  for (int d = 0; d < 10; d++)
+  {
+    const double scaled = std::abs(step) * std::pow(10.0, d);
+    if (std::abs(scaled - std::round(scaled)) < 1e-9 * std::max(1.0, scaled))
+      return d;
+  }
+  return 10;
 }
 
 double valueY(double value, const Axis& axis, double top, double bottom)

@@ -1078,7 +1078,7 @@ A small time series chart of one location over a period of days, e.g. the monthl
 of the newspaper weather page (replaces the matplotlib `plot_fractiles` graph of the press
 production): the daily minimum and maximum temperatures of the month as thick lines, the
 climatological normal minimum and maximum as thin lines and the normal mean dashed. Each series
-reads its own querydata, so observations, forecasts and climatology can share one chart.
+reads its own querydata, so forecasts and climatology (querydata) can share one chart.
 
 Period and values:
 - The period is the days from `period.from` to `period.to`, both relative to the product day
@@ -1089,16 +1089,18 @@ Period and values:
   `hour` of the day in the series `localtime` mode, or with `aggregate` the aggregation over the
   hour window of that day (9.2), e.g. the maximum over `[8, 19]` or the minimum over `[-12, 6]`.
 - A missing value (no data at the time, an incomplete window without `allow_missing`) breaks the
-  line: each run of consecutive days with values is one `<polyline>`; a single day between
-  missing days draws nothing.
+  line: each run of consecutive days with values is one `<polyline>`. A single day between
+  missing days is a zero length `<polyline>` (its point twice) with `stroke-linecap="round"`, a
+  dot of the stroke width.
 
 Geometry: the chart occupies `x`, `y`, `width`, `height`. The plot area is inset by `margins`,
-which leave room for the tick labels and the title. Day `i` of `n` is at
-`plot_left + i * plot_width / (n - 1)`, so the first day is on the left edge and the last on the
-right edge (a single day is in the middle). The y axis is a nice axis over all values of all
-series: ticks at multiples of a 1, 2 or 5 times power of ten step (so 0 is a tick when the values
-cross it), at most `y_axis.max_ticks` of them, the axis ending at the first ticks at or outside the
-values (a single value is widened by 10 % of its magnitude, 1 for zero). The axis minimum is at
+which leave room for the tick labels and the title. The plot width is divided into one slot per
+day and day `i` of `n` is at the slot centre `plot_left + (i + 0.5) * plot_width / n` (as
+matplotlib `xlim(0, n)`), for every series and the x labels. The y axis is a nice axis over all
+values of all series: ticks at multiples of a 1, 2 or 5 times power of ten step (so 0 is a tick
+when the values cross it), at most `y_axis.max_ticks` of them, the axis ending at the first ticks
+at or outside the values, with a maximum always above the minimum (a single value, also all
+zeros, is widened by 10 % of its magnitude, 1 for zero). The axis minimum is at
 the bottom of the plot area, the maximum at the top. Without any value there is no y axis, no
 grid and no lines.
 
@@ -1154,7 +1156,7 @@ in <context>`. A nested block that is not an object throws.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `type` | string | required | `line`, else throws. |
+| `type` | string | required | `line`, else throws; a missing `type` throws `chart series needs a 'type'`. |
 | `producer` | string | layer producer | The querydata of the series, else the layer `producer`, else the plugin default model. An observation producer throws. |
 | `parameter` | string | required | The parameter, e.g. `Temperature`, `NormalMaxTemperatureF50`. Not available in the data throws at render. |
 | `hour` | int | `12` | The hour of each day, 0-23, else throws. Without `aggregate` the value at this hour; with it the window is resolved on the local day of this hour (and from it with `relative`). |
@@ -1176,8 +1178,8 @@ in <context>`. A nested block that is not an object throws.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `max_ticks` | int | `6` | The most ticks (and labels) of the axis, at least 2, else throws. |
-| `format` | object | `{}` | Number format of the tick labels (9.3) with the page defaults (`zero_sign`, `decimal_separator`). Set `precision` when the step can be below 1. |
+| `max_ticks` | int | `6` | The most ticks (and labels) of the axis, at least 3 (two ticks cannot cover values on both sides of 0), else throws. |
+| `format` | object | `{}` | Number format of the tick labels (9.3) with the page defaults (`zero_sign`, `decimal_separator`). Without an explicit `precision` the decimals of the tick step are used (step 5: 0 decimals, 0.5: 1, 0.25: 2), so labels never repeat. |
 | `class` | string | `"y_axis"` | CSS class of the labels. |
 | `dx` | number | `-1.5` | Offset of the label anchor (its right end) from the left edge of the plot area. |
 | `dy` | number | `1.5` | Offset of the label baseline from the tick, about half the font size centres the label. |
@@ -1239,5 +1241,6 @@ with the CSS
 ```
 
 draws three lines (11, 10 and 14 days), y labels 10, 15, 20, 25, x labels 1, 3, ..., 13 and the
-title `Elokuu 2008`. The production fractile graph is 1.575 x 1 in (113 x 72 pt) with font size
+title `Elokuu 2008`. A second chart of the product (2.-4.8., only 4.8. has data) shows a single
+day as a dot and y labels `14.0` ... `17.5` with the decimals of the step 0.5. The production fractile graph is 1.575 x 1 in (113 x 72 pt) with font size
 4, axes line width 0.5 and grid line width 0.3; the normal mean is dashed (`#DE2D92`).

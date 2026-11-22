@@ -5533,7 +5533,7 @@
         {
           "image" : 
           {
-            "height" : 150,
+            "height" : 240,
             "width" : 240
           },
           "name" : "press_chart_lines",
@@ -5547,7 +5547,7 @@
           {
             "crs" : "data",
             "xsize" : 240,
-            "ysize" : 150
+            "ysize" : 240
           },
           "time" : 
           {

@@ -31,8 +31,8 @@ struct Axis
 
 // An axis covering [data_min, data_max] with at most max_ticks ticks at multiples of a
 // 1-2-5 step (so 0 is a tick when the range crosses it). The axis ends at the first ticks at
-// or outside the data. A single value gets a range of one step around it. Throws if
-// max_ticks < 2, a value is not finite or data_min > data_max.
+// or outside the data, max > min always. A single value is widened by 10 % of its magnitude
+// (1 for zero). Throws if max_ticks < 3, a value is not finite or data_min > data_max.
 Axis niceAxis(double data_min, double data_max, int max_ticks);
 
 // The runs of consecutive non-missing values as (index, value) points
@@ -52,8 +52,11 @@ std::vector<int> chartDays(const Fmi::Date& theProductDay,
                            const ChartPeriodEnd& theFrom,
                            const ChartPeriodEnd& theTo);
 
-// x of day index i of n days: the first at left, the last at right, a single day in the middle
+// x of day index i of n days: the centre of the i-th of n equal slots between left and right
 double dayX(std::size_t i, std::size_t n, double left, double right);
+
+// The decimals needed to print multiples of the step exactly (0.5 -> 1, 0.25 -> 2, 5 -> 0)
+int stepDecimals(double step);
 
 // y of a value on the axis: the axis minimum at bottom, the maximum at top
 double valueY(double value, const Axis& axis, double top, double bottom);
