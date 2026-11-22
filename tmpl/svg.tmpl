@@ -1,6 +1,7 @@
 <svg
  <-TMPL_if defined(width)> width="<TMPL_var width>"</TMPL_if>
- <-TMPL_if defined(height)> height="<TMPL_var height>"</TMPL_if> xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+ <-TMPL_if defined(height)> height="<TMPL_var height>"</TMPL_if>
+ <-TMPL_if defined(viewbox)> viewBox="<TMPL_var viewbox>"</TMPL_if> xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <TMPL_if defined(title)><title><TMPL_var title></title></TMPL_if>
 <defs>
 <style type="text/css"><![CDATA[
@@ -32,6 +33,7 @@
 <TMPL_var start>
  <-TMPL_foreach attributes as attribute> <TMPL_var attribute.__key__>="<TMPL_var attribute.__value__>"
  <-/TMPL_foreach>>
+<-TMPL_if defined(page_open)><TMPL_var page_open></TMPL_if>
 
  <-TMPL_foreach views as view>
  <TMPL_var view.start><TMPL_foreach view.attributes as attribute> <TMPL_var attribute.__key__>="<TMPL_var attribute.__value__>"
@@ -50,6 +52,8 @@
  <-/TMPL_foreach>
  <TMPL_var view.end>
  <-/TMPL_foreach>
+<-TMPL_if defined(page_close)><TMPL_var page_close></TMPL_if>
 <TMPL_var end>
+<-TMPL_if defined(page_marks)><TMPL_var page_marks></TMPL_if>
 
 </svg>

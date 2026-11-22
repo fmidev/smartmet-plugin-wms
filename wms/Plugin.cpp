@@ -17,6 +17,7 @@
 #include "ogc/QueryStatus.h"
 #include "press/ConverterCache.h"
 #ifdef WMS_WITH_PRESS_CMYK
+#include "press/PagePdf.h"
 #include "press/PdfCmyk.h"
 #endif
 #include "tiles/Config.h"
@@ -685,7 +686,10 @@ std::string convertSvg(const std::string &theSvg,
 
   if (theType == "pdf")
   {
-    auto pdf = Giza::Svg::topdf(theSvg);
+    // A press page is rendered at its exact size, topdf rounds to whole points
+    auto pdf = (theProduct.press && theProduct.press->page)
+                   ? Press::pageSvgToPdf(theSvg, *theProduct.press->page)
+                   : Giza::Svg::topdf(theSvg);
     if (theProduct.press && theProduct.press->colour_mode == Press::ColourMode::Cmyk)
     {
       if (theCustomerRoot.empty())

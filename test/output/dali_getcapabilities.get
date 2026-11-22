@@ -5559,6 +5559,45 @@
           "url_template" : "/dali?customer=test&product=press_missing_palette&time={time}"
         },
         {
+          "name" : "press_page",
+          "path" : 
+          [
+            "test",
+            "press_page"
+          ],
+          "producer" : "kap",
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press page",
+          "url_template" : "/dali?customer=test&product=press_page&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 300,
+            "width" : 300
+          },
+          "name" : "press_page_size_conflict",
+          "path" : 
+          [
+            "test",
+            "press_page_size_conflict"
+          ],
+          "producer" : "kap",
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press page with width",
+          "url_template" : "/dali?customer=test&product=press_page_size_conflict&time={time}"
+        },
+        {
           "image" : 
           {
             "height" : 200,

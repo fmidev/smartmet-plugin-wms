@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include "press/Page.h"
 #include <json/forwards.h>
 #include <cstddef>
 #include <optional>
@@ -46,6 +47,7 @@ struct Settings
   Compat compat = Compat::None;
   std::string tz = "UTC";               // product time zone
   std::string decimal_separator = ".";  // decimal separator of formatted numbers
+  std::optional<PageGeometry> page;     // print page size, bleed and crop marks
 };
 
 // Press products are only available through the Dali interface (WMS, tiles and WMTS do not

@@ -92,6 +92,7 @@ optional; an empty object `{}` is valid. An unknown key throws `Press does not h
 | `compat` | string | `"none"` | `"none"` or `"qdpress"`, else throws | `"qdpress"` makes the default table local time mode `legacy` (see 9.1). |
 | `tz` | string | `"UTC"` | Time zone name known to the time zone database (checked when used) | The product time zone: defines the product day, the `product` local time mode and the zone of a `timetext` without its own `tz`. A product or view level `tz` (the Dali property) does not change it. |
 | `decimal_separator` | string | `"."` | any string | Default of the number format `decimal_separator`. |
+| `page` | object | none | See 3.1; unknown keys throw | Print page: trim size, bleed and optional crop marks. |
 
 Which keys reach the layers: `zero_sign` and `decimal_separator` only as defaults of the number
 format of `table` cells; `tz` and `compat` by `table` and `timetext`; `colour_mode`, `palette`
@@ -105,6 +106,38 @@ Minimal example (`press_cmyk.json`):
 ```
 
 and (`press_table_symbols.json`): `"press": { "tz": "Europe/Helsinki" }`.
+
+### 3.1 `press.page`
+
+```json
+"press": { "page": { "width": 148, "height": 210, "unit": "mm", "bleed": 3, "crop_marks": true } }
+```
+
+| Key | Type | Default | Validation | Effect |
+|---|---|---|---|---|
+| `width`, `height` | number | required | greater than 0 | Trim (finished page) size in `unit`. |
+| `unit` | string | `"mm"` | `"mm"` or `"pt"`, else throws | Unit of `width`, `height` and `bleed`. 1 mm = 72 / 25.4 pt. |
+| `bleed` | number | `0` | not negative | Bleed on every side of the trim, in `unit`. |
+| `crop_marks` | bool | `false` | | Draw crop marks, see below. |
+
+The SVG root is `trim + 2 x bleed` points wide and high. `width`, `height` and `viewBox="0 0 W H"`
+of the root carry the exact point values (4 decimals), so the PDF page is exactly that size
+(A5 with 3 mm bleed: MediaBox `[0 0 436.5354 612.2835]`). The Dali integer `width`/`height` of
+the product are the sizes rounded up. A product with `press.page` must not set the product level
+`width` or `height` (throws); the page decides the size, and the top level `projection` `xsize` and
+`ysize` are not used for it.
+
+Layer coordinates are page points measured from the top left corner of the trim: the generator
+wraps all views in `<g transform="translate(bleed,bleed)">`, so a layer at 0,0 is at the trim
+corner and negative coordinates draw into the bleed. The wrapper and the crop marks are emitted by
+the SVG template, not as layers: they have no `data-qid` and do not change the qid of any layer.
+
+Crop marks are eight `<line>` elements, stroke `black`, `stroke-width` 0.25 pt, each 3 mm long,
+starting 1 mm outside a trim corner and running outwards along the trim edge lines (a horizontal
+and a vertical line per corner). They are written last, after the page group, in root coordinates.
+They need bleed: the marks reach 4 mm from the trim, so with a bleed smaller than 4 mm they are
+clipped by the page edge (acceptable, not an error). The page settings are part of the product
+hash. Without `press.page` the output is unchanged.
 
 ## 4. Layer `table`
 
@@ -557,8 +590,6 @@ parameter name.
   (fractile and precipitation graphs).
 - Conditions on layers and named switches (`#if` seasons, weekday, date range): a product must
   select layers outside the renderer.
-- Page size and bleed on the SVG root (`width`/`height` in print units): the page is the
-  projection size (milestone 5).
 - Per-location time headers in `station` mode (all headers are in the product zone), weighted
   means in `aggregate`, languages other than `fi`/`sv`/`en` in time formats.
 

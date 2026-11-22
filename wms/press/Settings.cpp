@@ -65,6 +65,8 @@ void Settings::init(Json::Value& theJson, const Config& theConfig)
         tz = json.asString();
       else if (name == "decimal_separator")
         decimal_separator = json.asString();
+      else if (name == "page")
+        page = parsePage(json);
       else
         throw Fmi::Exception(BCP, "Press does not have a setting named '" + name + "'");
     }
@@ -121,6 +123,7 @@ std::size_t Settings::hash_value() const
     Fmi::hash_combine(hash, Fmi::hash_value(static_cast<int>(compat)));
     Fmi::hash_combine(hash, Fmi::hash_value(tz));
     Fmi::hash_combine(hash, Fmi::hash_value(decimal_separator));
+    Fmi::hash_combine(hash, page ? hashValue(*page) : 0);
     return hash;
   }
   catch (...)

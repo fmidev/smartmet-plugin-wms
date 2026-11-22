@@ -19,6 +19,7 @@
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
+#include <cmath>
 #include <iostream>
 #include <list>
 #include <map>
@@ -122,6 +123,16 @@ void Product::init(Json::Value& theJson, const State& theState, const Config& th
     {
       press.emplace();
       press->init(json, theConfig);
+
+      // The page defines the size of the SVG; the integer sizes are rounded up and the exact
+      // point values are written to the SVG root in generate()
+      if (press->page)
+      {
+        if (width || height)
+          throw Fmi::Exception(BCP, "Product 'width' and 'height' cannot be used with press.page");
+        width = static_cast<int>(std::ceil(press->page->totalWidth()));
+        height = static_cast<int>(std::ceil(press->page->totalHeight()));
+      }
     }
 
     // Let time-animating layers (flash symbols) know the animation frame count
@@ -203,6 +214,19 @@ void Product::generate(CTPP::CDT& theGlobals, State& theState)
       theGlobals["width"] = *svg_width;
     if (svg_height)
       theGlobals["height"] = *svg_height;
+    if (press && press->page)
+    {
+      const auto& page = *press->page;
+      const auto w = Press::formatPoints(page.totalWidth());
+      const auto h = Press::formatPoints(page.totalHeight());
+      theGlobals["width"] = w;
+      theGlobals["height"] = h;
+      theGlobals["viewbox"] = "0 0 " + w + " " + h;
+      theGlobals["page_open"] = Press::translateOpen(page);
+      theGlobals["page_close"] = "</g>";
+      if (page.crop_marks)
+        theGlobals["page_marks"] = Press::cropMarks(page);
+    }
     if (title)
       theGlobals["title"] =
           Fmi::safexmlescape(title->translate(language, theState.getConfig().defaultLanguage()));
