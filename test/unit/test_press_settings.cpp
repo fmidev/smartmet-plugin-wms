@@ -11,6 +11,7 @@
 #include "press/Settings.h"
 
 #include <json/json.h>
+#include <macgyver/DateTime.h>
 #include <macgyver/Exception.h>
 #include <cstdio>
 #include <fstream>
@@ -160,4 +161,11 @@ BOOST_AUTO_TEST_CASE(require_enabled_throws)
                 std::string::npos);
   }
   BOOST_CHECK_NO_THROW(Press::requireEnabled(enabled.config(), "table"));
+}
+
+BOOST_AUTO_TEST_CASE(default_product_time_truncates)
+{
+  const auto t = Press::defaultProductTime(Fmi::DateTime::from_iso_string("20261122T134712"));
+  BOOST_CHECK_EQUAL(Fmi::date_time::to_iso_string(t), "20261122T130000");
+  BOOST_CHECK_EQUAL(Fmi::date_time::to_iso_string(Press::defaultProductTime(t)), "20261122T130000");
 }

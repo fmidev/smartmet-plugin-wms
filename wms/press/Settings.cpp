@@ -91,6 +91,11 @@ void Settings::init(Json::Value& theJson, const Config& theConfig)
  */
 // ----------------------------------------------------------------------
 
+Fmi::DateTime defaultProductTime(const Fmi::DateTime& theRunTime)
+{
+  return Fmi::DateTime(theRunTime.date(), Fmi::Hours(theRunTime.time_of_day().hours()));
+}
+
 Fmi::Date productDay(const Fmi::DateTime& theValidTime,
                      const Settings& theSettings,
                      int theDayShift)

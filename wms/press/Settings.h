@@ -58,6 +58,10 @@ Fmi::Date productDay(const Fmi::DateTime& theValidTime,
                      const Settings& theSettings,
                      int theDayShift = 0);
 
+// The time of a press product without a time in the request or in the product: the run time
+// truncated to the full hour (the hour boundary is the same in every whole-hour zone)
+Fmi::DateTime defaultProductTime(const Fmi::DateTime& theRunTime);
+
 // Press products are only available through the Dali interface (WMS, tiles and WMTS do not
 // resolve the customer directory needed for palettes and profiles). Throws for a press product.
 void rejectOutsideDali(const std::optional<Settings>& theSettings);

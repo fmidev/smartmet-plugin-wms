@@ -482,6 +482,10 @@ void Dali::Plugin::daliQuery(Spine::Reactor & /* theReactor */,
 
     // And initialize the product specs from the JSON
 
+    // A press product without a time gets the run hour, so that previews need no time
+    if (json.isObject() && json.isMember("press") && !json.isMember("time"))
+      json["time"] = Fmi::to_iso_string(Press::defaultProductTime(theState.runTime()));
+
     Product product;
     product.init(json, theState, itsConfig);
     if (product.type.empty())

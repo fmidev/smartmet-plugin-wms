@@ -5561,6 +5561,62 @@
         {
           "image" : 
           {
+            "height" : 100,
+            "width" : 220
+          },
+          "name" : "press_default_time",
+          "path" : 
+          [
+            "test",
+            "press_default_time"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 100
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press default time",
+          "url_template" : "/dali?customer=test&product=press_default_time&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 100,
+            "width" : 220
+          },
+          "name" : "press_default_time_nopress",
+          "path" : 
+          [
+            "test",
+            "press_default_time_nopress"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 100
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press default time without press",
+          "url_template" : "/dali?customer=test&product=press_default_time_nopress&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 200,
             "width" : 220
           },

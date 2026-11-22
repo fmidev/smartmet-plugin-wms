@@ -36,8 +36,12 @@ Contents: [conventions](#1-conventions) -
   see there) and the other Dali layer properties. Layer-level `language` selects the text language
   (default: the product `language`, then the plugin's default language); layer-level `producer`
   selects the querydata of `table` and of `timetext` kind `origintime`; `time`/`time_offset` give
-  the valid time all press time logic starts from (an unset time throws `Time has not been set for
-  all layers`).
+  the valid time all press time logic starts from. Precedence: the request `time`, then a
+  `time` in the product, view or layer, then (only for a product with a `press` block) the default
+  product time: the run time (request `runtime`, else the wall clock captured once per request)
+  truncated to the full hour. A product without a `press` block and without a time still throws
+  `Time has not been set for all layers`. The default is part of the product hash, so a page
+  changes hourly.
 - `attributes` is the usual Dali attribute object (`{"font-size": "10px", "class": "x", ...}`).
   On `table`, `textblock` and `timetext` the attributes go to the enclosing element (`<g>`
   resp. `<text>`), so SVG presentation attributes and CSS classes are inherited by the content.
