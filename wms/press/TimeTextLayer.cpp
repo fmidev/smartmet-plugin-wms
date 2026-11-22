@@ -56,8 +56,9 @@ void TimeTextLayer::init(Json::Value& theJson,
   {
     requireEnabled(theConfig, "timetext");
 
-    // Initialize only once, used both for the hash and for the text
-    now = Fmi::SecondClock::universal_time();
+    // The run time (request parameter runtime or the wall clock), used both for the hash and
+    // for the text
+    now = theState.runTime();
 
     if (!theJson.isObject())
       throw Fmi::Exception(BCP, "Timetext-layer JSON is not a JSON object");

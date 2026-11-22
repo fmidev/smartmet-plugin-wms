@@ -10,7 +10,7 @@ Contents: [conventions](#1-conventions) -
 [`table`](#4-layer-table) - [`timetext`](#5-layer-timetext) -
 [`textblock`](#6-layer-textblock) - [`image`](#7-layer-image) -
 [`tag` array and groups](#8-tag-layer-tags-array-and-groups) -
-[semantics](#9-semantics) - [conditions](#96-conditions-and-customer-switches) -
+[semantics](#9-semantics) - [conditions](#96-conditions) -
 [not yet supported](#10-not-yet-supported) -
 [editor support](#11-editor-support)
 
@@ -332,7 +332,7 @@ Replaces `#TimeText`, `#ComputerTime` and `#SunTime`: one localised text. Emits
 
 | Key | Type | Default | Validation |
 |---|---|---|---|
-| `kind` | string | `"valid"` | `valid`, `now`, `origintime`, `sunrise`, `sunset`, else throws. |
+| `kind` | string | `"valid"` | `valid`, `now`, `origintime`, `sunrise`, `sunset`, else throws. `now` is the run time: the Dali request parameter `runtime` if given (9.6), else the wall clock. |
 | `x`, `y` | number | `0`, `0` | Text position. |
 | `day` | int | `0` | Day offset from the product day (`valid`, `sunrise`, `sunset`). |
 | `hour` | int | `12` | 0-23 else throws. Wall clock hour in `hour_tz` (`valid` only). |
@@ -592,7 +592,7 @@ missing value instead `missing.class`. Joined with one space, empty parts omitte
 lines and headers use the `class` of their own blocks. There is no class derived from the
 parameter name.
 
-### 9.6 Conditions and customer switches
+### 9.6 Conditions
 
 Any layer (of any type, also nested ones) and any view may have a `condition`. When it does not
 hold, the layer or view generates nothing: no element, no empty group and, with
@@ -607,13 +607,13 @@ customer settings), but is meant for press products.
                "switch": "snow_season", "not": false }
 ```
 
-| Key | Type | Allowed / validation | Holds when |
+| Key | Type | Default | Description |
 |---|---|---|---|
-| `weekdays` | array of int | non-empty, each 1-7 (ISO: 1 = Monday, 7 = Sunday) | the product day is one of the weekdays |
-| `dates` | array of string | non-empty, each `"ddmm-ddmm"` with a valid day and month (2902 allowed) | the product day is in any of the inclusive ranges; a range whose end is before its start wraps the year (`"0112-2802"` = 1.12. - 28.2.) |
-| `min_run_hour` | int | 0-23 | the hour of the run time in `press.tz` is at least this |
-| `switch` | string | any non-empty name | the customer switch is on for the product day (below) |
-| `not` | bool | | negates the result of all the other keys |
+| `weekdays` | array of int | none (any day) | Non-empty, each `1`, `2`, `3`, `4`, `5`, `6` or `7` (ISO: 1 = Monday, 7 = Sunday), else throws. Holds when the product day is one of the weekdays. |
+| `dates` | array of string | none (any date) | Non-empty, each `"ddmm-ddmm"` with a valid day and month (2902 allowed), else throws. Holds when the product day is in any of the inclusive ranges; a range whose end is before its start wraps the year (`"0112-2802"` = 1.12. - 28.2.). |
+| `min_run_hour` | int | none (any hour) | 0-23, else throws. Holds when the hour of the run time in `press.tz` is at least this. |
+| `switch` | string | none | Any non-empty name, else throws. Holds when the customer switch is on for the product day (see `settings` below). |
+| `not` | bool | `false` | `true` or `false`, else throws. `true` negates the result of all the other keys. |
 
 All given keys must hold (AND); `{}` always holds and `{"not": true}` never. Unknown keys and bad
 values throw `Condition does not have a setting named '<key>'` or a message naming the key.
@@ -627,7 +627,9 @@ of the request. WMS, WMTS and tile requests ignore `runtime` and `dayshift`.
 
 **Customer settings file.** `press.settings` names a JSON file in the customer directory (for
 example `press/settings.json`); it replaces the qdpress global `inc/season_status.txt` and is
-meant to be edited by the editor. It is read once per request.
+meant to be edited by the editor. It is read once per request. A product without
+`press.settings`, or a missing file, means empty settings. Unknown keys, values other than those
+below, bad date ranges and invalid JSON throw an error naming the file.
 
 ```json
 {
@@ -640,17 +642,27 @@ meant to be edited by the editor. It is read once per request.
 }
 ```
 
-- `switches`: switch name to an object with `value` (`"on"`, `"off"` or `"default"`; absent means
-  `"default"`) and optional `default_dates` (array of `"ddmm-ddmm"` ranges as in `dates`).
-  `"default"` uses the default dates if given, else the switch is off. A switch not in the file,
-  and every switch of a product without `press.settings` or with a missing file, is off -
-  except `winter_time`, whose built-in default (no `value`/`default_dates` given) is "no daylight
-  saving time in `press.tz` on the product day at 12 UTC" (qdpress `Talviaika = OLETUS`,
-  "todellinen").
-- `variables`: name to number, the qdpress `$#` variables (precipitation thresholds). Read by
-  later press features; conditions do not use them.
-- Unknown keys, values other than the above, bad date ranges and invalid JSON throw an error
-  naming the file.
+#### `settings`
+
+Top level of the settings file.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `switches` | object | `{}` | Switch name (any string) to a switch object, see `settings.switches.<name>`. A switch not listed is off, except the built-in default of `winter_time`. |
+| `variables` | object | `{}` | Variable name (any string) to a number, see `settings.variables.<name>`. |
+
+#### `settings.switches.<name>`
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `value` | string | `"default"` | `"on"`, `"off"` or `"default"`, else throws. `"on"` and `"off"` are used as is; `"default"` uses `default_dates`. |
+| `default_dates` | array of string | none | Each `"ddmm-ddmm"` as in the condition `dates`, else throws. With `value` `"default"`, the switch is on when the product day is in any of the ranges. Without them the switch is off, except `winter_time`, whose built-in default is "no daylight saving time in `press.tz` on the product day at 12 UTC" (qdpress `Talviaika = OLETUS`, "todellinen"). |
+
+#### `settings.variables.<name>`
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `<name>` | number | none | A number, else throws. The qdpress `$#` variables (precipitation thresholds). Read by later press features; conditions do not use them. |
 
 Switch names are free strings. The qdpress `season_status.txt` names map to:
 
