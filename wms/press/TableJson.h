@@ -38,6 +38,9 @@ std::string getString(const Json::Value& theJson, const char* theName);
 TableLocation parseLocation(const Json::Value& theJson, bool thePlace = false);
 LocalTimeMode parseLocalTime(const std::string& theName);
 TableLayer::Times parseTimes(const Json::Value& theJson);
+// The 'at' object {day, hour, localtime}; errors start with theLayerName, e.g. "Pointgrid layer"
+AtTime parseAt(const Json::Value& theJson, const std::string& theLayerName);
+TableLayer::Aggregate parseAggregate(const Json::Value& theJson);
 TableLayer::Header parseHeader(const Json::Value& theJson, const std::string& theName);
 TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig);
 

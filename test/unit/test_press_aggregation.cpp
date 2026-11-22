@@ -248,3 +248,23 @@ BOOST_AUTO_TEST_CASE(precip_zero_has_no_place)
   BOOST_CHECK_CLOSE(r2.value, 2.0f, 1e-3);
   BOOST_CHECK(r2.place.has_value());
 }
+
+BOOST_AUTO_TEST_CASE(station_time_uses_current_location)
+{
+  // Value = 10 * station index + hour
+  auto d = SynthData::threeStations([](int h, unsigned long loc)
+                                    { return static_cast<float>(10 * loc + h); });
+  BOOST_REQUIRE(d.info->LocationIndex(2));
+  auto r = aggregateStationTime(*d.info, Modifier::Max, window(6, 9), T(6), {});
+  BOOST_CHECK_CLOSE(r.value, 29.0f, 1e-3);
+  BOOST_REQUIRE(r.extreme_time.has_value());
+  BOOST_CHECK(*r.extreme_time == T(9));
+
+  BOOST_REQUIRE(d.info->LocationIndex(1));
+  auto m = aggregateStationTime(*d.info, Modifier::None, window(7, 7), T(7), {});
+  BOOST_CHECK_CLOSE(m.value, 17.0f, 1e-3);
+
+  auto g = SynthData::grid([](int, unsigned long) { return 1.0f; });
+  BOOST_CHECK_THROW(aggregateStationTime(*g.info, Modifier::Max, window(6, 9), T(6), {}),
+                    std::exception);
+}

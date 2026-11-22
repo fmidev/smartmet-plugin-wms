@@ -12,7 +12,8 @@ Contents: [conventions](#1-conventions) -
 [`tag` array and groups](#8-tag-layer-tags-array-and-groups) -
 [semantics](#9-semantics) - [conditions](#96-conditions) -
 [not yet supported](#10-not-yet-supported) -
-[editor support](#11-editor-support) - [`pointgrid`](#12-layer-pointgrid)
+[editor support](#11-editor-support) - [`pointgrid`](#12-layer-pointgrid) -
+[`extreme`](#13-layer-extreme)
 
 ## 1. Conventions
 
@@ -26,29 +27,29 @@ Contents: [conventions](#1-conventions) -
 - Type names: `number` is any JSON number, `int` is a JSON integer, `string`, `bool`, `object`,
   `array`. "Required" means the layer throws at init if the key is missing. "Throws" means the
   product request fails with that error; there is no silent fallback unless stated.
-- Layer selection: `"layer_type": "table" | "pointgrid" | "timetext" | "textblock" | "image"` (a
-  layer without `layer_type` is a `tag` layer). The five types throw `Press layer '<type>' requires
-  press.enabled` unless the plugin is configured with `press.enabled = true`.
-- Generic layer keys inherited from `Layer`/`Properties` and available on all five layers (not
+- Layer selection: `"layer_type": "table" | "pointgrid" | "extreme" | "timetext" | "textblock" |
+  "image"` (a layer without `layer_type` is a `tag` layer). The six types throw `Press layer
+  '<type>' requires press.enabled` unless the plugin is configured with `press.enabled = true`.
+- Generic layer keys inherited from `Layer`/`Properties` and available on all six layers (not
   described here): `qid`, `css` (style sheet path), `attributes` (SVG attributes, see below),
   `language`, `producer`, `origintime`, `time`, `time_offset`, `tz`, `visible`, `enable`,
   `disable`, `minresolution`, `maxresolution`, `source` (data source; `textblock` reuses the name,
   see there) and the other Dali layer properties. Layer-level `language` selects the text language
   (default: the product `language`, then the plugin's default language); layer-level `producer`
-  selects the querydata of `table` and of `timetext` kind `origintime`; `time`/`time_offset` give
-  the valid time all press time logic starts from. Precedence: the request `time`, then a
-  `time` in the product, view or layer, then (only for a product with a `press` block) the default
-  product time: the run time (request `runtime`, else the wall clock captured once per request)
-  truncated to the full hour. A product without a `press` block and without a time still throws
-  `Time has not been set for all layers`. The default is part of the product hash, so a page
-  changes hourly.
+  selects the querydata of `table`, `pointgrid`, `extreme` and of `timetext` kind `origintime`;
+  `time`/`time_offset` give the valid time all press time logic starts from. Precedence: the
+  request `time`, then a `time` in the product, view or layer, then (only for a product with a
+  `press` block) the default product time: the run time (request `runtime`, else the wall clock
+  captured once per request) truncated to the full hour. A product without a `press` block and
+  without a time still throws `Time has not been set for all layers`. The default is part of the
+  product hash, so a page changes hourly.
 - `attributes` is the usual Dali attribute object (`{"font-size": "10px", "class": "x", ...}`).
-  On `table`, `pointgrid`, `textblock` and `timetext` the attributes go to the enclosing element
-  (`<g>` resp. `<text>`), so SVG presentation attributes and CSS classes are inherited by the
-  content. On `image` they go to the `<use>`.
+  On `table`, `pointgrid`, `extreme`, `textblock` and `timetext` the attributes go to the
+  enclosing element (`<g>` resp. `<text>`), so SVG presentation attributes and CSS classes are
+  inherited by the content. On `image` they go to the `<use>`.
 - A layer with a non-empty `qid` gets `id="<qid>"` on its group (`table`, `pointgrid`,
-  `textblock`) or `<use>` (`image`) unless `attributes.id` is given. `timetext` does not add an
-  `id`.
+  `textblock`), `<text>` (`extreme`) or `<use>` (`image`) unless `attributes.id` is given.
+  `timetext` does not add an `id`.
 - Output is SVG text; numbers in coordinates are printed with at most two decimals (except the
   `image` transform, which prints full precision).
 - Within `table`, `times`, `geometry`, headers, `stripes`, `grid`, `locations[]`, `cells[]`,
@@ -739,14 +740,14 @@ switch of its own in the settings file, e.g. `pollen_or_snow_season`.
 (when `weekdays`, `dates` or `switch` is used), the run hour (only with `min_run_hour`), and for a
 switch the path, modification time and size of the settings file, so editing the file or the
 clock passing the hour invalidates cached products. `dayshift` is also in the hash of `table`,
-`pointgrid` and `timetext` layers.
+`pointgrid`, `extreme` and `timetext` layers.
 
 Test products: `press_conditions` (with `runtime` and `dayshift` variants, settings in
 `test/dali/customers/test/press/settings.json`).
 
 ## 10. Not yet supported
 
-- `extreme` (area min/max with place), `chart` (fractile and precipitation graphs).
+- `chart` (fractile and precipitation graphs).
 - Per-location time headers in `station` mode (all headers are in the product zone), weighted
   means in `aggregate`, languages other than `fi`/`sv`/`en` in time formats.
 
@@ -902,3 +903,84 @@ Test product `press_pointgrid` (EPSG:3067 view of Finland):
 
 Kokkola shows the value of the inland point at the coast; Edge is placed 5 pixels left of the map
 and its cells are drawn at `x = 3`.
+
+## 13. Layer `extreme`
+
+Replaces the qdpress `AreaMaximum` / `AreaMinimum` boxes: the minimum or maximum of a parameter
+over all stations of point data or over a list of locations, drawn as one text with the value, the
+place where it occurs and optional companion values read at the same place and time, e.g.
+"Lämpimin eilen: +9,9 °C Maarianhamina" or the national records "−34,0 °C Utsjoki 1965". Requires
+querydata (`producer`) with the `parameter`.
+
+Records come from precomputed point querydata (production `extremevalues`, built by a data job):
+one value per day at the record station, and the record year as parameter `Year` (291) at the same
+station and time. The year is read with a companion (`{"year": {"parameter": "Year"}}`).
+
+Candidates and selection:
+- Without `locations` the candidates are all stations of point data, in data order, and `{place}`
+  is the station name of the data (converted from ISO-8859-1 to UTF-8 when it is not UTF-8)
+  mapped through `names`. Gridded data without `locations` throws `Extreme layer: extreme over
+  grid data needs locations`.
+- With `locations` the value is read at each location's `longitude`/`latitude` (point data: the
+  nearest station, gridded data: interpolated) and `{place}` is the location's `display` name in
+  the layer language, else its `name`.
+- The value of a candidate is the value at the `at` time (point data: the exact time step), or
+  with `aggregate` the aggregation over the hour window of the local day of the `at` time, exactly
+  as a table cell (9.2).
+- The extreme is the minimum or maximum of the non-missing values; on a tie the first candidate
+  wins (records data: the data job orders the older year first). If every value is missing the
+  layer draws the `missing` text.
+- As in qdpress, a `PrecipitationAmount` extreme that is not positive has no place: `{place}` is
+  empty and the companions are missing.
+- Companions are read at the extreme's station (all-stations mode) or location at the time of the
+  extreme when the aggregation found one (point data with an aggregate `function` of `min` or
+  `max`), else at the `at` time.
+
+Output: one `<text>` at `x`,`y` with the layer `attributes` (and `id="<qid>"` unless
+`attributes.id` is given, `data-qid` with `qidattributes`, see 11), the text XML-escaped.
+
+### 13.1 Layer keys
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `parameter` | string | required | The parameter of the extreme (generic layer key), e.g. `Temperature`. Not available in the data throws. |
+| `function` | string | required | `max` or `min`, else throws. |
+| `locations` | array of object | none | Non-empty array of table locations (4.2, without `place`), else throws. Omitted: all stations of point data. |
+| `at` | object | none | The time, as in the pointgrid (12.4): `day`, `hour`, `localtime`. `localtime: "station"` without `locations` throws. The generic `time` key keeps its usual meaning, the valid time (1). |
+| `aggregate` | object | none | Time aggregation of each candidate over a window of the local day of the `at` time, the table cell `aggregate` block (9.2). |
+| `companions` | object | `{}` | Companion values by placeholder name, see `companions.<name>`. A name that is not letters, digits and `_` (not starting with a digit) or is `value`, `place` or `time` throws. |
+| `text` | string | `"{value} {place}"` | The text template. Placeholders: `{value}`, `{place}`, `{time}` and the companion names. An unknown placeholder, an empty one or an unterminated `{` throws at init. Other text is copied. |
+| `format` | object | `{}` | Number format of `{value}` (9.3), with the page defaults. |
+| `time_format` | string | `"%H:%M"` | Format of `{time}` (9.4). The time is shown in UTC for `localtime: "utc"`, in the location's zone for `"station"`, else in `press.tz`. `{time}` is empty when the extreme has no time (no `aggregate` with `min` or `max`, or gridded data). |
+| `names` | object | `{}` | Display names of data station names: `{"<station name in data>": {"fi": "...", "sv": "..."}}`. The layer language, then the plugin's default language, else the data name. Not an object throws. |
+| `missing` | string | `"-"` | The whole text when every candidate is missing. |
+| `x` | number | `0` | Text anchor position. |
+| `y` | number | `0` | |
+
+### `companions.<name>`
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `parameter` | string | required | Parameter read at the extreme's place and time, e.g. `Year`. Not available in the data throws. |
+| `format` | object | `{}` | Number format (9.3) with the page defaults: precision 0 and no plus sign unless given. A missing value prints the format's `missing` text. |
+
+Unknown keys in a companion throw `Table layer: unknown setting '<key>' in companions.<name>`.
+
+### 13.2 Example
+
+Test product `press_extreme` (records from the test data `test/data/press/records_tmax`):
+
+```json
+{ "qid": "record_max", "layer_type": "extreme", "producer": "press_records_tmax",
+  "time": "2026-11-22T00:00:00Z",
+  "parameter": "MaximumTemperature24h", "function": "max",
+  "at": { "day": 0, "hour": 0, "localtime": "utc" },
+  "companions": { "year": { "parameter": "Year" } },
+  "text": "{value} °C {place} {year}",
+  "format": { "precision": 1, "plus": "always", "decimal_separator": ",", "minus": "−" },
+  "x": 10, "y": 60, "attributes": { "font-family": "Roboto", "font-size": "10px" } }
+```
+
+draws `+9,9 °C Maarianhamina 1967`. The same product shows the warmest synop station at a time
+mapped through `names`, the coldest 06-18 UTC minimum with its time (`aggregate` with
+`allow_missing`), the minimum over five locations of gridded data and the `missing` text.

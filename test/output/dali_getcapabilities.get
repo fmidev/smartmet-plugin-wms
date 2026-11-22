@@ -5701,6 +5701,62 @@
         {
           "image" : 
           {
+            "height" : 110,
+            "width" : 260
+          },
+          "name" : "press_extreme",
+          "path" : 
+          [
+            "test",
+            "press_extreme"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 260,
+            "ysize" : 110
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press extreme",
+          "url_template" : "/dali?customer=test&product=press_extreme&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 40,
+            "width" : 220
+          },
+          "name" : "press_extreme_grid_nolocations",
+          "path" : 
+          [
+            "test",
+            "press_extreme_grid_nolocations"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 40
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press extreme over grid data without locations",
+          "url_template" : "/dali?customer=test&product=press_extreme_grid_nolocations&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 200,
             "width" : 220
           },

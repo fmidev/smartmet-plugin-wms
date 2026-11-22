@@ -123,6 +123,15 @@ enum class LocalTimeMode
   Legacy    // the hour is local time by the qdpress longitude rule
 };
 
+// A single day and hour (JSON key 'at' of the pointgrid and extreme layers), as in the table
+// 'times' with a single day
+struct AtTime
+{
+  int day = 0;                             // day offset from the product day
+  int hour = 12;                           // hour of the day
+  std::optional<LocalTimeMode> localtime;  // default depends on the page compat
+};
+
 // UTC time of hour theHour on day theProductDay + theDay in the given local time. Only the
 // date of theProductDay is used. A local hour that does not exist (spring forward) resolves to
 // the instant one hour later. Legacy mode uses daylight saving time when it is in effect in

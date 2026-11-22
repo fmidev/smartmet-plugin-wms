@@ -49,29 +49,6 @@ Modifier parseFunction(const std::string& theName)
   throw Fmi::Exception(BCP, "Table layer: unknown aggregate function '" + theName + "'");
 }
 
-TableLayer::Aggregate parseAggregate(const Json::Value& theJson)
-{
-  checkKeys(
-      theJson,
-      {"function", "hours", "relative", "years", "backup_day", "allow_missing", "temp_not_mean"},
-      "aggregate");
-  TableLayer::Aggregate agg;
-  agg.function = parseFunction(getString(theJson, "function"));
-  const auto hours = getIntPair(theJson, "hours");
-  agg.hours = HourWindow{hours.first, hours.second, getBool(theJson, "relative", false)};
-  // Same validity rule as resolveWindow, but reported at init
-  if (agg.hours.first > agg.hours.last || agg.hours.first < -23)
-    throw Fmi::Exception(BCP, "Table layer: invalid aggregate hours")
-        .addParameter("first", std::to_string(agg.hours.first))
-        .addParameter("last", std::to_string(agg.hours.last));
-  if (theJson.isMember("years"))
-    agg.years = getIntPair(theJson, "years");
-  agg.backup_day = getBool(theJson, "backup_day", false);
-  agg.rules.allow_missing = getBool(theJson, "allow_missing", false);
-  agg.rules.temp_not_mean = getBool(theJson, "temp_not_mean", false);
-  return agg;
-}
-
 std::vector<ClassRule> parseClasses(const Json::Value& theJson)
 {
   std::vector<ClassRule> rules;
@@ -266,6 +243,54 @@ TableLayer::Times parseTimes(const Json::Value& theJson)
   if (theJson.isMember("localtime"))
     times.localtime = parseLocalTime(getString(theJson, "localtime"));
   return times;
+}
+
+AtTime parseAt(const Json::Value& theJson, const std::string& theLayerName)
+{
+  AtTime t;
+  if (theJson.isNull())
+    return t;
+  checkKeys(theJson, {"day", "hour", "localtime"}, "at");
+  const auto& day = theJson["day"];
+  if (!day.isNull())
+  {
+    if (!day.isInt())
+      throw Fmi::Exception(BCP, theLayerName + ": 'at.day' must be an integer");
+    t.day = day.asInt();
+  }
+  const auto& hour = theJson["hour"];
+  if (!hour.isNull())
+  {
+    if (!hour.isInt() || hour.asInt() < 0 || hour.asInt() > 23)
+      throw Fmi::Exception(BCP, theLayerName + ": 'at.hour' must be an integer in the range 0-23");
+    t.hour = hour.asInt();
+  }
+  if (theJson.isMember("localtime"))
+    t.localtime = parseLocalTime(getString(theJson, "localtime"));
+  return t;
+}
+
+TableLayer::Aggregate parseAggregate(const Json::Value& theJson)
+{
+  checkKeys(
+      theJson,
+      {"function", "hours", "relative", "years", "backup_day", "allow_missing", "temp_not_mean"},
+      "aggregate");
+  TableLayer::Aggregate agg;
+  agg.function = parseFunction(getString(theJson, "function"));
+  const auto hours = getIntPair(theJson, "hours");
+  agg.hours = HourWindow{hours.first, hours.second, getBool(theJson, "relative", false)};
+  // Same validity rule as resolveWindow, but reported at init
+  if (agg.hours.first > agg.hours.last || agg.hours.first < -23)
+    throw Fmi::Exception(BCP, "Table layer: invalid aggregate hours")
+        .addParameter("first", std::to_string(agg.hours.first))
+        .addParameter("last", std::to_string(agg.hours.last));
+  if (theJson.isMember("years"))
+    agg.years = getIntPair(theJson, "years");
+  agg.backup_day = getBool(theJson, "backup_day", false);
+  agg.rules.allow_missing = getBool(theJson, "allow_missing", false);
+  agg.rules.temp_not_mean = getBool(theJson, "temp_not_mean", false);
+  return agg;
 }
 
 TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)

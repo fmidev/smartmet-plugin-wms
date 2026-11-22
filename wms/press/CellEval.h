@@ -113,6 +113,13 @@ float cellValue(const Cell& theCell,
                 const Fmi::DateTime& theTime,
                 const CellContext& theContext);
 
+// The aggregation window (UTC) of an aggregate block: the hour window of the local day of the
+// time, in the local time mode of the context, with the backup day and years applied
+TimeRange cellWindow(const CellAggregate& theAggregate,
+                     const TableLocation& theLocation,
+                     const Fmi::DateTime& theTime,
+                     const CellContext& theContext);
+
 // Add the text or symbol of a cell definition with the value at x + dx, y + dy
 void addCell(CTPP::CDT& theGlobals,
              CTPP::CDT& theGroup,

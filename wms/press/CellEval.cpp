@@ -166,6 +166,22 @@ float cellValue(const Cell& theCell,
         .value;
 
   const auto& agg = *theCell.aggregate;
+  const auto range = cellWindow(agg, theLocation, theTime, theContext);
+  return aggregateTime(info, lonlat, agg.function, range, theTime, agg.rules).value;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The aggregation window of the local day of the time
+ */
+// ----------------------------------------------------------------------
+
+TimeRange cellWindow(const CellAggregate& theAggregate,
+                     const TableLocation& theLocation,
+                     const Fmi::DateTime& theTime,
+                     const CellContext& theContext)
+{
+  const auto& agg = theAggregate;
 
   WindowContext ctx;
   ctx.first_plot_time = theTime;
@@ -193,8 +209,7 @@ float cellValue(const Cell& theCell,
       break;
   }
 
-  const auto range = adjustWindow(resolveWindow(agg.hours, ctx), agg.backup_day, agg.years);
-  return aggregateTime(info, lonlat, agg.function, range, theTime, agg.rules).value;
+  return adjustWindow(resolveWindow(agg.hours, ctx), agg.backup_day, agg.years);
 }
 
 // ----------------------------------------------------------------------

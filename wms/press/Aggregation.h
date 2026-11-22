@@ -54,6 +54,14 @@ AggregateResult aggregateTime(NFmiFastQueryInfo& info,
                               const Fmi::DateTime& segment_time,
                               const ParamRules& rules);
 
+// As aggregateTime, but for point data at the current location of info (no nearest station
+// search, so stations at the same coordinates stay apart). Throws for gridded data.
+AggregateResult aggregateStationTime(NFmiFastQueryInfo& info,
+                                     Modifier m,
+                                     const TimeRange& range,
+                                     const Fmi::DateTime& segment_time,
+                                     const ParamRules& rules);
+
 struct AreaExtreme
 {
   float value;

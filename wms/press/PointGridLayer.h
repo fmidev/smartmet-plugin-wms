@@ -43,13 +43,8 @@ class PointGridLayer : public Layer
 
   std::size_t hash_value(const State& theState) const override;
 
-  // The one time of all the locations (JSON key 'at'), as in the table 'times' with a single day
-  struct Time
-  {
-    int day = 0;                             // day offset from the product day
-    int hour = 12;                           // hour of the day
-    std::optional<LocalTimeMode> localtime;  // default depends on the page compat
-  };
+  // The one time of all the locations (JSON key 'at')
+  using Time = AtTime;
 
   std::vector<TableLocation> locations;
   Time point_time;

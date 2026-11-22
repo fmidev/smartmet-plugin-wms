@@ -39,6 +39,7 @@
 #include "WKTLayer.h"
 #include "WeatherObjectsLayer.h"
 #include "WindRoseLayer.h"
+#include "press/ExtremeLayer.h"
 #include "press/ImageLayer.h"
 #include "press/PointGridLayer.h"
 #include "press/TableLayer.h"
@@ -106,6 +107,7 @@ Layer* create(const Json::Value& theJson)
         {"hovmoeller", make_layer<HovmoellerLayer>},
         {"stream", make_layer<StreamLayer>},
         {"symbol", make_layer<SymbolLayer>},
+        {"extreme", make_layer<Press::ExtremeLayer>},
         {"image", make_layer<Press::ImageLayer>},
         {"pointgrid", make_layer<Press::PointGridLayer>},
         {"table", make_layer<Press::TableLayer>},

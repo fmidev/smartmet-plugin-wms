@@ -18,35 +18,6 @@ namespace Dali
 {
 namespace Press
 {
-namespace
-{
-PointGridLayer::Time parseTime(const Json::Value& theJson)
-{
-  PointGridLayer::Time t;
-  if (theJson.isNull())
-    return t;
-  TableJson::checkKeys(theJson, {"day", "hour", "localtime"}, "at");
-  const auto& day = theJson["day"];
-  if (!day.isNull())
-  {
-    if (!day.isInt())
-      throw Fmi::Exception(BCP, "Pointgrid layer: 'at.day' must be an integer");
-    t.day = day.asInt();
-  }
-  const auto& hour = theJson["hour"];
-  if (!hour.isNull())
-  {
-    if (!hour.isInt() || hour.asInt() < 0 || hour.asInt() > 23)
-      throw Fmi::Exception(BCP, "Pointgrid layer: 'at.hour' must be an integer in the range 0-23");
-    t.hour = hour.asInt();
-  }
-  if (theJson.isMember("localtime"))
-    t.localtime = TableJson::parseLocalTime(TableJson::getString(theJson, "localtime"));
-  return t;
-}
-
-}  // namespace
-
 // ----------------------------------------------------------------------
 /*!
  * \brief Initialize from JSON
@@ -69,7 +40,7 @@ void PointGridLayer::init(Json::Value& theJson,
 
     type = "pointgrid";
 
-    point_time = parseTime(JsonTools::remove(theJson, "at"));
+    point_time = TableJson::parseAt(JsonTools::remove(theJson, "at"), "Pointgrid layer");
 
     auto json = JsonTools::remove(theJson, "locations");
     if (!json.isArray() || json.empty())

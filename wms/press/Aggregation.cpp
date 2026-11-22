@@ -31,9 +31,9 @@ std::optional<Fmi::DateTime> extremeTime(const NFmiDataModifierExtreme& m)
     return std::nullopt;
   return NFmiMetTime(t).PosixTime();
 }
-}  // namespace
 
-AggregateResult aggregateTime(NFmiFastQueryInfo& info,
+// Point data: at the current location of info. Grid data: interpolated at lonlat.
+AggregateResult aggregateHere(NFmiFastQueryInfo& info,
                               const NFmiPoint& lonlat,
                               Modifier m,
                               const TimeRange& range,
@@ -59,11 +59,6 @@ AggregateResult aggregateTime(NFmiFastQueryInfo& info,
     actual = Modifier::None;
 
   const bool grid = info.IsGrid();
-  if (!grid)
-  {
-    if (!info.NearestLocation(NFmiLocation(lonlat)))
-      return result;
-  }
 
   const NFmiMetTime start(range.start);
   const NFmiMetTime end(range.end);
@@ -119,6 +114,30 @@ AggregateResult aggregateTime(NFmiFastQueryInfo& info,
   if (extreme && !grid)
     result.extreme_time = extremeTime(*extreme);
   return result;
+}
+}  // namespace
+
+AggregateResult aggregateTime(NFmiFastQueryInfo& info,
+                              const NFmiPoint& lonlat,
+                              Modifier m,
+                              const TimeRange& range,
+                              const Fmi::DateTime& segment_time,
+                              const ParamRules& rules)
+{
+  if (!info.IsGrid() && !info.NearestLocation(NFmiLocation(lonlat)))
+    return AggregateResult{kFloatMissing, std::nullopt};
+  return aggregateHere(info, lonlat, m, range, segment_time, rules);
+}
+
+AggregateResult aggregateStationTime(NFmiFastQueryInfo& info,
+                                     Modifier m,
+                                     const TimeRange& range,
+                                     const Fmi::DateTime& segment_time,
+                                     const ParamRules& rules)
+{
+  if (info.IsGrid())
+    throw Fmi::Exception(BCP, "aggregateStationTime requires point data");
+  return aggregateHere(info, info.LatLon(), m, range, segment_time, rules);
 }
 
 AreaExtreme areaExtreme(NFmiFastQueryInfo& info, Modifier m, const Fmi::DateTime& time)
