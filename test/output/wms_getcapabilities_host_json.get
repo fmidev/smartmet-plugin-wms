@@ -7778,9 +7778,9 @@
 								"OnlineResource":
 								{
 									"xlink:type": "simple",
-									"xlink:href": "http://test.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols&amp;width=140&amp;height=1800"
+									"xlink:href": "http://test.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols&amp;width=139&amp;height=1800"
 								},
-								"width":140,
+								"width":139,
 								"height":1800
 							}
 						]
@@ -7880,9 +7880,9 @@
 								"OnlineResource":
 								{
 									"xlink:type": "simple",
-									"xlink:href": "http://test.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance&amp;width=140&amp;height=1800"
+									"xlink:href": "http://test.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance&amp;width=139&amp;height=1800"
 								},
-								"width":140,
+								"width":139,
 								"height":1800
 							}
 						]
@@ -7982,9 +7982,9 @@
 								"OnlineResource":
 								{
 									"xlink:type": "simple",
-									"xlink:href": "http://test.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_array&amp;width=140&amp;height=1800"
+									"xlink:href": "http://test.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_array&amp;width=139&amp;height=1800"
 								},
-								"width":140,
+								"width":139,
 								"height":1800
 							}
 						]
@@ -8084,9 +8084,9 @@
 								"OnlineResource":
 								{
 									"xlink:type": "simple",
-									"xlink:href": "http://test.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_extrema&amp;width=140&amp;height=1800"
+									"xlink:href": "http://test.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_extrema&amp;width=139&amp;height=1800"
 								},
-								"width":140,
+								"width":139,
 								"height":1800
 							}
 						]
@@ -8186,9 +8186,9 @@
 								"OnlineResource":
 								{
 									"xlink:type": "simple",
-									"xlink:href": "http://test.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_max&amp;width=140&amp;height=1800"
+									"xlink:href": "http://test.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_max&amp;width=139&amp;height=1800"
 								},
-								"width":140,
+								"width":139,
 								"height":1800
 							}
 						]
@@ -8288,9 +8288,9 @@
 								"OnlineResource":
 								{
 									"xlink:type": "simple",
-									"xlink:href": "http://test.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_min&amp;width=140&amp;height=1800"
+									"xlink:href": "http://test.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_min&amp;width=139&amp;height=1800"
 								},
-								"width":140,
+								"width":139,
 								"height":1800
 							}
 						]
@@ -8390,10 +8390,129 @@
 								"OnlineResource":
 								{
 									"xlink:type": "simple",
-									"xlink:href": "http://test.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_none&amp;width=140&amp;height=1800"
+									"xlink:href": "http://test.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_none&amp;width=139&amp;height=1800"
 								},
-								"width":140,
+								"width":139,
 								"height":1800
+							}
+						]
+					}
+				]
+
+			},
+			{
+				"Title": "Radar frames as separate origintimes",
+				"queryable": 1,
+				"Name": "test:origintimes:radar",
+				"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
+				"EX_GeographicBoundingBox":
+				{
+					"westBoundLongitude": 15.158791564,
+					"eastBoundLongitude": 33.9249,
+					"southBoundLatitude": 57.93,
+					"northBoundLatitude": 69.0727491453
+				},
+				"BoundingBox":
+				[
+					{
+						"CRS": "CRS:27",
+						"minx": 15.158791564,
+						"miny": 57.93,
+						"maxx": 33.9249,
+						"maxy": 69.0727491453
+					},
+					{
+						"CRS": "CRS:83",
+						"minx": 15.158791564,
+						"miny": 57.93,
+						"maxx": 33.9249,
+						"maxy": 69.0727491453
+					},
+					{
+						"CRS": "CRS:84",
+						"minx": 15.158791564,
+						"miny": 57.93,
+						"maxx": 33.9249,
+						"maxy": 69.0727491453
+					},
+					{
+						"CRS": "CRS:SmartMetEurope",
+						"minx": 308308.217339,
+						"miny": -3414946.81036,
+						"maxx": 1387333.24363,
+						"maxy": -3127025.81236
+					},
+					{
+						"CRS": "CRS:SmartMetScandinavia",
+						"minx": -289374.967695,
+						"miny": -3416603.25506,
+						"maxx": 530535.552941,
+						"maxy": -2139806.45926
+					},
+					{
+						"CRS": "EPSG:3035",
+						"minx": 4626782.17173,
+						"miny": 3880858.72432,
+						"maxx": 5262874.52766,
+						"maxy": 5270986.09917
+					},
+					{
+						"CRS": "EPSG:3067",
+						"minx": 43547.7892277,
+						"miny": 6549298.62199,
+						"maxx": 682820.847312,
+						"maxy": 7669318.51422
+					},
+					{
+						"CRS": "EPSG:3857",
+						"minx": 1687468.95795,
+						"miny": 7952627.07365,
+						"maxx": 3776502.59321,
+						"maxy": 10773421.9941
+					},
+					{
+						"CRS": "EPSG:4326",
+						"minx": 15.158791564,
+						"miny": 57.93,
+						"maxx": 33.9249,
+						"maxy": 69.0727491453
+					}
+				],"Dimension":[
+					
+					{
+						"name": "time",
+						"units": "ISO8601",
+						"value": "2013-09-10T10:35:00Z",
+						"multipleValues": 0,
+						"nearestValue": 0,
+						"current": 1}
+				
+					,
+					{
+						"name": "reference_time",
+						"units": "ISO8601",
+						"value": "2013-09-10T10:30:00Z,2013-09-10T10:35:00Z",
+						"default": "2013-09-10T10:35:00Z",
+						"multipleValues": 0,
+						"nearestValue": 0,
+						"current": 1}
+				],
+				"Style":
+				[
+					{
+						"Name": "default",
+						"Title": "Default style",
+						"LegendURL":
+						[
+							{
+								"Format": "image/png",
+								"OnlineResource":
+								{
+									"xlink:type": "simple",
+									"xlink:href": "http://test.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aorigintimes%3Aradar&amp;width=154&amp;height=10"
+								},
+								"width":154,
+								"height":10
 							}
 						]
 					}

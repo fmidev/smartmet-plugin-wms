@@ -1,0 +1,1 @@
+GET /wms?service=wms&request=GetCapabilities&layout=recursivetimes&namespace=test:origintimes HTTP/1.0

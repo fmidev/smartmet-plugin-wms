@@ -4780,7 +4780,7 @@
       <Style>
         <ows:Title>Default style</ows:Title>
         <ows:Identifier>default</ows:Identifier>
-        <LegendURL format="image/png" xlink:href="http://localhost/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols&amp;width=140&amp;height=1800"/>
+        <LegendURL format="image/png" xlink:href="http://localhost/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols&amp;width=139&amp;height=1800"/>
       </Style>
       <Format>application/x-datatile+png</Format>
       <Format>image/png</Format>
@@ -4835,7 +4835,7 @@
       <Style>
         <ows:Title>Default style</ows:Title>
         <ows:Identifier>default</ows:Identifier>
-        <LegendURL format="image/png" xlink:href="http://localhost/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance&amp;width=140&amp;height=1800"/>
+        <LegendURL format="image/png" xlink:href="http://localhost/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance&amp;width=139&amp;height=1800"/>
       </Style>
       <Format>application/x-datatile+png</Format>
       <Format>image/png</Format>
@@ -4890,7 +4890,7 @@
       <Style>
         <ows:Title>Default style</ows:Title>
         <ows:Identifier>default</ows:Identifier>
-        <LegendURL format="image/png" xlink:href="http://localhost/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_array&amp;width=140&amp;height=1800"/>
+        <LegendURL format="image/png" xlink:href="http://localhost/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_array&amp;width=139&amp;height=1800"/>
       </Style>
       <Format>application/x-datatile+png</Format>
       <Format>image/png</Format>
@@ -4945,7 +4945,7 @@
       <Style>
         <ows:Title>Default style</ows:Title>
         <ows:Identifier>default</ows:Identifier>
-        <LegendURL format="image/png" xlink:href="http://localhost/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_extrema&amp;width=140&amp;height=1800"/>
+        <LegendURL format="image/png" xlink:href="http://localhost/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_extrema&amp;width=139&amp;height=1800"/>
       </Style>
       <Format>application/x-datatile+png</Format>
       <Format>image/png</Format>
@@ -5000,7 +5000,7 @@
       <Style>
         <ows:Title>Default style</ows:Title>
         <ows:Identifier>default</ows:Identifier>
-        <LegendURL format="image/png" xlink:href="http://localhost/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_max&amp;width=140&amp;height=1800"/>
+        <LegendURL format="image/png" xlink:href="http://localhost/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_max&amp;width=139&amp;height=1800"/>
       </Style>
       <Format>application/x-datatile+png</Format>
       <Format>image/png</Format>
@@ -5055,7 +5055,7 @@
       <Style>
         <ows:Title>Default style</ows:Title>
         <ows:Identifier>default</ows:Identifier>
-        <LegendURL format="image/png" xlink:href="http://localhost/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_min&amp;width=140&amp;height=1800"/>
+        <LegendURL format="image/png" xlink:href="http://localhost/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_min&amp;width=139&amp;height=1800"/>
       </Style>
       <Format>application/x-datatile+png</Format>
       <Format>image/png</Format>
@@ -5110,7 +5110,7 @@
       <Style>
         <ows:Title>Default style</ows:Title>
         <ows:Identifier>default</ows:Identifier>
-        <LegendURL format="image/png" xlink:href="http://localhost/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_none&amp;width=140&amp;height=1800"/>
+        <LegendURL format="image/png" xlink:href="http://localhost/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_none&amp;width=139&amp;height=1800"/>
       </Style>
       <Format>application/x-datatile+png</Format>
       <Format>image/png</Format>
@@ -5154,6 +5154,68 @@
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
                    template="http://localhost/wmts/1.0.0/test:opendata_temperature_symbols_mindistance_priority_none/{Style}/{Time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+    </Layer>
+    <Layer>
+      <ows:Title>Radar frames as separate origintimes</ows:Title>
+      <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
+        <ows:LowerCorner>15.158791564 57.93</ows:LowerCorner>
+        <ows:UpperCorner>33.9249 69.0727491453</ows:UpperCorner>
+      </ows:WGS84BoundingBox>
+      <ows:Identifier>test:origintimes:radar</ows:Identifier>
+      <Style>
+        <ows:Title>Default style</ows:Title>
+        <ows:Identifier>default</ows:Identifier>
+        <LegendURL format="image/png" xlink:href="http://localhost/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aorigintimes%3Aradar&amp;width=154&amp;height=10"/>
+      </Style>
+      <Format>application/x-datatile+png</Format>
+      <Format>image/png</Format>
+      <Format>image/svg+xml</Format>
+      <Format>image/tiff</Format>
+      <Format>image/webp</Format>
+      <InfoFormat>application/json</InfoFormat>
+      <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2013-09-10T10:35:00Z</Default>
+        <Current>true</Current>
+        <Value>2013-09-10T10:35:00Z</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2013-09-10T10:35:00Z</Default>
+        <Value>2013-09-10T10:30:00Z</Value>
+        <Value>2013-09-10T10:35:00Z</Value>
+      </Dimension>
+      <TileMatrixSetLink>
+        <TileMatrixSet>EPSG:3035</TileMatrixSet>
+      </TileMatrixSetLink>
+      <TileMatrixSetLink>
+        <TileMatrixSet>EPSG:3067</TileMatrixSet>
+      </TileMatrixSetLink>
+      <TileMatrixSetLink>
+        <TileMatrixSet>EPSG:3857</TileMatrixSet>
+      </TileMatrixSetLink>
+      <TileMatrixSetLink>
+        <TileMatrixSet>EPSG:4326</TileMatrixSet>
+      </TileMatrixSetLink>
+
+      <ResourceURL format="image/png"
+                   resourceType="tile"
+                   template="http://localhost/wmts/1.0.0/test:origintimes:radar/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+      <ResourceURL format="image/webp"
+                   resourceType="tile"
+                   template="http://localhost/wmts/1.0.0/test:origintimes:radar/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+      <ResourceURL format="application/x-datatile+png"
+                   resourceType="tile"
+                   template="http://localhost/wmts/1.0.0/test:origintimes:radar/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+      <ResourceURL format="application/json"
+                   resourceType="FeatureInfo"
+                   template="http://localhost/wmts/1.0.0/test:origintimes:radar/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+      <ResourceURL format="text/html"
+                   resourceType="FeatureInfo"
+                   template="http://localhost/wmts/1.0.0/test:origintimes:radar/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>OpenStreetMap dark background for weather data</ows:Title>

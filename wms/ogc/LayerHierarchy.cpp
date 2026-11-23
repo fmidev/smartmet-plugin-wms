@@ -154,7 +154,8 @@ std::string time_key(const LayerHierarchy& lh)
 {
   if (!lh.timeDimension)
     return "";
-  auto info = lh.timeDimension->getLayer()->getTimeDimensionInfo(false, {}, {}, {});
+  // An origintime sublayer has the times of its own origintime only
+  auto info = lh.timeDimension->getLayer()->getTimeDimensionInfo(false, {}, {}, lh.reference_time);
   if (!info || !info->Exists("time_dimension"))
     return "";
   // Use the raw CTPP dump as a stable key

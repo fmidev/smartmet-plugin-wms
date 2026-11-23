@@ -1,0 +1,40 @@
+{
+    "title": "Radar frames as separate origintimes",
+    "producer": "radar_runs",
+    "projection":
+    {
+	"crs": "data",
+	"xsize": 500,
+	"ysize": 800
+    },
+    "views": [
+        {
+	    "qid": "v1",
+	    "attributes":
+	    {
+		"id": "view1"
+	    },
+            "layers": [
+		{
+		    "qid": "l1",
+		    "layer_type": "number",
+		    "parameter": "PrecipitationRate",
+		    "positions":
+		    {
+			"dx": 50,
+			"dy": 50
+		    },
+		    "label":
+		    {
+			"precision": 1
+		    },
+		    "attributes":
+		    {
+			"font-size": 10,
+			"text-anchor": "middle"
+		    }
+		}
+            ]
+        }
+    ]
+}
