@@ -221,7 +221,7 @@ void label_world_position(const std::string& direction,
                           double& y)
 {
   static const std::map<std::string, double> directions = {
-      {"north", 90}, {"south", -90}, {"west", -180}, {"east", 180}};
+      {"north", 0}, {"east", 90}, {"south", 180}, {"west", 270}};
 
   auto dir = directions.find(direction);
   if (dir != directions.end())
