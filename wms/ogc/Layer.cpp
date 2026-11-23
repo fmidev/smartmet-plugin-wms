@@ -615,9 +615,9 @@ void update_text_lengths(LegendGraphicInfoItem& lgi, const Json::Value& isobands
     {
       Json::Value translationJson = label.get(language, nulljson);
       // The attributes of the label are not a translation
-      if (!translationJson.isString())
+      if (translationJson.isObject() || translationJson.isArray())
         continue;
-      std::string translation = translationJson.asString();
+      std::string translation = (!translationJson.isNull() ? translationJson.asString() : "");
       Dali::text_dimension_t tdim = Dali::getTextDimension(translation, Dali::text_style_t());
       tdim.width *= 1.6;
       if (lgi.text_lengths.find(language) == lgi.text_lengths.end())
