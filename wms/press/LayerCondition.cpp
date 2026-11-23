@@ -33,8 +33,8 @@ const Settings& pressSettings(const State& theState)
   return settings ? *settings : default_settings;
 }
 
-// The customer settings of the request, loaded on first use. Without press.settings the
-// settings are empty.
+}  // namespace
+
 const CustomerSettings& customerSettings(const State& theState)
 {
   if (!theState.customerSettings())
@@ -53,7 +53,6 @@ const CustomerSettings& customerSettings(const State& theState)
   }
   return *theState.customerSettings();
 }
-}  // namespace
 
 bool dataAvailable(const State& theState,
                    const DataCondition& theCondition,

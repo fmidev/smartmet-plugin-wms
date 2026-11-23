@@ -253,7 +253,7 @@ Every cell definition is evaluated for every location and time. Common keys:
 
 | Key | Type | Default | Validation |
 |---|---|---|---|
-| `type` | string | `"number"` | `"number"`, `"symbol"` or `"text"`, else throws. Selects the allowed key set. |
+| `type` | string | `"number"` | `"number"`, `"symbol"`, `"text"` or `"multisymbol"`, else throws. Selects the allowed key set. A `multisymbol` cell has its own key set, see below. |
 | `parameter` | string | required | Querydata parameter name (e.g. `Temperature`, `WeatherSymbol3`); malformed names throw at init; a parameter that is not in the data throws at render (`parameter not available in the data`). |
 | `class` | string | `""` | Base CSS class; the value class of `classes[]` is appended after a space. |
 | `dx`, `dy` | number | `0` | Offset of the text (`number`) or of the symbol origin (`symbol`) from the cell's top-left. |
@@ -329,6 +329,68 @@ Rendering of a cell: `number` -> `<text class="<class> <value class>" x y>format
 the symbol is included once in the document defs. A missing value (or no data at the location or
 time) renders as `<text class="<class> <missing.class>">` with the format's missing text
 (`missing.text`, else `format.missing`, default `"-"`) for both cell types.
+
+`multisymbol` cells choose a symbol from several parameters by a decision table (qdpress
+`MultiMapping`/`MoniMuunnos` with `MultiParams`/`MoniParametrit`). They have their own key set
+(unknown keys throw; `parameter`, `symbols`, `classes`, `missing`, `format` and `aggregate` are
+not accepted):
+
+| Key | Type | Default | Validation |
+|---|---|---|---|
+| `parameters` | array of string | required | Non-empty array of querydata parameter names, else throws; malformed names throw at init, a parameter not in the data throws at render. The values are momentary at the cell time (aggregate blocks per parameter are not supported). |
+| `rules` | array | none | The decision table inline, see `rules[]`. Exactly one of `rules` and `table` must be given, else throws. |
+| `table` | string | none | Name of a shared rules file `mappings/<table>.json` in the customer directory (subdirectories allowed; empty, absolute or `..` names throw at init). The file is read at render (cached by path, modification time and size); a missing or invalid file throws naming the path. |
+| `class` | string | `""` | CSS class of the `<use>`. |
+| `dx`, `dy` | number | `0` | Offset of the symbol origin from the cell's top-left (table) or the point (pointgrid). |
+| `scale` | number | `1` | As for symbol cells. |
+| `rotate` | object | none | As for symbol cells: rotated by the direction parameter, no symbol without a direction. |
+
+#### `rules[]` (multisymbol cells)
+
+Unknown keys throw.
+
+| Key | Type | Default | Validation |
+|---|---|---|---|
+| `when` | array | required | One entry per parameter (count mismatch throws). An entry is `[lo, hi]` or `null`. A bound is a number or a string `"$<name>"` naming a settings variable (9.6, `settings.variables`), resolved per request; an unknown variable is a render error naming it. Numeric `lo > hi` throws at init, a resolved `lo > hi` at render. |
+| `symbol` | string or null | required | Symbol name in the customer symbol directory. `null`: the rule matches but draws nothing (qdpress `None`). |
+
+Matching follows qdpress `NFmiMultiParamMapping::Map` and differs from the other cell types:
+
+- Both bounds are **inclusive**: a value matches `[lo, hi]` when `lo <= value <= hi` (the
+  `symbols`, `texts` and `classes` limits elsewhere are half-open `lolimit <= v < hilimit`). The
+  comparison is done in single precision like qdpress, so `0.04` matches a data value of `0.04`.
+  A qdpress single value (`MoniMuunnos = 3, ...`) is written `[3, 3]`.
+- `null` matches any value, also a missing one; a missing value (32700 or not finite) matches
+  only `null`. qdpress replaces a missing `FogIntensity` or `ProbabilityThunderstorm` by 0, and
+  so does this cell.
+- The first rule whose every entry matches wins. No matching rule draws nothing.
+
+The rules file is an object `{ "parameters": [...], "rules": [...] }`; `parameters` is optional
+and, when given, must equal the cell's `parameters` (same names, same order), else throws. The
+hash of the layer includes the parameters, the table name, the file path, modification time and
+size, the resolved rules (so the variable values used) and the symbol files.
+
+Not supported: the qdpress `Missing` symbol drawn when no rule matches and a value is missing, and
+the day/night symbol variants (`_night` suffix by sun elevation).
+
+Example (`press_table_multisymbol.json`, the shared file `mappings/press_weather.json`):
+
+```json
+{ "type": "multisymbol", "class": "weathersymbol", "dx": 16, "dy": 10, "scale": 0.3,
+  "parameters": ["TotalCloudCover", "PrecipitationForm", "Precipitation1h"],
+  "table": "press_weather" }
+```
+
+```json
+{
+  "parameters": ["TotalCloudCover", "PrecipitationForm", "Precipitation1h"],
+  "rules": [
+    { "when": [[85, 110], null, [0, "$H"]], "symbol": "weather/1_II/3" },
+    { "when": [[85, 110], [1, 1], ["$H", 0.5]], "symbol": "weather/1_II/31" },
+    { "when": [[85, 110], [1, 1], [0.5, 99]], "symbol": "weather/1_II/32" }
+  ]
+}
+```
 
 ### 4.9 Example
 
@@ -753,7 +815,7 @@ Top level of the settings file.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `<name>` | number | none | A number, else throws. The qdpress `$#` variables (precipitation thresholds). Read by later press features; conditions do not use them. |
+| `<name>` | number | none | A number, else throws. The qdpress `$#` variables (precipitation thresholds). Used as `"$<name>"` range bounds of `multisymbol` cells (4.8); conditions do not use them. |
 
 Switch names are free strings. The qdpress `season_status.txt` names map to:
 

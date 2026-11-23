@@ -12,6 +12,7 @@
 
 #include "AttributeSelection.h"
 #include "press/Aggregation.h"
+#include "press/MultiSymbol.h"
 #include "press/NumberFormat.h"
 #include "press/TableModel.h"
 #include "press/TimeWindow.h"
@@ -21,6 +22,7 @@
 #include <macgyver/LocalDateTime.h>
 #include <newbase/NFmiParameterName.h>
 #include <cstddef>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -69,7 +71,7 @@ struct CellRotate
 
 struct Cell
 {
-  std::string type;  // "number", "symbol" or "text"
+  std::string type;  // "number", "symbol", "text" or "multisymbol"
   std::string parameter;
   FmiParameterName param = kFmiBadParameter;
   std::string css_class;  // base class, value classes are appended
@@ -86,6 +88,12 @@ struct Cell
   std::optional<CellRotate> rotate;         // symbol cells
   std::vector<TextRule> texts;              // text cells
   std::optional<double> circular;           // text cells: period of the value, e.g. 360
+
+  // multisymbol cells: the parameters and either inline rules or a shared rules file name
+  std::vector<std::string> parameters;
+  std::vector<FmiParameterName> params;
+  MultiRules rules;
+  std::string table;
 };
 
 // Per request state of the cell evaluation
@@ -99,7 +107,8 @@ struct CellContext
   std::string product_tz;
   Fmi::TimeZonePtr product_zone;
   std::shared_ptr<NFmiFastQueryInfo> info;
-  std::vector<NumberFormat> formats;  // per cell, with the page defaults
+  std::vector<NumberFormat> formats;                      // per cell, with the page defaults
+  std::map<const Cell*, ResolvedMultiRules> multi_rules;  // multisymbol cells, variables resolved
 };
 
 // The context of a layer: language, local time mode (the given one, else by the page compat),
@@ -122,6 +131,21 @@ float cellValue(const Cell& theCell,
                 const Fmi::DateTime& theTime,
                 const CellContext& theContext);
 
+// The momentary values of the parameters of a multisymbol cell at the location and time (empty for
+// other cells). As in qdpress a missing FogIntensity or ProbabilityThunderstorm counts as 0.
+std::vector<float> cellValues(const Cell& theCell,
+                              const TableLocation& theLocation,
+                              const Fmi::DateTime& theTime,
+                              const CellContext& theContext);
+
+// The rules of a multisymbol cell (inline or from the customer rules file) with the settings
+// variables resolved. With theHash the identity of the rules file (path, modification time and
+// size) is combined into it. Throws for a missing file or an unknown variable.
+ResolvedMultiRules cellMultiRules(const Cell& theCell,
+                                  const State& theState,
+                                  const std::string& theLayerName,
+                                  std::size_t* theHash = nullptr);
+
 // The momentary value of the rotate parameter of a symbol cell at the location and time,
 // kFloatMissing if the cell has no rotate block or no data
 float cellDirection(const Cell& theCell,
@@ -138,6 +162,7 @@ TimeRange cellWindow(const CellAggregate& theAggregate,
 
 // Add the text or symbol of a cell definition with the value at x + dx, y + dy. A symbol cell
 // with a rotate block is rotated by theDirection + offset and draws nothing without a direction.
+// A multisymbol cell uses theValues (see cellValues) instead of theValue.
 void addCell(CTPP::CDT& theGlobals,
              CTPP::CDT& theGroup,
              State& theState,
@@ -147,7 +172,8 @@ void addCell(CTPP::CDT& theGlobals,
              double theX,
              double theY,
              float theValue,
-             float theDirection = kFloatMissing);
+             float theDirection = kFloatMissing,
+             const std::vector<float>& theValues = {});
 
 // Combine the hash of the cell definitions including the symbol files
 void hash_combine_cells(std::size_t& theHash,

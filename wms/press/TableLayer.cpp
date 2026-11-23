@@ -270,7 +270,8 @@ void TableLayer::addCells(CTPP::CDT& theGlobals,
                 rect.x,
                 rect.y,
                 cellValue(cells[k], loc, t, theContext),
-                cellDirection(cells[k], loc, t, theContext));
+                cellDirection(cells[k], loc, t, theContext),
+                cellValues(cells[k], loc, t, theContext));
     }
   }
 }

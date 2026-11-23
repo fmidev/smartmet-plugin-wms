@@ -6164,6 +6164,34 @@
           "image" : 
           {
             "height" : 80,
+            "width" : 250
+          },
+          "name" : "press_table_multisymbol",
+          "path" : 
+          [
+            "test",
+            "press_table_multisymbol"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 250,
+            "ysize" : 80
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press table multisymbol",
+          "url_template" : "/dali?customer=test&product=press_table_multisymbol&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 80,
             "width" : 220
           },
           "name" : "press_table_symbols",

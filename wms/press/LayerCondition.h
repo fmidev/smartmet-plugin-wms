@@ -23,6 +23,12 @@ class State;
 
 namespace Press
 {
+class CustomerSettings;
+
+// The customer settings of the request (press.settings), loaded on first use. Without
+// press.settings the settings are empty.
+const CustomerSettings& customerSettings(const State& theState);
+
 // Parse an optional "condition" value; throws if press is disabled in the plugin configuration
 std::optional<Condition> parseCondition(const Json::Value& theJson, const Config& theConfig);
 

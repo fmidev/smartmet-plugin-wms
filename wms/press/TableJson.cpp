@@ -301,6 +301,60 @@ TableLayer::Aggregate parseAggregate(const Json::Value& theJson)
   return agg;
 }
 
+namespace
+{
+// The 'scale' and 'rotate' keys of symbol and multisymbol cells
+void parseSymbolOptions(TableLayer::Cell& theCell, const Json::Value& theJson)
+{
+  if (theJson.isMember("scale"))
+    theCell.scale = getDouble(theJson, "scale", 1);
+  if (theJson.isMember("rotate"))
+  {
+    const auto& rotate = theJson["rotate"];
+    checkKeys(rotate, {"parameter", "offset"}, "rotate");
+    CellRotate r;
+    r.parameter = getString(rotate, "parameter");
+    if (r.parameter.empty())
+      throw Fmi::Exception(BCP, "Table layer: " + theCell.type + " cell rotate needs a parameter");
+    r.param =
+        static_cast<FmiParameterName>(TS::ParameterFactory::instance().parse(r.parameter).number());
+    r.offset = getDouble(rotate, "offset", 0);
+    theCell.rotate = r;
+  }
+}
+
+// The parameters and the inline 'rules' or the shared 'table' of a multisymbol cell
+void parseMultiSymbol(TableLayer::Cell& theCell, const Json::Value& theJson)
+{
+  const auto& params = theJson["parameters"];
+  if (!params.isArray() || params.empty())
+    throw Fmi::Exception(BCP, "Table layer: multisymbol cell needs a non-empty 'parameters' array");
+  for (const auto& p : params)
+  {
+    if (!p.isString() || p.asString().empty())
+      throw Fmi::Exception(BCP, "Table layer: multisymbol cell parameters must be names");
+    theCell.parameters.push_back(p.asString());
+    theCell.params.push_back(static_cast<FmiParameterName>(
+        TS::ParameterFactory::instance().parse(p.asString()).number()));
+  }
+
+  const bool has_rules = theJson.isMember("rules");
+  const bool has_table = theJson.isMember("table");
+  if (has_rules == has_table)
+    throw Fmi::Exception(BCP, "Table layer: multisymbol cell needs either 'rules' or 'table'");
+  if (has_rules)
+    theCell.rules = parseMultiRules(
+        theJson["rules"], theCell.parameters.size(), "Table layer: multisymbol cell");
+  else
+  {
+    if (!theJson["table"].isString())
+      throw Fmi::Exception(BCP, "Table layer: multisymbol cell 'table' must be a string");
+    theCell.table = theJson["table"].asString();
+    multiTablePath(theCell.table);  // validates the name
+  }
+}
+}  // namespace
+
 TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
 {
   TableLayer::Cell cell;
@@ -340,8 +394,25 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
                "missing",
                "aggregate"},
               "text cell");
+  else if (cell.type == "multisymbol")
+  {
+    checkKeys(theJson,
+              {"type", "parameters", "rules", "table", "class", "dx", "dy", "scale", "rotate"},
+              "multisymbol cell");
+    parseMultiSymbol(cell, theJson);
+  }
   else
     throw Fmi::Exception(BCP, "Table layer: unknown cell type '" + cell.type + "'");
+
+  if (cell.type == "multisymbol")
+  {
+    cell.css_class = getString(theJson, "class");
+    cell.dx = getDouble(theJson, "dx", 0);
+    cell.dy = getDouble(theJson, "dy", 0);
+    cell.format.init(cell.format_json, nullptr);
+    parseSymbolOptions(cell, theJson);
+    return cell;
+  }
 
   cell.parameter = getString(theJson, "parameter");
   if (cell.parameter.empty())
@@ -370,21 +441,7 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
 
   if (cell.type == "symbol")
   {
-    if (theJson.isMember("scale"))
-      cell.scale = getDouble(theJson, "scale", 1);
-    if (theJson.isMember("rotate"))
-    {
-      const auto& rotate = theJson["rotate"];
-      checkKeys(rotate, {"parameter", "offset"}, "rotate");
-      CellRotate r;
-      r.parameter = getString(rotate, "parameter");
-      if (r.parameter.empty())
-        throw Fmi::Exception(BCP, "Table layer: symbol cell rotate needs a parameter");
-      r.param = static_cast<FmiParameterName>(
-          TS::ParameterFactory::instance().parse(r.parameter).number());
-      r.offset = getDouble(rotate, "offset", 0);
-      cell.rotate = r;
-    }
+    parseSymbolOptions(cell, theJson);
     auto& symbols = theJson["symbols"];
     if (!symbols.isArray() || symbols.empty())
       throw Fmi::Exception(BCP, "Table layer: symbol cell needs a non-empty 'symbols' array");
