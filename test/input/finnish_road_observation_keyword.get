@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=finnish_road_observation_keyword HTTP/1.0

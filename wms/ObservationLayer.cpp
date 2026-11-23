@@ -130,6 +130,9 @@ void ObservationLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, 
       positions->layout = Positions::Layout::Data;
     }
 
+    // Initialize the engines, the inside/outside shapes and the intersection isobands
+    positions->init(paraminfo.producer, projection, getValidTime(), theState);
+
     // Generate numbers as text layers inside <g>..</g>
     // Tags do not work, they do not have cdata enabled in the template
 

@@ -1,0 +1,52 @@
+{
+    "title": "Finnish road observations at keyword positions",
+    "producer": "road",
+    "time": "2013-01-09 06:00",
+    "timestep": 60,
+    "projection":
+    {
+	"crs": "EPSG:4326",
+	"cx" : 25,
+	"cy" : 65,
+	"resolution" : 3,
+	"xsize": 500,
+	"ysize": 500
+    },
+    "views":
+    [
+	{
+	    "qid": "v1",
+	    "attributes":
+	    {
+		"id": "view1"
+	    },
+	    "layers":
+	    [
+		{
+		    "qid": "sea",
+		    "layer_type": "background",
+		    "attributes":
+		    {
+			"fill": "white"
+		    }
+		},
+		{
+		    "qid": "l1",
+		    "layer_type": "finnish_road_observation",
+		    "positions":
+		    {
+			"layout": "keyword",
+			"keyword": "synop_fi"
+		    },
+		    "mindistance": 20,
+		    "maxdistance": 20,
+		    "attributes":
+		    {
+			"font-family": "Roboto",
+			"font-size": 10
+		    }
+		}
+	    ]
+	}
+    ]
+}
