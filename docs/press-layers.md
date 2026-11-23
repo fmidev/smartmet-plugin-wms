@@ -866,6 +866,7 @@ customer settings), but is meant for press products.
 | `switch` | string | none | Any non-empty name, else throws. Holds when the customer switch is on for the product day (see `settings` below). |
 | `data` | object | none | Data availability, see `condition.data` below. Holds when the producer's querydata has the given time and, by default, a non-missing value of the parameter at it. |
 | `not` | bool | `false` | `true` or `false`, else throws. `true` negates the result of all the other keys. |
+| `on` | string | `"product"` | `product`, `run`, else throws. The day `weekdays` and `dates` refer to: `product` the product day (including `dayshift`), `run` the day of the run time in `press.tz` without `dayshift`. qdpress evaluates its weekday and date directives on the run day (`-s` shifts only the data days), so converted products use `run`. `switch` and `data` always use the product day. |
 
 All given keys must hold (AND); `{}` always holds and `{"not": true}` never. Unknown keys and bad
 values throw `Condition does not have a setting named '<key>'` or a message naming the key.
@@ -904,6 +905,7 @@ the run time moved by `dayshift` instead.
 The run time is the Dali request parameter `runtime` (an ISO time such as `20261122T1300`, UTC
 unless the string says otherwise; a value that does not parse makes the request fail), else the
 wall clock at the start of the request. WMS, WMTS and tile requests ignore `runtime` and `dayshift`.
+The run day (`"on": "run"`) is the date of the run time in `press.tz`.
 
 **Customer settings file.** `press.settings` names a JSON file in the customer directory (for
 example `press/settings.json`); it replaces the qdpress global `inc/season_status.txt` and is

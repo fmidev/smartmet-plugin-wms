@@ -123,7 +123,9 @@ ConditionContext conditionContext(const Condition& theCondition,
 
     ConditionContext ctx;
     ctx.product_day = productDay(valid_time, settings);
-    ctx.run_hour = Fmi::LocalDateTime(run_time, zone).local_time().time_of_day().hours();
+    const auto run_local = Fmi::LocalDateTime(run_time, zone).local_time();
+    ctx.run_day = run_local.date();
+    ctx.run_hour = run_local.time_of_day().hours();
     ctx.tz = settings.tz;
     if (theCondition.switch_name)
       ctx.settings = &customerSettings(theState);
@@ -165,6 +167,8 @@ std::size_t conditionHash(const std::optional<Condition>& theCondition,
     auto hash = theCondition->hash_value();
     if (theCondition->usesDay())
       Fmi::hash_combine(hash, Fmi::hash_value(ctx.product_day.to_iso_string()));
+    if (theCondition->usesRunDay())
+      Fmi::hash_combine(hash, Fmi::hash_value(ctx.run_day.to_iso_string()));
     if (theCondition->min_run_hour)
       Fmi::hash_combine(hash, Fmi::hash_value(ctx.run_hour));
     if (theCondition->switch_name)

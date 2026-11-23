@@ -47,6 +47,7 @@ ConditionContext context(int year,
 {
   ConditionContext ctx;
   ctx.product_day = Fmi::Date(year, month, day);
+  ctx.run_day = ctx.product_day;
   ctx.run_hour = hour;
   ctx.settings = settings;
   return ctx;
@@ -188,6 +189,34 @@ BOOST_AUTO_TEST_CASE(condition_weekday_product_tz)
               Fmi::Date(2026, 11, 24));
   BOOST_CHECK(Press::productDay(Press::shiftDays(t, -2, settings.tz), settings) ==
               Fmi::Date(2026, 11, 21));
+}
+
+BOOST_AUTO_TEST_CASE(condition_on_run_day)
+{
+  // Product day Wednesday 25.11. (dayshift 1), run day Tuesday 24.11.
+  auto ctx = context(2026, 11, 25);
+  ctx.run_day = Fmi::Date(2026, 11, 24);
+
+  BOOST_CHECK(cond(R"({"weekdays": [3]})").holds(ctx));
+  BOOST_CHECK(cond(R"({"weekdays": [3], "on": "product"})").holds(ctx));
+  BOOST_CHECK(!cond(R"({"weekdays": [3], "on": "run"})").holds(ctx));
+  BOOST_CHECK(cond(R"({"weekdays": [2], "on": "run"})").holds(ctx));
+  BOOST_CHECK(!cond(R"({"weekdays": [2], "on": "run", "not": true})").holds(ctx));
+
+  BOOST_CHECK(cond(R"({"dates": ["2511-2511"]})").holds(ctx));
+  BOOST_CHECK(!cond(R"({"dates": ["2511-2511"], "on": "run"})").holds(ctx));
+  BOOST_CHECK(cond(R"({"dates": ["2411-2411"], "on": "run"})").holds(ctx));
+
+  BOOST_CHECK_THROW(cond(R"({"on": "valid"})"), Fmi::Exception);
+  BOOST_CHECK_THROW(cond(R"({"on": 1})"), Fmi::Exception);
+
+  BOOST_CHECK(cond(R"({"weekdays": [2], "on": "run"})").usesRunDay());
+  BOOST_CHECK(!cond(R"({"weekdays": [2], "on": "run"})").usesDay());
+  BOOST_CHECK(!cond(R"({"switch": "summer", "on": "run"})").usesRunDay());
+  BOOST_CHECK_EQUAL(cond(R"({"weekdays": [2]})").hash_value(),
+                    cond(R"({"weekdays": [2], "on": "product"})").hash_value());
+  BOOST_CHECK_NE(cond(R"({"weekdays": [2]})").hash_value(),
+                 cond(R"({"weekdays": [2], "on": "run"})").hash_value());
 }
 
 BOOST_AUTO_TEST_CASE(condition_unknown_key)

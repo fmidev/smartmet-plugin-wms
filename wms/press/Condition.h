@@ -6,7 +6,7 @@
  * #ifWinterTime and weekday conditions:
  *
  *   "condition": {"weekdays": [2, 4], "dates": ["3103-2909"], "min_run_hour": 14,
- *                 "switch": "snow_season", "not": false,
+ *                 "switch": "snow_season", "not": false, "on": "run",
  *                 "data": {"producer": "pal_skandinavia", "parameter": "Temperature",
  *                          "day": -1, "hour": 18}}
  *
@@ -51,9 +51,18 @@ struct DataCondition
   std::size_t hash_value() const;
 };
 
+// The day the weekdays and dates refer to: the product day (including the day shift) or the run
+// day (qdpress evaluates its weekday and date directives on the run day; -s shifts data days only)
+enum class ConditionDay
+{
+  Product,
+  Run
+};
+
 struct ConditionContext
 {
   Fmi::Date product_day;                       // product day including the day shift
+  Fmi::Date run_day;                           // day of the run time in the product time zone
   int run_hour = 0;                            // hour of the run time in the product time zone
   const CustomerSettings* settings = nullptr;  // nullptr means empty settings
   std::string tz = "UTC";                      // product time zone (winter_time default)
@@ -68,6 +77,7 @@ struct Condition
   std::optional<std::string> switch_name;    // snow_season, winter_time, summer, ...
   std::optional<DataCondition> data;         // data availability
   bool negate = false;
+  ConditionDay on = ConditionDay::Product;   // day of weekdays and dates
 
   // Throws on unknown keys and bad values
   static Condition parse(const Json::Value& theJson);
@@ -75,7 +85,13 @@ struct Condition
   bool holds(const ConditionContext& theContext) const;
 
   // True if the result depends on the product day
-  bool usesDay() const { return weekdays || !dates.empty() || switch_name || data; }
+  bool usesDay() const
+  {
+    return ((weekdays || !dates.empty()) && on == ConditionDay::Product) || switch_name || data;
+  }
+
+  // True if the result depends on the run day
+  bool usesRunDay() const { return (weekdays || !dates.empty()) && on == ConditionDay::Run; }
 
   std::size_t hash_value() const;
 };

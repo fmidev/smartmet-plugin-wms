@@ -171,6 +171,16 @@ Condition Condition::parse(const Json::Value& theJson)
           throw Fmi::Exception(BCP, "Condition 'not' must be a boolean");
         ret.negate = json.asBool();
       }
+      else if (name == "on")
+      {
+        const auto value = (json.isString() ? json.asString() : std::string());
+        if (value == "product")
+          ret.on = ConditionDay::Product;
+        else if (value == "run")
+          ret.on = ConditionDay::Run;
+        else
+          throw Fmi::Exception(BCP, "Condition 'on' must be 'product' or 'run'");
+      }
       else
         throw Fmi::Exception(BCP, "Condition does not have a setting named '" + name + "'");
     }
@@ -194,14 +204,16 @@ bool Condition::holds(const ConditionContext& theContext) const
   {
     bool ok = true;
 
+    const auto& day = (on == ConditionDay::Run ? theContext.run_day : theContext.product_day);
+
     if (weekdays)
     {
-      const auto wd = static_cast<int>(theContext.product_day.day_of_week().iso_encoding());
+      const auto wd = static_cast<int>(day.day_of_week().iso_encoding());
       ok = (std::find(weekdays->begin(), weekdays->end(), wd) != weekdays->end());
     }
 
     if (ok && !dates.empty())
-      ok = inDayRanges(dates, theContext.product_day);
+      ok = inDayRanges(dates, day);
 
     if (ok && min_run_hour)
       ok = (theContext.run_hour >= *min_run_hour);
@@ -244,6 +256,8 @@ std::size_t Condition::hash_value() const
   if (data)
     Fmi::hash_combine(hash, data->hash_value());
   Fmi::hash_combine(hash, Fmi::hash_value(negate));
+  if (on != ConditionDay::Product)
+    Fmi::hash_combine(hash, Fmi::hash_value(static_cast<int>(on)));
   return hash;
 }
 

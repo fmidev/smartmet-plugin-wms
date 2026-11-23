@@ -5757,6 +5757,34 @@
         {
           "image" : 
           {
+            "height" : 120,
+            "width" : 220
+          },
+          "name" : "press_conditions_run",
+          "path" : 
+          [
+            "test",
+            "press_conditions_run"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 120
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press conditions on the run day",
+          "url_template" : "/dali?customer=test&product=press_conditions_run&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 40,
             "width" : 220
           },

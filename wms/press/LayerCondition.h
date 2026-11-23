@@ -33,8 +33,8 @@ const CustomerSettings& customerSettings(const State& theState);
 std::optional<Condition> parseCondition(const Json::Value& theJson, const Config& theConfig);
 
 // The context of a layer or view: the product day is that of its valid time (which includes the
-// dayshift, or the run time plus the dayshift if it has none) in press.tz, the run hour is that of
-// the run time in press.tz
+// dayshift, or the run time plus the dayshift if it has none) in press.tz, the run day and hour
+// are those of the run time in press.tz (no dayshift)
 ConditionContext conditionContext(const Condition& theCondition,
                                   const Properties& theProperties,
                                   const State& theState);
