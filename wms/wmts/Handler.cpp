@@ -1229,8 +1229,9 @@ QueryStatus Handler::handleGetFeatureInfo(const Spine::Reactor& theReactor,
         const std::string& v = dimensionValues[i];
         if (v.empty())
           continue;
+        // The path dimension overrides a TIME query parameter copied from the request
         if (nm == "time")
-          thisRequest.addParameter("time", v);  // GetFeatureInfo resolves "current"
+          thisRequest.setParameter("time", v);  // GetFeatureInfo resolves "current"
         else if (nm == "reference_time")
           thisRequest.addParameter("origintime", v);
         else if (nm == "elevation")

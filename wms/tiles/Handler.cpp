@@ -1912,10 +1912,15 @@ QueryStatus Handler::handleGetFeatureInfo(const Spine::Reactor& theReactor,
     // Dimension query parameters (OGC API - Common Part 2), same vocabulary
     // as the tile route: datetime -> time, reference_time -> origintime;
     // elevation is already present verbatim.
-    // Without a time GetFeatureInfo uses the most current time of the requested data
+    // Without a time GetFeatureInfo uses the most current time of the requested data.
+    // thisRequest is a copy of the request and may already contain TIME (accepted
+    // for parity, as on the tile route): never add a second value.
     auto datetime_param = theRequest.getParameter("datetime");
+    auto time_param = theRequest.getParameter("TIME");
     if (datetime_param && !datetime_param->empty())
-      thisRequest.addParameter("time", *datetime_param);
+      thisRequest.setParameter("time", *datetime_param);
+    else if (time_param && !time_param->empty())
+      thisRequest.setParameter("time", *time_param);
     auto reftime_param = theRequest.getParameter("reference_time");
     if (reftime_param && !reftime_param->empty())
       thisRequest.addParameter("origintime", *reftime_param);
