@@ -157,6 +157,9 @@ std::string symbolTransform(double theX,
                             double theScale,
                             const std::optional<float>& theAngle);
 
+// Symbol rotation angle: direction + offset, no normalisation; nullopt for a missing direction
+std::optional<double> rotateAngle(float theDirection, double theOffset);
+
 // qdpress aggregation window adjustments: the backup day moves the window one day back, after
 // which years (first, last) set the years of the start and end times. February 29th becomes
 // February 28th in a non-leap year.

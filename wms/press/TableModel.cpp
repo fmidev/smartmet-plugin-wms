@@ -305,6 +305,13 @@ Fmi::DateTime cellTime(const Fmi::DateTime& theProductDay,
   }
 }
 
+std::optional<double> rotateAngle(float theDirection, double theOffset)
+{
+  if (theDirection == kFloatMissing || !std::isfinite(theDirection))
+    return std::nullopt;
+  return static_cast<double>(theDirection) + theOffset;
+}
+
 TimeRange adjustWindow(const TimeRange& theRange,
                        bool theBackupDay,
                        const std::optional<std::pair<int, int>>& theYears)
@@ -319,12 +326,18 @@ TimeRange adjustWindow(const TimeRange& theRange,
     }
     if (theYears)
     {
-      // The years are relative to the year of the window midpoint so that a window crossing New
-      // Year keeps its length
+      // The window keeps its offsets from the anchor day (the day of the window midpoint) which is
+      // moved into the climatology years: a window crossing New Year or ending on February 29th
+      // keeps its length
       const auto half = (range.end - range.start).total_seconds() / 2;
-      const int anchor = (range.start + Fmi::Seconds(half)).date().year();
-      range.start = withYear(range.start, theYears->first + (range.start.date().year() - anchor));
-      range.end = withYear(range.end, theYears->second + (range.end.date().year() - anchor));
+      const auto anchor = (range.start + Fmi::Seconds(half)).date();
+      const Fmi::DateTime anchor_time(anchor, Fmi::Hours(0));
+      const auto first = withYear(anchor_time, theYears->first);
+      const auto second = withYear(anchor_time, theYears->second);
+      const auto start_offset = range.start - anchor_time;
+      const auto end_offset = range.end - anchor_time;
+      range.start = first + start_offset;
+      range.end = second + end_offset;
       if (range.end < range.start)
         throw Fmi::Exception(BCP, "Table layer: aggregate years give an empty time window")
             .addParameter("first", std::to_string(theYears->first))

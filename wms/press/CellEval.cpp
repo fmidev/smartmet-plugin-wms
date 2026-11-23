@@ -298,9 +298,10 @@ void addCell(CTPP::CDT& theGlobals,
   std::optional<float> angle;
   if (cell.rotate)
   {
-    if (theDirection == kFloatMissing)
+    const auto a = rotateAngle(theDirection, cell.rotate->offset);
+    if (!a)
       return;
-    angle = static_cast<float>(theDirection + cell.rotate->offset);
+    angle = static_cast<float>(*a);
   }
 
   auto cdt = element("use", css_class);

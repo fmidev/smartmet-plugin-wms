@@ -9,6 +9,7 @@
 
 #include "press/TableModel.h"
 #include <macgyver/Exception.h>
+#include <limits>
 
 using namespace SmartMet::Plugin::Dali::Press;
 
@@ -231,6 +232,31 @@ BOOST_AUTO_TEST_CASE(table_aggregate_window_years_new_year)
 
   // Years in the wrong order would give an empty window: an error, never a silent 0
   BOOST_CHECK_THROW(adjustWindow(range, false, std::make_pair(1991, 1961)), std::exception);
+}
+
+BOOST_AUTO_TEST_CASE(table_aggregate_window_years_leap_day)
+{
+  // Helsinki 28.2.2028 hours [8,31]: 06Z to 05Z next day (29.2.)
+  const TimeRange feb28{utc(2028, 2, 28, 6), utc(2028, 2, 29, 5)};
+  auto r = adjustWindow(feb28, false, std::make_pair(1991, 1991));
+  BOOST_CHECK_EQUAL(r.start, utc(1991, 2, 28, 6));
+  BOOST_CHECK_EQUAL(r.end, utc(1991, 3, 1, 5));
+
+  // The local day 29.2.2028 [0,24] becomes the local day 28.2.1991
+  const TimeRange feb29{utc(2028, 2, 28, 22), utc(2028, 2, 29, 22)};
+  r = adjustWindow(feb29, false, std::make_pair(1991, 1991));
+  BOOST_CHECK_EQUAL(r.start, utc(1991, 2, 27, 22));
+  BOOST_CHECK_EQUAL(r.end, utc(1991, 2, 28, 22));
+}
+
+BOOST_AUTO_TEST_CASE(table_rotate_angle)
+{
+  BOOST_CHECK(!rotateAngle(kFloatMissing, 0));
+  BOOST_CHECK(!rotateAngle(std::numeric_limits<float>::quiet_NaN(), 0));
+  BOOST_REQUIRE(rotateAngle(0, 0));
+  BOOST_CHECK_EQUAL(*rotateAngle(0, 0), 0.0);
+  BOOST_CHECK_EQUAL(*rotateAngle(90, 180), 270.0);
+  BOOST_CHECK_EQUAL(*rotateAngle(350, 20), 370.0);
 }
 
 BOOST_AUTO_TEST_CASE(table_join_classes)
