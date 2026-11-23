@@ -6269,6 +6269,34 @@
         {
           "image" : 
           {
+            "height" : 220,
+            "width" : 300
+          },
+          "name" : "press_table_segment",
+          "path" : 
+          [
+            "test",
+            "press_table_segment"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 300,
+            "ysize" : 220
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press table segment",
+          "url_template" : "/dali?customer=test&product=press_table_segment&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 200,
             "width" : 250
           },

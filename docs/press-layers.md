@@ -187,6 +187,8 @@ A table without `cells` renders only headers, stripes and grid and needs no data
 | `longitude` | number | required | Throws `... needs coordinates` if missing. |
 | `latitude` | number | required | |
 | `tz` | string | none | Time zone name. For `localtime: "station"` a missing `tz` is looked up from the coordinates at init. |
+| `dx` | number | `0` | Not a number throws. Added to the x of the whole row of the location (its column with `transpose`): cells, the location header and the stripe of the row. Keeps an irregular station block (qdpress station lists with their own positions) one table. Not allowed in `pointgrid`, `extreme` or `chart` locations (unknown key throws). |
+| `dy` | number | `0` | As `dx` for y. |
 
 The data is read at the nearest point (point data) or interpolated (gridded data) at the location.
 A location outside the data gives missing cells (`missing` rendering).
@@ -196,7 +198,8 @@ A location outside the data gives missing cells (`missing` rendering).
 | Key | Type | Default | Validation |
 |---|---|---|---|
 | `days` | array of int | required | Non-empty, integers only. Day offsets from the product day; one column per entry, in the given order. Negative offsets allowed. |
-| `hour` | int | `12` | 0-23, else throws. Wall clock hour of the cell time in the local time mode. |
+| `hour` | int | `12` | 0-23, else throws. Wall clock hour of the cell time in the local time mode, the same for every column. |
+| `hours` | array of int | none | One hour 0-23 per entry of `days` (same length), else throws; together with `hour` throws. Column `j` is the product day + `days[j]` at `hours[j]` in the local time mode, so one table can have sub-daily columns (e.g. `"days": [0, 0, 1, 1], "hours": [12, 18, 0, 6]`). The time headers and the cell times use `hours[j]`. |
 | `localtime` | string | by `press.compat`: `"product"`, or `"legacy"` for `compat: "qdpress"` | `"utc"`, `"product"`, `"station"` or `"legacy"`, else throws. See 9.1. |
 
 ### 4.4 `geometry`
@@ -213,7 +216,9 @@ Cell `(location i, time j)` has top-left `(x + header_column_width + col * colum
 y + header_row_height + row * row_height)` with `(row,col) = (i,j)`, or `(j,i)` if transposed.
 Cell `dx`,`dy` and header `dx`,`dy` are added to the rectangle's top-left to give the text/symbol
 position. The location header of row `i` is at `(x, y + header_row_height + i * row_height)`; the
-time header of column `j` at `(x + header_column_width + j * column_width, y)`.
+time header of column `j` at `(x + header_column_width + j * column_width, y)`. The `dx`,`dy` of
+location `i` (4.2) are added to its cells, its location header and (not transposed) the stripe of
+its row; time headers and grid lines do not move.
 
 ### 4.5 `row_header`, `column_header`
 
@@ -227,10 +232,23 @@ even when the matching header size is 0 (the text is then still emitted).
 | `dx` | number | `0` | Offset from the header rectangle's top-left. |
 | `dy` | number | `0` | Text baseline offset. |
 | `format` | string | `"%a"` | Time format (9.4); used only by the block that shows times, ignored on the location block. Invalid format throws at render. |
+| `draw` | bool | `true` | Not a boolean throws. `false`: the block emits no header texts at all (the header size in `geometry` still applies). |
+| `tz` | string | none | Only on the block that shows times (on the location block throws). A time zone name (unknown throws at init), or `"legacy"`: the qdpress station local time, see below. Empty throws. |
+| `tz_location` | int | `0` | Only on the block that shows times (on the location block throws). Index into `locations` (out of range or negative throws): the location whose cell times the headers show and whose coordinates `"legacy"` uses. Without `tz` it has no effect. |
 
-All time headers show the wall clock time of column `j` in the product time zone (UTC when
-`localtime` is `utc`), always computed for the first location. In `station` mode the header is
-therefore still in the product time zone.
+Without `tz` all time headers show the wall clock time of column `j` in the product time zone (UTC
+when `localtime` is `utc`), always computed for the first location. In `station` mode the header
+is therefore still in the product time zone.
+
+With `tz` a time header shows the cell time (UTC instant, by `localtime`) of column `j` at location
+`tz_location` in that zone; the cell times themselves do not change. `"legacy"` reproduces qdpress
+`#TimeText` in a segment (NFmiTimeParamRect, NFmiStationPoint::LocalTime) for that location: inside
+the qdpress Finland box (longitude 19.1-31.6 and latitude 59.5-70.15, both exclusive) Finnish time
+(`Europe/Helsinki`, daylight saving time of the instant); elsewhere UTC + the legacy longitude
+offset of 9.1 (daylight saving flag of the product day). The qdpress WMO number table is not
+reproduced: give the zone name instead. The same rule holds for a transposed table (the times are
+then the row headers). qdpress evaluates the time text at the station being drawn, the first one
+for a header row; `tz_location` selects another.
 
 ### 4.6 `stripes`
 
@@ -238,7 +256,7 @@ therefore still in the product time zone.
 |---|---|---|---|
 | `every` | number (int) | `0` | Row index `r` is striped when `every > 0`, `r >= offset` and `(r - offset) % every == 0`. 0 or negative: no stripes. |
 | `offset` | number (int) | `0` | First striped row. |
-| `class` | string | `""` | CSS class of the `<rect>`s (full table width, row height, header row excluded). Fill and colour come from CSS. |
+| `class` | string | `""` | CSS class of the `<rect>`s (full table width, row height, header row excluded). Fill and colour come from CSS. Moved by the location `dx`,`dy` of the row when not transposed. |
 
 ### 4.7 `grid`
 
@@ -275,6 +293,7 @@ Every cell definition is evaluated for every location and time. Common keys:
 | `symbols` | array | required | Non-empty. Each entry is an attribute selection as in the `symbol` layer: `value` (exact match) or `lolimit` (inclusive) / `hilimit` (exclusive), `symbol` (symbol name in the customer symbol directory), `attributes`, `translation`, `qid`; unknown keys throw. The first matching entry wins. An entry with neither `value` nor limits matches every value (catch-all). An entry with `value` together with limits throws when it is matched, at render time, not at init. A value without a matching entry or without `symbol` draws nothing. A missing value never matches limit based entries. |
 | `scale` | number | `1` | Multiplied with `symbols[].attributes.scale` (which is consumed) and written as `scale(s)` after `translate(x,y)` of the `<use>` transform. |
 | `rotate` | object | none | Rotates the symbol by a direction parameter, see below. |
+| `missing_symbol` | string | none | Symbol drawn instead of the missing text when the cell value is missing (as the multisymbol key). Must be a non-empty string, else throws. Class: `class` + `missing.class`; never rotated; `scale` applies. Also in a `pointgrid`. |
 
 #### `rotate` (symbol cells)
 
@@ -290,7 +309,7 @@ is `translate(x,y) rotate(a) scale(s)`, the angle in the shortest decimal form; 
 left out without a `rotate` block, so such outputs do not change). The direction is the momentary
 value of the parameter at the cell time and location (the `aggregate` block applies only to the
 cell `parameter`), read from the same producer. A missing direction draws no symbol (a missing
-cell value still draws the missing text). The wind speed under the calm limit is handled by the
+cell value still draws the missing text, or the `missing_symbol`). The wind speed under the calm limit is handled by the
 `symbols` mapping of the cell `parameter`: use a second symbol cell without `rotate`.
 
 A `symbol` cell does not accept `format`; a `number` cell does not accept `symbols`/`scale` (unknown

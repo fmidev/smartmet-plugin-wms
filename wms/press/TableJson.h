@@ -34,8 +34,10 @@ void checkKeys(const Json::Value& theJson,
 double getDouble(const Json::Value& theJson, const char* theName, double theDefault);
 std::string getString(const Json::Value& theJson, const char* theName);
 
-// With thePlace the pointgrid 'place' key is allowed
-TableLocation parseLocation(const Json::Value& theJson, bool thePlace = false);
+// With thePlace the pointgrid 'place' key is allowed, with theOffset the table 'dx' and 'dy'
+TableLocation parseLocation(const Json::Value& theJson,
+                            bool thePlace = false,
+                            bool theOffset = false);
 LocalTimeMode parseLocalTime(const std::string& theName);
 TableLayer::Times parseTimes(const Json::Value& theJson);
 // The 'at' object {day, hour, localtime}; errors start with theLayerName, e.g. "Pointgrid layer"

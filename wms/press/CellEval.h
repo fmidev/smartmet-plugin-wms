@@ -94,7 +94,8 @@ struct Cell
   std::vector<FmiParameterName> params;
   MultiRules rules;
   std::string table;
-  std::optional<std::string> missing_symbol;  // no rule matched and a value was missing
+  std::optional<std::string> missing_symbol;  // symbol: missing value; multisymbol: no rule
+                                              // matched and a value was missing
   std::optional<std::string> night_suffix;    // night variant of the matched symbol
 
   // Drawn only in these rows / columns (0-based); empty: all

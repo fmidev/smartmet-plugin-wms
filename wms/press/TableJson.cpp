@@ -152,12 +152,27 @@ TableLayer::Header parseHeader(const Json::Value& theJson, const std::string& th
   TableLayer::Header h;
   if (theJson.isNull())
     return h;
-  checkKeys(theJson, {"class", "dx", "dy", "format"}, theName);
+  checkKeys(theJson, {"class", "dx", "dy", "format", "draw", "tz", "tz_location"}, theName);
   h.css_class = getString(theJson, "class");
   h.dx = getDouble(theJson, "dx", 0);
   h.dy = getDouble(theJson, "dy", 0);
   if (theJson.isMember("format"))
     h.format = getString(theJson, "format");
+  h.draw = getBool(theJson, "draw", true);
+  if (theJson.isMember("tz"))
+  {
+    h.tz = getString(theJson, "tz");
+    if (h.tz->empty())
+      throw Fmi::Exception(BCP, "Table layer: '" + theName + ".tz' must not be empty");
+  }
+  if (theJson.isMember("tz_location"))
+  {
+    const auto& j = theJson["tz_location"];
+    if (!j.isInt() || j.asInt() < 0)
+      throw Fmi::Exception(
+          BCP, "Table layer: '" + theName + ".tz_location' must be a non-negative integer");
+    h.tz_location = j.asInt();
+  }
   return h;
 }
 
@@ -174,14 +189,21 @@ LocalTimeMode parseLocalTime(const std::string& theName)
   throw Fmi::Exception(BCP, "Table layer: unknown localtime '" + theName + "'");
 }
 
-TableLocation parseLocation(const Json::Value& theJson, bool thePlace)
+TableLocation parseLocation(const Json::Value& theJson, bool thePlace, bool theOffset)
 {
+  std::set<std::string> keys{"name", "display", "longitude", "latitude", "tz"};
   if (thePlace)
-    checkKeys(theJson, {"name", "display", "longitude", "latitude", "tz", "place"}, "locations");
-  else
-    checkKeys(theJson, {"name", "display", "longitude", "latitude", "tz"}, "locations");
+    keys.insert("place");
+  if (theOffset)
+  {
+    keys.insert("dx");
+    keys.insert("dy");
+  }
+  checkKeys(theJson, keys, "locations");
   TableLocation loc;
   loc.name = getString(theJson, "name");
+  loc.dx = getDouble(theJson, "dx", 0);
+  loc.dy = getDouble(theJson, "dy", 0);
   if (!theJson.isMember("longitude") || !theJson.isMember("latitude"))
     throw Fmi::Exception(BCP, "Table layer: location '" + loc.name + "' needs coordinates");
   loc.longitude = getDouble(theJson, "longitude", 0);
@@ -230,7 +252,7 @@ TableLocation parseLocation(const Json::Value& theJson, bool thePlace)
 
 TableLayer::Times parseTimes(const Json::Value& theJson)
 {
-  checkKeys(theJson, {"days", "hour", "localtime"}, "times");
+  checkKeys(theJson, {"days", "hour", "hours", "localtime"}, "times");
   TableLayer::Times times;
   const auto& days = theJson["days"];
   if (!days.isArray() || days.empty())
@@ -247,6 +269,20 @@ TableLayer::Times parseTimes(const Json::Value& theJson)
     if (!hour.isInt() || hour.asInt() < 0 || hour.asInt() > 23)
       throw Fmi::Exception(BCP, "Table layer: 'times.hour' must be an integer in the range 0-23");
     times.hour = hour.asInt();
+  }
+  const auto& hours = theJson["hours"];
+  if (!hours.isNull())
+  {
+    if (!hour.isNull())
+      throw Fmi::Exception(BCP, "Table layer: 'times' has both 'hour' and 'hours'");
+    if (!hours.isArray() || hours.size() != days.size())
+      throw Fmi::Exception(BCP, "Table layer: 'times.hours' must be an array as long as 'days'");
+    for (const auto& h : hours)
+    {
+      if (!h.isInt() || h.asInt() < 0 || h.asInt() > 23)
+        throw Fmi::Exception(BCP, "Table layer: 'times.hours' must contain integers 0-23");
+      times.hours.push_back(h.asInt());
+    }
   }
   if (theJson.isMember("localtime"))
     times.localtime = parseLocalTime(getString(theJson, "localtime"));
@@ -417,7 +453,14 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
         theJson, keys({"parameter", "format", "classes", "missing", "aggregate"}), "number cell");
   else if (cell.type == "symbol")
     checkKeys(theJson,
-              keys({"parameter", "scale", "rotate", "symbols", "classes", "missing", "aggregate"}),
+              keys({"parameter",
+                    "scale",
+                    "rotate",
+                    "symbols",
+                    "classes",
+                    "missing",
+                    "missing_symbol",
+                    "aggregate"}),
               "symbol cell");
   else if (cell.type == "text")
     checkKeys(theJson,
@@ -489,6 +532,14 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
     if (!symbols.isArray() || symbols.empty())
       throw Fmi::Exception(BCP, "Table layer: symbol cell needs a non-empty 'symbols' array");
     JsonTools::extract_array("symbols", cell.symbols, symbols, theConfig);
+    if (theJson.isMember("missing_symbol"))
+    {
+      const auto& j = theJson["missing_symbol"];
+      if (!j.isString() || j.asString().empty())
+        throw Fmi::Exception(BCP,
+                             "Table layer: symbol cell 'missing_symbol' must be a symbol name");
+      cell.missing_symbol = j.asString();
+    }
   }
   if (cell.type == "text")
   {

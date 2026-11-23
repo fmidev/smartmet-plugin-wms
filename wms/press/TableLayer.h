@@ -49,6 +49,7 @@ class TableLayer : public Layer
   {
     std::vector<int> days;                   // day offsets from the product day
     int hour = 12;                           // hour of the day
+    std::vector<int> hours;                  // per column hours, parallel to days; empty: hour
     std::optional<LocalTimeMode> localtime;  // default depends on the page compat
   };
 
@@ -58,6 +59,9 @@ class TableLayer : public Layer
     double dx = 0;
     double dy = 0;
     std::optional<std::string> format;  // time format of a time header
+    bool draw = true;                   // false: no header texts
+    std::optional<std::string> tz;      // time header: display zone or "legacy"
+    std::optional<int> tz_location;     // time header: location of the shown times (default 0)
   };
 
   struct Stripes
@@ -87,7 +91,9 @@ class TableLayer : public Layer
   std::vector<Cell> cells;
 
  private:
-  Fmi::LocalDateTime headerTime(const CellContext& theContext, std::size_t theTime) const;
+  Fmi::LocalDateTime headerTime(const CellContext& theContext,
+                                const Header& theHeader,
+                                std::size_t theTime) const;
 
   void addDecorations(CTPP::CDT& theGroup) const;
   void addHeaders(CTPP::CDT& theGroup, const CellContext& theContext) const;

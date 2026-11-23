@@ -444,7 +444,8 @@ TimeRange cellWindow(const CellAggregate& theAggregate,
 /*!
  * \brief Add a symbol <use> of a symbol or multisymbol cell
  *
- * A rotated symbol needs the direction, qdpress draws no arrow without one.
+ * A rotated symbol needs the direction, qdpress draws no arrow without one. With theRotate false
+ * the rotate block of the cell is ignored.
  */
 // ----------------------------------------------------------------------
 
@@ -459,10 +460,11 @@ void addSymbol(CTPP::CDT& theGlobals,
                double theY,
                const std::string& theSymbol,
                Attributes* theAttributes,
-               float theDirection)
+               float theDirection,
+               bool theRotate = true)
 {
   std::optional<float> angle;
-  if (theCell.rotate)
+  if (theCell.rotate && theRotate)
   {
     const auto a = rotateAngle(theDirection, theCell.rotate->offset);
     if (!a)
@@ -541,6 +543,22 @@ void addCell(CTPP::CDT& theGlobals,
 
   if (theValue == kFloatMissing)
   {
+    // A symbol cell may draw a symbol instead of the missing text, never rotated
+    if (cell.type == "symbol" && cell.missing_symbol)
+    {
+      addSymbol(theGlobals,
+                theGroup,
+                theState,
+                cell,
+                joinClasses(cell.css_class, cell.missing_class),
+                x,
+                y,
+                *cell.missing_symbol,
+                nullptr,
+                theDirection,
+                false);
+      return;
+    }
     theGroup["tags"].PushBack(
         text(x, y, joinClasses(cell.css_class, cell.missing_class), format(theValue, fmt)));
     return;
@@ -622,6 +640,9 @@ void hash_combine_cells(std::size_t& hash, const std::vector<Cell>& theCells, co
     }
     // Includes the hashes of the symbol files
     Fmi::hash_combine(hash, Dali::hash_value(cell.symbols, theState));
+    // Not set in the symbol cells of earlier versions, whose hash stays the same
+    if (cell.type == "symbol" && cell.missing_symbol)
+      Fmi::hash_combine(hash, Dali::hash_symbol(*cell.missing_symbol, theState));
     // Empty for all cells without subsets
     for (auto i : cell.active_rows)
       Fmi::hash_combine(hash, Fmi::hash_value(i));

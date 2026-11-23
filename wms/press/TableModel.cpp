@@ -299,13 +299,9 @@ Fmi::DateTime cellTime(const Fmi::DateTime& theProductDay,
               .addParameter("location", theLocation.name);
         return localToUtc(local, zone(*theLocation.tz));
       case LocalTimeMode::Legacy:
-      {
         // As in qdpress the DST flag is the same for the whole product
-        const bool dst =
-            Fmi::LocalDateTime(theProductDay.date(), Fmi::Hours(12), zone("Europe/Helsinki"))
-                .dst_on();
-        return local - Fmi::Hours(legacyUtcOffsetHours(theLocation.longitude, dst));
-      }
+        return local -
+               Fmi::Hours(legacyUtcOffsetHours(theLocation.longitude, legacyDst(theProductDay)));
     }
     throw Fmi::Exception(BCP, "Table layer: unknown local time mode");
   }
@@ -313,6 +309,49 @@ Fmi::DateTime cellTime(const Fmi::DateTime& theProductDay,
   {
     throw Fmi::Exception::Trace(BCP, "Operation failed!");
   }
+}
+
+bool legacyDst(const Fmi::DateTime& theProductDay)
+{
+  return Fmi::LocalDateTime(theProductDay.date(), Fmi::Hours(12), zone("Europe/Helsinki")).dst_on();
+}
+
+Fmi::LocalDateTime headerDisplayTime(const Fmi::DateTime& theUtc,
+                                     const std::string& theTz,
+                                     const TableLocation& theLocation,
+                                     const Fmi::DateTime& theProductDay)
+{
+  try
+  {
+    if (theTz != legacy_tz)
+      return {theUtc, zone(theTz)};
+
+    const auto lon = theLocation.longitude;
+    const auto lat = theLocation.latitude;
+    const bool finland = lon > 19.1 && lon < 31.6 && lat > 59.5 && lat < 70.15;
+    if (finland)
+      return {theUtc, zone("Europe/Helsinki")};
+
+    // The wall clock of the offset, shown as such
+    const auto offset = legacyUtcOffsetHours(lon, legacyDst(theProductDay));
+    return {theUtc + Fmi::Hours(offset), zone("UTC")};
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+int columnHour(const std::vector<int>& theHours, int theHour, std::size_t theIndex)
+{
+  if (theHours.empty())
+    return theHour;
+  return theHours.at(theIndex);
+}
+
+CellRect offsetRect(const CellRect& theRect, double theDx, double theDy)
+{
+  return {theRect.x + theDx, theRect.y + theDy, theRect.width, theRect.height};
 }
 
 std::optional<double> rotateAngle(float theDirection, double theOffset)

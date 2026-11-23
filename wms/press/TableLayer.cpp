@@ -31,7 +31,24 @@ std::size_t hash_header(const TableLayer::Header& theHeader)
   Fmi::hash_combine(hash, Fmi::hash_value(theHeader.dx));
   Fmi::hash_combine(hash, Fmi::hash_value(theHeader.dy));
   Fmi::hash_combine(hash, Fmi::hash_value(theHeader.format));
+  // Not set in the headers of earlier versions, whose hash stays the same
+  if (!theHeader.draw)
+    Fmi::hash_combine(hash, Fmi::hash_value(theHeader.draw));
+  if (theHeader.tz)
+    Fmi::hash_combine(hash, Fmi::hash_value(*theHeader.tz));
+  if (theHeader.tz_location)
+    Fmi::hash_combine(hash, Fmi::hash_value(*theHeader.tz_location));
   return hash;
+}
+
+// The time header settings are not allowed on the location header
+void checkLocationHeader(const TableLayer::Header& theHeader, const std::string& theName)
+{
+  if (theHeader.tz || theHeader.tz_location)
+    throw Fmi::Exception(BCP,
+                         "Table layer: 'tz' and 'tz_location' are allowed only on the time "
+                         "header, not on '" +
+                             theName + "'");
 }
 
 }  // namespace
@@ -65,7 +82,7 @@ void TableLayer::init(Json::Value& theJson,
     if (!json.isArray() || json.empty())
       throw Fmi::Exception(BCP, "Table layer: 'locations' must be a non-empty array");
     for (const auto& j : json)
-      locations.push_back(TableJson::parseLocation(j));
+      locations.push_back(TableJson::parseLocation(j, false, true));
 
     times = TableJson::parseTimes(JsonTools::remove(theJson, "times"));
 
@@ -91,6 +108,19 @@ void TableLayer::init(Json::Value& theJson,
     row_header = TableJson::parseHeader(JsonTools::remove(theJson, "row_header"), "row_header");
     column_header =
         TableJson::parseHeader(JsonTools::remove(theJson, "column_header"), "column_header");
+
+    // Time zone settings only on the time header, a valid location and zone
+    if (geometry.transpose)
+      checkLocationHeader(column_header, "column_header");
+    else
+      checkLocationHeader(row_header, "row_header");
+    const auto& time_header = geometry.transpose ? row_header : column_header;
+    if (time_header.tz_location &&
+        static_cast<std::size_t>(*time_header.tz_location) >= locations.size())
+      throw Fmi::Exception(BCP, "Table layer: 'tz_location' is not a location index")
+          .addParameter("tz_location", std::to_string(*time_header.tz_location));
+    if (time_header.tz && *time_header.tz != legacy_tz)
+      Fmi::TimeZoneFactory::instance().time_zone_from_string(*time_header.tz);
 
     json = JsonTools::remove(theJson, "stripes");
     if (!json.isNull())
@@ -129,23 +159,39 @@ void TableLayer::init(Json::Value& theJson,
 /*!
  * \brief The time shown in a time header
  *
- * The local date and hour of a column are the same at all locations, only the UTC times differ.
- * The header shows that wall clock time in the press time zone, or in UTC in the UTC mode.
+ * Without a header tz: the local date and hour of a column are the same at all locations, only
+ * the UTC times differ. The header shows that wall clock time in the press time zone, or in UTC
+ * in the UTC mode.
+ *
+ * With a header tz: the cell time of the tz location (default the first one) in the zone, or
+ * for "legacy" in the qdpress station local time of that location.
  */
 // ----------------------------------------------------------------------
 
-Fmi::LocalDateTime TableLayer::headerTime(const CellContext& theContext, std::size_t theTime) const
+Fmi::LocalDateTime TableLayer::headerTime(const CellContext& theContext,
+                                          const Header& theHeader,
+                                          std::size_t theTime) const
 {
-  const auto& loc = locations.front();
   const auto day = times.days.at(theTime);
+  const auto hour = columnHour(times.hours, times.hour, theTime);
+
+  if (theHeader.tz)
+  {
+    const auto& loc = locations.at(theHeader.tz_location.value_or(0));
+    const auto utc = cellTime(
+        theContext.product_day, day, hour, loc, theContext.localtime, theContext.product_tz);
+    return headerDisplayTime(utc, *theHeader.tz, loc, theContext.product_day);
+  }
+
+  const auto& loc = locations.front();
   if (theContext.localtime == LocalTimeMode::Utc)
   {
-    const auto utc = cellTime(
-        theContext.product_day, day, times.hour, loc, LocalTimeMode::Utc, theContext.product_tz);
+    const auto utc =
+        cellTime(theContext.product_day, day, hour, loc, LocalTimeMode::Utc, theContext.product_tz);
     return {utc, Fmi::TimeZoneFactory::instance().time_zone_from_string("UTC")};
   }
   const auto utc = cellTime(
-      theContext.product_day, day, times.hour, loc, LocalTimeMode::Product, theContext.product_tz);
+      theContext.product_day, day, hour, loc, LocalTimeMode::Product, theContext.product_tz);
   return {utc, theContext.product_zone};
 }
 
@@ -166,7 +212,10 @@ void TableLayer::addDecorations(CTPP::CDT& theGroup) const
   {
     if (!isStriped(r, stripes.every, stripes.offset))
       continue;
-    const auto rect = geometry.rowHeader(r);
+    // A row of a location moves with the location offset
+    auto rect = geometry.rowHeader(r);
+    if (!geometry.transpose)
+      rect = offsetRect(rect, locations[r].dx, locations[r].dy);
     auto cdt = element("rect", stripes.css_class);
     cdt["attributes"]["x"] = coord(rect.x);
     cdt["attributes"]["y"] = coord(rect.y);
@@ -216,14 +265,23 @@ void TableLayer::addHeaders(CTPP::CDT& theGroup, const CellContext& theContext) 
   const auto& loc_header = geometry.transpose ? column_header : row_header;
   const auto& time_header = geometry.transpose ? row_header : column_header;
 
-  for (std::size_t i = 0; i < locations.size(); i++)
+  if (loc_header.draw)
   {
-    const auto rect = geometry.transpose ? geometry.columnHeader(i) : geometry.rowHeader(i);
-    theGroup["tags"].PushBack(text(rect.x + loc_header.dx,
-                                   rect.y + loc_header.dy,
-                                   loc_header.css_class,
-                                   locations[i].displayName(theContext.language)));
+    for (std::size_t i = 0; i < locations.size(); i++)
+    {
+      const auto rect =
+          offsetRect(geometry.transpose ? geometry.columnHeader(i) : geometry.rowHeader(i),
+                     locations[i].dx,
+                     locations[i].dy);
+      theGroup["tags"].PushBack(text(rect.x + loc_header.dx,
+                                     rect.y + loc_header.dy,
+                                     loc_header.css_class,
+                                     locations[i].displayName(theContext.language)));
+    }
   }
+
+  if (!time_header.draw)
+    return;
 
   const auto time_format = time_header.format.value_or("%a");
   for (std::size_t j = 0; j < times.days.size(); j++)
@@ -233,7 +291,7 @@ void TableLayer::addHeaders(CTPP::CDT& theGroup, const CellContext& theContext) 
         text(rect.x + time_header.dx,
              rect.y + time_header.dy,
              time_header.css_class,
-             formatTime(headerTime(theContext, j), time_format, theContext.language)));
+             formatTime(headerTime(theContext, time_header, j), time_format, theContext.language)));
   }
 }
 
@@ -253,10 +311,10 @@ void TableLayer::addCells(CTPP::CDT& theGlobals,
     const auto& loc = locations[i];
     for (std::size_t j = 0; j < times.days.size(); j++)
     {
-      const auto rect = geometry.cell(i, j);
+      const auto rect = offsetRect(geometry.cell(i, j), loc.dx, loc.dy);
       const auto t = cellTime(theContext.product_day,
                               times.days[j],
-                              times.hour,
+                              columnHour(times.hours, times.hour, j),
                               loc,
                               theContext.localtime,
                               theContext.product_tz);
@@ -364,11 +422,19 @@ std::size_t TableLayer::hash_value(const State& theState) const
       Fmi::hash_combine(hash, Fmi::hash_value(loc.longitude));
       Fmi::hash_combine(hash, Fmi::hash_value(loc.latitude));
       Fmi::hash_combine(hash, Fmi::hash_value(loc.tz));
+      // Not set in the tables of earlier versions, whose hash stays the same
+      if (loc.dx != 0 || loc.dy != 0)
+      {
+        Fmi::hash_combine(hash, Fmi::hash_value(loc.dx));
+        Fmi::hash_combine(hash, Fmi::hash_value(loc.dy));
+      }
     }
 
     for (auto d : times.days)
       Fmi::hash_combine(hash, Fmi::hash_value(d));
     Fmi::hash_combine(hash, Fmi::hash_value(times.hour));
+    for (auto h : times.hours)
+      Fmi::hash_combine(hash, Fmi::hash_value(-1 - h));
     Fmi::hash_combine(hash,
                       Fmi::hash_value(times.localtime ? static_cast<int>(*times.localtime) : -1));
 

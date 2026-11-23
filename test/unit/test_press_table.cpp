@@ -358,3 +358,58 @@ BOOST_AUTO_TEST_CASE(table_active_indexes)
   BOOST_CHECK(isActive({0, 2}, 2));
   BOOST_CHECK(!isActive({0, 2}, 3));
 }
+
+BOOST_AUTO_TEST_CASE(table_column_hours)
+{
+  // Without per column hours every column has the scalar hour
+  BOOST_CHECK_EQUAL(columnHour({}, 12, 0), 12);
+  BOOST_CHECK_EQUAL(columnHour({}, 12, 5), 12);
+  BOOST_CHECK_EQUAL(columnHour({12, 20, 4, 12}, 6, 1), 20);
+  BOOST_CHECK_EQUAL(columnHour({12, 20, 4, 12}, 6, 2), 4);
+  BOOST_CHECK_THROW(columnHour({12, 20}, 6, 2), std::out_of_range);
+}
+
+BOOST_AUTO_TEST_CASE(table_location_offset)
+{
+  const auto g = makeGeometry(false);
+  // Location 2 moved right by 5 and up by 3: cells and the row header move together
+  checkRect(offsetRect(g.cell(2, 1), 5, -3), 145, 58, 30, 20);
+  checkRect(offsetRect(g.rowHeader(2), 5, -3), 15, 58, 100, 20);
+  checkRect(offsetRect(g.rowHeader(2), 0, 0), 10, 61, 100, 20);
+}
+
+BOOST_AUTO_TEST_CASE(table_header_display_time)
+{
+  const auto winter = utc(2026, 11, 22, 0);
+  const auto summer = utc(2026, 7, 1, 0);
+  const auto oulu = makeLocation(25.47, 65.01, nullptr);
+  const auto vaasa = makeLocation(21.6, 63.1, nullptr);  // longitude rule would give UTC+1
+  const auto tokyo = makeLocation(139.7, 35.7, nullptr);
+  const auto newyork = makeLocation(-74.0, 40.7, nullptr);
+
+  auto hour = [](const Fmi::LocalDateTime& t)
+  { return static_cast<int>(t.local_time().time_of_day().hours()); };
+
+  // A zone name shows the instant in that zone
+  BOOST_CHECK_EQUAL(hour(headerDisplayTime(utc(2026, 11, 22, 10), "Europe/Helsinki", oulu, winter)),
+                    12);
+  BOOST_CHECK_EQUAL(hour(headerDisplayTime(utc(2026, 11, 22, 10), "UTC", oulu, winter)), 10);
+  BOOST_CHECK_THROW(headerDisplayTime(utc(2026, 11, 22, 10), "No/Such_Zone", oulu, winter),
+                    Fmi::Exception);
+
+  // Legacy inside the qdpress Finland box: Finnish time with the DST of the instant
+  BOOST_CHECK_EQUAL(hour(headerDisplayTime(utc(2026, 11, 22, 10), "legacy", vaasa, winter)), 12);
+  BOOST_CHECK_EQUAL(hour(headerDisplayTime(utc(2026, 7, 1, 10), "legacy", vaasa, summer)), 13);
+
+  // Legacy elsewhere: the longitude offset with the product day DST flag
+  BOOST_CHECK_EQUAL(hour(headerDisplayTime(utc(2026, 11, 22, 3), "legacy", tokyo, winter)), 12);
+  BOOST_CHECK_EQUAL(hour(headerDisplayTime(utc(2026, 7, 1, 3), "legacy", tokyo, summer)), 13);
+  BOOST_CHECK_EQUAL(hour(headerDisplayTime(utc(2026, 11, 22, 17), "legacy", newyork, winter)), 12);
+  // The date follows the shifted clock
+  const auto t = headerDisplayTime(utc(2026, 11, 22, 20), "legacy", tokyo, winter);
+  BOOST_CHECK_EQUAL(t.local_time().date(), Fmi::Date(2026, 11, 23));
+  BOOST_CHECK_EQUAL(hour(t), 5);
+
+  BOOST_CHECK(!legacyDst(winter));
+  BOOST_CHECK(legacyDst(summer));
+}

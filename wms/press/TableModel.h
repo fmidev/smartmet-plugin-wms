@@ -39,6 +39,10 @@ struct TableLocation
   double place_dx = 0;                               // pixel offset after the projection
   double place_dy = 0;
 
+  // Table: offset of the whole row (column when transposed) of the location
+  double dx = 0;
+  double dy = 0;
+
   // The display name in the given language, the name if there is none
   const std::string& displayName(const std::string& theLanguage) const;
 };
@@ -151,6 +155,29 @@ Fmi::DateTime cellTime(const Fmi::DateTime& theProductDay,
                        const TableLocation& theLocation,
                        LocalTimeMode theMode,
                        const std::string& theProductTz);
+
+// The qdpress daylight saving flag of the legacy mode: daylight saving time is in effect in
+// Europe/Helsinki at 12:00 on the product day
+bool legacyDst(const Fmi::DateTime& theProductDay);
+
+// The header time zone value meaning the qdpress station local time
+constexpr const char* legacy_tz = "legacy";
+
+// The UTC time theUtc as shown by a time header with the time zone theTz: a zone name, or
+// "legacy" for the qdpress station local time of the location (NFmiStationPoint::LocalTime):
+// Finnish time (Europe/Helsinki) inside the qdpress Finland box (longitude 19.1-31.6, latitude
+// 59.5-70.15, exclusive), elsewhere the legacy longitude offset with the product day DST flag.
+// The qdpress WMO number table is not reproduced.
+Fmi::LocalDateTime headerDisplayTime(const Fmi::DateTime& theUtc,
+                                     const std::string& theTz,
+                                     const TableLocation& theLocation,
+                                     const Fmi::DateTime& theProductDay);
+
+// Hour of column theIndex: theHours[theIndex], or theHour when theHours is empty
+int columnHour(const std::vector<int>& theHours, int theHour, std::size_t theIndex);
+
+// A rectangle moved by dx, dy
+CellRect offsetRect(const CellRect& theRect, double theDx, double theDy);
 
 // The transform of a symbol <use>: translate(x,y) [rotate(a)] [scale(s)]. The rotation is about the
 // symbol anchor (translate first). Coordinates and scale have at most two decimals, the angle is
