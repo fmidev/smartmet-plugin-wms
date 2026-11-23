@@ -5953,6 +5953,34 @@
         {
           "image" : 
           {
+            "height" : 200,
+            "width" : 220
+          },
+          "name" : "press_image_clip",
+          "path" : 
+          [
+            "test",
+            "press_image_clip"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 200
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press image clip",
+          "url_template" : "/dali?customer=test&product=press_image_clip&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 300,
             "width" : 300
           },
@@ -6045,6 +6073,28 @@
           },
           "title" : "Press pointgrid",
           "url_template" : "/dali?customer=test&product=press_pointgrid&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 600,
+            "width" : 350
+          },
+          "name" : "press_pointgrid_names",
+          "path" : 
+          [
+            "test",
+            "press_pointgrid_names"
+          ],
+          "projection" : 
+          {
+            "bboxcrs" : "EPSG:3067",
+            "crs" : "EPSG:3067",
+            "xsize" : 350,
+            "ysize" : 600
+          },
+          "title" : "Press pointgrid names",
+          "url_template" : "/dali?customer=test&product=press_pointgrid_names&time={time}"
         },
         {
           "image" : 
@@ -6187,6 +6237,62 @@
           },
           "title" : "Press table multisymbol",
           "url_template" : "/dali?customer=test&product=press_table_multisymbol&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 90,
+            "width" : 250
+          },
+          "name" : "press_table_multisymbol_night",
+          "path" : 
+          [
+            "test",
+            "press_table_multisymbol_night"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 250,
+            "ysize" : 90
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press table multisymbol night",
+          "url_template" : "/dali?customer=test&product=press_table_multisymbol_night&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 200,
+            "width" : 250
+          },
+          "name" : "press_table_subsets",
+          "path" : 
+          [
+            "test",
+            "press_table_subsets"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 250,
+            "ysize" : 200
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press table subsets",
+          "url_template" : "/dali?customer=test&product=press_table_subsets&time={time}"
         },
         {
           "image" : 
@@ -6361,6 +6467,34 @@
           },
           "title" : "Press textblock",
           "url_template" : "/dali?customer=test&product=press_textblock&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 200,
+            "width" : 220
+          },
+          "name" : "press_textblock_justify",
+          "path" : 
+          [
+            "test",
+            "press_textblock_justify"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 200
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press textblock justify",
+          "url_template" : "/dali?customer=test&product=press_textblock_justify&time={time}"
         },
         {
           "image" : 

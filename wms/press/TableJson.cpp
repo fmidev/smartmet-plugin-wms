@@ -323,6 +323,26 @@ void parseSymbolOptions(TableLayer::Cell& theCell, const Json::Value& theJson)
   }
 }
 
+// A non-empty array of non-negative integers, empty if the key is not given
+std::vector<int> parseIndexes(const Json::Value& theJson, const char* theName)
+{
+  std::vector<int> ret;
+  if (!theJson.isMember(theName))
+    return ret;
+  const auto& j = theJson[theName];
+  if (!j.isArray() || j.empty())
+    throw Fmi::Exception(
+        BCP, std::string("Table layer: '") + theName + "' must be a non-empty array of indexes");
+  for (const auto& i : j)
+  {
+    if (!i.isInt() || i.asInt() < 0)
+      throw Fmi::Exception(
+          BCP, std::string("Table layer: '") + theName + "' must contain non-negative integers");
+    ret.push_back(i.asInt());
+  }
+  return ret;
+}
+
 // The parameters and the inline 'rules' or the shared 'table' of a multisymbol cell
 void parseMultiSymbol(TableLayer::Cell& theCell, const Json::Value& theJson)
 {
@@ -352,6 +372,28 @@ void parseMultiSymbol(TableLayer::Cell& theCell, const Json::Value& theJson)
     theCell.table = theJson["table"].asString();
     multiTablePath(theCell.table);  // validates the name
   }
+
+  if (theJson.isMember("missing_symbol"))
+  {
+    const auto& j = theJson["missing_symbol"];
+    if (!j.isString() || j.asString().empty())
+      throw Fmi::Exception(BCP, "Table layer: multisymbol 'missing_symbol' must be a symbol name");
+    theCell.missing_symbol = j.asString();
+  }
+
+  if (theJson.isMember("night"))
+  {
+    const auto& night = theJson["night"];
+    checkKeys(night, {"suffix"}, "night");
+    theCell.night_suffix = "_night";
+    if (night.isMember("suffix"))
+    {
+      const auto& j = night["suffix"];
+      if (!j.isString() || j.asString().empty())
+        throw Fmi::Exception(BCP, "Table layer: multisymbol 'night.suffix' must be a string");
+      theCell.night_suffix = j.asString();
+    }
+  }
 }
 }  // namespace
 
@@ -362,47 +404,48 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
   if (cell.type.empty())
     cell.type = "number";
 
+  // The keys of every cell type
+  const std::set<std::string> common{"type", "class", "dx", "dy", "active_rows", "active_columns"};
+  auto keys = [&common](std::set<std::string> theKeys)
+  {
+    theKeys.insert(common.begin(), common.end());
+    return theKeys;
+  };
+
   if (cell.type == "number")
     checkKeys(
-        theJson,
-        {"type", "parameter", "class", "dx", "dy", "format", "classes", "missing", "aggregate"},
-        "number cell");
+        theJson, keys({"parameter", "format", "classes", "missing", "aggregate"}), "number cell");
   else if (cell.type == "symbol")
     checkKeys(theJson,
-              {"type",
-               "parameter",
-               "class",
-               "dx",
-               "dy",
-               "scale",
-               "rotate",
-               "symbols",
-               "classes",
-               "missing",
-               "aggregate"},
+              keys({"parameter", "scale", "rotate", "symbols", "classes", "missing", "aggregate"}),
               "symbol cell");
   else if (cell.type == "text")
     checkKeys(theJson,
-              {"type",
-               "parameter",
-               "class",
-               "dx",
-               "dy",
-               "texts",
-               "circular",
-               "classes",
-               "missing",
-               "aggregate"},
+              keys({"parameter", "texts", "circular", "classes", "missing", "aggregate"}),
               "text cell");
   else if (cell.type == "multisymbol")
   {
     checkKeys(theJson,
-              {"type", "parameters", "rules", "table", "class", "dx", "dy", "scale", "rotate"},
+              keys({"parameters", "rules", "table", "scale", "rotate", "missing_symbol", "night"}),
               "multisymbol cell");
     parseMultiSymbol(cell, theJson);
   }
+  else if (cell.type == "name")
+    checkKeys(theJson, common, "name cell");
   else
     throw Fmi::Exception(BCP, "Table layer: unknown cell type '" + cell.type + "'");
+
+  cell.active_rows = parseIndexes(theJson, "active_rows");
+  cell.active_columns = parseIndexes(theJson, "active_columns");
+
+  if (cell.type == "name")
+  {
+    cell.css_class = getString(theJson, "class");
+    cell.dx = getDouble(theJson, "dx", 0);
+    cell.dy = getDouble(theJson, "dy", 0);
+    cell.format.init(cell.format_json, nullptr);
+    return cell;
+  }
 
   if (cell.type == "multisymbol")
   {

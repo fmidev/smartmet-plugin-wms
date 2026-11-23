@@ -6,7 +6,9 @@
  * range when lo <= value <= hi (both bounds inclusive, compared in single
  * precision as in qdpress), a null range matches any value including a
  * missing one, and a missing value matches only a null range. The first
- * rule whose ranges all match wins; no matching rule draws nothing.
+ * rule whose ranges all match wins; no matching rule draws nothing (or the
+ * missing symbol when a missing value was met). A range with lo > hi never
+ * matches, as in qdpress.
  *
  * Bounds are numbers or "$name" references to the customer settings
  * variables (qdpress $#name), resolved per request.
@@ -64,7 +66,8 @@ struct ResolvedMultiRule
 using ResolvedMultiRules = std::vector<ResolvedMultiRule>;
 
 // Parse a 'rules' array. Every 'when' must have theParameterCount entries. theContext starts
-// the error messages. Throws on an empty array, unknown keys, bad bounds or lo > hi (numbers).
+// the error messages. Throws on an empty array, unknown keys or bad bounds. A range with lo > hi
+// is accepted: it never matches.
 MultiRules parseMultiRules(const Json::Value& theJson,
                            std::size_t theParameterCount,
                            const std::string& theContext);
@@ -72,16 +75,20 @@ MultiRules parseMultiRules(const Json::Value& theJson,
 // Value of a settings variable, nullopt if it is not defined
 using VariableLookup = std::function<std::optional<double>(const std::string&)>;
 
-// Resolve the variables of the rules; throws naming an unknown variable or a range whose
-// resolved lo > hi
+// Resolve the variables of the rules; throws naming an unknown variable. A range whose resolved
+// lo > hi never matches (as in qdpress); with theWarn it is logged once per process and context.
 ResolvedMultiRules resolveMultiRules(const MultiRules& theRules,
                                      const VariableLookup& theLookup,
-                                     const std::string& theContext);
+                                     const std::string& theContext,
+                                     bool theWarn = true);
 
 // Index of the first rule matching the values (one per parameter, kFloatMissing or NaN for a
-// missing value), nullopt if no rule matches
+// missing value), nullopt if no rule matches. With theMissingFound it is set as in qdpress
+// NFmiMultiParamMapping::Map: true when no rule matched and a missing value was met while
+// checking the rules (the ranges of a rule are checked in order up to the first failing one).
 std::optional<std::size_t> matchMulti(const ResolvedMultiRules& theRules,
-                                      const std::vector<float>& theValues);
+                                      const std::vector<float>& theValues,
+                                      bool* theMissingFound = nullptr);
 
 // A shared rules file: {"parameters": [...] (optional), "rules": [...]}
 struct MultiTable

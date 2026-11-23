@@ -71,7 +71,7 @@ struct CellRotate
 
 struct Cell
 {
-  std::string type;  // "number", "symbol", "text" or "multisymbol"
+  std::string type;  // "number", "symbol", "text", "multisymbol" or "name"
   std::string parameter;
   FmiParameterName param = kFmiBadParameter;
   std::string css_class;  // base class, value classes are appended
@@ -94,7 +94,35 @@ struct Cell
   std::vector<FmiParameterName> params;
   MultiRules rules;
   std::string table;
+  std::optional<std::string> missing_symbol;  // no rule matched and a value was missing
+  std::optional<std::string> night_suffix;    // night variant of the matched symbol
+
+  // Drawn only in these rows / columns (0-based); empty: all
+  std::vector<int> active_rows;
+  std::vector<int> active_columns;
 };
+
+// True if some cell needs querydata (all but name cells)
+bool cellsNeedData(const std::vector<Cell>& theCells);
+
+// What a cell draws at a location and time
+struct CellData
+{
+  float value = kFloatMissing;        // the cell value (number, symbol and text cells)
+  float direction = kFloatMissing;    // the rotate direction of a symbol cell
+  std::optional<std::string> symbol;  // the symbol chosen by a multisymbol cell, if any
+  std::string name;                   // the location name of a name cell
+};
+
+// The rules of a multisymbol cell for a request
+struct MultiCell
+{
+  ResolvedMultiRules rules;                       // variables resolved
+  std::vector<std::optional<std::string>> night;  // per rule, the existing night variant
+};
+
+// qdpress draws the night variant when the sun elevation (degrees) is below this
+constexpr double night_elevation = -0.83;
 
 // Per request state of the cell evaluation
 struct CellContext
@@ -107,8 +135,8 @@ struct CellContext
   std::string product_tz;
   Fmi::TimeZonePtr product_zone;
   std::shared_ptr<NFmiFastQueryInfo> info;
-  std::vector<NumberFormat> formats;                      // per cell, with the page defaults
-  std::map<const Cell*, ResolvedMultiRules> multi_rules;  // multisymbol cells, variables resolved
+  std::vector<NumberFormat> formats;  // per cell, with the page defaults
+  std::vector<MultiCell> multi;       // per cell, empty for other than multisymbol cells
 };
 
 // The context of a layer: language, local time mode (the given one, else by the page compat),
@@ -122,6 +150,14 @@ CellContext makeCellContext(const Layer& theLayer,
                             const std::optional<LocalTimeMode>& theLocalTime,
                             const std::vector<TableLocation>& theLocations,
                             const std::vector<Cell>& theCells);
+
+// The data of cell theIndex of the layer at the location and time: cellValue, cellDirection, the
+// symbol of a multisymbol cell and the display name of the location in the context language
+CellData cellData(const Cell& theCell,
+                  std::size_t theIndex,
+                  const TableLocation& theLocation,
+                  const Fmi::DateTime& theTime,
+                  const CellContext& theContext);
 
 // The value of a cell definition at the location (its data point) and time. Without an aggregate
 // block the value at the time, with one the qdpress aggregation over the hour window of the
@@ -140,11 +176,21 @@ std::vector<float> cellValues(const Cell& theCell,
 
 // The rules of a multisymbol cell (inline or from the customer rules file) with the settings
 // variables resolved. With theHash the identity of the rules file (path, modification time and
-// size) is combined into it. Throws for a missing file or an unknown variable.
+// size) is combined into it and inverted ranges are not warned about (the render does). Throws
+// for a missing file or an unknown variable.
 ResolvedMultiRules cellMultiRules(const Cell& theCell,
                                   const State& theState,
                                   const std::string& theLayerName,
                                   std::size_t* theHash = nullptr);
+
+// The symbol of a multisymbol cell: the symbol of the first matching rule (none for a null
+// symbol), its night variant when it exists and the sun is below night_elevation at the location
+// and time, else the missing symbol if no rule matched and a missing value was met
+std::optional<std::string> multiSymbol(const Cell& theCell,
+                                       const MultiCell& theMulti,
+                                       const std::vector<float>& theValues,
+                                       const TableLocation& theLocation,
+                                       const Fmi::DateTime& theTime);
 
 // The momentary value of the rotate parameter of a symbol cell at the location and time,
 // kFloatMissing if the cell has no rotate block or no data
@@ -160,9 +206,9 @@ TimeRange cellWindow(const CellAggregate& theAggregate,
                      const Fmi::DateTime& theTime,
                      const CellContext& theContext);
 
-// Add the text or symbol of a cell definition with the value at x + dx, y + dy. A symbol cell
-// with a rotate block is rotated by theDirection + offset and draws nothing without a direction.
-// A multisymbol cell uses theValues (see cellValues) instead of theValue.
+// Add the text or symbol of a cell definition with the data at x + dx, y + dy. A symbol cell
+// with a rotate block is rotated by the direction + offset and draws nothing without a direction.
+// A multisymbol cell uses the parameter values, a name cell the name.
 void addCell(CTPP::CDT& theGlobals,
              CTPP::CDT& theGroup,
              State& theState,
@@ -171,9 +217,7 @@ void addCell(CTPP::CDT& theGlobals,
              const CellContext& theContext,
              double theX,
              double theY,
-             float theValue,
-             float theDirection = kFloatMissing,
-             const std::vector<float>& theValues = {});
+             const CellData& theData);
 
 // Combine the hash of the cell definitions including the symbol files
 void hash_combine_cells(std::size_t& theHash,

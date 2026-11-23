@@ -1,4 +1,5 @@
 #include "press/MultiSymbol.h"
+#include <fmt/format.h>
 #include <json/reader.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
@@ -6,8 +7,10 @@
 #include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <iostream>
 #include <map>
 #include <mutex>
+#include <set>
 #include <tuple>
 
 namespace SmartMet
@@ -85,10 +88,8 @@ MultiRules parseRules(const Json::Value& theJson,
       }
       if (!w.isArray() || w.size() != 2)
         throw Fmi::Exception(BCP, ctx + ": a range must be [lo, hi] or null");
-      MultiRange range{parseBound(w[0], ctx), parseBound(w[1], ctx)};
-      if (range.lo.variable.empty() && range.hi.variable.empty() && range.lo.value > range.hi.value)
-        throw Fmi::Exception(BCP, ctx + ": range lo > hi");
-      rule.when.emplace_back(range);
+      // lo > hi is accepted, the rule never matches (warned when resolved)
+      rule.when.emplace_back(MultiRange{parseBound(w[0], ctx), parseBound(w[1], ctx)});
     }
 
     const auto& symbol = r["symbol"];
@@ -100,6 +101,19 @@ MultiRules parseRules(const Json::Value& theJson,
     rules.push_back(rule);
   }
   return rules;
+}
+
+// Log a warning once per process
+void warnOnce(const std::string& theMessage)
+{
+  static std::mutex mutex;
+  static std::set<std::string> warned;
+  {
+    std::lock_guard<std::mutex> lock(mutex);
+    if (!warned.insert(theMessage).second)
+      return;
+  }
+  std::cerr << "Warning: press: " << theMessage << '\n';
 }
 
 double resolve(const MultiBound& theBound,
@@ -192,7 +206,8 @@ MultiRules parseMultiRules(const Json::Value& theJson,
 
 ResolvedMultiRules resolveMultiRules(const MultiRules& theRules,
                                      const VariableLookup& theLookup,
-                                     const std::string& theContext)
+                                     const std::string& theContext,
+                                     bool theWarn)
 {
   ResolvedMultiRules ret;
   ret.reserve(theRules.size());
@@ -211,10 +226,9 @@ ResolvedMultiRules resolveMultiRules(const MultiRules& theRules,
       }
       const double lo = resolve(w->lo, theLookup, ctx);
       const double hi = resolve(w->hi, theLookup, ctx);
-      if (lo > hi)
-        throw Fmi::Exception(BCP, ctx + ": resolved range lo > hi")
-            .addParameter("lo", std::to_string(lo))
-            .addParameter("hi", std::to_string(hi));
+      if (lo > hi && theWarn)
+        warnOnce(ctx + ": range lo " + fmt::format("{}", lo) + " > hi " + fmt::format("{}", hi) +
+                 ", the rule never matches");
       r.when.emplace_back(std::make_pair(lo, hi));
     }
     ret.push_back(std::move(r));
@@ -223,26 +237,37 @@ ResolvedMultiRules resolveMultiRules(const MultiRules& theRules,
 }
 
 std::optional<std::size_t> matchMulti(const ResolvedMultiRules& theRules,
-                                      const std::vector<float>& theValues)
+                                      const std::vector<float>& theValues,
+                                      bool* theMissingFound)
 {
+  bool missing_found = false;
   for (std::size_t j = 0; j < theRules.size(); j++)
   {
     const auto& when = theRules[j].when;
     bool ok = (when.size() == theValues.size());
     for (std::size_t i = 0; ok && i < when.size(); i++)
     {
+      const float v = theValues[i];
+      const bool missing = (v == kFloatMissing || !std::isfinite(v));
+      missing_found |= missing;
       if (!when[i])
         continue;  // any value, also a missing one
-      const float v = theValues[i];
-      if (v == kFloatMissing || !std::isfinite(v))
+      if (missing)
         ok = false;
-      // qdpress NFmiMultiParamMapping::Map: inclusive bounds compared as floats
+      // qdpress NFmiMultiParamMapping::Map: inclusive bounds compared as floats, so lo > hi
+      // never matches
       else if (v < static_cast<float>(when[i]->first) || v > static_cast<float>(when[i]->second))
         ok = false;
     }
     if (ok)
+    {
+      if (theMissingFound)
+        *theMissingFound = false;
       return j;
+    }
   }
+  if (theMissingFound)
+    *theMissingFound = missing_found;
   return {};
 }
 

@@ -1,10 +1,10 @@
 #include "press/TableModel.h"
+#include <fmt/format.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/LocalDateTime.h>
 #include <macgyver/TimeZoneFactory.h>
 #include <cmath>
-#include <fmt/format.h>
 
 namespace SmartMet
 {
@@ -116,6 +116,16 @@ bool isStriped(std::size_t theRow, int theEvery, int theOffset)
   if (row < theOffset)
     return false;
   return (row - theOffset) % theEvery == 0;
+}
+
+bool isActive(const std::vector<int>& theIndexes, std::size_t theIndex)
+{
+  if (theIndexes.empty())
+    return true;
+  for (auto i : theIndexes)
+    if (static_cast<std::size_t>(i) == theIndex)
+      return true;
+  return false;
 }
 
 std::size_t ClassRule::hash_value() const

@@ -260,18 +260,23 @@ void TableLayer::addCells(CTPP::CDT& theGlobals,
                               loc,
                               theContext.localtime,
                               theContext.product_tz);
+      const auto row = geometry.row(i, j);
+      const auto column = geometry.column(i, j);
       for (std::size_t k = 0; k < cells.size(); k++)
+      {
+        const auto& cell = cells[k];
+        if (!isActive(cell.active_rows, row) || !isActive(cell.active_columns, column))
+          continue;
         addCell(theGlobals,
                 theGroup,
                 theState,
-                cells[k],
+                cell,
                 theContext.formats[k],
                 theContext,
                 rect.x,
                 rect.y,
-                cellValue(cells[k], loc, t, theContext),
-                cellDirection(cells[k], loc, t, theContext),
-                cellValues(cells[k], loc, t, theContext));
+                cellData(cell, k, loc, t, theContext));
+      }
     }
   }
 }
@@ -289,13 +294,14 @@ void TableLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     if (!validLayer(theState))
       return;
 
-    const auto ctx = makeCellContext(*this,
-                                     theState,
-                                     cells.empty() ? Engine::Querydata::Q() : getModel(theState),
-                                     "Table layer",
-                                     times.localtime,
-                                     locations,
-                                     cells);
+    const auto ctx =
+        makeCellContext(*this,
+                        theState,
+                        cellsNeedData(cells) ? getModel(theState) : Engine::Querydata::Q(),
+                        "Table layer",
+                        times.localtime,
+                        locations,
+                        cells);
 
     addCss(theGlobals, theState);
 
@@ -344,7 +350,7 @@ std::size_t TableLayer::hash_value(const State& theState) const
   try
   {
     auto hash = Layer::hash_value(theState);
-    if (!cells.empty())
+    if (cellsNeedData(cells))
       Fmi::hash_combine(hash, getModelHashValueOrEmpty(theState));
 
     for (const auto& loc : locations)

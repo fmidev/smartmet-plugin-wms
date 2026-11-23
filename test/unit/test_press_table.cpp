@@ -348,3 +348,13 @@ BOOST_AUTO_TEST_CASE(table_symbol_transform)
                     "translate(-5,0) rotate(260) scale(2)");
   BOOST_CHECK_EQUAL(symbolTransform(1, 2, 1, -0.0f), "translate(1,2) rotate(0)");
 }
+
+BOOST_AUTO_TEST_CASE(table_active_indexes)
+{
+  BOOST_CHECK(isActive({}, 0));
+  BOOST_CHECK(isActive({}, 7));
+  BOOST_CHECK(isActive({0, 2}, 0));
+  BOOST_CHECK(!isActive({0, 2}, 1));
+  BOOST_CHECK(isActive({0, 2}, 2));
+  BOOST_CHECK(!isActive({0, 2}, 3));
+}

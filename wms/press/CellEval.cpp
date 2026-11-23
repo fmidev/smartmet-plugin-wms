@@ -17,6 +17,8 @@
 #include <macgyver/StringConversion.h>
 #include <macgyver/TimeZoneFactory.h>
 #include <newbase/NFmiFastQueryInfo.h>
+#include <newbase/NFmiLocation.h>
+#include <newbase/NFmiMetTime.h>
 
 namespace SmartMet
 {
@@ -82,6 +84,45 @@ std::size_t CellAggregate::hash_value() const
   return hash;
 }
 
+namespace
+{
+// True if the symbol exists (inline in the product or as a file)
+bool symbolExists(const State& theState, const std::string& theName)
+{
+  try
+  {
+    return !theState.getSymbol(theName).empty();
+  }
+  catch (...)
+  {
+    return false;
+  }
+}
+
+// The night variants of the rule symbols that exist, per rule
+std::vector<std::optional<std::string>> nightSymbols(const Cell& theCell,
+                                                     const ResolvedMultiRules& theRules,
+                                                     const State& theState)
+{
+  std::vector<std::optional<std::string>> ret(theRules.size());
+  if (!theCell.night_suffix)
+    return ret;
+  std::map<std::string, bool> exists;  // rules share symbols
+  for (std::size_t i = 0; i < theRules.size(); i++)
+  {
+    if (!theRules[i].symbol)
+      continue;
+    const auto night = *theRules[i].symbol + *theCell.night_suffix;
+    auto it = exists.find(night);
+    if (it == exists.end())
+      it = exists.insert({night, symbolExists(theState, night)}).first;
+    if (it->second)
+      ret[i] = night;
+  }
+  return ret;
+}
+}  // namespace
+
 // ----------------------------------------------------------------------
 /*!
  * \brief The per request evaluation context of a layer
@@ -119,7 +160,8 @@ CellContext makeCellContext(const Layer& theLayer,
   ctx.product_zone = Fmi::TimeZoneFactory::instance().time_zone_from_string(page->tz);
   ctx.product_day = Fmi::DateTime(productDay(theLayer.getValidTime(), *page));
 
-  if (!theCells.empty())
+  // Name cells need no data
+  if (cellsNeedData(theCells))
   {
     const auto& q = theModel;
     if (!q)
@@ -129,19 +171,102 @@ CellContext makeCellContext(const Layer& theLayer,
     if (!q->firstLevel())
       throw Fmi::Exception(BCP, theLayerName + ": unable to set the first level in querydata");
     ctx.info = q->info();
+  }
 
-    for (const auto& cell : theCells)
+  for (const auto& cell : theCells)
+  {
+    NumberFormat f;
+    f.init(cell.format_json, page);
+    if (cell.missing_text)
+      f.missing = *cell.missing_text;
+    ctx.formats.push_back(f);
+    MultiCell multi;
+    if (cell.type == "multisymbol")
     {
-      NumberFormat f;
-      f.init(cell.format_json, page);
-      if (cell.missing_text)
-        f.missing = *cell.missing_text;
-      ctx.formats.push_back(f);
-      if (cell.type == "multisymbol")
-        ctx.multi_rules[&cell] = cellMultiRules(cell, theState, theLayerName);
+      multi.rules = cellMultiRules(cell, theState, theLayerName);
+      multi.night = nightSymbols(cell, multi.rules, theState);
     }
+    ctx.multi.push_back(std::move(multi));
   }
   return ctx;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief True if some cell reads querydata
+ */
+// ----------------------------------------------------------------------
+
+bool cellsNeedData(const std::vector<Cell>& theCells)
+{
+  for (const auto& cell : theCells)
+    if (cell.type != "name")
+      return true;
+  return false;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The data of a cell at a location and time
+ */
+// ----------------------------------------------------------------------
+
+CellData cellData(const Cell& theCell,
+                  std::size_t theIndex,
+                  const TableLocation& theLocation,
+                  const Fmi::DateTime& theTime,
+                  const CellContext& theContext)
+{
+  CellData data;
+  if (theCell.type == "name")
+  {
+    data.name = theLocation.displayName(theContext.language);
+    return data;
+  }
+  data.value = cellValue(theCell, theLocation, theTime, theContext);
+  data.direction = cellDirection(theCell, theLocation, theTime, theContext);
+  if (theCell.type == "multisymbol")
+    data.symbol = multiSymbol(theCell,
+                              theContext.multi.at(theIndex),
+                              cellValues(theCell, theLocation, theTime, theContext),
+                              theLocation,
+                              theTime);
+  return data;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The symbol of a multisymbol cell
+ *
+ * qdpress NFmiSymbolParamRect: the matched symbol gets the "_night" suffix when the sun
+ * elevation at the location and time is below -0.83 degrees; without a match the Missing symbol
+ * is drawn if a missing value was met.
+ */
+// ----------------------------------------------------------------------
+
+std::optional<std::string> multiSymbol(const Cell& theCell,
+                                       const MultiCell& theMulti,
+                                       const std::vector<float>& theValues,
+                                       const TableLocation& theLocation,
+                                       const Fmi::DateTime& theTime)
+{
+  bool missing_found = false;
+  const auto index = matchMulti(theMulti.rules, theValues, &missing_found);
+  if (!index)
+  {
+    if (missing_found)
+      return theCell.missing_symbol;
+    return {};
+  }
+
+  const auto& symbol = theMulti.rules[*index].symbol;
+  if (!symbol || *index >= theMulti.night.size() || !theMulti.night[*index])
+    return symbol;
+
+  NFmiLocation location(theLocation.longitude, theLocation.latitude);
+  if (location.ElevationAngle(NFmiMetTime(theTime)) < night_elevation)
+    return theMulti.night[*index];
+  return symbol;
 }
 
 // ----------------------------------------------------------------------
@@ -159,8 +284,10 @@ ResolvedMultiRules cellMultiRules(const Cell& theCell,
   const VariableLookup lookup = [&settings](const std::string& theName)
   { return settings.variable(theName); };
 
+  // The hash resolves the same rules, the render warns about inverted ranges
+  const bool warn = (theHash == nullptr);
   if (theCell.table.empty())
-    return resolveMultiRules(theCell.rules, lookup, theLayerName + ": multisymbol cell");
+    return resolveMultiRules(theCell.rules, lookup, theLayerName + ": multisymbol cell", warn);
 
   const auto root =
       customerRoot(theState.getConfig().rootDirectory(theState.useWms()), theState.getCustomer());
@@ -173,7 +300,7 @@ ResolvedMultiRules cellMultiRules(const Cell& theCell,
     Fmi::hash_combine(*theHash, Fmi::hash_value(table->size));
   }
   return resolveMultiRules(
-      table->rules, lookup, theLayerName + ": multisymbol table '" + theCell.table + "'");
+      table->rules, lookup, theLayerName + ": multisymbol table '" + theCell.table + "'", warn);
 }
 
 // ----------------------------------------------------------------------
@@ -190,8 +317,8 @@ float cellValue(const Cell& theCell,
                 const Fmi::DateTime& theTime,
                 const CellContext& theContext)
 {
-  // A multisymbol cell has no single value, see cellValues
-  if (theCell.type == "multisymbol")
+  // A multisymbol cell has no single value (see cellValues), a name cell no value at all
+  if (theCell.type == "multisymbol" || theCell.type == "name")
     return kFloatMissing;
 
   auto& info = *theContext.info;
@@ -379,21 +506,25 @@ void addCell(CTPP::CDT& theGlobals,
              const CellContext& theContext,
              double theX,
              double theY,
-             float theValue,
-             float theDirection,
-             const std::vector<float>& theValues)
+             const CellData& theData)
 {
   const auto& cell = theCell;
   const auto& fmt = theFormat;
   const double x = theX + cell.dx;
   const double y = theY + cell.dy;
+  const auto theValue = theData.value;
+  const auto theDirection = theData.direction;
+
+  if (cell.type == "name")
+  {
+    theGroup["tags"].PushBack(text(x, y, cell.css_class, theData.name));
+    return;
+  }
 
   if (cell.type == "multisymbol")
   {
     // As qdpress: no matching rule (or a rule without a symbol) draws nothing
-    const auto& rules = theContext.multi_rules.at(&theCell);
-    const auto index = matchMulti(rules, theValues);
-    if (!index || !rules[*index].symbol)
+    if (!theData.symbol)
       return;
     addSymbol(theGlobals,
               theGroup,
@@ -402,7 +533,7 @@ void addCell(CTPP::CDT& theGlobals,
               cell.css_class,
               x,
               y,
-              *rules[*index].symbol,
+              *theData.symbol,
               nullptr,
               theDirection);
     return;
@@ -491,6 +622,11 @@ void hash_combine_cells(std::size_t& hash, const std::vector<Cell>& theCells, co
     }
     // Includes the hashes of the symbol files
     Fmi::hash_combine(hash, Dali::hash_value(cell.symbols, theState));
+    // Empty for all cells without subsets
+    for (auto i : cell.active_rows)
+      Fmi::hash_combine(hash, Fmi::hash_value(i));
+    for (auto i : cell.active_columns)
+      Fmi::hash_combine(hash, Fmi::hash_value(-1 - i));
 
     if (cell.type == "multisymbol")
     {
@@ -508,6 +644,21 @@ void hash_combine_cells(std::size_t& hash, const std::vector<Cell>& theCells, co
       }
       for (const auto& symbol : symbols)
         Fmi::hash_combine(hash, Dali::hash_symbol(symbol, theState));
+
+      // Not set in the cells of earlier versions, whose hash stays the same
+      if (cell.missing_symbol)
+        Fmi::hash_combine(hash, Dali::hash_symbol(*cell.missing_symbol, theState));
+      if (cell.night_suffix)
+      {
+        Fmi::hash_combine(hash, Fmi::hash_value(*cell.night_suffix));
+        // Which night variants exist and their files
+        for (const auto& night : nightSymbols(cell, rules, theState))
+        {
+          Fmi::hash_combine(hash, Fmi::hash_value(night.has_value()));
+          if (night)
+            Fmi::hash_combine(hash, Dali::hash_symbol(*night, theState));
+        }
+      }
     }
   }
 }

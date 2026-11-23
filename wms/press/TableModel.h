@@ -73,6 +73,10 @@ struct TableGeometry
 // Row theRow is striped when every > 0, theRow >= offset and (theRow - offset) % every == 0
 bool isStriped(std::size_t theRow, int theEvery, int theOffset);
 
+// A cell is active in a row (or column) when the index list is empty or contains the index
+// (qdpress StationTableActive / TimeTableActive enumerated by the converter)
+bool isActive(const std::vector<int>& theIndexes, std::size_t theIndex);
+
 // A class rule matches when all given conditions hold: lolimit <= v < hilimit and
 // negative == (the printed value carries a minus sign)
 struct ClassRule

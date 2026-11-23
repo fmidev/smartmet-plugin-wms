@@ -174,14 +174,49 @@ BOOST_AUTO_TEST_CASE(parse_errors)
 {
   BOOST_CHECK(!error("[]", 1).empty());
   BOOST_CHECK(!error(R"([{ "when": [[0, 1]], "symbol": "a" }])", 2).empty());    // count
-  BOOST_CHECK(!error(R"([{ "when": [[2, 1]], "symbol": "a" }])", 1).empty());    // lo > hi
   BOOST_CHECK(!error(R"([{ "when": [[0]], "symbol": "a" }])", 1).empty());       // one bound
   BOOST_CHECK(!error(R"([{ "when": [[0, "H"]], "symbol": "a" }])", 1).empty());  // no '$'
   BOOST_CHECK(!error(R"([{ "when": [[0, 1]] }])", 1).empty());                   // no symbol
   BOOST_CHECK(!error(R"([{ "when": [[0, 1]], "symbol": "" }])", 1).empty());
   BOOST_CHECK(!error(R"([{ "when": [[0, 1]], "symbol": "a", "x": 1 }])", 1).empty());
-  // Resolved lo > hi
-  BOOST_CHECK(!error(R"([{ "when": [["$k", "$H"]], "symbol": "a" }])", 1).empty());
+}
+
+BOOST_AUTO_TEST_CASE(inverted_range_never_matches)
+{
+  // qdpress: v < lo or v > hi always fails when lo > hi, numbers or resolved variables alike
+  BOOST_CHECK(error(R"([{ "when": [[2, 1]], "symbol": "a" }])", 1).empty());
+  BOOST_CHECK(error(R"([{ "when": [["$k", "$H"]], "symbol": "a" }])", 1).empty());
+  const auto r = rules(R"([{ "when": [[2, 1]], "symbol": "a" },
+                           { "when": [["$k", "$H"]], "symbol": "b" },
+                           { "when": [null], "symbol": "c" }])",
+                       1);
+  for (float v : {0.0f, 0.04f, 0.2f, 0.4f, 1.0f, 1.5f, 2.0f, 3.0f})
+    BOOST_CHECK_EQUAL(match(r, {v}), "c");
+}
+
+BOOST_AUTO_TEST_CASE(missing_found)
+{
+  bool missing = true;
+  const auto r = rules(R"([{ "when": [[0, 10], [0, 1]], "symbol": "a" },
+                           { "when": [[20, 30], null], "symbol": "b" }])",
+                       2);
+  // A match clears the flag
+  BOOST_CHECK(matchMulti(r, {5, 0.5f}, &missing).has_value());
+  BOOST_CHECK(!missing);
+  BOOST_CHECK(matchMulti(r, {25, kFloatMissing}, &missing).has_value());
+  BOOST_CHECK(!missing);
+  // No match without missing values
+  BOOST_CHECK(!matchMulti(r, {15, 0.5f}, &missing).has_value());
+  BOOST_CHECK(!missing);
+  // No match and a missing value met in the first rule
+  BOOST_CHECK(!matchMulti(r, {5, kFloatMissing}, &missing).has_value());
+  BOOST_CHECK(missing);
+  BOOST_CHECK(!matchMulti(r, {kFloatMissing, 0.5f}, &missing).has_value());
+  BOOST_CHECK(missing);
+  // As qdpress: the ranges of a rule are checked up to the first failing one, a missing value
+  // after it in every rule is not met
+  BOOST_CHECK(!matchMulti(r, {15, kFloatMissing}, &missing).has_value());
+  BOOST_CHECK(!missing);
 }
 
 BOOST_AUTO_TEST_CASE(table_paths)

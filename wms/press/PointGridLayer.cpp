@@ -61,7 +61,12 @@ void PointGridLayer::init(Json::Value& theJson,
       if (!json.isArray())
         throw Fmi::Exception(BCP, "Pointgrid layer: 'cells' must be an array");
       for (auto& j : json)
+      {
         cells.push_back(TableJson::parseCell(j, theConfig));
+        // The locations are the rows of a pointgrid, there are no columns
+        if (!cells.back().active_columns.empty())
+          throw Fmi::Exception(BCP, "Pointgrid layer: cells cannot have 'active_columns'");
+      }
     }
   }
   catch (...)
@@ -96,7 +101,7 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
 
     // The querydata is needed for the cell values and for a crs=data projection only
     Engine::Querydata::Q q;
-    if (!cells.empty() || dataProjection())
+    if (cellsNeedData(cells) || dataProjection())
       q = getModel(theState);
 
     const auto ctx = makeCellContext(
@@ -157,7 +162,11 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
 
       const auto t = cellTime(
           ctx.product_day, point_time.day, point_time.hour, loc, ctx.localtime, ctx.product_tz);
+      const auto row = static_cast<std::size_t>(&loc - locations.data());
       for (std::size_t k = 0; k < cells.size(); k++)
+      {
+        if (!isActive(cells[k].active_rows, row))
+          continue;
         addCell(theGlobals,
                 group_cdt,
                 theState,
@@ -166,9 +175,8 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
                 ctx,
                 x,
                 y,
-                cellValue(cells[k], loc, t, ctx),
-                cellDirection(cells[k], loc, t, ctx),
-                cellValues(cells[k], loc, t, ctx));
+                cellData(cells[k], k, loc, t, ctx));
+      }
 
       if (mark)
       {
@@ -210,7 +218,7 @@ std::size_t PointGridLayer::hash_value(const State& theState) const
   try
   {
     auto hash = Layer::hash_value(theState);
-    if (!cells.empty() || dataProjection())
+    if (cellsNeedData(cells) || dataProjection())
       Fmi::hash_combine(hash, getModelHashValueOrEmpty(theState));
 
     for (const auto& loc : locations)

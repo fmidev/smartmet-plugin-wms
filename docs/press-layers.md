@@ -158,7 +158,8 @@ SVG converter and still gives a page rounded to whole points.
 
 Replaces qdpress `#Segment` / `#Parameters` tables. One layer renders the whole table: headers,
 stripes, grid lines and all cells, as a single `<g>`. Rows are locations and columns are times,
-unless `geometry.transpose` is true. Requires querydata (`producer`) when `cells` is non-empty.
+unless `geometry.transpose` is true. Requires querydata (`producer`) when `cells` has other than
+`name` cells.
 
 ### 4.1 Layer keys
 
@@ -182,7 +183,7 @@ A table without `cells` renders only headers, stripes and grid and needs no data
 | Key | Type | Default | Validation |
 |---|---|---|---|
 | `name` | string | `""` | The row/column header text when there is no display name for the language. |
-| `display` | object | none | `{ "<language>": "<text>" }`, values must be strings. The language is the layer language. |
+| `display` | object | none | `{ "<language>": "<text>" }`, values must be strings. The language is the layer language. Used by the headers and by `name` cells. |
 | `longitude` | number | required | Throws `... needs coordinates` if missing. |
 | `latitude` | number | required | |
 | `tz` | string | none | Time zone name. For `localtime: "station"` a missing `tz` is looked up from the coordinates at init. |
@@ -253,13 +254,18 @@ Every cell definition is evaluated for every location and time. Common keys:
 
 | Key | Type | Default | Validation |
 |---|---|---|---|
-| `type` | string | `"number"` | `"number"`, `"symbol"`, `"text"` or `"multisymbol"`, else throws. Selects the allowed key set. A `multisymbol` cell has its own key set, see below. |
+| `type` | string | `"number"` | `"number"`, `"symbol"`, `"text"`, `"multisymbol"` or `"name"`, else throws. Selects the allowed key set. `multisymbol` and `name` cells have their own key sets, see below. |
 | `parameter` | string | required | Querydata parameter name (e.g. `Temperature`, `WeatherSymbol3`); malformed names throw at init; a parameter that is not in the data throws at render (`parameter not available in the data`). |
 | `class` | string | `""` | Base CSS class; the value class of `classes[]` is appended after a space. |
 | `dx`, `dy` | number | `0` | Offset of the text (`number`) or of the symbol origin (`symbol`) from the cell's top-left. |
 | `classes` | array | `[]` | Value dependent classes, see below. |
 | `missing` | object | none | `{ "text": string, "class": string }`, both optional, unknown keys throw. |
 | `aggregate` | object | none | See 9.2. Absent: the value at the cell time (momentary). |
+| `active_rows` | array of int | none | The cell is drawn only in these table rows (0-based, rows as drawn: the locations, or the times with `transpose`). Non-empty array of integers >= 0, else throws. Absent: every row. In a `pointgrid` the location indexes. Replaces qdpress `StationTableActive`/`TimeTableActive`; the converter enumerates their start/step/stop. |
+| `active_columns` | array of int | none | As `active_rows` for the columns (the times, or the locations with `transpose`). Not allowed in a `pointgrid` (throws). A cell must be active in both its row and its column. |
+
+`active_rows` and `active_columns` are accepted by every cell type, including `multisymbol` and
+`name`.
 
 `number` cells additionally: `format` (object, see 9.3; default is the page defaults, precision
 0). `symbol` cells additionally:
@@ -345,13 +351,32 @@ not accepted):
 | `scale` | number | `1` | As for symbol cells. |
 | `rotate` | object | none | As for symbol cells: rotated by the direction parameter, no symbol without a direction. |
 
+| `missing_symbol` | string | none | Symbol drawn when no rule matches and a missing value was met while checking the rules (qdpress `Missing`), see below. Must be a non-empty string, else throws. |
+| `night` | object | none | Night variants of the rule symbols, see `night`. |
+
+#### `night` (multisymbol cells)
+
+Unknown keys throw. `"night": {}` uses the default suffix.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `suffix` | string | `"_night"` | Appended to the symbol name of the matching rule. Must be a non-empty string, else throws. |
+
+When the matching rule has a symbol, the symbol name plus `suffix` exists in the customer symbols
+(or inline) and the sun elevation at the location (the data point) and the cell time is below
+-0.83 degrees, the night variant is drawn instead. qdpress (`NFmiSymbolParamRect` with
+`DayNightSymbols`) appends `_night` at the same elevation limit (`NFmiLocation::ElevationAngle`,
+the same function is used here) but only to the symbols of a fixed name list; here the existence
+of the night symbol decides, a symbol without a night variant is drawn as is. The missing symbol
+has no night variant.
+
 #### `rules[]` (multisymbol cells)
 
 Unknown keys throw.
 
 | Key | Type | Default | Validation |
 |---|---|---|---|
-| `when` | array | required | One entry per parameter (count mismatch throws). An entry is `[lo, hi]` or `null`. A bound is a number or a string `"$<name>"` naming a settings variable (9.6, `settings.variables`), resolved per request; an unknown variable is a render error naming it. Numeric `lo > hi` throws at init, a resolved `lo > hi` at render. |
+| `when` | array | required | One entry per parameter (count mismatch throws). An entry is `[lo, hi]` or `null`. A bound is a number or a string `"$<name>"` naming a settings variable (9.6, `settings.variables`), resolved per request; an unknown variable is a render error naming it. A range with `lo > hi` (given or resolved) never matches, as in qdpress; the render logs one warning per process naming the rule, it is not an error. |
 | `symbol` | string or null | required | Symbol name in the customer symbol directory. `null`: the rule matches but draws nothing (qdpress `None`). |
 
 Matching follows qdpress `NFmiMultiParamMapping::Map` and differs from the other cell types:
@@ -363,15 +388,16 @@ Matching follows qdpress `NFmiMultiParamMapping::Map` and differs from the other
 - `null` matches any value, also a missing one; a missing value (32700 or not finite) matches
   only `null`. qdpress replaces a missing `FogIntensity` or `ProbabilityThunderstorm` by 0, and
   so does this cell.
-- The first rule whose every entry matches wins. No matching rule draws nothing.
+- The first rule whose every entry matches wins. No matching rule draws nothing, or
+  `missing_symbol` if a missing value was met: as qdpress `NFmiMultiParamMapping::Map`, the
+  entries of each rule are checked in order up to the first one that fails, and a missing value
+  among the checked entries of any rule counts (a missing value matched by `null` too).
 
 The rules file is an object `{ "parameters": [...], "rules": [...] }`; `parameters` is optional
 and, when given, must equal the cell's `parameters` (same names, same order), else throws. The
 hash of the layer includes the parameters, the table name, the file path, modification time and
-size, the resolved rules (so the variable values used) and the symbol files.
-
-Not supported: the qdpress `Missing` symbol drawn when no rule matches and a value is missing, and
-the day/night symbol variants (`_night` suffix by sun elevation).
+size, the resolved rules (so the variable values used), the symbol files, the missing symbol, the
+night suffix and which night variants exist (and their files).
 
 Example (`press_table_multisymbol.json`, the shared file `mappings/press_weather.json`):
 
@@ -390,6 +416,16 @@ Example (`press_table_multisymbol.json`, the shared file `mappings/press_weather
     { "when": [[85, 110], [1, 1], [0.5, 99]], "symbol": "weather/1_II/32" }
   ]
 }
+```
+
+`name` cells draw the display name of the location (`locations[].display` in the layer language,
+else `name`), for example station names on a map (`pointgrid`) or a name column of a table. Keys:
+`type`, `class`, `dx`, `dy`, `active_rows`, `active_columns` (others throw). Output:
+`<text class="<class>" x y>name</text>` (XML-escaped). They read no data: a layer whose cells are
+all `name` cells needs no querydata.
+
+```json
+{ "type": "name", "class": "name", "dx": -66, "dy": 14, "active_columns": [0] }
 ```
 
 ### 4.9 Example
@@ -955,7 +991,7 @@ Replaces the qdpress `#Segment` station placement (`PlaceOnMap`): the cells of a
 symbols, texts) drawn at the locations on a map instead of in a grid. The layer belongs inside a
 view with a map projection: positions are computed with the layer's projection (the view's, or the
 product's), as for the `longitude`/`latitude` of a `tag` layer. Requires querydata (`producer`) when
-`cells` is non-empty.
+`cells` has other than `name` cells.
 
 The data point and the drawing position are separate: the value is read at the location's
 `longitude`/`latitude` and drawn at its `place` (default: the data point). qdpress products
@@ -978,17 +1014,18 @@ with the same `Table layer: unknown setting '<key>' in <context>` messages as th
 |---|---|---|---|
 | `locations` | array of object | required | Non-empty array, else throws. See 12.2. |
 | `at` | object | none | The one time of all locations, see 12.4. Omitted: all defaults (day 0, hour 12). The generic `time` key keeps its usual meaning, the valid time (1). |
-| `cells` | array of object | `[]` | Cell definitions exactly as in the table (4.8, including `texts[]`, `classes[]`, `missing` and `aggregate`), evaluated for every location. `dx`,`dy` are offsets from the location's place. Not an array throws. |
+| `cells` | array of object | `[]` | Cell definitions exactly as in the table (4.8, including `texts[]`, `classes[]`, `missing`, `aggregate` and `name` cells), evaluated for every location. `dx`,`dy` are offsets from the location's place. `active_rows` lists location indexes (0-based), `active_columns` throws. Not an array throws. |
 
 A pointgrid without `cells` draws nothing and needs no data, unless the projection is
-`crs: "data"` (the querydata of the layer producer then defines the view).
+`crs: "data"` (the querydata of the layer producer then defines the view). Neither does a pointgrid
+with only `name` cells (`press_pointgrid_names.json`).
 
 ### 12.2 `locations[]`
 
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `name` | string | `""` | Name of the location, used in error messages only. |
-| `display` | object | none | Accepted as in the table (4.2), not drawn. |
+| `display` | object | none | As in the table (4.2); drawn by `name` cells. |
 | `longitude` | number | required | Data point: the value is read here. Throws `... needs coordinates` if missing. |
 | `latitude` | number | required | |
 | `tz` | string | none | Time zone name. For `localtime: "station"` a missing `tz` is looked up from the data point at init. |

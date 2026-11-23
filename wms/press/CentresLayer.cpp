@@ -97,15 +97,12 @@ void addMark(CTPP::CDT& theGlobals,
   if (theMark.text)
     theGroup["tags"].PushBack(text(theX, theY, theMark.css_class, *theMark.text));
   else
-    addCell(theGlobals,
-            theGroup,
-            theState,
-            theMark.symbol,
-            theFormat,
-            theContext,
-            theX,
-            theY,
-            theValue);
+  {
+    CellData data;
+    data.value = theValue;
+    addCell(
+        theGlobals, theGroup, theState, theMark.symbol, theFormat, theContext, theX, theY, data);
+  }
 }
 
 void hashMark(std::size_t& theHash, const CentresLayer::Mark& theMark, const State& theState)
