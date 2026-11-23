@@ -600,11 +600,24 @@ void update_text_lengths(LegendGraphicInfoItem& lgi, const Json::Value& isobands
     if (label.isNull())
       continue;
 
+    // A plain string is a fixed text for all languages, as in Text::init
+    if (label.isString())
+    {
+      Json::Value text = label;
+      label = Json::Value(Json::objectValue);
+      label["default"] = text;
+    }
+    if (!label.isObject())
+      continue;
+
     Json::Value::Members members = label.getMemberNames();
     for (const auto& language : members)
     {
       Json::Value translationJson = label.get(language, nulljson);
-      std::string translation = (!translationJson.isNull() ? translationJson.asString() : "");
+      // The attributes of the label are not a translation
+      if (!translationJson.isString())
+        continue;
+      std::string translation = translationJson.asString();
       Dali::text_dimension_t tdim = Dali::getTextDimension(translation, Dali::text_style_t());
       tdim.width *= 1.6;
       if (lgi.text_lengths.find(language) == lgi.text_lengths.end())
