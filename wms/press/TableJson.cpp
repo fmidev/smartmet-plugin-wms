@@ -321,6 +321,7 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
                "dx",
                "dy",
                "scale",
+               "rotate",
                "symbols",
                "classes",
                "missing",
@@ -371,6 +372,19 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
   {
     if (theJson.isMember("scale"))
       cell.scale = getDouble(theJson, "scale", 1);
+    if (theJson.isMember("rotate"))
+    {
+      const auto& rotate = theJson["rotate"];
+      checkKeys(rotate, {"parameter", "offset"}, "rotate");
+      CellRotate r;
+      r.parameter = getString(rotate, "parameter");
+      if (r.parameter.empty())
+        throw Fmi::Exception(BCP, "Table layer: symbol cell rotate needs a parameter");
+      r.param = static_cast<FmiParameterName>(
+          TS::ParameterFactory::instance().parse(r.parameter).number());
+      r.offset = getDouble(rotate, "offset", 0);
+      cell.rotate = r;
+    }
     auto& symbols = theJson["symbols"];
     if (!symbols.isArray() || symbols.empty())
       throw Fmi::Exception(BCP, "Table layer: symbol cell needs a non-empty 'symbols' array");

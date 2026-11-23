@@ -4,6 +4,7 @@
 #include <macgyver/LocalDateTime.h>
 #include <macgyver/TimeZoneFactory.h>
 #include <cmath>
+#include <fmt/format.h>
 
 namespace SmartMet
 {
@@ -13,6 +14,34 @@ namespace Dali
 {
 namespace Press
 {
+namespace
+{
+std::string twoDecimals(double theValue)
+{
+  auto s = fmt::format("{:.2f}", theValue);
+  while (s.back() == '0')
+    s.pop_back();
+  if (s.back() == '.')
+    s.pop_back();
+  if (s == "-0")
+    s = "0";
+  return s;
+}
+}  // namespace
+
+std::string symbolTransform(double theX,
+                            double theY,
+                            double theScale,
+                            const std::optional<float>& theAngle)
+{
+  auto transform = "translate(" + twoDecimals(theX) + "," + twoDecimals(theY) + ")";
+  if (theAngle)
+    transform += fmt::format(" rotate({})", *theAngle == 0 ? 0.0f : *theAngle);
+  if (theScale != 1.0)
+    transform += " scale(" + twoDecimals(theScale) + ")";
+  return transform;
+}
+
 const std::string& TableLocation::displayName(const std::string& theLanguage) const
 {
   auto it = display.find(theLanguage);

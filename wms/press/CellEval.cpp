@@ -172,6 +172,30 @@ float cellValue(const Cell& theCell,
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief The momentary direction of a rotated symbol cell
+ */
+// ----------------------------------------------------------------------
+
+float cellDirection(const Cell& theCell,
+                    const TableLocation& theLocation,
+                    const Fmi::DateTime& theTime,
+                    const CellContext& theContext)
+{
+  if (!theCell.rotate)
+    return kFloatMissing;
+
+  auto& info = *theContext.info;
+  if (!info.Param(theCell.rotate->param))
+    throw Fmi::Exception(BCP, theContext.layer + ": rotate parameter not available in the data")
+        .addParameter("parameter", theCell.rotate->parameter);
+
+  const NFmiPoint lonlat(theLocation.longitude, theLocation.latitude);
+  return aggregateTime(info, lonlat, Modifier::None, TimeRange{theTime, theTime}, theTime, {})
+      .value;
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief The aggregation window of the local day of the time
  */
 // ----------------------------------------------------------------------
@@ -226,7 +250,8 @@ void addCell(CTPP::CDT& theGlobals,
              const CellContext& theContext,
              double theX,
              double theY,
-             float theValue)
+             float theValue,
+             float theDirection)
 {
   const auto& cell = theCell;
   const auto& fmt = theFormat;
@@ -269,6 +294,15 @@ void addCell(CTPP::CDT& theGlobals,
   if (!selection || !selection->symbol)
     return;
 
+  // A rotated symbol needs the direction, qdpress draws no arrow without one
+  std::optional<float> angle;
+  if (cell.rotate)
+  {
+    if (theDirection == kFloatMissing)
+      return;
+    angle = static_cast<float>(theDirection + cell.rotate->offset);
+  }
+
   auto cdt = element("use", css_class);
 
   // librsvg cannot handle scale + transform, the scale goes into the transform
@@ -283,10 +317,7 @@ void addCell(CTPP::CDT& theGlobals,
     theGlobals["includes"][iri] = theState.getSymbol(iri);
 
   cdt["attributes"]["xlink:href"] = "#" + IRI;
-  auto transform = "translate(" + coord(x) + "," + coord(y) + ")";
-  if (scale != 1.0)
-    transform += " scale(" + coord(scale) + ")";
-  cdt["attributes"]["transform"] = transform;
+  cdt["attributes"]["transform"] = symbolTransform(x, y, scale, angle);
   theGroup["tags"].PushBack(cdt);
 }
 
@@ -317,6 +348,12 @@ void hash_combine_cells(std::size_t& hash, const std::vector<Cell>& theCells, co
     for (const auto& rule : cell.texts)
       Fmi::hash_combine(hash, rule.hash_value());
     Fmi::hash_combine(hash, Fmi::hash_value(cell.circular));
+    Fmi::hash_combine(hash, Fmi::hash_value(cell.rotate.has_value()));
+    if (cell.rotate)
+    {
+      Fmi::hash_combine(hash, Fmi::hash_value(cell.rotate->parameter));
+      Fmi::hash_combine(hash, Fmi::hash_value(cell.rotate->offset));
+    }
     // Includes the hashes of the symbol files
     Fmi::hash_combine(hash, Dali::hash_value(cell.symbols, theState));
   }

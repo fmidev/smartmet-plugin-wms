@@ -306,3 +306,19 @@ BOOST_AUTO_TEST_CASE(text_rule_circular)
   BOOST_CHECK_EQUAL(*matchText(360, {exact}, 360.0), 0u);
   BOOST_CHECK(!matchText(360, {exact}, {}));
 }
+
+BOOST_AUTO_TEST_CASE(table_symbol_transform)
+{
+  // No rotation: the transform is as before
+  BOOST_CHECK_EQUAL(symbolTransform(10, 20, 1, std::nullopt), "translate(10,20)");
+  BOOST_CHECK_EQUAL(symbolTransform(10.5, 20.123, 0.3, std::nullopt),
+                    "translate(10.5,20.12) scale(0.3)");
+  // Rotation about the anchor: translate, rotate, scale
+  BOOST_CHECK_EQUAL(symbolTransform(10, 20, 1, 0.0f), "translate(10,20) rotate(0)");
+  BOOST_CHECK_EQUAL(symbolTransform(10, 20, 0.5, 90.0f), "translate(10,20) rotate(90) scale(0.5)");
+  BOOST_CHECK_EQUAL(symbolTransform(10, 20, 1, 44.1f), "translate(10,20) rotate(44.1)");
+  // Direction 80 + offset 180
+  BOOST_CHECK_EQUAL(symbolTransform(-5, 0, 2, static_cast<float>(80.0f + 180.0)),
+                    "translate(-5,0) rotate(260) scale(2)");
+  BOOST_CHECK_EQUAL(symbolTransform(1, 2, 1, -0.0f), "translate(1,2) rotate(0)");
+}

@@ -166,7 +166,8 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
                 ctx,
                 x,
                 y,
-                cellValue(cells[k], loc, t, ctx));
+                cellValue(cells[k], loc, t, ctx),
+                cellDirection(cells[k], loc, t, ctx));
 
       if (mark)
       {

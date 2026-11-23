@@ -268,6 +268,24 @@ Every cell definition is evaluated for every location and time. Common keys:
 |---|---|---|---|
 | `symbols` | array | required | Non-empty. Each entry is an attribute selection as in the `symbol` layer: `value` (exact match) or `lolimit` (inclusive) / `hilimit` (exclusive), `symbol` (symbol name in the customer symbol directory), `attributes`, `translation`, `qid`; unknown keys throw. The first matching entry wins. An entry with neither `value` nor limits matches every value (catch-all). An entry with `value` together with limits throws when it is matched, at render time, not at init. A value without a matching entry or without `symbol` draws nothing. A missing value never matches limit based entries. |
 | `scale` | number | `1` | Multiplied with `symbols[].attributes.scale` (which is consumed) and written as `scale(s)` after `translate(x,y)` of the `<use>` transform. |
+| `rotate` | object | none | Rotates the symbol by a direction parameter, see below. |
+
+#### `rotate` (symbol cells)
+
+Unknown keys throw.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `parameter` | string | required | Direction parameter, e.g. `WindDirection`. Throws if empty. |
+| `offset` | number | `0` | Degrees added to the direction. |
+
+The symbol is rotated by `direction + offset` degrees clockwise around its anchor (the transform
+is `translate(x,y) rotate(a) scale(s)`, the angle in the shortest decimal form; `rotate(a)` is
+left out without a `rotate` block, so such outputs do not change). The direction is the momentary
+value of the parameter at the cell time and location (the `aggregate` block applies only to the
+cell `parameter`), read from the same producer. A missing direction draws no symbol (a missing
+cell value still draws the missing text). The wind speed under the calm limit is handled by the
+`symbols` mapping of the cell `parameter`: use a second symbol cell without `rotate`.
 
 A `symbol` cell does not accept `format`; a `number` cell does not accept `symbols`/`scale` (unknown
 key throws).
@@ -307,7 +325,7 @@ An entry matches when all its given conditions hold; the first matching entry is
 are ignored. Missing values use only `missing.class`; `classes` never apply to them.
 
 Rendering of a cell: `number` -> `<text class="<class> <value class>" x y>formatted</text>`;
-`symbol` -> `<use class=... xlink:href="#<symbol>" transform="translate(x,y)[ scale(s)]"/>` and
+`symbol` -> `<use class=... xlink:href="#<symbol>" transform="translate(x,y)[ rotate(a)][ scale(s)]"/>` and
 the symbol is included once in the document defs. A missing value (or no data at the location or
 time) renders as `<text class="<class> <missing.class>">` with the format's missing text
 (`missing.text`, else `format.missing`, default `"-"`) for both cell types.

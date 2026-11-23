@@ -148,6 +148,15 @@ Fmi::DateTime cellTime(const Fmi::DateTime& theProductDay,
                        LocalTimeMode theMode,
                        const std::string& theProductTz);
 
+// The transform of a symbol <use>: translate(x,y) [rotate(a)] [scale(s)]. The rotation is about the
+// symbol anchor (translate first). Coordinates and scale have at most two decimals, the angle is
+// printed in the shortest form. The scale is left out when 1, the rotation when there is no angle
+// (so symbols without a rotate block keep their output).
+std::string symbolTransform(double theX,
+                            double theY,
+                            double theScale,
+                            const std::optional<float>& theAngle);
+
 // qdpress aggregation window adjustments: the backup day moves the window one day back, after
 // which years (first, last) set the years of the start and end times. February 29th becomes
 // February 28th in a non-leap year.

@@ -6078,6 +6078,35 @@
         {
           "image" : 
           {
+            "height" : 100,
+            "width" : 260
+          },
+          "name" : "press_pointgrid_rotate",
+          "path" : 
+          [
+            "test",
+            "press_pointgrid_rotate"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "bboxcrs" : "EPSG:3067",
+            "crs" : "EPSG:3067",
+            "xsize" : 260,
+            "ysize" : 100
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press pointgrid rotate",
+          "url_template" : "/dali?customer=test&product=press_pointgrid_rotate&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 200,
             "width" : 300
           },

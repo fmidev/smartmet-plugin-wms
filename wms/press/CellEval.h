@@ -59,6 +59,14 @@ struct CellAggregate
   std::size_t hash_value() const;
 };
 
+// Rotation of a symbol cell by a direction parameter (momentary value at the cell time)
+struct CellRotate
+{
+  std::string parameter;
+  FmiParameterName param = kFmiBadParameter;
+  double offset = 0;  // degrees added to the direction
+};
+
 struct Cell
 {
   std::string type;  // "number", "symbol" or "text"
@@ -75,6 +83,7 @@ struct Cell
   std::optional<CellAggregate> aggregate;
   std::optional<double> scale;              // symbol cells
   std::vector<AttributeSelection> symbols;  // symbol cells
+  std::optional<CellRotate> rotate;         // symbol cells
   std::vector<TextRule> texts;              // text cells
   std::optional<double> circular;           // text cells: period of the value, e.g. 360
 };
@@ -113,6 +122,13 @@ float cellValue(const Cell& theCell,
                 const Fmi::DateTime& theTime,
                 const CellContext& theContext);
 
+// The momentary value of the rotate parameter of a symbol cell at the location and time,
+// kFloatMissing if the cell has no rotate block or no data
+float cellDirection(const Cell& theCell,
+                    const TableLocation& theLocation,
+                    const Fmi::DateTime& theTime,
+                    const CellContext& theContext);
+
 // The aggregation window (UTC) of an aggregate block: the hour window of the local day of the
 // time, in the local time mode of the context, with the backup day and years applied
 TimeRange cellWindow(const CellAggregate& theAggregate,
@@ -120,7 +136,8 @@ TimeRange cellWindow(const CellAggregate& theAggregate,
                      const Fmi::DateTime& theTime,
                      const CellContext& theContext);
 
-// Add the text or symbol of a cell definition with the value at x + dx, y + dy
+// Add the text or symbol of a cell definition with the value at x + dx, y + dy. A symbol cell
+// with a rotate block is rotated by theDirection + offset and draws nothing without a direction.
 void addCell(CTPP::CDT& theGlobals,
              CTPP::CDT& theGroup,
              State& theState,
@@ -129,7 +146,8 @@ void addCell(CTPP::CDT& theGlobals,
              const CellContext& theContext,
              double theX,
              double theY,
-             float theValue);
+             float theValue,
+             float theDirection = kFloatMissing);
 
 // Combine the hash of the cell definitions including the symbol files
 void hash_combine_cells(std::size_t& theHash,
