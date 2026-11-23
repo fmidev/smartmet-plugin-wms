@@ -1,4 +1,5 @@
 #include "press/TextWrap.h"
+#include <algorithm>
 #include <sstream>
 
 namespace SmartMet
@@ -82,6 +83,47 @@ std::vector<std::string> wrapText(const std::string& theText,
     lines.push_back(line);
   }
   return lines;
+}
+
+std::vector<std::string> splitWords(const std::string& theLine)
+{
+  std::vector<std::string> words;
+  std::istringstream in(theLine);
+  std::string word;
+  while (in >> word)
+    words.push_back(word);
+  return words;
+}
+
+std::vector<double> justifyWords(const std::vector<std::string>& theWords,
+                                 double theWidth,
+                                 const std::function<double(const std::string&)>& theMeasure)
+{
+  std::vector<double> offsets;
+  if (theWords.empty())
+    return offsets;
+
+  // The natural start of word i is the width of the words up to it minus its own width
+  std::vector<std::string> prefixes;
+  std::string prefix;
+  for (const auto& word : theWords)
+  {
+    if (!prefix.empty())
+      prefix += ' ';
+    prefix += word;
+    prefixes.push_back(prefix);
+  }
+
+  const auto n = theWords.size();
+  double gap = 0;
+  if (n > 1)
+    gap = std::max(0.0, (theWidth - theMeasure(prefixes.back())) / static_cast<double>(n - 1));
+
+  offsets.push_back(0);
+  for (std::size_t i = 1; i < n; i++)
+    offsets.push_back(theMeasure(prefixes[i]) - theMeasure(theWords[i]) +
+                      static_cast<double>(i) * gap);
+  return offsets;
 }
 
 }  // namespace Press

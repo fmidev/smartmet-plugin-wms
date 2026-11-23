@@ -40,6 +40,7 @@ class TextBlockLayer : public Layer
   double y = 0;
   double width = 100;
   std::optional<double> line_height;  // default is derived from the font
+  bool justify = false;               // align "justify": lines but the paragraph last fill width
   std::string source;                 // name of a text in the plugin configuration (press.texts)
   Text text{"text"};                  // inline text, per language
 

@@ -486,6 +486,7 @@ side text. Emits `<g>` with one `<text>` per line.
 | `line_height` | number | derived: `1.2 *` the height of "Ag" in the layer font | Must be > 0 when given. Distance between baselines. |
 | `text` | string or object | none | Inline text. A string, or `{ "fi": "...", "sv": "...", "default": "..." }` per language (string values; an `attributes` key is also accepted and ignored here). Language choice, in order: the layer language, the plugin's default language, then `default`; if none exists the render throws. |
 | `source` | string | `""` | Name in the plugin's `press.texts`. Unknown name throws at init. |
+| `align` | string | `"left"` | `"left"` or `"justify"`, else throws. See below. |
 
 Exactly one of `text` and `source` is required; both or neither throws. Font family and size come
 from the layer `attributes` (`font-family`, `font-size`, `font-style`, `font-weight`), as the wrap
@@ -501,6 +502,15 @@ Wrapping: words are packed greedily; a word wider than the box gets its own line
 separates paragraphs (empty line kept as a gap, runs of blank lines collapse, leading and trailing
 blank lines dropped) and a single newline is a space. An empty or unreadable text emits nothing.
 
+Alignment: `"left"` emits each line as `<text x y>line</text>`. `"justify"` (the qdpress paragraph
+default, `Justification true` of the PostScript prologue: `widthshow` adds the missing width
+evenly to the spaces of a line) fills every line except the last line of a paragraph (and a line
+of a single word) to `width`: the line is
+`<text x y><tspan x="x0">word</tspan><tspan x="x1">word</tspan>...</text>`, word i at
+`x + natural start of word i + i * (width - natural line width) / (words - 1)`, measured with the
+same font as the wrapping. Each word is positioned explicitly because librsvg ignores
+`textLength`/`lengthAdjust`. The last line of a paragraph is a plain left aligned `<text>`.
+
 Example (`press_textblock.json`):
 
 ```json
@@ -510,6 +520,14 @@ Example (`press_textblock.json`):
 
 { "qid": "b2", "layer_type": "textblock", "x": 10, "y": 80, "width": 200,
   "line_height": 12, "source": "forecast" }
+```
+
+Justified (`press_textblock_justify.json`):
+
+```json
+{ "qid": "j1", "layer_type": "textblock", "x": 10, "y": 15, "width": 150, "line_height": 12,
+  "align": "justify", "text": "Huomenna on pilvistä ... heikkenee.\n\nLauantaina poutaa ...",
+  "attributes": { "font-family": "Roboto", "font-size": "10px" } }
 ```
 
 ## 7. Layer `image`

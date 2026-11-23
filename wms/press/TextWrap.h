@@ -25,6 +25,17 @@ std::vector<std::string> wrapText(const std::string& theText,
                                   double theWidth,
                                   const std::function<double(const std::string&)>& theMeasure);
 
+// The words of a line (a wrapText line split at spaces)
+std::vector<std::string> splitWords(const std::string& theLine);
+
+// The x offsets of the words of a line justified to theWidth: the space missing from the width is
+// divided evenly between the gaps of the words, as the PostScript widthshow of qdpress paragraph
+// texts does. The first word is at 0. A single word, or a line already wider than theWidth, keeps
+// the natural spacing.
+std::vector<double> justifyWords(const std::vector<std::string>& theWords,
+                                 double theWidth,
+                                 const std::function<double(const std::string&)>& theMeasure);
+
 }  // namespace Press
 }  // namespace Dali
 }  // namespace Plugin

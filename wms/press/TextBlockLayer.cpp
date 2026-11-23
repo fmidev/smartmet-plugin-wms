@@ -99,6 +99,14 @@ void TextBlockLayer::init(Json::Value& theJson,
       line_height = lh;
     }
 
+    std::string align = "left";
+    JsonTools::remove_string(align, theJson, "align", align);
+    if (align == "justify")
+      justify = true;
+    else if (align != "left")
+      throw Fmi::Exception(BCP, "Textblock layer: align must be 'left' or 'justify'")
+          .addParameter("align", align);
+
     auto json = JsonTools::remove(theJson, "text");
     if (!json.isNull())
       text.init(json, theConfig);
@@ -212,6 +220,23 @@ void TextBlockLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
       text_cdt["end"] = ">" + Fmi::safexmlescape(lines[i]) + "</text>";
       text_cdt["attributes"]["x"] = coord(x);
       text_cdt["attributes"]["y"] = coord(y + static_cast<double>(i) * step);
+
+      // Justified: every line but the last of a paragraph fills the width. Each word is placed
+      // by a tspan, librsvg ignores textLength and lengthAdjust.
+      const bool last = (i + 1 == lines.size() || lines[i + 1].empty());
+      if (justify && !last)
+      {
+        const auto words = splitWords(lines[i]);
+        if (words.size() > 1)
+        {
+          const auto offsets = justifyWords(words, width, measure);
+          std::string spans;
+          for (std::size_t w = 0; w < words.size(); ++w)
+            spans += "<tspan x=\"" + coord(x + offsets[w]) + "\">" + Fmi::safexmlescape(words[w]) +
+                     "</tspan>";
+          text_cdt["end"] = ">" + spans + "</text>";
+        }
+      }
       group_cdt["tags"].PushBack(text_cdt);
     }
 
@@ -246,6 +271,8 @@ std::size_t TextBlockLayer::hash_value(const State& theState) const
     if (line_height)
       Fmi::hash_combine(hash, Fmi::hash_value(*line_height));
     Fmi::hash_combine(hash, Fmi::hash_value(source));
+    if (justify)
+      Fmi::hash_combine(hash, Fmi::hash_value(justify));
     Fmi::hash_combine(hash, text.hash_value(theState));
 
     const auto& config = theState.getConfig();
