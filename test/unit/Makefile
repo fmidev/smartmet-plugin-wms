@@ -154,16 +154,19 @@ test_press_multisymbol: test_press_multisymbol.cpp ../../obj/press/MultiSymbol.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/MultiSymbol.o -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
 
 # Press table model needs press/TableModel.o and press/TimeWindow.o, built by the top-level Makefile
-test_press_table: test_press_table.cpp ../../obj/press/TableModel.o ../../obj/press/TimeWindow.o
+test_press_table: test_press_table.cpp ../../obj/press/TableModel.o ../../obj/press/TimeWindow.o \
+                  ../../obj/press/TimeFormat.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TableModel.o ../../obj/press/TimeWindow.o \
+	  ../../obj/press/TimeFormat.o \
 	  -lsmartmet-macgyver -lfmt $(LIBS)
 
 # The sunrise, sunset and valid time helpers are inline in TimeTextLayer.h, which needs the
 # plugin include paths; the valid time uses localToUtc from press/TableModel.o
 test_press_timetext: test_press_timetext.cpp ../../wms/press/TimeTextLayer.h \
-                     ../../obj/press/TableModel.o ../../obj/press/TimeWindow.o
+                     ../../obj/press/TableModel.o ../../obj/press/TimeWindow.o \
+                     ../../obj/press/TimeFormat.o
 	$(CXX) $(CXXFLAGS) $(GDAL_CFLAGS) $(if $(LIBCONFIG_INC),-I$(LIBCONFIG_INC)) -o $@ $< \
-	  ../../obj/press/TableModel.o ../../obj/press/TimeWindow.o -lfmt \
+	  ../../obj/press/TableModel.o ../../obj/press/TimeWindow.o ../../obj/press/TimeFormat.o -lfmt \
 	  -lsmartmet-spine -lsmartmet-newbase -lsmartmet-gis -lsmartmet-timeseries \
 	  -lsmartmet-macgyver -lpqxx $(GDAL_LIBS) -Wl,-rpath,$(GDAL_PREFIX)/lib $(LIBS)
 

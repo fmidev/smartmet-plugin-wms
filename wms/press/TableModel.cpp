@@ -1,4 +1,5 @@
 #include "press/TableModel.h"
+#include "press/TimeFormat.h"
 #include <fmt/format.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
@@ -335,6 +336,24 @@ Fmi::LocalDateTime headerDisplayTime(const Fmi::DateTime& theUtc,
     // The wall clock of the offset, shown as such
     const auto offset = legacyUtcOffsetHours(lon, legacyDst(theProductDay));
     return {theUtc + Fmi::Hours(offset), zone("UTC")};
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+std::string timeCellText(const Fmi::DateTime& theUtc,
+                         const std::string& theTz,
+                         const std::string& theFormat,
+                         const std::string& theLanguage,
+                         const TableLocation& theLocation,
+                         const Fmi::DateTime& theProductDay)
+{
+  try
+  {
+    return formatTime(
+        headerDisplayTime(theUtc, theTz, theLocation, theProductDay), theFormat, theLanguage);
   }
   catch (...)
   {

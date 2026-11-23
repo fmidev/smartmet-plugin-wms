@@ -272,7 +272,7 @@ Every cell definition is evaluated for every location and time. Common keys:
 
 | Key | Type | Default | Validation |
 |---|---|---|---|
-| `type` | string | `"number"` | `"number"`, `"symbol"`, `"text"`, `"multisymbol"` or `"name"`, else throws. Selects the allowed key set. `multisymbol` and `name` cells have their own key sets, see below. |
+| `type` | string | `"number"` | `"number"`, `"symbol"`, `"text"`, `"multisymbol"`, `"name"` or `"time"`, else throws. Selects the allowed key set. `multisymbol`, `name` and `time` cells have their own key sets, see below. |
 | `parameter` | string | required | Querydata parameter name (e.g. `Temperature`, `WeatherSymbol3`); malformed names throw at init; a parameter that is not in the data throws at render (`parameter not available in the data`). |
 | `class` | string | `""` | Base CSS class; the value class of `classes[]` is appended after a space. |
 | `dx`, `dy` | number | `0` | Offset of the text (`number`) or of the symbol origin (`symbol`) from the cell's top-left. |
@@ -282,8 +282,8 @@ Every cell definition is evaluated for every location and time. Common keys:
 | `active_rows` | array of int | none | The cell is drawn only in these table rows (0-based, rows as drawn: the locations, or the times with `transpose`). Non-empty array of integers >= 0, else throws. Absent: every row. In a `pointgrid` the location indexes. Replaces qdpress `StationTableActive`/`TimeTableActive`; the converter enumerates their start/step/stop. |
 | `active_columns` | array of int | none | As `active_rows` for the columns (the times, or the locations with `transpose`). Not allowed in a `pointgrid` (throws). A cell must be active in both its row and its column. |
 
-`active_rows` and `active_columns` are accepted by every cell type, including `multisymbol` and
-`name`.
+`active_rows` and `active_columns` are accepted by every cell type, including `multisymbol`,
+`name` and `time`.
 
 `number` cells additionally: `format` (object, see 9.3; default is the page defaults, precision
 0). `symbol` cells additionally:
@@ -369,7 +369,6 @@ not accepted):
 | `dx`, `dy` | number | `0` | Offset of the symbol origin from the cell's top-left (table) or the point (pointgrid). |
 | `scale` | number | `1` | As for symbol cells. |
 | `rotate` | object | none | As for symbol cells: rotated by the direction parameter, no symbol without a direction. |
-
 | `missing_symbol` | string | none | Symbol drawn when no rule matches and a missing value was met while checking the rules (qdpress `Missing`), see below. Must be a non-empty string, else throws. |
 | `night` | object | none | Night variants of the rule symbols, see `night`. |
 
@@ -438,13 +437,45 @@ Example (`press_table_multisymbol.json`, the shared file `mappings/press_weather
 ```
 
 `name` cells draw the display name of the location (`locations[].display` in the layer language,
-else `name`), for example station names on a map (`pointgrid`) or a name column of a table. Keys:
-`type`, `class`, `dx`, `dy`, `active_rows`, `active_columns` (others throw). Output:
-`<text class="<class>" x y>name</text>` (XML-escaped). They read no data: a layer whose cells are
-all `name` cells needs no querydata.
+else `name`), for example station names on a map (`pointgrid`) or a name column of a table. Keys
+(others throw):
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `type` | string | none | `"name"`. |
+| `class` | string | `""` | CSS class of the `<text>`. |
+| `dx`, `dy` | number | `0` | Offset of the text from the cell's top-left (table) or the point (pointgrid). |
+| `active_rows` | array of int | none | As for every cell. |
+| `active_columns` | array of int | none | As for every cell. |
+
+Output: `<text class="<class>" x y>name</text>` (XML-escaped). They read no data: a layer whose
+cells are all `name` cells needs no querydata.
 
 ```json
 { "type": "name", "class": "name", "dx": -66, "dy": 14, "active_columns": [0] }
+```
+
+`time` cells draw the time of the cell (qdpress `#Time` in a cell): the column time of a normal
+table, the row time of a transposed one, the `at` time of a `pointgrid` location. This allows
+several time columns (for example the same hour in two zones) in one table. Keys (others throw):
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `type` | string | none | `"time"`. |
+| `class` | string | `""` | CSS class of the `<text>`. |
+| `dx`, `dy` | number | `0` | Offset of the text from the cell's top-left (table) or the point (pointgrid). |
+| `active_rows` | array of int | none | As for every cell. |
+| `active_columns` | array of int | none | As for every cell. |
+| `format` | string | `"%H:%M"` | Time format tokens (9.4); an invalid format throws at render. |
+| `language` | string | the layer language | `"fi"`, `"sv"` or `"en"` (9.4), else throws at render. |
+| `tz` | string | the `tz` of the table time header if it has one, else `press.tz` | A zone name (unknown throws at init) or `"legacy"`: the qdpress station local time of the cell's location, the same rule as the header `tz` (Finland box: `Europe/Helsinki`, elsewhere the longitude offset). Empty throws. |
+
+Output: `<text class="<class>" x y>time</text>`. They read no data: a layer whose cells are all
+`name` and `time` cells needs no querydata. The hash includes the time keys only for `time`
+cells.
+
+```json
+{ "type": "time", "class": "time", "format": "%H.%M", "tz": "legacy", "dx": 30, "dy": 14 }
 ```
 
 ### 4.9 Example
@@ -1010,7 +1041,7 @@ Replaces the qdpress `#Segment` station placement (`PlaceOnMap`): the cells of a
 symbols, texts) drawn at the locations on a map instead of in a grid. The layer belongs inside a
 view with a map projection: positions are computed with the layer's projection (the view's, or the
 product's), as for the `longitude`/`latitude` of a `tag` layer. Requires querydata (`producer`) when
-`cells` has other than `name` cells.
+`cells` has other than `name` and `time` cells.
 
 The data point and the drawing position are separate: the value is read at the location's
 `longitude`/`latitude` and drawn at its `place` (default: the data point). qdpress products

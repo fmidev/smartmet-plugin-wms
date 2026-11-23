@@ -157,10 +157,11 @@ CellContext makeCellContext(const Layer& theLayer,
         throw Fmi::Exception(BCP, theLayerName + ": location has no time zone")
             .addParameter("location", loc.name);
   ctx.product_tz = page->tz;
+  ctx.time_tz = page->tz;
   ctx.product_zone = Fmi::TimeZoneFactory::instance().time_zone_from_string(page->tz);
   ctx.product_day = Fmi::DateTime(productDay(theLayer.getValidTime(), *page));
 
-  // Name cells need no data
+  // Name and time cells need no data
   if (cellsNeedData(theCells))
   {
     const auto& q = theModel;
@@ -200,7 +201,7 @@ CellContext makeCellContext(const Layer& theLayer,
 bool cellsNeedData(const std::vector<Cell>& theCells)
 {
   for (const auto& cell : theCells)
-    if (cell.type != "name")
+    if (cell.type != "name" && cell.type != "time")
       return true;
   return false;
 }
@@ -221,6 +222,16 @@ CellData cellData(const Cell& theCell,
   if (theCell.type == "name")
   {
     data.name = theLocation.displayName(theContext.language);
+    return data;
+  }
+  if (theCell.type == "time")
+  {
+    data.time = timeCellText(theTime,
+                             theCell.tz ? *theCell.tz : theContext.time_tz,
+                             theCell.time_format,
+                             theCell.language ? *theCell.language : theContext.language,
+                             theLocation,
+                             theContext.product_day);
     return data;
   }
   data.value = cellValue(theCell, theLocation, theTime, theContext);
@@ -317,8 +328,8 @@ float cellValue(const Cell& theCell,
                 const Fmi::DateTime& theTime,
                 const CellContext& theContext)
 {
-  // A multisymbol cell has no single value (see cellValues), a name cell no value at all
-  if (theCell.type == "multisymbol" || theCell.type == "name")
+  // A multisymbol cell has no single value (see cellValues), a name or time cell no value at all
+  if (theCell.type == "multisymbol" || theCell.type == "name" || theCell.type == "time")
     return kFloatMissing;
 
   auto& info = *theContext.info;
@@ -523,6 +534,12 @@ void addCell(CTPP::CDT& theGlobals,
     return;
   }
 
+  if (cell.type == "time")
+  {
+    theGroup["tags"].PushBack(text(x, y, cell.css_class, theData.time));
+    return;
+  }
+
   if (cell.type == "multisymbol")
   {
     // As qdpress: no matching rule (or a rule without a symbol) draws nothing
@@ -632,6 +649,13 @@ void hash_combine_cells(std::size_t& hash, const std::vector<Cell>& theCells, co
     for (const auto& rule : cell.texts)
       Fmi::hash_combine(hash, rule.hash_value());
     Fmi::hash_combine(hash, Fmi::hash_value(cell.circular));
+    // Set in time cells only, other hashes stay the same
+    if (cell.type == "time")
+    {
+      Fmi::hash_combine(hash, Fmi::hash_value(cell.time_format));
+      Fmi::hash_combine(hash, Fmi::hash_value(cell.language));
+      Fmi::hash_combine(hash, Fmi::hash_value(cell.tz));
+    }
     Fmi::hash_combine(hash, Fmi::hash_value(cell.rotate.has_value()));
     if (cell.rotate)
     {

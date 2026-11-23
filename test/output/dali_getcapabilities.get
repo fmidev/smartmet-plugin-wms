@@ -6381,6 +6381,28 @@
         {
           "image" : 
           {
+            "height" : 600,
+            "width" : 350
+          },
+          "name" : "press_table_time",
+          "path" : 
+          [
+            "test",
+            "press_table_time"
+          ],
+          "projection" : 
+          {
+            "bboxcrs" : "EPSG:3067",
+            "crs" : "EPSG:3067",
+            "xsize" : 350,
+            "ysize" : 600
+          },
+          "title" : "Press table time cells",
+          "url_template" : "/dali?customer=test&product=press_table_time&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 100,
             "width" : 220
           },

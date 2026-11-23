@@ -173,6 +173,15 @@ Fmi::LocalDateTime headerDisplayTime(const Fmi::DateTime& theUtc,
                                      const TableLocation& theLocation,
                                      const Fmi::DateTime& theProductDay);
 
+// The text of a time cell: the UTC time theUtc in the zone theTz (a zone name or "legacy", see
+// headerDisplayTime) formatted with the time format in the language
+std::string timeCellText(const Fmi::DateTime& theUtc,
+                         const std::string& theTz,
+                         const std::string& theFormat,
+                         const std::string& theLanguage,
+                         const TableLocation& theLocation,
+                         const Fmi::DateTime& theProductDay);
+
 // Hour of column theIndex: theHours[theIndex], or theHour when theHours is empty
 int columnHour(const std::vector<int>& theHours, int theHour, std::size_t theIndex);
 

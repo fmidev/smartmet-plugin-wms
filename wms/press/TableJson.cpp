@@ -2,6 +2,7 @@
 #include "Config.h"
 #include "JsonTools.h"
 #include <macgyver/Exception.h>
+#include <macgyver/TimeZoneFactory.h>
 #include <timeseries/ParameterFactory.h>
 
 namespace SmartMet
@@ -475,6 +476,8 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
   }
   else if (cell.type == "name")
     checkKeys(theJson, common, "name cell");
+  else if (cell.type == "time")
+    checkKeys(theJson, keys({"format", "language", "tz"}), "time cell");
   else
     throw Fmi::Exception(BCP, "Table layer: unknown cell type '" + cell.type + "'");
 
@@ -487,6 +490,27 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
     cell.dx = getDouble(theJson, "dx", 0);
     cell.dy = getDouble(theJson, "dy", 0);
     cell.format.init(cell.format_json, nullptr);
+    return cell;
+  }
+
+  if (cell.type == "time")
+  {
+    cell.css_class = getString(theJson, "class");
+    cell.dx = getDouble(theJson, "dx", 0);
+    cell.dy = getDouble(theJson, "dy", 0);
+    cell.format.init(cell.format_json, nullptr);
+    if (theJson.isMember("format"))
+      cell.time_format = getString(theJson, "format");
+    if (theJson.isMember("language"))
+      cell.language = getString(theJson, "language");
+    if (theJson.isMember("tz"))
+    {
+      cell.tz = getString(theJson, "tz");
+      if (cell.tz->empty())
+        throw Fmi::Exception(BCP, "Table layer: time cell 'tz' must not be empty");
+      if (*cell.tz != legacy_tz)
+        Fmi::TimeZoneFactory::instance().time_zone_from_string(*cell.tz);  // throws if unknown
+    }
     return cell;
   }
 

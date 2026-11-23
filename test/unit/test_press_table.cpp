@@ -413,3 +413,24 @@ BOOST_AUTO_TEST_CASE(table_header_display_time)
   BOOST_CHECK(!legacyDst(winter));
   BOOST_CHECK(legacyDst(summer));
 }
+
+BOOST_AUTO_TEST_CASE(time_cell_text)
+{
+  const auto winter = utc(2026, 11, 22, 0);
+  const auto summer = utc(2026, 7, 1, 0);
+  const auto vaasa = makeLocation(21.6, 63.1, nullptr);
+  const auto tokyo = makeLocation(139.7, 35.7, nullptr);
+
+  // Zone name, format and language
+  BOOST_CHECK_EQUAL(
+      timeCellText(utc(2026, 11, 22, 10), "Europe/Helsinki", "%H:%M", "fi", vaasa, winter),
+      "12:00");
+  BOOST_CHECK_EQUAL(timeCellText(utc(2026, 11, 22, 10), "UTC", "%A %-d.%-m.", "sv", vaasa, winter),
+                    "s\u00f6ndag 22.11.");
+  // Legacy: Finnish time in the Finland box, the longitude offset elsewhere (cell's location)
+  BOOST_CHECK_EQUAL(timeCellText(utc(2026, 7, 1, 10), "legacy", "%H", "fi", vaasa, summer), "13");
+  BOOST_CHECK_EQUAL(timeCellText(utc(2026, 7, 1, 3), "legacy", "%H", "fi", tokyo, summer), "13");
+  BOOST_CHECK_EQUAL(timeCellText(utc(2026, 11, 22, 3), "legacy", "%H", "fi", tokyo, winter), "12");
+  BOOST_CHECK_THROW(timeCellText(utc(2026, 11, 22, 3), "No/Such_Zone", "%H", "fi", tokyo, winter),
+                    Fmi::Exception);
+}

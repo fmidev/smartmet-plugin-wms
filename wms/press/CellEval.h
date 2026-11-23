@@ -71,7 +71,7 @@ struct CellRotate
 
 struct Cell
 {
-  std::string type;  // "number", "symbol", "text", "multisymbol" or "name"
+  std::string type;  // "number", "symbol", "text", "multisymbol", "name" or "time"
   std::string parameter;
   FmiParameterName param = kFmiBadParameter;
   std::string css_class;  // base class, value classes are appended
@@ -98,12 +98,18 @@ struct Cell
                                               // matched and a value was missing
   std::optional<std::string> night_suffix;    // night variant of the matched symbol
 
+  // time cells: the format, the language (default: the layer language) and the zone ("legacy" or
+  // a zone name; default: the time header zone of the table, else press.tz)
+  std::string time_format = "%H:%M";
+  std::optional<std::string> language;
+  std::optional<std::string> tz;
+
   // Drawn only in these rows / columns (0-based); empty: all
   std::vector<int> active_rows;
   std::vector<int> active_columns;
 };
 
-// True if some cell needs querydata (all but name cells)
+// True if some cell needs querydata (all but name and time cells)
 bool cellsNeedData(const std::vector<Cell>& theCells);
 
 // What a cell draws at a location and time
@@ -113,6 +119,7 @@ struct CellData
   float direction = kFloatMissing;    // the rotate direction of a symbol cell
   std::optional<std::string> symbol;  // the symbol chosen by a multisymbol cell, if any
   std::string name;                   // the location name of a name cell
+  std::string time;                   // the time text of a time cell
 };
 
 // The rules of a multisymbol cell for a request
@@ -134,6 +141,7 @@ struct CellContext
   LocalTimeMode localtime = LocalTimeMode::Product;
   Fmi::DateTime product_day;  // midnight of the valid time's date in the press time zone
   std::string product_tz;
+  std::string time_tz;  // default zone of time cells: the table time header tz, else press.tz
   Fmi::TimeZonePtr product_zone;
   std::shared_ptr<NFmiFastQueryInfo> info;
   std::vector<NumberFormat> formats;  // per cell, with the page defaults
@@ -209,7 +217,7 @@ TimeRange cellWindow(const CellAggregate& theAggregate,
 
 // Add the text or symbol of a cell definition with the data at x + dx, y + dy. A symbol cell
 // with a rotate block is rotated by the direction + offset and draws nothing without a direction.
-// A multisymbol cell uses the parameter values, a name cell the name.
+// A multisymbol cell uses the parameter values, a name cell the name, a time cell the time text.
 void addCell(CTPP::CDT& theGlobals,
              CTPP::CDT& theGroup,
              State& theState,

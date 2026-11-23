@@ -352,14 +352,18 @@ void TableLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     if (!validLayer(theState))
       return;
 
-    const auto ctx =
-        makeCellContext(*this,
-                        theState,
-                        cellsNeedData(cells) ? getModel(theState) : Engine::Querydata::Q(),
-                        "Table layer",
-                        times.localtime,
-                        locations,
-                        cells);
+    auto ctx = makeCellContext(*this,
+                               theState,
+                               cellsNeedData(cells) ? getModel(theState) : Engine::Querydata::Q(),
+                               "Table layer",
+                               times.localtime,
+                               locations,
+                               cells);
+
+    // The default zone of the time cells is the one of the time header
+    const auto& time_header = geometry.transpose ? row_header : column_header;
+    if (time_header.tz)
+      ctx.time_tz = *time_header.tz;
 
     addCss(theGlobals, theState);
 
