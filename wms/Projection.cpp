@@ -512,12 +512,13 @@ std::shared_ptr<Fmi::Box> Projection::rectBox(
     // Subtract equations 5 and 4, substitute equation 3 and solve resolution
     double pi = boost::math::constants::pi<double>();
     double circumference = 2 * pi * 6371.220;
-    resolution = (YMAX - YMIN) * circumference / (360 * (*ysize));
+    // Note: the size is taken from the box, since one of xsize and ysize may be missing
+    resolution = (YMAX - YMIN) * circumference / (360.0 * new_box->height());
   }
   else
   {
     // Subtract equations 1 and 2 to eliminate and solve resolution
-    resolution = (XMAX - XMIN) / ((*xsize) * 1000);
+    resolution = (XMAX - XMIN) / (new_box->width() * 1000.0);
   }
 
   return new_box;
