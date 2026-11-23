@@ -34,6 +34,9 @@ void WindRose::init(Json::Value& theJson, const Config& theConfig)
     JsonTools::remove_int(radius, theJson, "radius");
     JsonTools::remove_int(minpercentage, theJson, "minpercentage");
     JsonTools::remove_int(sectors, theJson, "sectors");
+    if (sectors <= 0)
+      throw Fmi::Exception(BCP, "The number of wind rose sectors must be positive")
+          .addParameter("sectors", std::to_string(sectors));
     JsonTools::remove_string(symbol, theJson, "symbol");
     JsonTools::remove_string(parameter, theJson, "parameter");
 
