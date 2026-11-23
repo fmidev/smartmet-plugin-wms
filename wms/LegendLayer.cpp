@@ -455,7 +455,9 @@ void LegendLayer::addIsobandSymbol(CTPP::CDT& theGlobals,
   symbol_cdt["attributes"]["y"] = Fmi::to_string(ypos);
 
   std::string iri;
-  if (num == 0 && symbols.start)
+  if (!isoband.lolimit && !isoband.hilimit && symbols.missing)
+    iri = *symbols.missing;
+  else if (num == 0 && symbols.start)
     iri = *symbols.start;
   else if (num == isobands.size() - 1 && symbols.end)
     iri = *symbols.end;
