@@ -832,6 +832,40 @@
             "height" : 500,
             "width" : 300
           },
+          "name" : "raster_border_negative_steps_grid",
+          "path" : 
+          [
+            "grid",
+            "raster_border_negative_steps_grid"
+          ],
+          "producer" : "pal",
+          "projection" : 
+          {
+            "bboxcrs" : "EPSG:4326",
+            "crs" : "EPSG:4326",
+            "x1" : 17,
+            "x2" : 34,
+            "xsize" : 300,
+            "y1" : 59,
+            "y2" : 71,
+            "ysize" : 500
+          },
+          "source" : "grid",
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Raster of grid data with a negative number of border steps",
+          "url_template" : "/dali?customer=grid&product=raster_border_negative_steps_grid&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 500,
+            "width" : 300
+          },
           "name" : "raster_border_same_grid",
           "path" : 
           [
@@ -1371,6 +1405,31 @@
             "height" : 500,
             "width" : 500
           },
+          "name" : "circles_labels_ne",
+          "path" : 
+          [
+            "test",
+            "circles_labels_ne"
+          ],
+          "projection" : 
+          {
+            "bboxcrs" : "WGS84",
+            "crs" : "EPSG:3035",
+            "cx" : 24,
+            "cy" : 61,
+            "resolution" : 0.75,
+            "xsize" : 500,
+            "ysize" : 500
+          },
+          "title" : "Circles",
+          "url_template" : "/dali?customer=test&product=circles_labels_ne&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 500,
+            "width" : 500
+          },
           "name" : "circles_labels_sw",
           "path" : 
           [
@@ -1851,6 +1910,31 @@
           },
           "title" : "Feelslike",
           "url_template" : "/dali?customer=test&product=feelslike&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 500,
+            "width" : 500
+          },
+          "name" : "finnish_road_observation_keyword",
+          "path" : 
+          [
+            "test",
+            "finnish_road_observation_keyword"
+          ],
+          "producer" : "road",
+          "projection" : 
+          {
+            "crs" : "EPSG:4326",
+            "cx" : 25,
+            "cy" : 65,
+            "resolution" : 3,
+            "xsize" : 500,
+            "ysize" : 500
+          },
+          "title" : "Finnish road observations at keyword positions",
+          "url_template" : "/dali?customer=test&product=finnish_road_observation_keyword&time={time}"
         },
         {
           "image" : 
@@ -3531,6 +3615,34 @@
         {
           "image" : 
           {
+            "height" : 500,
+            "width" : 500
+          },
+          "name" : "legend_missing_symbol",
+          "path" : 
+          [
+            "test",
+            "legend_missing_symbol"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 500,
+            "ysize" : 500
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Legend with a symbol of its own for missing values",
+          "url_template" : "/dali?customer=test&product=legend_missing_symbol&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 850,
             "width" : 750
           },
@@ -4042,6 +4154,38 @@
           ],
           "title" : "Monitoring",
           "url_template" : "/dali?customer=test&product=monitoring&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 500,
+            "width" : 500
+          },
+          "name" : "numbers_inside_epsg3067",
+          "path" : 
+          [
+            "test",
+            "numbers_inside_epsg3067"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "bboxcrs" : "WGS84",
+            "crs" : "EPSG:3067",
+            "cx" : 25,
+            "cy" : 65,
+            "resolution" : 3,
+            "xsize" : 500,
+            "ysize" : 500
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Forecast numbers inside and outside Finland and inside warm areas in a projected CRS",
+          "url_template" : "/dali?customer=test&product=numbers_inside_epsg3067&time={time}"
         },
         {
           "image" : 
@@ -4682,6 +4826,32 @@
           },
           "title" : "Temperature observations",
           "url_template" : "/dali?customer=test&product=opendata_temperature_keyword&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 500,
+            "width" : 500
+          },
+          "name" : "opendata_temperature_keyword_inside_epsg3067",
+          "path" : 
+          [
+            "test",
+            "opendata_temperature_keyword_inside_epsg3067"
+          ],
+          "producer" : "opendata",
+          "projection" : 
+          {
+            "bboxcrs" : "WGS84",
+            "crs" : "EPSG:3067",
+            "cx" : 25,
+            "cy" : 65,
+            "resolution" : 3,
+            "xsize" : 500,
+            "ysize" : 500
+          },
+          "title" : "Temperature observations inside Finland in a projected CRS",
+          "url_template" : "/dali?customer=test&product=opendata_temperature_keyword_inside_epsg3067&time={time}"
         },
         {
           "image" : 
@@ -6705,6 +6875,31 @@
           },
           "title" : "Wind roses",
           "url_template" : "/dali?customer=test&product=windrose&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 800,
+            "width" : 800
+          },
+          "name" : "windrose_zero_sectors",
+          "path" : 
+          [
+            "test",
+            "windrose_zero_sectors"
+          ],
+          "projection" : 
+          {
+            "bboxcrs" : "WGS84",
+            "crs" : "EPSG:4326",
+            "cx" : 25,
+            "cy" : 60,
+            "resolution" : 1.75,
+            "xsize" : 800,
+            "ysize" : 800
+          },
+          "title" : "Wind roses with zero sectors",
+          "url_template" : "/dali?customer=test&product=windrose_zero_sectors&time={time}"
         },
         {
           "image" : 
