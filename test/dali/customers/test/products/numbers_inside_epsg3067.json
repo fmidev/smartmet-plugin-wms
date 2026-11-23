@@ -1,0 +1,116 @@
+{
+    "title": "Forecast numbers inside and outside Finland and inside warm areas in a projected CRS",
+    "producer": "pal_skandinavia",
+    "projection":
+    {
+	"crs": "EPSG:3067",
+	"bboxcrs": "WGS84",
+	"cx" : 25,
+	"cy" : 65,
+	"resolution" : 3,
+	"xsize": 500,
+	"ysize": 500
+    },
+    "views":
+    [
+	{
+	    "qid": "v1",
+	    "attributes":
+	    {
+		"id": "view1"
+	    },
+	    "layers":
+	    [
+		{
+		    "qid": "sea",
+		    "layer_type": "background",
+		    "attributes":
+		    {
+			"fill": "white"
+		    }
+		},
+		{
+                    "qid": "l1",
+                    "layer_type": "map",
+                    "map":
+                    {
+                        "schema": "natural_earth",
+                        "table": "admin_0_countries",
+                        "minarea": 100
+                    },
+                    "attributes":
+                    {
+                        "id": "europe_country_lines",
+                        "fill": "none",
+                        "stroke": "#222",
+                        "stroke-width": "0.3px"
+                    }
+                },
+		{
+		    "qid": "l2",
+		    "layer_type": "number",
+		    "css": "numbers/integers.css",
+		    "parameter": "Temperature",
+		    "label":
+		    {
+			"dx": 5,
+			"dy": 5,
+			"missing": "-"
+		    },
+		    "attributes":
+		    {
+			"class": "Number"
+		    },
+		    "symbol": "dot",
+		    		    "positions":
+		    {
+			"layout" : "graticule",
+			"size": 1,
+			"step": 1,
+			"inside":
+			{
+			    "schema": "natural_earth",
+			    "table": "admin_0_countries",
+			    "where": "iso_a2 IN ('FI','AX')"
+			}
+		    }
+		},
+		{
+		    "qid": "l3",
+		    "layer_type": "number",
+		    "css": "numbers/integers.css",
+		    "parameter": "Temperature",
+		    "label":
+		    {
+			"dx": 5,
+			"dy": 5,
+			"missing": "-"
+		    },
+		    "attributes":
+		    {
+			"class": "Number",
+			"fill": "red"
+		    },
+		    "symbol": "dot",
+		    "positions":
+		    {
+			"layout" : "graticule",
+			"size": 1,
+			"step": 1,
+			"outside":
+			{
+			    "schema": "natural_earth",
+			    "table": "admin_0_countries",
+			    "where": "iso_a2 IN ('FI','AX')"
+			},
+			"intersect":
+			{
+			    "parameter": "Temperature",
+			    "lolimit": 14
+			}
+		    }
+		}
+	    ]
+	}
+    ]
+}

@@ -200,6 +200,21 @@ bool to_pixel(double& x,
   return layer.inside(box, x, y);
 }
 
+// Test the station against the inside/outside shapes and the limits of other parameters.
+// The shapes are in the world coordinates of the projection.
+bool inside_positions(const Positions& positions,
+                      double lon,
+                      double lat,
+                      const Fmi::SpatialReference& crs,
+                      const Fmi::CoordinateTransformation& transformation,
+                      const Intersections::IntersectValues& ivalues)
+{
+  if (!crs.isGeographic())
+    if (!transformation.transform(lon, lat))
+      return false;
+  return positions.inside(lon, lat, ivalues);
+}
+
 // Translate the configured stations to fmisids, collecting the station dx,dy values and
 // alternate lon,lat placements
 void translate_stations(Engine::Observation::Engine& obsengine,
@@ -333,7 +348,7 @@ PointValues read_flash_observations(const State& state,
         continue;
 
       // Skip if not inside/outside desired shapes or limits of other parameters
-      if (!positions.inside(lon, lat, ivalues))
+      if (!inside_positions(positions, lon, lat, crs, transformation, ivalues))
         continue;
 
       int xpos = lround(x);
@@ -451,7 +466,7 @@ PointValues read_all_observations(const State& state,
         continue;
 
       // Skip if not inside/outside desired shapes or limits of other parameters
-      if (!positions.inside(lon, lat, ivalues))
+      if (!inside_positions(positions, lon, lat, crs, transformation, ivalues))
         continue;
 
       int xpos = lround(x);
@@ -575,7 +590,7 @@ PointValues read_station_observations(const State& state,
         continue;
 
       // Skip if not inside/outside desired shapes or limits of other parameters
-      if (!positions.inside(lon, lat, ivalues))
+      if (!inside_positions(positions, lon, lat, crs, transformation, ivalues))
         continue;
 
       int xpos = lround(x);
@@ -726,7 +741,7 @@ PointValues read_latlon_observations(const State& state,
         continue;
 
       // Skip if not inside/outside desired shapes or limits of other parameters
-      if (!positions.inside(lon, lat, ivalues))
+      if (!inside_positions(positions, lon, lat, crs, transformation, ivalues))
         continue;
 
       int xpos = lround(x);

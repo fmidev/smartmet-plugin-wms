@@ -312,10 +312,11 @@ struct FillPointCollector
 
     if (!transformation.transform(newx, newy))
       return false;
-    box.transform(newx, newy);
 
-    // Skip if not inside desired areas
-    if (positions.inside(newlon, newlat, forecastMode))
+    // Skip if not inside desired areas. The shapes and isobands are in world coordinates.
+    const bool ok = positions.inside(newx, newy, forecastMode);
+    box.transform(newx, newy);
+    if (ok)
       addProjected(newx, newy, newlon, newlat);
     return true;
   }
@@ -853,6 +854,9 @@ Positions::Points Positions::getDataPoints(const Engine::Querydata::Q& theQ,
         if (std::isnan(xcoord) || std::isnan(ycoord))
           continue;
 
+        // The shapes and isobands are in image world coordinates
+        const bool ok = inside(xcoord, ycoord, forecastMode);
+
         // Image world coordinate to pixel coordinate
         theBox.transform(xcoord, ycoord);
 
@@ -866,7 +870,7 @@ Positions::Points Positions::getDataPoints(const Engine::Querydata::Q& theQ,
         // Skip if not inside desired shapes
 
         NFmiPoint latlon(latlons.x(i, j), latlons.y(i, j));
-        if (inside(latlon.X(), latlon.Y(), forecastMode))
+        if (ok)
           points.emplace_back(xcoord, ycoord, latlon, deltax, deltay);
       }
     }
@@ -922,13 +926,12 @@ Positions::Points Positions::getDataPoints(const char* /* originalCrs */,
           if (pos < sz)
           {
             auto cc = (*originalCoordinates)[pos];
-            if (inside(cc.x(), cc.y(), false))
+
+            // The shapes are in image world coordinates
+            double xx = cc.x();
+            double yy = cc.y();
+            if (transformation.transform(xx, yy) && inside(xx, yy, false))
             {
-              double xx = cc.x();
-              double yy = cc.y();
-
-              transformation.transform(xx, yy);
-
               double xp = xx;
               double yp = yy;
 
@@ -998,6 +1001,9 @@ Positions::Points Positions::getGraticulePoints(const Engine::Querydata::Q& theQ
     // This loop order makes it easier to handle the poles only once
     for (auto i = 0UL; i < xcoord.size(); i++)
     {
+      // Skip if not inside desired areas. The shapes and isobands are in world coordinates.
+      const bool ok = inside(xcoord[i], ycoord[i], forecastMode);
+
       // world coordinate to pixel coordinate
 
       theBox.transform(xcoord[i], ycoord[i]);
@@ -1010,8 +1016,7 @@ Positions::Points Positions::getGraticulePoints(const Engine::Querydata::Q& theQ
       if (dy)
         deltay += *dy;
 
-      // Skip if not inside desired areas
-      if (inside(longitudes[i], latitudes[i], forecastMode))
+      if (ok)
         points.emplace_back(
             xcoord[i], ycoord[i], NFmiPoint(longitudes[i], latitudes[i]), deltax, deltay);
     }
@@ -1141,6 +1146,9 @@ Positions::Points Positions::getKeywordPoints(const Engine::Querydata::Q& theQ,
       double lon = location->longitude;
       double lat = location->latitude;
 
+      // Skip if not inside desired areas. The shapes and isobands are in world coordinates.
+      const bool ok = inside(xcoord[i], ycoord[i], forecastMode);
+
       // To pixel coordinate
       theBox.transform(xcoord[i], ycoord[i]);
 
@@ -1151,8 +1159,7 @@ Positions::Points Positions::getKeywordPoints(const Engine::Querydata::Q& theQ,
       if (dy)
         deltay += *dy;
 
-      // Skip if not inside desired areas
-      if (inside(lon, lat, forecastMode))
+      if (ok)
         points.emplace_back(xcoord[i], ycoord[i], NFmiPoint(lon, lat), deltax, deltay);
 
       i++;
@@ -1212,6 +1219,9 @@ Positions::Points Positions::getLatLonPoints(const Engine::Querydata::Q& theQ,
       double lon = longitudes[i];
       double lat = latitudes[i];
 
+      // The shapes and isobands are in world coordinates
+      const bool ok = inside(xcoord[i], ycoord[i], forecastMode);
+
       // To pixel coordinate
       theBox.transform(xcoord[i], ycoord[i]);
 
@@ -1233,7 +1243,7 @@ Positions::Points Positions::getLatLonPoints(const Engine::Querydata::Q& theQ,
         deltay += *location.dy;
 
       // Skip if not inside desired areas
-      if (inside(lon, lat, forecastMode))
+      if (ok)
         points.emplace_back(xcoord[i], ycoord[i], NFmiPoint(lon, lat), deltax, deltay);
     }
 
@@ -1301,6 +1311,9 @@ Positions::Points Positions::getStationPoints(const Engine::Querydata::Q& theQ,
       if (!transformation.transform(xcoord, ycoord))
         continue;
 
+      // The shapes and isobands are in world coordinates
+      const bool ok = inside(xcoord, ycoord, forecastMode);
+
       // to pixel coordinate
       theBox.transform(xcoord, ycoord);
 
@@ -1322,7 +1335,7 @@ Positions::Points Positions::getStationPoints(const Engine::Querydata::Q& theQ,
         deltay += *station.dy;
 
       // Skip if not inside desired areas
-      if (inside(lon, lat, forecastMode))
+      if (ok)
         points.emplace_back(xcoord, ycoord, NFmiPoint(lon, lat), deltax, deltay);
     }
 

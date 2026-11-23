@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=numbers_inside_epsg3067&time=200808050300 HTTP/1.0
