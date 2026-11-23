@@ -157,6 +157,16 @@ void ExtremeLayer::init(Json::Value& theJson,
       companion_names.insert(name_companion.first);
     checkExtremeTemplate(text, companion_names);
 
+    css_class = removeString(theJson, "class", "");
+    classes = TableJson::parseClasses(JsonTools::remove(theJson, "classes"));
+    json = JsonTools::remove(theJson, "parts");
+    if (!json.isNull())
+    {
+      if (!json.isBool())
+        throw Fmi::Exception(BCP, "Extreme layer: 'parts' must be a boolean");
+      parts = json.asBool();
+    }
+
     format_json = JsonTools::remove(theJson, "format");
     format.init(format_json, nullptr);
 
@@ -349,12 +359,35 @@ void ExtremeLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
     else if (ctx.localtime != LocalTimeMode::Utc)
       tf.zone = ctx.product_zone;
 
-    const auto content = renderExtremeText(text, result, tf);
+    const auto rendered = renderExtremeParts(text, result, tf);
+
+    // The value class of the extreme, evaluated with the sign as printed
+    const auto value_class = extremeValueClass(classes, result.value, tf.value);
+
+    std::string content;
+    for (const auto& part : rendered)
+    {
+      if (!parts || part.name.empty())
+      {
+        content += Fmi::safexmlescape(part.text);
+        continue;
+      }
+      auto cls = "extreme-" + part.name;
+      if (part.name == "value")
+        cls = joinClasses(cls, value_class);
+      content += "<tspan class=\"" + Fmi::safexmlescape(cls) + "\">" +
+                 Fmi::safexmlescape(part.text) + "</tspan>";
+    }
 
     addCss(theGlobals, theState);
 
     // The qid is the default id
     Attributes attrs = attributes;
+    {
+      const auto cls = joinClasses(joinClasses(attrs.value("class"), css_class), value_class);
+      if (!cls.empty())
+        attrs.add("class", cls);
+    }
     if (!qid.empty() && attrs.value("id").empty())
       attrs.add("id", qid);
 
@@ -365,7 +398,7 @@ void ExtremeLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
     theState.addAttributes(theGlobals, text_cdt, attrs);
     text_cdt["attributes"]["x"] = coord(x);
     text_cdt["attributes"]["y"] = coord(y);
-    text_cdt["cdata"] = Fmi::safexmlescape(content);
+    text_cdt["cdata"] = content;
     theLayersCdt.PushBack(text_cdt);
   }
   catch (...)
@@ -425,6 +458,10 @@ std::size_t ExtremeLayer::hash_value(const State& theState) const
       Fmi::hash_combine(hash, name_companion.second.format.hash_value());
     }
     Fmi::hash_combine(hash, Fmi::hash_value(text));
+    Fmi::hash_combine(hash, Fmi::hash_value(css_class));
+    for (const auto& rule : classes)
+      Fmi::hash_combine(hash, rule.hash_value());
+    Fmi::hash_combine(hash, Fmi::hash_value(parts));
     Fmi::hash_combine(hash, format.hash_value());
     Fmi::hash_combine(hash, Fmi::hash_value(time_format));
     for (const auto& name_languages : names)

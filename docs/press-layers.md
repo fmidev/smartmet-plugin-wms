@@ -970,6 +970,16 @@ Candidates and selection:
 Output: one `<text>` at `x`,`y` with the layer `attributes` (and `id="<qid>"` unless
 `attributes.id` is given, `data-qid` with `qidattributes`, see 11), the text XML-escaped.
 
+Styling by value: `classes` are the table cell class rules (9.5, first match wins) evaluated on the
+extreme value, the sign as printed with `format` (a value that prints `-0` is `negative`, as in
+table cells). The text's `class` is `attributes.class`, `class` and the matching rule's class,
+space separated, those that are given. A missing value matches no rule. With `parts: true` the
+text is split into styled parts, each placeholder being a `<tspan class="extreme-<name>">`
+(`extreme-value`, `extreme-place`, `extreme-time`, `extreme-<companion>`), the value `<tspan>`
+also carrying the matching rule's class; literal text of the template stays plain text between the
+`<tspan>`s. The missing text is plain text without `<tspan>`s. Without `parts` the output is one
+plain text as before.
+
 ### 13.1 Layer keys
 
 | Key | Type | Default | Description |
@@ -982,6 +992,9 @@ Output: one `<text>` at `x`,`y` with the layer `attributes` (and `id="<qid>"` un
 | `companions` | object | `{}` | Companion values by placeholder name, see `companions.<name>`. A name that is not letters, digits and `_` (not starting with a digit) or is `value`, `place` or `time` throws. |
 | `text` | string | `"{value} {place}"` | The text template. Placeholders: `{value}`, `{place}`, `{time}` and the companion names. An unknown placeholder, an empty one or an unterminated `{` throws at init. Other text is copied. |
 | `format` | object | `{}` | Number format of `{value}` (9.3), with the page defaults. |
+| `class` | string | none | Base CSS class of the `<text>`; the matching `classes` rule's class is appended. Not a string throws. |
+| `classes` | array of object | `[]` | Value classes, the table cell `classes` rules (9.1: `lolimit`, `hilimit`, `negative`, `class`), the first match wins. Evaluated on the extreme value with `format`. Not an array or an unknown key throws. |
+| `parts` | boolean | `false` | `true`: every placeholder is a `<tspan class="extreme-<name>">` inside the `<text>`, see above. Not a boolean throws. |
 | `time_format` | string | `"%H:%M"` | Format of `{time}` (9.4). The time is shown in UTC for `localtime: "utc"`, in the location's zone for `"station"`, else in `press.tz`. `{time}` is empty when the extreme has no time (no `aggregate` with `min` or `max`, or gridded data). |
 | `names` | object | `{}` | Display names of data station names: `{"<station name in data>": {"fi": "...", "sv": "..."}}`. The layer language, then the plugin's default language, else the data name. Not an object throws. |
 | `missing` | string | `"-"` | The whole text when every candidate is missing. |

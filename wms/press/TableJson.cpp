@@ -49,6 +49,8 @@ Modifier parseFunction(const std::string& theName)
   throw Fmi::Exception(BCP, "Table layer: unknown aggregate function '" + theName + "'");
 }
 
+}  // namespace
+
 std::vector<ClassRule> parseClasses(const Json::Value& theJson)
 {
   std::vector<ClassRule> rules;
@@ -72,6 +74,8 @@ std::vector<ClassRule> parseClasses(const Json::Value& theJson)
   return rules;
 }
 
+namespace
+{
 std::vector<TextRule> parseTexts(const Json::Value& theJson, bool theCircular)
 {
   if (!theJson.isArray() || theJson.empty())

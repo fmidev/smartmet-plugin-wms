@@ -76,9 +76,33 @@ void checkExtremeTemplate(const std::string& theTemplate,
       throw Fmi::Exception(BCP, "Extreme layer: unknown placeholder '{" + name + "}' in text");
 }
 
-std::string renderExtremeText(const std::string& theTemplate,
-                              const ExtremeResult& theResult,
-                              const ExtremeTextFormat& theFormat)
+std::vector<ExtremePart> splitExtremeTemplate(const std::string& theTemplate)
+{
+  // Validates the placeholder syntax
+  templatePlaceholders(theTemplate);
+
+  std::vector<ExtremePart> parts;
+  std::size_t pos = 0;
+  while (pos < theTemplate.size())
+  {
+    const auto start = theTemplate.find('{', pos);
+    if (start == std::string::npos)
+    {
+      parts.push_back(ExtremePart{"", theTemplate.substr(pos)});
+      break;
+    }
+    if (start > pos)
+      parts.push_back(ExtremePart{"", theTemplate.substr(pos, start - pos)});
+    const auto end = theTemplate.find('}', start);
+    parts.push_back(ExtremePart{theTemplate.substr(start + 1, end - start - 1), ""});
+    pos = end + 1;
+  }
+  return parts;
+}
+
+std::vector<ExtremePart> renderExtremeParts(const std::string& theTemplate,
+                                            const ExtremeResult& theResult,
+                                            const ExtremeTextFormat& theFormat)
 {
   std::set<std::string> companions;
   for (const auto& name_format : theFormat.companions)
@@ -86,27 +110,18 @@ std::string renderExtremeText(const std::string& theTemplate,
   checkExtremeTemplate(theTemplate, companions);
 
   if (theResult.value == kFloatMissing)
-    return theFormat.missing;
+    return {ExtremePart{"", theFormat.missing}};
 
-  std::string out;
-  std::size_t pos = 0;
-  while (true)
+  auto parts = splitExtremeTemplate(theTemplate);
+  for (auto& part : parts)
   {
-    const auto start = theTemplate.find('{', pos);
-    if (start == std::string::npos)
-    {
-      out += theTemplate.substr(pos);
-      return out;
-    }
-    const auto end = theTemplate.find('}', start);
-    out += theTemplate.substr(pos, start - pos);
-    const auto name = theTemplate.substr(start + 1, end - start - 1);
-    pos = end + 1;
-
+    const auto& name = part.name;
+    if (name.empty())
+      continue;
     if (name == "value")
-      out += format(theResult.value, theFormat.value);
+      part.text = format(theResult.value, theFormat.value);
     else if (name == "place")
-      out += theResult.place.value_or("");
+      part.text = theResult.place.value_or("");
     else if (name == "time")
     {
       if (theResult.time)
@@ -114,7 +129,7 @@ std::string renderExtremeText(const std::string& theTemplate,
         const auto zone = theFormat.zone
                               ? theFormat.zone
                               : Fmi::TimeZoneFactory::instance().time_zone_from_string("UTC");
-        out += formatTime(
+        part.text = formatTime(
             Fmi::LocalDateTime(*theResult.time, zone), theFormat.time_format, theFormat.language);
       }
     }
@@ -122,9 +137,29 @@ std::string renderExtremeText(const std::string& theTemplate,
     {
       const auto& f = theFormat.companions.at(name);
       const auto it = theResult.companions.find(name);
-      out += format(it == theResult.companions.end() ? kFloatMissing : it->second, f);
+      part.text = format(it == theResult.companions.end() ? kFloatMissing : it->second, f);
     }
   }
+  return parts;
+}
+
+std::string renderExtremeText(const std::string& theTemplate,
+                              const ExtremeResult& theResult,
+                              const ExtremeTextFormat& theFormat)
+{
+  std::string out;
+  for (const auto& part : renderExtremeParts(theTemplate, theResult, theFormat))
+    out += part.text;
+  return out;
+}
+
+std::optional<std::string> extremeValueClass(const std::vector<ClassRule>& theRules,
+                                             float theValue,
+                                             const NumberFormat& theFormat)
+{
+  if (theValue == kFloatMissing)
+    return {};
+  return cellClass(theRules, theValue, printsNegative(theValue, theFormat));
 }
 
 }  // namespace Press

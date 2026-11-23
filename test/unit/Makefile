@@ -198,9 +198,10 @@ test_press_page: test_press_page.cpp ../../obj/press/Page.o ../../obj/press/Page
 	  $(RSVG_LIBS) -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
 
 # Press extreme selection and text need press/ExtremeText.o, press/NumberFormat.o and
-# press/TimeFormat.o, built by the top-level Makefile
+# press/TimeFormat.o and press/TableModel.o (class rules), built by the top-level Makefile
 PRESS_EXTREME_OBJS = ../../obj/press/ExtremeText.o ../../obj/press/NumberFormat.o \
-                     ../../obj/press/TimeFormat.o
+                     ../../obj/press/TimeFormat.o ../../obj/press/TableModel.o \
+                     ../../obj/press/TimeWindow.o
 
 test_press_extreme: test_press_extreme.cpp $(PRESS_EXTREME_OBJS)
 	$(CXX) $(CXXFLAGS) -o $@ $< $(PRESS_EXTREME_OBJS) \

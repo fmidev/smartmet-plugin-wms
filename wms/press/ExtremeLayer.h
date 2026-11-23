@@ -62,6 +62,9 @@ class ExtremeLayer : public Layer
   std::optional<CellAggregate> aggregate;
   std::map<std::string, Companion> companions;
   std::string text = "{value} {place}";
+  std::string css_class;               // base class of the text
+  std::vector<ClassRule> classes;      // value classes, the first match wins
+  bool parts = false;                  // a <tspan> for every placeholder
   Json::Value format_json;
   NumberFormat format;
   std::string time_format = "%H:%M";

@@ -11,6 +11,7 @@
 
 #include "press/Aggregation.h"
 #include "press/NumberFormat.h"
+#include "press/TableModel.h"
 #include <macgyver/DateTime.h>
 #include <macgyver/TimeZones.h>
 #include <cstddef>
@@ -66,6 +67,29 @@ void checkExtremeTemplate(const std::string& theTemplate,
 std::string renderExtremeText(const std::string& theTemplate,
                               const ExtremeResult& theResult,
                               const ExtremeTextFormat& theFormat);
+
+// One piece of the text: a literal (empty name) or a placeholder with its rendered text
+struct ExtremePart
+{
+  std::string name;  // placeholder name, empty for literal template text
+  std::string text;  // the literal, or the rendered placeholder (empty until rendered)
+};
+
+// The template as the ordered literal and placeholder parts (no empty literals). Placeholder
+// syntax errors throw as in templatePlaceholders.
+std::vector<ExtremePart> splitExtremeTemplate(const std::string& theTemplate);
+
+// The parts of the text with the placeholders rendered as renderExtremeText does; a missing value
+// gives one literal part with the missing text.
+std::vector<ExtremePart> renderExtremeParts(const std::string& theTemplate,
+                                            const ExtremeResult& theResult,
+                                            const ExtremeTextFormat& theFormat);
+
+// The class of the first matching rule for the value, with the sign as printed in theFormat (so
+// -0.0 prints a minus and counts as negative, as in table cells). None for a missing value.
+std::optional<std::string> extremeValueClass(const std::vector<ClassRule>& theRules,
+                                             float theValue,
+                                             const NumberFormat& theFormat);
 
 }  // namespace Press
 }  // namespace Dali
