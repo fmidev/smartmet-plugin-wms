@@ -1,0 +1,1 @@
+GET /wms?service=wms&request=GetMap&version=1.3.0&layers=grid:animation_4&styles=&crs=EPSG:4326&bbox=34,3,48,30&width=300&height=300&format=image/svg%2Bxml&time=200808052200&producer=ecmwf_eurooppa_pinta&rain-streams-1.stream.line_length=0 HTTP/1.0

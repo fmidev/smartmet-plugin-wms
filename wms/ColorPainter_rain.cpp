@@ -79,6 +79,9 @@ void ColorPainter_rain::initStream(Json::Value &theJson,const State& theState)
       return;
 
     JsonTools::remove_int(line_length, theJson, "line_length");
+    if (line_length <= 0)
+      throw Fmi::Exception(BCP, "The stream line_length must be positive")
+          .addParameter("line_length", std::to_string(line_length));
 
     JsonTools::remove_int(step_x, theJson, "step_x");
 
