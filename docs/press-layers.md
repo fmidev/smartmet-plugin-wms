@@ -273,7 +273,7 @@ Every cell definition is evaluated for every location and time. Common keys:
 | Key | Type | Default | Validation |
 |---|---|---|---|
 | `type` | string | `"number"` | `"number"`, `"symbol"`, `"text"`, `"multisymbol"`, `"name"` or `"time"`, else throws. Selects the allowed key set. `multisymbol`, `name` and `time` cells have their own key sets, see below. |
-| `parameter` | string | required | Querydata parameter name (e.g. `Temperature`, `WeatherSymbol3`); malformed names throw at init; a parameter that is not in the data throws at render (`parameter not available in the data`). |
+| `parameter` | string | required | Querydata parameter name (e.g. `Temperature`, `WeatherSymbol3`); malformed names throw at init; a parameter that is not in the data throws at render (`parameter not available in the data`), except `SolarElevation`, see below. |
 | `class` | string | `""` | Base CSS class; the value class of `classes[]` is appended after a space. |
 | `dx`, `dy` | number | `0` | Offset of the text (`number`) or of the symbol origin (`symbol`) from the cell's top-left. |
 | `classes` | array | `[]` | Value dependent classes, see below. |
@@ -284,6 +284,12 @@ Every cell definition is evaluated for every location and time. Common keys:
 
 `active_rows` and `active_columns` are accepted by every cell type, including `multisymbol`,
 `name` and `time`.
+
+`SolarElevation` (a `number`, `symbol` or `text` cell parameter, or a `multisymbol` parameter) is
+computed when the data does not have it, as qdpress always does (`NFmiParamRect::SunElevation`):
+the sun elevation in degrees (`NFmiLocation::ElevationAngle`) at the data point of the location
+and the cell time. It is a momentary value: an `aggregate` block is ignored for it, as qdpress
+ignores the integration. Data that has the parameter is read as usual.
 
 `number` cells additionally: `format` (object, see 9.3; default is the page defaults, precision
 0). `symbol` cells additionally:

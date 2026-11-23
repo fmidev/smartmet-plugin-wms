@@ -158,7 +158,7 @@ test_press_table: test_press_table.cpp ../../obj/press/TableModel.o ../../obj/pr
                   ../../obj/press/TimeFormat.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TableModel.o ../../obj/press/TimeWindow.o \
 	  ../../obj/press/TimeFormat.o \
-	  -lsmartmet-macgyver -lfmt $(LIBS)
+	  -lsmartmet-newbase -lsmartmet-macgyver -lfmt $(LIBS)
 
 # The sunrise, sunset and valid time helpers are inline in TimeTextLayer.h, which needs the
 # plugin include paths; the valid time uses localToUtc from press/TableModel.o

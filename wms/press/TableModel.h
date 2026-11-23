@@ -200,6 +200,11 @@ std::string symbolTransform(double theX,
 // Symbol rotation angle: direction + offset, no normalisation; nullopt for a missing direction
 std::optional<double> rotateAngle(float theDirection, double theOffset);
 
+// The sun elevation in degrees at the point and time: qdpress NFmiParamRect::SunElevation
+// (NFmiLocation::ElevationAngle), used for the SolarElevation parameter when the data lacks it and
+// for the night variants of multisymbol cells
+float solarElevation(double theLongitude, double theLatitude, const Fmi::DateTime& theTime);
+
 // qdpress aggregation window adjustments: the backup day moves the window one day back, after
 // which years (first, last) set the years of the start and end times. February 29th becomes
 // February 28th in a non-leap year.

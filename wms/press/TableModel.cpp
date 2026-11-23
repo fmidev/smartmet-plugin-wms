@@ -5,6 +5,8 @@
 #include <macgyver/Hash.h>
 #include <macgyver/LocalDateTime.h>
 #include <macgyver/TimeZoneFactory.h>
+#include <newbase/NFmiLocation.h>
+#include <newbase/NFmiMetTime.h>
 #include <cmath>
 
 namespace SmartMet
@@ -371,6 +373,12 @@ int columnHour(const std::vector<int>& theHours, int theHour, std::size_t theInd
 CellRect offsetRect(const CellRect& theRect, double theDx, double theDy)
 {
   return {theRect.x + theDx, theRect.y + theDy, theRect.width, theRect.height};
+}
+
+float solarElevation(double theLongitude, double theLatitude, const Fmi::DateTime& theTime)
+{
+  NFmiLocation location(theLongitude, theLatitude);
+  return static_cast<float>(location.ElevationAngle(NFmiMetTime(theTime)));
 }
 
 std::optional<double> rotateAngle(float theDirection, double theOffset)

@@ -17,8 +17,6 @@
 #include <macgyver/StringConversion.h>
 #include <macgyver/TimeZoneFactory.h>
 #include <newbase/NFmiFastQueryInfo.h>
-#include <newbase/NFmiLocation.h>
-#include <newbase/NFmiMetTime.h>
 
 namespace SmartMet
 {
@@ -274,8 +272,7 @@ std::optional<std::string> multiSymbol(const Cell& theCell,
   if (!symbol || *index >= theMulti.night.size() || !theMulti.night[*index])
     return symbol;
 
-  NFmiLocation location(theLocation.longitude, theLocation.latitude);
-  if (location.ElevationAngle(NFmiMetTime(theTime)) < night_elevation)
+  if (solarElevation(theLocation.longitude, theLocation.latitude, theTime) < night_elevation)
     return theMulti.night[*index];
   return symbol;
 }
@@ -335,8 +332,13 @@ float cellValue(const Cell& theCell,
   auto& info = *theContext.info;
 
   if (!info.Param(theCell.param))
+  {
+    // qdpress computes the sun elevation (momentary, no aggregation) instead of reading it
+    if (theCell.param == kFmiSolarElevation)
+      return solarElevation(theLocation.longitude, theLocation.latitude, theTime);
     throw Fmi::Exception(BCP, theContext.layer + ": parameter not available in the data")
         .addParameter("parameter", theCell.parameter);
+  }
 
   const NFmiPoint lonlat(theLocation.longitude, theLocation.latitude);
 
@@ -373,8 +375,15 @@ std::vector<float> cellValues(const Cell& theCell,
   {
     const auto param = theCell.params[i];
     if (!info.Param(param))
+    {
+      if (param == kFmiSolarElevation)
+      {
+        values.push_back(solarElevation(theLocation.longitude, theLocation.latitude, theTime));
+        continue;
+      }
       throw Fmi::Exception(BCP, theContext.layer + ": parameter not available in the data")
           .addParameter("parameter", theCell.parameters[i]);
+    }
     auto value =
         aggregateTime(info, lonlat, Modifier::None, TimeRange{theTime, theTime}, theTime, {}).value;
     if (value == kFloatMissing &&

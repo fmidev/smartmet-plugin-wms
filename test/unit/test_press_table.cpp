@@ -8,7 +8,9 @@
 #include <boost/test/unit_test.hpp>
 
 #include "press/TableModel.h"
+#include <macgyver/Astronomy.h>
 #include <macgyver/Exception.h>
+#include <macgyver/TimeParser.h>
 #include <limits>
 
 using namespace SmartMet::Plugin::Dali::Press;
@@ -257,6 +259,26 @@ BOOST_AUTO_TEST_CASE(table_rotate_angle)
   BOOST_CHECK_EQUAL(*rotateAngle(0, 0), 0.0);
   BOOST_CHECK_EQUAL(*rotateAngle(90, 180), 270.0);
   BOOST_CHECK_EQUAL(*rotateAngle(350, 20), 370.0);
+}
+
+BOOST_AUTO_TEST_CASE(table_solar_elevation)
+{
+  // The qdpress sun elevation agrees with the macgyver astronomy to a fraction of a degree
+  const std::vector<std::pair<double, double>> points = {
+      {24.94, 60.17}, {25.47, 65.01}, {27.0, 69.9}, {-3.7, 40.4}, {139.7, 35.7}};
+  const std::vector<std::string> times = {
+      "200808050000", "200808051200", "200812210900", "200803200600", "200806211800"};
+  for (const auto& p : points)
+    for (const auto& t : times)
+    {
+      const auto utc = Fmi::TimeParser::parse(t);
+      const auto expected = Fmi::Astronomy::solar_position(utc, p.first, p.second).elevation;
+      BOOST_CHECK_SMALL(solarElevation(p.first, p.second, utc) - expected, 0.5);
+    }
+
+  // Noon in Helsinki in August is day, midnight night (multisymbol night limit -0.83)
+  BOOST_CHECK_GT(solarElevation(24.94, 60.17, Fmi::TimeParser::parse("200808051000")), 40);
+  BOOST_CHECK_LT(solarElevation(24.94, 60.17, Fmi::TimeParser::parse("200808052200")), -0.83);
 }
 
 BOOST_AUTO_TEST_CASE(table_join_classes)
