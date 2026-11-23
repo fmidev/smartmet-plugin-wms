@@ -524,6 +524,7 @@ Replaces `#SubImage`/`#FixedSymbol`: places an SVG file from the customer's symb
 | `width` | number | none | > 0 when given. |
 | `height` | number | none | > 0 when given. |
 | `rotate` | number | `0` | Degrees clockwise around `(x, y)`. |
+| `clip` | object | none | Clip rectangle, see below. The generic boolean layer key `clip` does not apply to `image`. |
 
 At least one of `width` and `height` is required. With both the artwork is stretched
 non-uniformly; with one the other follows the aspect ratio of the `viewBox`.
@@ -541,11 +542,33 @@ maps `(vbx, vby)` to the `<use>` origin (without them the viewport would be the 
 root element of the file must therefore be a `<symbol>` or `<svg>` with the `viewBox`; a `<g>`
 root has no viewport, its `viewBox` would be ignored. Layer `attributes` go to the `<use>`.
 
+### `clip`
+
+Replaces qdpress `Clip`/`PlottingAndClipping`. All keys are required, unknown keys throw.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `x`, `y` | number | required | Top-left corner of the rectangle in the parent coordinates (the page, or the group origin inside a `tag: "g"` group). Not a number throws. |
+| `width`, `height` | number | required | Size of the rectangle, must be > 0, else throws. |
+
+The rectangle is not rotated or scaled with the image: qdpress sets the clip path before the image
+transformation (`NFmiPsWriting::WriteEPSConcatClipping`). Output: a
+`<clipPath id="<generated>"><rect x y width height/></clipPath>` followed by
+`<g clip-path="url(#<generated>)">` containing the `<use>` (a `clip-path` on the `<use>` itself
+would be transformed with it). Without `clip` the output is the plain `<use>` as before.
+
 Example (`press_image.json`):
 
 ```json
 { "qid": "i2", "layer_type": "image", "symbol": "press/legend", "x": 10, "y": 60,
   "width": 80, "height": 50, "attributes": { "class": "stretched" } }
+```
+
+Clipped and rotated (`press_image_clip.json`):
+
+```json
+{ "qid": "i2", "layer_type": "image", "symbol": "press/legend", "x": 150, "y": 20,
+  "height": 40, "rotate": 90, "clip": { "x": 100, "y": 20, "width": 60, "height": 30 } }
 ```
 
 ## 8. `tag` layer: `tags` array and groups

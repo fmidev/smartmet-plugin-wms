@@ -37,6 +37,8 @@ void ImageLayer::init(Json::Value& theJson,
 
     // Take the symbol before Layer::init, which would not know it
     JsonTools::remove_string(symbol, theJson, "symbol", symbol);
+    // The clip rectangle before Layer::init too, where 'clip' is the generic boolean
+    const auto clip_json = JsonTools::remove(theJson, "clip");
 
     Layer::init(theJson, theState, theConfig, theProperties);
 
@@ -66,6 +68,28 @@ void ImageLayer::init(Json::Value& theJson,
     }
     if (!width && !height)
       throw Fmi::Exception(BCP, "Image layer: width or height is required");
+
+    if (!clip_json.isNull())
+    {
+      const auto& json = clip_json;
+      if (!json.isObject())
+        throw Fmi::Exception(BCP, "Image layer: 'clip' must be an object");
+      for (const auto& name : json.getMemberNames())
+        if (name != "x" && name != "y" && name != "width" && name != "height")
+          throw Fmi::Exception(BCP, "Image layer: unknown setting '" + name + "' in clip");
+      auto number = [&json](const char* theName)
+      {
+        const auto& j = json[theName];
+        if (!j.isNumeric())
+          throw Fmi::Exception(BCP,
+                               std::string("Image layer: 'clip.") + theName + "' must be a number");
+        return j.asDouble();
+      };
+      Clip c{number("x"), number("y"), number("width"), number("height")};
+      if (!(c.width > 0) || !(c.height > 0))
+        throw Fmi::Exception(BCP, "Image layer: clip width and height must be positive");
+      clip_rect = c;
+    }
   }
   catch (...)
   {
@@ -119,7 +143,37 @@ void ImageLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     use_cdt["attributes"]["width"] = fmt::format("{}", vb.width);
     use_cdt["attributes"]["height"] = fmt::format("{}", vb.height);
 
-    theLayersCdt.PushBack(use_cdt);
+    if (!clip_rect)
+    {
+      theLayersCdt.PushBack(use_cdt);
+      return;
+    }
+
+    // The clip path is applied by a group around the <use>, so that the rectangle is in the
+    // parent coordinates: a clip-path on the <use> itself would be rotated and scaled with it
+    // (qdpress clips before the image transformation, NFmiPsWriting::WriteEPSConcatClipping)
+    const auto id = theState.generateUniqueId();
+
+    CTPP::CDT clip_cdt(CTPP::CDT::HASH_VAL);
+    clip_cdt["start"] = "<clipPath";
+    clip_cdt["end"] = "</clipPath>";
+    clip_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    clip_cdt["attributes"]["id"] = id;
+    clip_cdt["cdata"] = fmt::format(R"(<rect x="{}" y="{}" width="{}" height="{}"/>)",
+                                    clip_rect->x,
+                                    clip_rect->y,
+                                    clip_rect->width,
+                                    clip_rect->height);
+    theLayersCdt.PushBack(clip_cdt);
+
+    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    group_cdt["start"] = "<g";
+    group_cdt["end"] = "</g>";
+    group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    group_cdt["attributes"]["clip-path"] = "url(#" + id + ")";
+    use_cdt["end"] = "/>";  // a tag is printed as start attributes end
+    group_cdt["tags"].PushBack(use_cdt);
+    theLayersCdt.PushBack(group_cdt);
   }
   catch (...)
   {
@@ -154,6 +208,13 @@ std::size_t ImageLayer::hash_value(const State& theState) const
     if (height)
       Fmi::hash_combine(hash, Fmi::hash_value(*height));
     Fmi::hash_combine(hash, Fmi::hash_value(rotate));
+    if (clip_rect)
+    {
+      Fmi::hash_combine(hash, Fmi::hash_value(clip_rect->x));
+      Fmi::hash_combine(hash, Fmi::hash_value(clip_rect->y));
+      Fmi::hash_combine(hash, Fmi::hash_value(clip_rect->width));
+      Fmi::hash_combine(hash, Fmi::hash_value(clip_rect->height));
+    }
     return hash;
   }
   catch (...)

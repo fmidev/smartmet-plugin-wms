@@ -174,6 +174,16 @@ class ImageLayer : public Layer
   std::optional<double> height;
   double rotate = 0;  // degrees
 
+  // Clip rectangle in the parent coordinates, not rotated or scaled with the image
+  struct Clip
+  {
+    double x = 0;
+    double y = 0;
+    double width = 0;
+    double height = 0;
+  };
+  std::optional<Clip> clip_rect;  // JSON key "clip" (Properties::clip is the generic boolean)
+
 };  // class ImageLayer
 
 }  // namespace Press
