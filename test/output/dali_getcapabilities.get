@@ -4328,6 +4328,38 @@
         {
           "image" : 
           {
+            "height" : 500,
+            "width" : 500
+          },
+          "name" : "numbers_inside_epsg3067",
+          "path" : 
+          [
+            "test",
+            "numbers_inside_epsg3067"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "bboxcrs" : "WGS84",
+            "crs" : "EPSG:3067",
+            "cx" : 25,
+            "cy" : 65,
+            "resolution" : 3,
+            "xsize" : 500,
+            "ysize" : 500
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Forecast numbers inside and outside Finland and inside warm areas in a projected CRS",
+          "url_template" : "/dali?customer=test&product=numbers_inside_epsg3067&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 660,
             "width" : 400
           },
@@ -4964,6 +4996,32 @@
           },
           "title" : "Temperature observations",
           "url_template" : "/dali?customer=test&product=opendata_temperature_keyword&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 500,
+            "width" : 500
+          },
+          "name" : "opendata_temperature_keyword_inside_epsg3067",
+          "path" : 
+          [
+            "test",
+            "opendata_temperature_keyword_inside_epsg3067"
+          ],
+          "producer" : "opendata",
+          "projection" : 
+          {
+            "bboxcrs" : "WGS84",
+            "crs" : "EPSG:3067",
+            "cx" : 25,
+            "cy" : 65,
+            "resolution" : 3,
+            "xsize" : 500,
+            "ysize" : 500
+          },
+          "title" : "Temperature observations inside Finland in a projected CRS",
+          "url_template" : "/dali?customer=test&product=opendata_temperature_keyword_inside_epsg3067&time={time}"
         },
         {
           "image" : 
