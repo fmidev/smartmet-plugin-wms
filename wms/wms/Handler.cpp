@@ -1530,8 +1530,40 @@ QueryStatus Handler::wmsGenerateFeatureInfo(Dali::State& theState,
   try
   {
     // WMS 1.3.0 says the parameters are i and j, but we use x,y in code
-    info["x"] = Fmi::stod(*theRequest.getParameter("i"));
-    info["y"] = Fmi::stod(*theRequest.getParameter("j"));
+    double pixel_i = 0;
+    double pixel_j = 0;
+    try
+    {
+      pixel_i = Fmi::stod(*theRequest.getParameter("i"));
+      pixel_j = Fmi::stod(*theRequest.getParameter("j"));
+    }
+    catch (...)
+    {
+      throw Fmi::Exception(BCP, "Invalid I or J value, a pixel coordinate is expected")
+          .addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_POINT)
+          .disableLogging();
+    }
+
+    // The point must be inside the image (WMS 1.3.0 section 7.4.3.7). GetMap parsing has
+    // converted WIDTH and HEIGHT into the projection size.
+    const auto width = Fmi::stod(Spine::required_string(
+        theRequest.getParameter("projection.xsize"), "Image width is not known"));
+    const auto height = Fmi::stod(Spine::required_string(
+        theRequest.getParameter("projection.ysize"), "Image height is not known"));
+    if (!(pixel_i >= 0 && pixel_i < width && pixel_j >= 0 && pixel_j < height))
+    {
+      throw Fmi::Exception(BCP,
+                           fmt::format("Point ({},{}) is outside the image ({}x{})",
+                                       *theRequest.getParameter("i"),
+                                       *theRequest.getParameter("j"),
+                                       width,
+                                       height))
+          .addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_POINT)
+          .disableLogging();
+    }
+
+    info["x"] = pixel_i;
+    info["y"] = pixel_j;
 
     info["features"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
 
@@ -1592,22 +1624,19 @@ QueryStatus Handler::wmsGenerateFeatureInfo(Dali::State& theState,
         ex.addParameter(WMS_EXCEPTION_CODE, WMS_VOID_EXCEPTION_CODE);
       return handleWmsException(ex, theState, theRequest, theResponse);
     }
+
+    return QueryStatus::OK;
   }
   catch (...)
   {
     Fmi::rethrow_if_cancelled();
-    Fmi::Exception e(BCP, "Failed to generate FeatureInfo", nullptr);
-    e.addParameter("URI", theRequest.getURI());
-    e.addParameter("ClientIP", theRequest.getClientIP());
-    e.addParameter("HostName", Spine::HostInfo::getHostName(theRequest.getClientIP()));
-    const bool check_token = true;
-    auto apikey = Spine::FmiApiKey::getFmiApiKey(theRequest, check_token);
-    e.addParameter("Apikey", (apikey ? *apikey : std::string("-")));
-    if (!Dali::Plugin::isQuiet(theRequest))
-      e.printError();
+    // Report the error like GetMap does instead of returning an empty response with status 200.
+    // handleWmsException adds the request details and the caller logs the error.
+    Fmi::Exception ex(BCP, "Failed to generate FeatureInfo", nullptr);
+    if (ex.getExceptionByParameterName(WMS_EXCEPTION_CODE) == nullptr)
+      ex.addParameter(WMS_EXCEPTION_CODE, WMS_VOID_EXCEPTION_CODE);
+    return handleWmsException(ex, theState, theRequest, theResponse);
   }
-
-  return QueryStatus::OK;
 }
 
 // ----------------------------------------------------------------------
