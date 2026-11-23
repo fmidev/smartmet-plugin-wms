@@ -45,10 +45,11 @@ namespace Dali
 namespace
 {
 
-// Parse a cloud-layer token: FEW|SCT|BKN|OVC + 3-digit base-hft + optional CB/TCU
+// Parse a cloud-layer token: FEW|SCT|BKN|OVC + 3-digit base-hft + optional CB/TCU, or ///
+// when an automatic station cannot observe the cloud type
 bool parseCloudToken(const std::string& tok, MetarData::CloudLayer& layer)
 {
-  static const boost::regex re(R"(^(FEW|SCT|BKN|OVC)(\d{3})(CB|TCU)?$)");
+  static const boost::regex re(R"(^(FEW|SCT|BKN|OVC)(\d{3})(CB|TCU|///)?$)");
   boost::smatch m;
   if (!boost::regex_match(tok, m, re))
     return false;
@@ -78,14 +79,15 @@ bool parseCloudToken(const std::string& tok, MetarData::CloudLayer& layer)
 
 // Returns true if the token looks like a METAR present-weather group.
 // Handles optional intensity (+/-), optional VC prefix, optional descriptor
-// (MI PR BC DR BL SH TS FZ), and phenomena.
+// (MI PR BC DR BL SH TS FZ), and phenomena. A descriptor may be alone (TS, VCSH, VCTS).
 bool isWeatherToken(const std::string& tok)
 {
   if (tok.empty())
     return false;
-  static const boost::regex re(
-      R"(^[+-]?(?:VC)?(?:MI|PR|BC|DR|BL|SH|TS|FZ)?)"
-      R"((?:DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PO|SQ|FC|SS|DS)+$)");
+#define METAR_PHENOMENON "(?:DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PO|SQ|FC|SS|DS)"
+  static const boost::regex re("^[+-]?(?:VC)?(?:(?:MI|PR|BC|DR|BL|SH|TS|FZ)" METAR_PHENOMENON
+                               "*|" METAR_PHENOMENON "+)$");
+#undef METAR_PHENOMENON
   return boost::regex_match(tok, re);
 }
 
@@ -126,10 +128,10 @@ std::size_t skip_metar_header(const std::vector<std::string>& tokens, MetarData&
 // Compiled regexes for token identification
 struct MetarRegexes
 {
-  boost::regex wind_re{R"(^(VRB|\d{3})(\d{2,3})(G(\d{2,3}))?KT$)"};
-  boost::regex vis4_re{R"(^(\d{4})$)"};
+  boost::regex wind_re{R"(^(VRB|\d{3})(\d{2,3})(G(\d{2,3}))?(KT|MPS|KMH)$)"};
+  boost::regex vis4_re{R"(^(\d{4})(NDV)?$)"};
   boost::regex rvr_re{R"(^R\d{2}[LCR]?/.+$)"};
-  boost::regex cloud_re{R"(^(FEW|SCT|BKN|OVC)(\d{3})(CB|TCU)?$)"};
+  boost::regex cloud_re{R"(^(FEW|SCT|BKN|OVC)(\d{3})(CB|TCU|///)?$)"};
   boost::regex vv_re{R"(^VV(\d{3}|///)$)"};
   boost::regex tempdew_re{R"(^(M?\d{2})/(M?\d{2})$)"};
   boost::regex qnh_re{R"(^Q(\d{4})$)"};
@@ -234,11 +236,14 @@ bool handle_wind(const std::string& t, MetarData& d, ParseState& state, const Me
     d.wind_variable = (m[1].str() == "VRB");
     if (!d.wind_variable)
       d.wind_direction = std::stoi(m[1].str());
-    d.wind_speed = std::stoi(m[2].str());
+    // The speeds are stored in knots
+    const std::string unit = m[5].str();
+    const double to_knots = (unit == "MPS" ? 1.943844 : (unit == "KMH" ? 0.539957 : 1.0));
+    d.wind_speed = static_cast<int>(std::lround(std::stoi(m[2].str()) * to_knots));
     if (m[4].matched)
     {
       d.has_gust = true;
-      d.wind_gust = std::stoi(m[4].str());
+      d.wind_gust = static_cast<int>(std::lround(std::stoi(m[4].str()) * to_knots));
     }
     state = ParseState::Vis;
     return true;
@@ -261,13 +266,6 @@ bool handle_visibility(const std::string& t,
   // The wind direction variability group follows the wind group
   if (boost::regex_match(t, re.varwind_re))
     return true;
-  if (t == "9999")
-  {
-    d.has_visibility = true;
-    d.visibility = 9999;
-    state = ParseState::RVR;
-    return true;
-  }
   boost::smatch m;
   if (boost::regex_match(t, m, re.vis4_re))
   {
@@ -366,12 +364,14 @@ bool handle_clouds(const std::string& t, MetarData& d, ParseState& state, const 
 }
 
 // Process one token. An unrecognised token is passed on to the handlers of the
-// subsequent states in order.
+// subsequent states in order. If none of them recognises it, the token is skipped
+// and the state is kept, so that the groups following it are still read.
 void parse_metar_token(const std::string& t,
                        MetarData& d,
                        ParseState& state,
                        const MetarRegexes& re)
 {
+  const ParseState start_state = state;
   switch (state)
   {
     case ParseState::Wind:
@@ -393,7 +393,9 @@ void parse_metar_token(const std::string& t,
     case ParseState::Clouds:
       if (handle_clouds(t, d, state, re))
         return;
-      [[fallthrough]];
+      // handle_clouds tried the temperature and pressure groups too
+      state = start_state;
+      return;
     case ParseState::TempDew:
       handle_tempdew(t, d, state, re);
       return;
