@@ -64,7 +64,7 @@ bool mean_deviation_sort_max(const PointValueWrapper& rval1, const PointValueWra
   auto lhs = rval1.priorityValueMeanDeviation();
   auto rhs = rval2.priorityValueMeanDeviation();
   if (!std::isnan(lhs) && !std::isnan(rhs))
-    return (rval1.priorityValue() > rval2.priorityValue());
+    return (lhs > rhs);
   return !std::isnan(lhs);
 }
 
