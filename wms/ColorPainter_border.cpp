@@ -92,6 +92,9 @@ void ColorPainter_border::initBorder(Json::Value &theJson, const State & /* theS
     JsonTools::remove_double(border.inside_value_min, theJson, "inside_value_min");
     JsonTools::remove_double(border.step_increase, theJson, "step_increase");
     JsonTools::remove_int(border.steps, theJson, "steps");
+    if (border.steps < 0)
+      throw Fmi::Exception(BCP, "The number of border steps cannot be negative")
+          .addParameter("steps", std::to_string(border.steps));
 
     std::string col = "00000000";
     JsonTools::remove_string(col, theJson, "inside_color");
