@@ -52,6 +52,7 @@ class PointGridLayer : public Layer
 
  private:
   bool dataProjection() const;
+  bool trueNorth() const;
 
 };  // class PointGridLayer
 

@@ -348,7 +348,7 @@ void parseSymbolOptions(TableLayer::Cell& theCell, const Json::Value& theJson)
   if (theJson.isMember("rotate"))
   {
     const auto& rotate = theJson["rotate"];
-    checkKeys(rotate, {"parameter", "offset"}, "rotate");
+    checkKeys(rotate, {"parameter", "offset", "north"}, "rotate");
     CellRotate r;
     r.parameter = getString(rotate, "parameter");
     if (r.parameter.empty())
@@ -356,6 +356,13 @@ void parseSymbolOptions(TableLayer::Cell& theCell, const Json::Value& theJson)
     r.param =
         static_cast<FmiParameterName>(TS::ParameterFactory::instance().parse(r.parameter).number());
     r.offset = getDouble(rotate, "offset", 0);
+    if (rotate.isMember("north"))
+    {
+      const auto& north = rotate["north"];
+      if (!north.isString() || (north.asString() != "grid" && north.asString() != "true"))
+        throw Fmi::Exception(BCP, "Table layer: rotate 'north' must be 'grid' or 'true'");
+      r.true_north = (north.asString() == "true");
+    }
     theCell.rotate = r;
   }
 }

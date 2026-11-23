@@ -67,6 +67,9 @@ struct CellRotate
   std::string parameter;
   FmiParameterName param = kFmiBadParameter;
   double offset = 0;  // degrees added to the direction
+  // "true": the direction is from true north, the grid north convergence of the layer projection
+  // at the location is added (qdpress VerticalLongitude); "grid" (default): drawn as is
+  bool true_north = false;
 };
 
 struct Cell

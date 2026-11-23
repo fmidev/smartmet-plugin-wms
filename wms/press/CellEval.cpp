@@ -670,6 +670,9 @@ void hash_combine_cells(std::size_t& hash, const std::vector<Cell>& theCells, co
     {
       Fmi::hash_combine(hash, Fmi::hash_value(cell.rotate->parameter));
       Fmi::hash_combine(hash, Fmi::hash_value(cell.rotate->offset));
+      // Set only with "north": "true", other hashes stay the same
+      if (cell.rotate->true_north)
+        Fmi::hash_combine(hash, Fmi::hash_value(std::string("true north")));
     }
     // Includes the hashes of the symbol files
     Fmi::hash_combine(hash, Dali::hash_value(cell.symbols, theState));

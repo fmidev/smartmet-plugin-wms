@@ -6127,6 +6127,35 @@
         {
           "image" : 
           {
+            "height" : 100,
+            "width" : 260
+          },
+          "name" : "press_pointgrid_north",
+          "path" : 
+          [
+            "test",
+            "press_pointgrid_north"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "bboxcrs" : "EPSG:4326",
+            "crs" : "+proj=stere +lat_0=90 +lat_ts=60 +lon_0=25 +datum=WGS84 +units=m +no_defs",
+            "xsize" : 260,
+            "ysize" : 100
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press pointgrid true north",
+          "url_template" : "/dali?customer=test&product=press_pointgrid_north&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 600,
             "width" : 350
           },

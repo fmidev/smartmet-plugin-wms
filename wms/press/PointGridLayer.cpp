@@ -7,9 +7,12 @@
 #include "press/TableJson.h"
 #include <ctpp2/CDT.hpp>
 #include <engines/geonames/Engine.h>
+#include <gis/CoordinateTransformation.h>
+#include <gis/OGR.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
+#include <memory>
 
 namespace SmartMet
 {
@@ -19,6 +22,32 @@ namespace Dali
 {
 namespace Press
 {
+namespace
+{
+// ----------------------------------------------------------------------
+/*!
+ * \brief A direction from true north as a direction on the map
+ *
+ * Adds the grid north convergence of the projection at the placement point of the location (the
+ * place longitude/latitude, else the data point). For a polar stereographic map this is
+ * longitude_0 - longitude, the qdpress VerticalLongitude correction of rotating symbols
+ * (NFmiRotatingParamRect::AdjustToMap). Unchanged if the convergence cannot be computed.
+ */
+// ----------------------------------------------------------------------
+
+float trueNorthDirection(const Fmi::CoordinateTransformation& theTransformation,
+                         const TableLocation& theLocation,
+                         float theDirection)
+{
+  const auto lonlat = theLocation.place ? *theLocation.place
+                                        : NFmiPoint(theLocation.longitude, theLocation.latitude);
+  const auto fix = Fmi::OGR::gridNorth(theTransformation, lonlat.X(), lonlat.Y());
+  if (!fix)
+    return theDirection;
+  return static_cast<float>(theDirection + *fix);
+}
+}  // namespace
+
 // ----------------------------------------------------------------------
 /*!
  * \brief Initialize from JSON
@@ -88,6 +117,20 @@ bool PointGridLayer::dataProjection() const
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief True if a rotated symbol cell is corrected to true north
+ */
+// ----------------------------------------------------------------------
+
+bool PointGridLayer::trueNorth() const
+{
+  for (const auto& cell : cells)
+    if (cell.rotate && cell.rotate->true_north)
+      return true;
+  return false;
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Generate the layer details into the template hash
  */
 // ----------------------------------------------------------------------
@@ -126,6 +169,12 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
     // No culling by position: a location placed outside the view may have cells moved inside
     // by their dx,dy, the view clips the pixels.
     LonLatToXYTransformation transformation(projection);
+
+    // Rotations from true north: the grid north of the projection (as in the arrow layer)
+    std::unique_ptr<Fmi::CoordinateTransformation> north_transformation;
+    if (trueNorth())
+      north_transformation =
+          std::make_unique<Fmi::CoordinateTransformation>("WGS84", projection.getCRS());
     for (const auto& loc : locations)
     {
       double x = 0;
@@ -167,15 +216,11 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
       {
         if (!isActive(cells[k].active_rows, row))
           continue;
-        addCell(theGlobals,
-                group_cdt,
-                theState,
-                cells[k],
-                ctx.formats[k],
-                ctx,
-                x,
-                y,
-                cellData(cells[k], k, loc, t, ctx));
+        auto data = cellData(cells[k], k, loc, t, ctx);
+        if (north_transformation && cells[k].rotate && cells[k].rotate->true_north &&
+            data.direction != kFloatMissing)
+          data.direction = trueNorthDirection(*north_transformation, loc, data.direction);
+        addCell(theGlobals, group_cdt, theState, cells[k], ctx.formats[k], ctx, x, y, data);
       }
 
       if (mark)

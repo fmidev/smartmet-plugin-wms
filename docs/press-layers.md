@@ -309,12 +309,16 @@ Unknown keys throw.
 |---|---|---|---|
 | `parameter` | string | required | Direction parameter, e.g. `WindDirection`. Throws if empty. |
 | `offset` | number | `0` | Degrees added to the direction. |
+| `north` | string | `"grid"` | `"grid"`: the direction is drawn as is (relative to the page up). `"true"`: the direction is from true north; the grid north convergence of the layer projection at the location (its `place` longitude/latitude, else the data point) is added, computed as in the `arrow` layer (`Fmi::OGR::gridNorth`). Pointgrid only: a table throws (`rotate 'north' 'true' needs a map (pointgrid)`). Other values throw. |
 
 The symbol is rotated by `direction + offset` degrees clockwise around its anchor (the transform
 is `translate(x,y) rotate(a) scale(s)`, the angle in the shortest decimal form; `rotate(a)` is
 left out without a `rotate` block, so such outputs do not change). The direction is the momentary
 value of the parameter at the cell time and location (the `aggregate` block applies only to the
-cell `parameter`), read from the same producer. A missing direction draws no symbol (a missing
+cell `parameter`), read from the same producer. With `north: "true"` on a polar stereographic
+projection whose `lon_0` is the qdpress `VerticalLongitude`, the angle is `direction - longitude +
+lon_0 + offset`, the qdpress correction of rotating symbols (`NFmiRotatingParamRect::AdjustToMap`);
+on other projections the true convergence of that projection. A missing direction draws no symbol (a missing
 cell value still draws the missing text, or the `missing_symbol`). The wind speed under the calm limit is handled by the
 `symbols` mapping of the cell `parameter`: use a second symbol cell without `rotate`.
 
