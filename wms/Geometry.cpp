@@ -316,18 +316,26 @@ void extractGeometry_multiPolygon(const OGRMultiPolygon* multiPolygon, uint mode
 {
   try
   {
-    if (info.arcCounter > 0)
-      info.arcNumbers << ",";
-
-    info.arcNumbers << "[";
+    // Each polygon is a list of rings of its own: [[[exterior],[hole],...],[[exterior],...]].
+    // The enclosing brackets are written by the caller.
     int len = multiPolygon->getNumGeometries();
     for (int t = 0; t < len; t++)
     {
       const OGRGeometry* geom = multiPolygon->getGeometryRef(t);
       const OGRPolygon* polygon = geom->toPolygon();
+
+      if (info.arcCounter > 0)
+        info.arcNumbers << ",";
+      info.arcNumbers << "[";
+
+      // The rings of a polygon are separated by commas starting from the second ring
+      auto counter = info.arcCounter;
+      info.arcCounter = 0;
       extractGeometry_polygon(polygon, mode, info);
+      info.arcCounter += counter + 1;
+
+      info.arcNumbers << "]";
     }
-    info.arcNumbers << "]";
   }
   catch (...)
   {
