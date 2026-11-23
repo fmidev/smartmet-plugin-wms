@@ -158,7 +158,7 @@ void ExtremeLayer::init(Json::Value& theJson,
     checkExtremeTemplate(text, companion_names);
 
     css_class = removeString(theJson, "class", "");
-    classes = TableJson::parseClasses(JsonTools::remove(theJson, "classes"));
+    classes = TableJson::parseClasses(JsonTools::remove(theJson, "classes"), layer_name);
     json = JsonTools::remove(theJson, "parts");
     if (!json.isNull())
     {
@@ -384,7 +384,9 @@ void ExtremeLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
     // The qid is the default id
     Attributes attrs = attributes;
     {
-      const auto cls = joinClasses(joinClasses(attrs.value("class"), css_class), value_class);
+      // With parts only the value tspan carries the value class
+      const auto cls = joinClasses(joinClasses(attrs.value("class"), css_class),
+                                   parts ? std::optional<std::string>() : value_class);
       if (!cls.empty())
         attrs.add("class", cls);
     }

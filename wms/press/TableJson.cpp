@@ -51,13 +51,13 @@ Modifier parseFunction(const std::string& theName)
 
 }  // namespace
 
-std::vector<ClassRule> parseClasses(const Json::Value& theJson)
+std::vector<ClassRule> parseClasses(const Json::Value& theJson, const std::string& theLayerName)
 {
   std::vector<ClassRule> rules;
   if (theJson.isNull())
     return rules;
   if (!theJson.isArray())
-    throw Fmi::Exception(BCP, "Table layer: cell 'classes' must be an array");
+    throw Fmi::Exception(BCP, theLayerName + ": 'classes' must be an array");
   for (const auto& c : theJson)
   {
     checkKeys(c, {"lolimit", "hilimit", "negative", "class"}, "classes");

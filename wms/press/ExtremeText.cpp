@@ -78,7 +78,8 @@ void checkExtremeTemplate(const std::string& theTemplate,
 
 std::vector<ExtremePart> splitExtremeTemplate(const std::string& theTemplate)
 {
-  // Validates the placeholder syntax
+  // Validates the placeholder syntax: after this there are no stray or unterminated braces, so
+  // every '{' below has a matching '}'
   templatePlaceholders(theTemplate);
 
   std::vector<ExtremePart> parts;

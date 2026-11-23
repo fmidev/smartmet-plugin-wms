@@ -41,7 +41,9 @@ TableLayer::Times parseTimes(const Json::Value& theJson);
 // The 'at' object {day, hour, localtime}; errors start with theLayerName, e.g. "Pointgrid layer"
 AtTime parseAt(const Json::Value& theJson, const std::string& theLayerName);
 // The cell 'classes' array (null: no rules)
-std::vector<ClassRule> parseClasses(const Json::Value& theJson);
+// theLayerName starts the error messages
+std::vector<ClassRule> parseClasses(const Json::Value& theJson,
+                                    const std::string& theLayerName = "Table layer");
 TableLayer::Aggregate parseAggregate(const Json::Value& theJson);
 TableLayer::Header parseHeader(const Json::Value& theJson, const std::string& theName);
 TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig);
