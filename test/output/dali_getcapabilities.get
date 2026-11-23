@@ -999,6 +999,34 @@
         {
           "image" : 
           {
+            "height" : 100,
+            "width" : 100
+          },
+          "name" : "stylesheet_cache",
+          "path" : 
+          [
+            "grid",
+            "stylesheet_cache"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 100,
+            "ysize" : 100
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Customers test and grid have a different isolines/stylesheet_cache.css",
+          "url_template" : "/dali?customer=grid&product=stylesheet_cache&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 500,
             "width" : 300
           },
@@ -5898,6 +5926,34 @@
           },
           "title" : "Streamlines of querydata from U and V",
           "url_template" : "/dali?customer=test&product=stream_uv&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 100,
+            "width" : 100
+          },
+          "name" : "stylesheet_cache",
+          "path" : 
+          [
+            "test",
+            "stylesheet_cache"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 100,
+            "ysize" : 100
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Customers test and grid have a different isolines/stylesheet_cache.css",
+          "url_template" : "/dali?customer=test&product=stylesheet_cache&time={time}"
         },
         {
           "image" : 

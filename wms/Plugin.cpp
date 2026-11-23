@@ -1672,7 +1672,9 @@ std::map<std::string, std::string> Plugin::getStyle(const std::string &theCustom
 
     if (!css.empty())
     {
-      const auto hash = Fmi::hash_value(theCSS);
+      // The key is the content: the same file name may be used by several customers and by
+      // both the Dali and the WMS root, and the file may change
+      const auto hash = Fmi::hash_value(css);
       auto style = itsStyleSheetCache.find(hash);
       if (style)
         return style->declarations(theSelector);

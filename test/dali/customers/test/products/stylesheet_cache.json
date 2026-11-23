@@ -1,0 +1,28 @@
+{
+    "title": "Customers test and grid have a different isolines/stylesheet_cache.css",
+    "producer": "pal_skandinavia",
+    "projection":
+    {
+	"crs": "data",
+	"xsize": 100,
+	"ysize": 100
+    },
+    "views": [
+        {
+	    "qid": "v1",
+            "layers": [
+                {
+		    "qid": "l1",
+                    "layer_type": "isoline",
+                    "isolines": [ { "value": 15 } ],
+		    "css": "isolines/stylesheet_cache.css",
+                    "parameter": "Temperature",
+		    "attributes":
+		    {
+			"class": "StyleSheetCache"
+		    }
+                }
+            ]
+        }
+    ]
+}

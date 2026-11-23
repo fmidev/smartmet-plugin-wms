@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=stylesheet_cache&time=200808050300&type=geojson HTTP/1.0
