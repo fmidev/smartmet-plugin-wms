@@ -60,6 +60,8 @@ Fmi::Date productDay(const Fmi::DateTime& theValidTime, const Settings& theSetti
 // qdpress Ennakko / -s). A nonexistent local time (spring forward) moves one hour forward.
 Fmi::DateTime shiftDays(const Fmi::DateTime& theTime, int theDays, const std::string& theTz);
 
+// The default product time of a press product without a time: the run time truncated to the full
+// hour
 Fmi::DateTime defaultProductTime(const Fmi::DateTime& theRunTime);
 
 // Press products are only available through the Dali interface (WMS, tiles and WMTS do not

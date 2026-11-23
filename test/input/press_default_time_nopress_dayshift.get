@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=press_default_time_nopress&runtime=20080805T0937&dayshift=1 HTTP/1.0

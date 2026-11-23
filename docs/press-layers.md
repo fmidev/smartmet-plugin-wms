@@ -13,7 +13,8 @@ Contents: [conventions](#1-conventions) -
 [semantics](#9-semantics) - [conditions](#96-conditions) -
 [not yet supported](#10-not-yet-supported) -
 [editor support](#11-editor-support) - [`pointgrid`](#12-layer-pointgrid) -
-[`extreme`](#13-layer-extreme) - [`centres`](#14-layer-centres) - [`chart`](#15-layer-chart)
+[`extreme`](#13-layer-extreme) - [`centres`](#14-layer-centres) - [`chart`](#15-layer-chart) -
+[editor metadata `template`](#16-editor-metadata-template)
 
 ## 1. Conventions
 
@@ -517,11 +518,11 @@ groups.
 The product day is the calendar date of the layer valid time (`time` + `time_offset`) in the
 `press.tz` zone. The Dali request parameter `dayshift` (integer days, default 0, may be negative;
 qdpress `Ennakko` / `qdpress -s`; anything else than an integer within ±366 makes the request
-fail) moves the whole page: the product `time` (from the product or the request, or the default
-run hour of a press product) is moved by that many days in the wall clock of `press.tz` (UTC
-without a `press` block; a nonexistent local hour moves one hour forward) before the product is
-read, so every layer, press or not, and the product hash see the shifted valid time, and with it
-the shifted product day: table columns, `timetext` days, charts, conditions (9.6) and for
+fail) applies to press products only (a product without a `press` block ignores it, it is not
+even validated) and moves the whole page: the product `time` (from the product or the request, or
+the default run hour) is moved by that many days in the wall clock of `press.tz` (a nonexistent local hour moves one
+hour forward) before the product is read, so every layer, press or not, of the press product and
+the product hash see the shifted valid time, and with it the shifted product day: table columns, `timetext` days, charts, conditions (9.6) and for
 example the `time` layer and the data times of isoband layers. A layer or view with an absolute
 `time` of its own is not shifted (a `time_offset` is relative and is). Table columns and
 `timetext` `day` offsets count from the product day. The table `hour` is
@@ -690,7 +691,8 @@ of the producer is used. The layer hash includes the hash of the producer's mode
 evaluated result, so a cached image changes when the data arrives.
 
 **Context.** The product day is that of 9.1 (valid time of the layer or view in `press.tz`, which
-includes `dayshift`); a layer without a valid time uses the run time moved by `dayshift` instead.
+includes `dayshift`, which applies to press products only); a layer without a valid time uses
+the run time moved by `dayshift` instead.
 The run time is the Dali request parameter `runtime` (an ISO time such as `20261122T1300`, UTC
 unless the string says otherwise; a value that does not parse makes the request fail), else the
 wall clock at the start of the request. WMS, WMTS and tile requests ignore `runtime` and `dayshift`.
@@ -1028,8 +1030,8 @@ square window of `radius` grid cells around it and the range (maximum - minimum)
 at least `min_prominence`. Of equal values (a plateau) the first point in row-major order (rows
 first) is kept; a plateau wider than `radius` can give several points, one per window. Missing
 values are ignored in the windows and are never extrema. Points within `radius` cells of the grid
-edge are skipped (never extrema), so every tested window lies wholly inside the grid. A centre whose point is outside the view is not drawn
-(unlike the `pointgrid`, which draws what its `place` offsets bring inside).
+edge are skipped (never extrema), so every tested window lies wholly inside the grid. A centre whose point is outside the view is
+not drawn (unlike the `pointgrid`, which draws what its `place` offsets bring inside).
 
 Output: one `<g>` with the layer `attributes` and `id="<qid>"` unless `attributes.id` is given.
 For each centre in grid row-major order a `<text>` (letter) or `<use>` (symbol, as in the table
@@ -1317,3 +1319,22 @@ daily ECMWF precipitation of 1.-14.8.2008 as two side by side bar series, daytim
 `{"function": "sum", "hours": [8, 19]}` with `"width": 0.4, "offset": -0.2` and night
 `[-6, 6]` with `"offset": 0.2`. The production year graph is 1.8 x 0.8 in with bars of 0.9
 slots (`"width": 0.9`), colour `#1BB31B`, font size 4 and grid line width 0.3.
+
+## 16. Editor metadata `template`
+
+Top-level key of the product JSON, written by the editor (Slayer) for the template customiser. The renderer ignores it: it is not validated and not in the product hash. Its format is owned by Slayer. Labels and keys must not start with `json:` or `ref:`, because the JSON preprocessing runs over the whole product.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `title` | string | none | Template name shown in the customiser. |
+| `description` | string | none | What the template is for. |
+| `thumbnail` | string | none | Picture of the page, a path relative to the customer directory. |
+| `fields` | array of object | `[]` | The settings the customiser shows, in this order, see `fields[]`. |
+
+#### `fields[]`
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `label` | string | required | Text shown for the field. |
+| `qid` | string | none | The layer or view whose setting this is. Omitted: the product root. |
+| `key` | string | required | Dotted path inside that node; numbers are array indexes, e.g. `press.page.width`, `cells.0.parameter`, `locations`. A whole `locations` array is edited as a location list. |

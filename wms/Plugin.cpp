@@ -523,10 +523,14 @@ void Dali::Plugin::daliQuery(Spine::Reactor & /* theReactor */,
     if (json.isObject() && json.isMember("press") && !json.isMember("time"))
       json["time"] = Fmi::to_iso_string(Press::defaultProductTime(theState.runTime()));
 
-    // The day shift (qdpress -s) moves the whole page: the product valid time is shifted once
-    // here, so all layers and the product hash see the shifted time
-    if (const int dayshift = theState.dayShift(); dayshift != 0 && json.isObject())
-      shift_product_time(json, theState, dayshift);
+    // The day shift (qdpress -s) moves the whole page of a press product: the product valid time
+    // is shifted once here, so all layers and the product hash see the shifted time. Other
+    // products ignore the request parameter, it is not even validated.
+    if (json.isObject() && json.isMember("press"))
+    {
+      if (const int dayshift = theState.dayShift(); dayshift != 0)
+        shift_product_time(json, theState, dayshift);
+    }
 
     Product product;
     product.init(json, theState, itsConfig);

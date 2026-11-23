@@ -6188,6 +6188,40 @@
           "url_template" : "/dali?customer=test&product=press_tag_group&time={time}"
         },
         {
+          "name" : "press_template",
+          "path" : 
+          [
+            "test",
+            "press_template"
+          ],
+          "producer" : "kap",
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press template",
+          "url_template" : "/dali?customer=test&product=press_template&time={time}"
+        },
+        {
+          "name" : "press_template_plain",
+          "path" : 
+          [
+            "test",
+            "press_template_plain"
+          ],
+          "producer" : "kap",
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press template",
+          "url_template" : "/dali?customer=test&product=press_template_plain&time={time}"
+        },
+        {
           "image" : 
           {
             "height" : 200,
