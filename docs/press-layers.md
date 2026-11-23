@@ -520,10 +520,11 @@ The product day is the calendar date of the layer valid time (`time` + `time_off
 qdpress `Ennakko` / `qdpress -s`; anything else than an integer within ±366 makes the request
 fail) applies to press products only (a product without a `press` block ignores it, it is not
 even validated) and moves the whole page: the product `time` (from the product or the request, or
-the default run hour) is moved by that many days in the wall clock of `press.tz` (a nonexistent local hour moves one
-hour forward) before the product is read, so every layer, press or not, of the press product and
-the product hash see the shifted valid time, and with it the shifted product day: table columns, `timetext` days, charts, conditions (9.6) and for
-example the `time` layer and the data times of isoband layers. A layer or view with an absolute
+the default run hour) is moved by that many days in the wall clock of `press.tz` (a nonexistent
+local hour moves one hour forward) before the product is read, so every layer, press or not, of
+the press product and the product hash see the shifted valid time, and with it the shifted
+product day: table columns, `timetext` days, charts, conditions (9.6) and for example the `time`
+layer and the data times of isoband layers. A layer or view with an absolute
 `time` of its own is not shifted (a `time_offset` is relative and is). Table columns and
 `timetext` `day` offsets count from the product day. The table `hour` is
 interpreted by `times.localtime`:
@@ -1030,8 +1031,9 @@ square window of `radius` grid cells around it and the range (maximum - minimum)
 at least `min_prominence`. Of equal values (a plateau) the first point in row-major order (rows
 first) is kept; a plateau wider than `radius` can give several points, one per window. Missing
 values are ignored in the windows and are never extrema. Points within `radius` cells of the grid
-edge are skipped (never extrema), so every tested window lies wholly inside the grid. A centre whose point is outside the view is
-not drawn (unlike the `pointgrid`, which draws what its `place` offsets bring inside).
+edge are skipped (never extrema), so every tested window lies wholly inside the grid. A centre whose point is outside the
+view is not drawn (unlike the `pointgrid`, which draws what its `place` offsets bring
+inside).
 
 Output: one `<g>` with the layer `attributes` and `id="<qid>"` unless `attributes.id` is given.
 For each centre in grid row-major order a `<text>` (letter) or `<use>` (symbol, as in the table
