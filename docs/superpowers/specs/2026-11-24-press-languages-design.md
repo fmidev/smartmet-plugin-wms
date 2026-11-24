@@ -24,11 +24,12 @@ User decisions (2026-11-24):
 
 1. Any language ICU has locale data for works in every press layer that formats times
    (`timetext`, table/pointgrid headers and `time` cells, extreme `{time}`, chart axes and titles).
-2. Today's time format tokens keep working and keep their output for `fi`, `sv`, `en`
-   (all existing test outputs and converted products byte-identical).
+2. Today's time format tokens keep working and keep their output for `fi`, `sv`, `en`, from the
+   existing compiled-in tables (all existing test outputs and converted products byte-identical,
+   independent of the ICU version).
 3. JSON authors can ask ICU for a language's own date order and punctuation without knowing it.
 4. Opt-in ICU services: local calendars and digits, the language's number symbols.
-5. House-style deviations from ICU's names are configurable in JSON, per product or shared.
+5. House-style names are configurable in JSON for any language, per product or shared (optional).
 
 ## Non-goals
 
@@ -69,53 +70,56 @@ User decisions (2026-11-24):
 
 ### Time format tokens (contract `docs/press-layers.md` 9.4)
 
-Existing tokens map to ICU date symbols of the language:
+**`fi`, `sv` and `en` keep today's compiled-in tables and capitalisation code as the authority**
+(user decision 2026-11-24: the original press code author was a native Swedish speaker; `må` and
+`jan` are deliberate newspaper style). ICU never supplies `%A %a %B %b %#B` or the `^`/`~` case
+mapping for these three languages, so their output cannot change, also not on ICU upgrades.
+A tag whose language subtag is `fi`, `sv` or `en` (e.g. `sv-FI`) uses the same table.
 
-| Token | ICU symbols |
+For every other language the tokens map to ICU date symbols of the language:
+
+| Token | ICU symbols (languages other than fi/sv/en) |
 |---|---|
 | `%A` | weekdays, stand-alone, wide |
 | `%a` | weekdays, stand-alone, abbreviated |
 | `%B` | months, stand-alone, wide |
-| `%#B` | months, format (in-date) context, wide: Finnish partitive `marraskuuta`, Russian genitive `ноября`, … (was: Finnish only) |
+| `%#B` | months, format (in-date) context, wide: e.g. Russian genitive `ноября` (fi/sv/en: unchanged, Finnish partitive from the table) |
 | `%b` | months, stand-alone, abbreviated |
 | `%d %m %H %M %Y %y` | unchanged: Gregorian fields, ASCII digits, as today |
 
-Flags: `^` = upper case with the language's rules (ICU `toUpper(locale)`; e.g. Turkish dotted i);
-`~` = upper case of the first character (first grapheme, locale rules); both no-ops for scripts
-without case. `-` unchanged.
+Flags for other languages: `^` = upper case with the language's rules (ICU `toUpper(locale)`;
+e.g. Turkish dotted i); `~` = upper case of the first character (first grapheme, locale rules);
+both no-ops for scripts without case. `-` unchanged. For fi/sv/en the flags work exactly as today.
 
-Checked on this machine (ICU 74): `fi` and `en` give exactly today's names for all tokens; `sv`
-differs only in `%a` (ICU `mån tis ons tors fre lör sön`, today `må ti on to fr lö sö`) and `%b`
-(ICU `jan. feb. mars apr. maj juni juli aug. sep. okt. nov. dec.`, today `jan feb mar …`). These
-two become the shipped house-style override (below), so outputs stay identical.
+(Checked with ICU 74 for the record: ICU's `sv` names differ from ours in `%a` (`mån`) and `%b`
+(`jan.`); that is why the tables stay.)
 
-New token `%{<skeleton>}`: an ICU date skeleton (`MMMMd`, `yMMMMEEEEd`, `Hm`, `MMMy`, …). The
+New token `%{<skeleton>}` (all languages, fi/sv/en included): an ICU date skeleton (`MMMMd`, `yMMMMEEEEd`, `Hm`, `MMMy`, …). The
 plugin asks ICU's `DateTimePatternGenerator` for the language's best pattern and formats the time
 with it, e.g. `%{MMMMd}` → `23. marraskuuta` (fi), `23 november` (sv), `November 23` (en),
-`23 ноября` (ru). Only this token honours the calendar and digit extensions of the tag
+`23 ноября` (ru). Its output is always ICU style, also in fi/sv/en (`%{MMMd}` in `sv` gives
+`23 nov.`); our own tokens remain the way to the house style. Only this token honours the calendar and digit extensions of the tag
 (`th-u-ca-buddhist` → Buddhist year). The flags `^` and `~` apply to its whole output. Invalid
 skeleton characters throw at init. The time formatted is the same local time the other tokens use
 (the product/layer zone rules of 9.1 unchanged).
 
 ### House-style names: `press.names`
 
-New key of the `press` block: an object, or a path (customer-relative, same rules as `settings`)
-to a JSON file holding that object:
+Optional new key of the `press` block, for any language (e.g. a newspaper wanting other Russian
+abbreviations): an object, or a path (customer-relative, same rules as `settings`) to a JSON file
+holding that object:
 
 ```json
 "names": {
-  "sv": { "weekdays_abbr": ["må","ti","on","to","fr","lö","sö"],
-          "months_abbr": ["jan","feb","mar","apr","maj","jun","jul","aug","sep","okt","nov","dec"] }
+  "ru": { "months_abbr": ["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"] }
 }
 ```
 
 Keys per language tag: `weekdays`, `weekdays_abbr` (7, Monday first), `months`, `months_abbr`,
-`months_in_date` (12). Each replaces the corresponding ICU list for `%A %a %B %b %#B`; not
-`%{…}` (ICU patterns use ICU's names). Wrong lengths, non-strings and unknown keys throw. Lookup by
-the same tag fallback as translations. A shared file
-`dali/customers/press/names/qdpress.json` in wms-conf carries the `sv` override above;
-the converter references it from every converted product, and the existing test products that use
-`sv` names get the same override inline so their outputs stay identical.
+`months_in_date` (12). Each replaces the corresponding list (built-in table or ICU) for
+`%A %a %B %b %#B`; not `%{…}`. Wrong lengths, non-strings and unknown keys throw. Lookup by the
+same tag fallback as translations. When it is a path, the file contents are part of the product
+hash. Nothing ships with it: no existing product or converter output gets the key.
 
 ### Numbers
 
@@ -136,11 +140,18 @@ text (`negative`) see the localised minus.
 - Docs `docs/press-layers.md`: 3 (`names`, `number_locale`), 9.3 (`locale`), 9.4 rewritten
   (tokens → ICU, `%{…}`, flags, languages), the language rows that say "fi, sv, en, else throws".
   Slayer is told of the contract change.
-- Converter (`~/hub/press`): emit `"names": "names/qdpress.json"` in the press block; nothing
-  else changes.
-- Tests: unit tests for the token mapping in fi/sv/en (= today's tables), ru `%#B`, the skeleton
-  token in fi/sv/en/ru, Buddhist year, Arabic digits, tag fallback, overrides validation, Turkish
-  `^`; one server test product per new feature; all existing outputs unchanged.
+- Converter (`~/hub/press`): no change.
+- Tests: fi/sv/en token output identical to today (existing tests), ru `%A %a %B %b %#B`, the
+  skeleton token in fi/sv/en/ru, Buddhist year, Arabic digits, tag fallback (`sv-FI` → `sv`
+  table and texts), overrides validation and hashing, Turkish `^`; one server test product per new
+  feature; all existing outputs unchanged.
+
+### What changes for existing products
+
+No output changes. Only: languages that threw now render; `%{` is no longer an unknown-token
+error; in press layers a regional tag (`sv-FI`) finds the `sv` texts instead of the default
+language (no product uses regional tags); language errors may be reported at init instead of
+render and are worded differently.
 
 ## Left to the builder
 
@@ -150,7 +161,6 @@ text (`negative`) see the localised minus.
 
 ## Builder-check calls (made by the author, for the user to check)
 
-- `%a` maps to ICU *abbreviated* (keeps `Mon` in English); Swedish keeps today's two-letter form
-  only through the override, so a new Swedish product without `names` gets ICU's `mån`.
+- For other languages `%a` maps to ICU *abbreviated* (`Mon`-like, not the two-letter *short*).
 - Calendars and local digits apply to `%{…}` only; plain `%Y %d` stay Gregorian ASCII.
 - Tag fallback applies to press layers' translation objects only, not to generic Dali text.
