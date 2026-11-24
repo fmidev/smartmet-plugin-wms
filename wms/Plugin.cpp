@@ -17,6 +17,7 @@
 #include "ogc/QueryStatus.h"
 #include "press/ConverterCache.h"
 #include "press/PagePdf.h"
+#include "press/ViewTime.h"
 #ifdef WMS_WITH_PRESS_CMYK
 #include "press/PdfCmyk.h"
 #endif
@@ -531,6 +532,9 @@ void Dali::Plugin::daliQuery(Spine::Reactor & /* theReactor */,
       if (const int dayshift = theState.dayShift(); dayshift != 0)
         shift_product_time(json, theState, dayshift);
     }
+
+    // A view 'at' of a press product becomes the absolute view time (after the day shift)
+    Press::resolveViewTimes(json, theState);
 
     Product product;
     product.init(json, theState, itsConfig);

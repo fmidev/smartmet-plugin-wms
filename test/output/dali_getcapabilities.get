@@ -6691,6 +6691,62 @@
         {
           "image" : 
           {
+            "height" : 200,
+            "width" : 300
+          },
+          "name" : "press_view_at",
+          "path" : 
+          [
+            "test",
+            "press_view_at"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 300,
+            "ysize" : 200
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press view times",
+          "url_template" : "/dali?customer=test&product=press_view_at&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 200,
+            "width" : 300
+          },
+          "name" : "press_view_at_bad",
+          "path" : 
+          [
+            "test",
+            "press_view_at_bad"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 300,
+            "ysize" : 200
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press view time and at",
+          "url_template" : "/dali?customer=test&product=press_view_at_bad&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 800,
             "width" : 800
           },

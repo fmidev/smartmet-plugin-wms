@@ -986,6 +986,42 @@ through the shifted valid time.
 Test products: `press_conditions` (with `runtime` and `dayshift` variants, settings in
 `test/dali/customers/test/press/settings.json`).
 
+### 9.7 View time `at` (embedded maps)
+
+A top level view of a press product may give its valid time with `at` instead of `time`. It is
+meant for maps embedded in a page, for example a temperature map of tomorrow 12 UTC drawn by an
+`isoband` layer, whose layers only know the generic `time`. Before the product is initialized
+(after the default product time and the `dayshift`, 9.1) `at` is replaced by the absolute UTC
+`time` of the view; the layers of the view inherit it as usual, and the product hash sees the
+resolved time. Only views of products with a `press` block are resolved (elsewhere `at` stays an
+unknown key). A view with both `at` and `time` throws; an unknown key in `at` throws
+`Table layer: unknown setting '<key>' in at`.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `day` | int | `0` | Day offset from the base day. Not an integer throws. |
+| `hour` | int | `12` | 0-23, else throws. Wall clock hour in the `localtime` zone. |
+| `localtime` | string | `"product"` | `"utc"` or `"product"` (`press.tz`), else throws. The table modes `station` and `legacy` need a location and are not allowed. |
+| `on` | string | `"product"` | `"product"`: the base day is the product day (moved by `dayshift`); `"run"`: the run day (request `runtime`, else the wall clock, in `press.tz`, not moved by `dayshift`), as the condition key `on` (9.6). A map that production draws once a day relative to its own run, such as the qdpress partials (`time now +1 12`), uses `"run"`. |
+| `latest` | bool | `false` | `true`: the last valid time of the querydata of the view `producer` (else the product `producer`); used for analyses whose time is that of the newest data (kriging maps). Cannot be combined with the other keys (throws). No querydata for the producer throws. |
+
+A nonexistent local time (spring forward) resolves one hour later, as in tables.
+
+```json
+{ "qid": "partial", "at": { "day": 1, "hour": 12, "localtime": "utc", "on": "run" },
+  "projection": { "crs": "EPSG:3067", "bboxcrs": "EPSG:4326", "x1": 19, "y1": 59.5,
+                  "x2": 32, "y2": 70.2, "xsize": 400, "ysize": 656 },
+  "layers": [ { "qid": "t", "layer_type": "isoband", "parameter": "Temperature", ... } ] }
+```
+
+Positioning a view on the page uses ordinary Dali means: the view `projection` gives its own
+size, an inner `tag: "g"` group with `transform: "translate(x,y) scale(sx,sy)"` places and scales
+it, and a `clip-path` attribute of the view (a `clipPath` in `defs.layers`) clips it in page
+coordinates. The `qdpress -J` converter writes embedded partial maps this way, sharing the map
+definition between the page and a standalone product with `json:`/`ref:` includes.
+
+Test products: `press_view_at` (all modes, `runtime` and `dayshift=1`), `press_view_at_bad`.
+
 ## 10. Not yet supported
 
 - Per-location time headers in `station` mode (all headers are in the product zone), weighted
