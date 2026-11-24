@@ -359,8 +359,7 @@ void ChartLayer::init(Json::Value& theJson,
     for (const auto& j : json)
     {
       const bool observation = theState.isObservation(seriesProducer(j, theState));
-      if (observation && !location.fmisid)
-        throw Fmi::Exception(BCP, "Chart layer: an observation series needs location.fmisid");
+      requireObservationFmisid(observation, location.fmisid);
       series.push_back(parseSeries(j, observation));
     }
 
@@ -374,7 +373,7 @@ void ChartLayer::init(Json::Value& theJson,
 
     // Station local time needs the time zone of the location
     for (const auto& s : series)
-      if (s.localtime == LocalTimeMode::Station && !location.tz)
+      if (!s.observation && s.localtime == LocalTimeMode::Station && !location.tz)
         location.tz =
             theState.getGeoEngine().getTimeZoneName(location.longitude, location.latitude);
 
@@ -807,9 +806,11 @@ std::size_t ChartLayer::hash_value(const State& theState) const
   try
   {
     // Observations change without the layer changing
+    std::vector<bool> observation_flags;
     for (const auto& s : series)
-      if (s.observation)
-        return Fmi::bad_hash;
+      observation_flags.push_back(s.observation);
+    if (const auto uncacheable = uncacheableHash(observation_flags))
+      return *uncacheable;
 
     auto hash = Layer::hash_value(theState);
 

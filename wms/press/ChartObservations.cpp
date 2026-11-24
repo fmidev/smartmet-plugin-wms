@@ -1,4 +1,7 @@
 #include "press/ChartObservations.h"
+#include <macgyver/Exception.h>
+#include <macgyver/Hash.h>
+#include <algorithm>
 #include <cmath>
 #include <variant>
 
@@ -28,6 +31,20 @@ ObservationDays observationDays(const SmartMet::TimeSeries::TimeSeries& theValue
     result.emplace(tv.time.utc_time().date(), value);  // the first value of a date wins
   }
   return result;
+}
+
+void requireObservationFmisid(bool theHasObservationSeries, const std::optional<int>& theFmisid)
+{
+  if (theHasObservationSeries && !theFmisid)
+    throw Fmi::Exception(BCP, "Chart layer: an observation series needs location.fmisid");
+}
+
+std::optional<std::size_t> uncacheableHash(const std::vector<bool>& theObservationSeries)
+{
+  if (std::find(theObservationSeries.begin(), theObservationSeries.end(), true) !=
+      theObservationSeries.end())
+    return Fmi::bad_hash;
+  return std::nullopt;
 }
 
 }  // namespace Press

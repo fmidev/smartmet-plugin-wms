@@ -61,10 +61,13 @@ ObservationDays readObservationDays(const State& theState,
   }
   catch (...)
   {
-    throw Fmi::Exception::Trace(BCP, "Reading chart observations failed!")
+    // A database error must not fail the whole page: the chart is drawn without the values
+    Fmi::Exception::Trace(BCP, "Reading chart observations failed, drawing an empty series")
         .addParameter("stationtype", theStationType)
         .addParameter("fmisid", Fmi::to_string(theFmisid))
-        .addParameter("parameter", theParameter);
+        .addParameter("parameter", theParameter)
+        .printError();
+    return {};
   }
 }
 

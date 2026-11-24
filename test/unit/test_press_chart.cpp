@@ -12,6 +12,7 @@
 #include "press/ChartObservations.h"
 
 #include <macgyver/Exception.h>
+#include <macgyver/Hash.h>
 #include <macgyver/TimeZoneFactory.h>
 #include <spine/None.h>
 #include <algorithm>
@@ -501,4 +502,21 @@ BOOST_AUTO_TEST_CASE(period_month_start_months_back)
   BOOST_CHECK_EQUAL(periodOffset(day, ChartPeriodEnd{true, 0, 0}), -20);
   // and a day offset applies after it
   BOOST_CHECK_EQUAL(day + periodOffset(day, ChartPeriodEnd{true, 3, -1}), Fmi::Date(2026, 10, 4));
+}
+
+BOOST_AUTO_TEST_CASE(chart_obs_requires_fmisid)
+{
+  BOOST_CHECK_THROW(requireObservationFmisid(true, std::nullopt), Fmi::Exception);
+  BOOST_CHECK_NO_THROW(requireObservationFmisid(true, 101004));
+  // A querydata-only chart does not need it
+  BOOST_CHECK_NO_THROW(requireObservationFmisid(false, std::nullopt));
+}
+
+BOOST_AUTO_TEST_CASE(chart_obs_hash)
+{
+  // Any observation series disables the product cache
+  BOOST_CHECK(!uncacheableHash({false, false}));
+  BOOST_CHECK(!uncacheableHash({}));
+  BOOST_REQUIRE(uncacheableHash({false, true}));
+  BOOST_CHECK_EQUAL(*uncacheableHash({true}), Fmi::bad_hash);
 }

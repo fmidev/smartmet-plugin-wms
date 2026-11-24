@@ -187,6 +187,7 @@ A table without `cells` renders only headers, stripes and grid and needs no data
 | `longitude` | number | required | Throws `... needs coordinates` if missing. |
 | `latitude` | number | required | |
 | `tz` | string | none | Time zone name. For `localtime: "station"` a missing `tz` is looked up from the coordinates at init. |
+| `fmisid` | int | none | `chart` only: the observation station of the observation series (15.1); any other layer throws on it as an unknown key. |
 | `dx` | number | `0` | Not a number throws. Added to the x of the whole row of the location (its column with `transpose`): cells, the location header and the stripe of the row. Keeps an irregular station block (qdpress station lists with their own positions) one table. Not allowed in `pointgrid`, `extreme` or `chart` locations (unknown key throws). |
 | `dy` | number | `0` | As `dx` for y. |
 
@@ -1387,8 +1388,13 @@ and `MaximumTemperature` of `opendata_daily`, `rrday` of `daily` and the monthly
 `opendata_daily`. The values are placed by the UTC date of their time stamp (daily values are
 stamped 00 UTC, monthly values at the start of the month), whatever `press.tz` is. A day without
 a value is a missing value (a gap in a line, no bar). A station without any rows in the period
-is not an error: the chart has the frame, the title and the x labels but no lines, bars, grid or
-y labels. A chart with an observation series is never served from the product cache.
+is not an error: its observation series draw nothing (a chart of observation series only has the
+frame, the title and the x labels, no grid or y labels; other series, e.g. the climate normals, are
+drawn as usual). A database error of the observation engine is logged and handled the same way,
+it does not fail the product. A chart with an observation series is never served from the product
+cache. Monthly values (`rrmon`) are stamped on the first day of the month, so a chart with
+`period.step: "month"` must start at a month start (`"from": {"month_start": true, ...}`), else the
+value of the first, partial month is lost.
 
 Period, slots and values:
 - The period is the days from `period.from` to `period.to`, both relative to the product day
@@ -1451,7 +1457,8 @@ for the y labels, `middle` for the x labels and the title); fonts come from CSS 
 | `width` | number | `0` | Width of the chart. The plot area inside the margins must have a positive width and height, else throws. |
 | `height` | number | `0` | Height of the chart. |
 | `margins` | object | `{}` | Insets of the plot area, see `margins`. |
-| `location` | object | required | The location of all series, a table location (4.2): `name`, `display`, `longitude`, `latitude`, `tz`, and the chart-only `fmisid`. The time zone is looked up by coordinates when a series uses `localtime: "station"` and `tz` is not given. `fmisid` (positive int, else throws; the other layers throw on it as an unknown key) is the observation station of the observation series; it is required when any series has an observation producer, else throws `Chart layer: an observation series needs location.fmisid`. Querydata series read at `longitude` and `latitude`, so the station and the data point may differ. |
+| `location` | object | required | The location of all series, a table location (4.2): `name`, `display`, `longitude`, `latitude`, `tz`. The time zone is looked up by coordinates when a (querydata) series uses `localtime: "station"` and `tz` is not given. |
+| `location.fmisid` | int | none | Chart only (the other layers throw on it as an unknown key). The observation station of the observation series, a positive int, else throws. Required when any series has an observation producer, else throws `Chart layer: an observation series needs location.fmisid`. Querydata series read at `longitude` and `latitude`, so the station and the data point may differ. |
 | `period` | object | `{}` | The days and slots of the chart, see `period`. |
 | `series` | array of object | required | Non-empty array of series, see `series[]`, else throws. |
 | `x_axis` | object | `{}` | The slot labels, see `x_axis`. |
@@ -1479,8 +1486,11 @@ in <context>`. A nested block that is not an object throws.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `from` | string or object | `"month_start"` | `"month_start"` (the first day of the month of the product day) or `{"day": N, "months": M}`: the product day shifted by M whole calendar months (an int within ±12, default 0; the day of the month is clamped to the last day of the target month, 31.3. one month back is 28.2.) and then by N days (an int within ±366, default 0), else throws. `{"months": -1}` is the same date one month ago, 24.10. for the product day 24.11. `from` also takes `"month_start": true` in the object: the first day of the month that many `months` away (`{"month_start": true, "months": -11}` is 1.12. for the product day 21.11.), then shifted by `day`; `"month_start"` alone is that of the product day. `to` cannot be a month start (throws). |
-| `to` | object | `{"day": 0}` | `{"day": N, "months": M}` as above, the last day of the period; a string throws. A `from.day` greater than `to.day` with equal `months` throws; a period of more than 367 days throws at render. |
+| `from` | string or object | `"month_start"` | `"month_start"` (the first day of the month of the product day) or an object `{"day": N, "months": M, "month_start": B}` with the keys below, else throws. |
+| `to` | object | `{"day": 0}` | An object `{"day": N, "months": M}` with the keys below, the last day of the period; a string throws, `month_start` throws. A `from.day` greater than `to.day` with equal `months` throws; a period of more than 367 days throws at render. |
+| `from.day`, `to.day` | int | `0` | Days from the (month shifted) product day, within ±366, else throws. |
+| `from.months`, `to.months` | int | `0` | The product day shifted by M whole calendar months, within ±12, else throws; the day of the month is clamped to the last day of the target month (31.3. one month back is 28.2.). `{"months": -1}` is the same date one month ago, 24.10. for the product day 24.11. |
+| `from.month_start` | bool | `false` | The first day of the month that many `months` away: `{"month_start": true, "months": -11}` is 1.12. for the product day 21.11. Then shifted by `day`. Needed by a monthly observation chart (`rrmon` is stamped on the first of the month). |
 | `step` | string | `"day"` | The slots: `day` (one per day) or `month` (one per calendar month, the days of the month within the period), else throws. `month` needs an `aggregate` in every series, else throws. |
 
 ### `series[]`
