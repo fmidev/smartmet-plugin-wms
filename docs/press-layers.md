@@ -159,7 +159,7 @@ SVG converter and still gives a page rounded to whole points.
 Replaces qdpress `#Segment` / `#Parameters` tables. One layer renders the whole table: headers,
 stripes, grid lines and all cells, as a single `<g>`. Rows are locations and columns are times,
 unless `geometry.transpose` is true. Requires querydata (`producer`) when `cells` has other than
-`name` cells.
+`name` and `time` cells.
 
 ### 4.1 Layer keys
 
@@ -372,6 +372,7 @@ not accepted):
 
 | Key | Type | Default | Validation |
 |---|---|---|---|
+| `type` | string | required | `"multisymbol"`. |
 | `parameters` | array of string | required | Non-empty array of querydata parameter names, else throws; malformed names throw at init, a parameter not in the data throws at render. The values are momentary at the cell time (aggregate blocks per parameter are not supported). |
 | `rules` | array | none | The decision table inline, see `rules[]`. Exactly one of `rules` and `table` must be given, else throws. |
 | `table` | string | none | Name of a shared rules file `mappings/<table>.json` in the customer directory (subdirectories allowed; empty, absolute or `..` names throw at init). The file is read at render (cached by path, modification time and size); a missing or invalid file throws naming the path. |
@@ -381,6 +382,8 @@ not accepted):
 | `rotate` | object | none | As for symbol cells: rotated by the direction parameter, no symbol without a direction. |
 | `missing_symbol` | string | none | Symbol drawn when no rule matches and a missing value was met while checking the rules (qdpress `Missing`), see below. Must be a non-empty string, else throws. |
 | `night` | object | none | Night variants of the rule symbols, see `night`. |
+| `active_rows` | array of int | none | As for the other cells (4.8). |
+| `active_columns` | array of int | none | As for the other cells (4.8); not in a `pointgrid`. |
 
 #### `night` (multisymbol cells)
 
@@ -459,7 +462,7 @@ else `name`), for example station names on a map (`pointgrid`) or a name column 
 | `active_columns` | array of int | none | As for every cell. |
 
 Output: `<text class="<class>" x y>name</text>` (XML-escaped). They read no data: a layer whose
-cells are all `name` cells needs no querydata.
+cells are all `name` (or `time`) cells needs no querydata.
 
 ```json
 { "type": "name", "class": "name", "dx": -66, "dy": 14, "active_columns": [0] }
