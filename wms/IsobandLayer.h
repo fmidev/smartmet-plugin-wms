@@ -96,6 +96,10 @@ class IsobandLayer : public Layer
   // TFP field is computed on the fly before contouring.
   std::optional<ComputedFields::TfpOptions> tfp;
 
+  // "sum": the field is the sum of the data time steps in (valid time - interval_start, valid
+  // time] (querydata only), e.g. a 72 hour precipitation sum of Precipitation1h
+  std::optional<std::string> time_aggregate;
+
   bool closed_range = true;
   bool strict = false;
   bool validate = false;
@@ -118,6 +122,11 @@ class IsobandLayer : public Layer
   virtual void generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
 
   void selectLevel(const Engine::Querydata::Q& q) const;
+  ValuesPtr sumValues(const Engine::Querydata::Q& theQ,
+                      const Engine::Querydata::Engine& theEngine,
+                      const Spine::Parameter& theParam,
+                      std::size_t theValuesHash,
+                      const Fmi::DateTime& theValidTime) const;
   Engine::Querydata::Q sampleData(Engine::Querydata::Q q,
                                   const Spine::Parameter& param,
                                   const Fmi::DateTime& valid_time,

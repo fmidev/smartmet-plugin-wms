@@ -6012,6 +6012,34 @@
             "height" : 300,
             "width" : 300
           },
+          "name" : "press_isoband_sum",
+          "path" : 
+          [
+            "test",
+            "press_isoband_sum"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 300,
+            "ysize" : 300
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Isoband time sum",
+          "url_template" : "/dali?customer=test&product=press_isoband_sum&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 300,
+            "width" : 300
+          },
           "name" : "press_missing_palette",
           "path" : 
           [

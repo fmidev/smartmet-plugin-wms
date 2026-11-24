@@ -1020,6 +1020,12 @@ it, and a `clip-path` attribute of the view (a `clipPath` in `defs.layers`) clip
 coordinates. The `qdpress -J` converter writes embedded partial maps this way, sharing the map
 definition between the page and a standalone product with `json:`/`ref:` includes.
 
+A partial that shows a sum over time (the qdpress 3 day precipitation forecast, qdscript
+`SUMT(-72,0,PAR353)`) uses the isoband key `time_aggregate: "sum"` with the generic
+`interval_start` (minutes): the isobands of the sum of the querydata time steps in
+(valid time - interval_start, valid time] (`docs/reference.md`, isoband layer; test product
+`press_isoband_sum`).
+
 Test products: `press_view_at` (all modes, `runtime` and `dayshift=1`), `press_view_at_bad`.
 
 ## 10. Not yet supported

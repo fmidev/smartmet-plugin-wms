@@ -874,6 +874,7 @@ The table below contains a list of attributes that can be defined for the isoban
 <tr><td>filter</td><td><i>Isofilter</i></td><td>-</td><td>Lowpass filter for isolines/isobands. Preferable to smoother settings when data resolution is high.</td></tr>
 <tr><td>tfp</td><td><i>object</i></td><td>-</td><td colspan="2">Thermal Front Parameter settings, see <a href="#tfp-metaparameter-isoband-and-isoline-layers">TFP metaparameter</a>.</td></tr>
 <tr><td>heatmap</td><td><i>Heatmap</i></td><td>-</td><td colspan="2">Heatmap settings.</tr>
+<tr><td>time_aggregate</td><td>string</td><td>-</td><td colspan="2">"sum": contour the sum of the querydata time steps in (valid time - interval_start, valid time], e.g. a 72 hour precipitation sum of Precipitation1h with interval_start 4320. Needs a positive interval_start; not with tfp, heatmap or sampling. A grid point missing at any step is missing.</td></tr>
 <tr><td>inside</td><td><i>Map</i></td><td>-</td><td colspan="2">Intersect isoband with the map</tr>
 <tr><td>outside</td><td><i>Map</i></td><td>-</td><td colspan="2">Subtract map from isoband.</tr>
 <tr><td>intersect</td><td><i>[Intersection]</i> or <i>Intersection</i></td><td>-</td><td colspan="2">Alternate isoband(s) with which to intersect.</td></tr>

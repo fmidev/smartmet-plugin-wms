@@ -254,6 +254,17 @@ void IsobandLayer::init(Json::Value& theJson,
     if (!json.isNull())
       tfp = ComputedFields::parseTfpOptions(json);
 
+    JsonTools::remove_string(time_aggregate, theJson, "time_aggregate");
+    if (time_aggregate)
+    {
+      if (*time_aggregate != "sum")
+        throw Fmi::Exception(BCP, "Isoband time_aggregate must be 'sum'");
+      if (!interval_start || *interval_start <= 0)
+        throw Fmi::Exception(BCP, "Isoband time_aggregate needs a positive interval_start");
+      if (tfp || heatmap.resolution)
+        throw Fmi::Exception(BCP, "Isoband time_aggregate cannot be combined with tfp or heatmap");
+    }
+
     if (areaunit != "km^2" && areaunit != "px^2")
       throw Fmi::Exception(BCP, "Unknown areaunit '" + areaunit + '"');
   }
@@ -1001,6 +1012,65 @@ Engine::Querydata::Q IsobandLayer::sampleData(Engine::Querydata::Q q,
   return q;
 }
 
+// ----------------------------------------------------------------------
+/*!
+ * \brief The sum of the time steps in (valid time - interval_start, valid time]
+ *
+ * A grid point missing at any time step is missing in the sum.
+ */
+// ----------------------------------------------------------------------
+
+ValuesPtr IsobandLayer::sumValues(const Engine::Querydata::Q& theQ,
+                                  const Engine::Querydata::Engine& theEngine,
+                                  const Spine::Parameter& theParam,
+                                  std::size_t theValuesHash,
+                                  const Fmi::DateTime& theValidTime) const
+{
+  try
+  {
+    const auto start = theValidTime - Fmi::Minutes(*interval_start);
+    ValuesPtr sum;
+    std::size_t steps = 0;
+    for (const auto& t : *theQ->validTimes())
+    {
+      if (t <= start || t > theValidTime)
+        continue;
+      auto hash = theValuesHash;
+      Fmi::hash_combine(hash, Fmi::hash_value(t));
+      auto values = theEngine.getValues(theQ, theParam, hash, t);
+      if (!values)
+        throw Fmi::Exception(BCP, "No values for the time step")
+            .addParameter("time", Fmi::to_iso_string(t));
+      ++steps;
+      if (!sum)
+      {
+        sum = std::make_shared<Values>(*values);
+        continue;
+      }
+      for (std::size_t i = 0; i < sum->NX(); i++)
+        for (std::size_t j = 0; j < sum->NY(); j++)
+        {
+          const float a = (*sum)[i][j];
+          const float b = (*values)[i][j];
+          if (std::isnan(a) || a == kFloatMissing)
+            continue;
+          if (std::isnan(b) || b == kFloatMissing)
+            (*sum)[i][j] = b;
+          else
+            (*sum)[i][j] = a + b;
+        }
+    }
+    if (steps == 0)
+      throw Fmi::Exception(BCP, "Isoband time_aggregate: no data time steps in the interval")
+          .addParameter("valid time", Fmi::to_iso_string(theValidTime));
+    return sum;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
 void IsobandLayer::generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
 {
   try
@@ -1055,6 +1125,8 @@ void IsobandLayer::generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersC
     // Sample to higher resolution if necessary
 
     auto sampleresolution = sampling.getResolution(projection);
+    if (time_aggregate && sampleresolution)
+      throw Fmi::Exception(BCP, "Isoband time_aggregate cannot be combined with sampling");
     q = sampleData(q, param, valid_time, crs, box, sampleresolution, theState);
 
     if (!q)
@@ -1094,6 +1166,14 @@ void IsobandLayer::generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersC
 
     const auto& qEngine = theState.getQEngine();
     auto matrix = qEngine.getValues(q, options.parameter, valueshash, options.time);
+
+    // The sum of the time steps of the interval; the contour cache key is salted with it
+    if (time_aggregate)
+    {
+      matrix = sumValues(q, qEngine, options.parameter, valueshash, valid_time);
+      Fmi::hash_combine(qhash, Fmi::hash_value(*time_aggregate));
+      Fmi::hash_combine(qhash, Fmi::hash_value(*interval_start));
+    }
 
     // Avoid reprojecting data when sampling has been used for better speed (and accuracy)
     CoordinatesPtr coords =
@@ -1260,6 +1340,8 @@ std::size_t IsobandLayer::hash_value(const State& theState) const
     Fmi::hash_combine(hash, Dali::hash_value(heatmap, theState));
     if (tfp)
       ComputedFields::hashTfpOptions(hash, *tfp);
+    if (time_aggregate)
+      Fmi::hash_combine(hash, Fmi::hash_value(*time_aggregate));
     Fmi::hash_combine(hash, Fmi::hash_value(closed_range));
     Fmi::hash_combine(hash, Fmi::hash_value(strict));
     Fmi::hash_combine(hash, Fmi::hash_value(validate));
@@ -1377,6 +1459,14 @@ void IsobandLayer::addMVTLayer(MVTTileBuilder& theBuilder, State& theState)
 
     const auto& qEngine = theState.getQEngine();
     auto matrix = qEngine.getValues(q, options.parameter, valueshash, options.time);
+
+    // The sum of the time steps of the interval; the contour cache key is salted with it
+    if (time_aggregate)
+    {
+      matrix = sumValues(q, qEngine, options.parameter, valueshash, valid_time);
+      Fmi::hash_combine(qhash, Fmi::hash_value(*time_aggregate));
+      Fmi::hash_combine(qhash, Fmi::hash_value(*interval_start));
+    }
 
     CoordinatesPtr coords =
         (sampleresolution ? qEngine.getWorldCoordinates(q) : qEngine.getWorldCoordinates(q, crs));
