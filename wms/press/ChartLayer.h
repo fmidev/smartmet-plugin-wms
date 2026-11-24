@@ -76,6 +76,7 @@ class ChartLayer : public Layer
   struct YAxis
   {
     int max_ticks = 6;
+    int label_every = 1;      // label every n-th tick from the lowest
     Json::Value format_json;  // resolved against the page settings when generating
     NumberFormat format;      // without page settings, for validation and hashing
     std::string css_class = "y_axis";
@@ -87,6 +88,7 @@ class ChartLayer : public Layer
   {
     std::map<std::string, std::string> text;  // per language, "" = all languages
     std::optional<std::string> format;
+    std::optional<std::string> range_format;  // the first day of a period over several ranges
     std::string css_class = "title";
     double dy = 0;
   };

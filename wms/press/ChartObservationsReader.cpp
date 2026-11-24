@@ -1,8 +1,8 @@
 // The part of the chart observations which needs the observation engine, see
 // ChartObservations.cpp for the pure part (unit tested without the engines)
 
-#include "press/ChartObservations.h"
 #include "State.h"
+#include "press/ChartObservations.h"
 #include <macgyver/Exception.h>
 #include <macgyver/StringConversion.h>
 

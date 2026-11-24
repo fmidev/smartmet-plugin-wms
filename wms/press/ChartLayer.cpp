@@ -29,8 +29,14 @@ namespace
 {
 const char* layer_name = "Chart layer";
 
-// The longest period, as the day shift range
+// The largest day offset of a period end
 const int max_days = 366;
+
+// The longest period in days: a year of 12 calendar months with a leap day
+const int max_period = 367;
+
+// The largest calendar month shift of a period end
+const int max_months = 12;
 
 FmiParameterName parseParameter(const std::string& theName)
 {
@@ -75,12 +81,17 @@ ChartPeriodEnd parsePeriodEnd(const Json::Value& theJson, const std::string& the
     throw Fmi::Exception(
         BCP, "Chart layer: unknown period." + theName + " '" + theJson.asString() + "'");
   }
-  TableJson::checkKeys(object(theJson, "period." + theName), {"day"}, "period." + theName);
+  TableJson::checkKeys(
+      object(theJson, "period." + theName), {"day", "months"}, "period." + theName);
   const int day = integer(theJson, "day", 0);
   if (std::abs(day) > max_days)
     throw Fmi::Exception(BCP, "Chart layer: period." + theName + ".day out of range")
         .addParameter("day", std::to_string(day));
-  return ChartPeriodEnd{false, day};
+  const int months = integer(theJson, "months", 0);
+  if (std::abs(months) > max_months)
+    throw Fmi::Exception(BCP, "Chart layer: period." + theName + ".months out of range")
+        .addParameter("months", std::to_string(months));
+  return ChartPeriodEnd{false, day, months};
 }
 
 ChartLayer::Series parseSeries(const Json::Value& theJson, bool theObservation)
@@ -219,7 +230,8 @@ std::vector<std::optional<double>> observationValues(const ChartLayer::Series& t
     for (int day = slot.start; day < slot.end; day++)
     {
       const auto it = observations.find(theProductDay + day);
-      daily.emplace_back(it == observations.end() ? std::nullopt : std::optional<double>(it->second));
+      daily.emplace_back(it == observations.end() ? std::nullopt
+                                                  : std::optional<double>(it->second));
     }
     ys.push_back(combineSlot(daily, combine, allow_missing, theSeries.min_value));
   }
@@ -329,7 +341,7 @@ void ChartLayer::init(Json::Value& theJson,
         from = parsePeriodEnd(json["from"], "from", false);
       if (json.isMember("to"))
         to = parsePeriodEnd(json["to"], "to", true);
-      if (!from.month_start && from.day > to.day)
+      if (!from.month_start && from.months == to.months && from.day > to.day)
         throw Fmi::Exception(BCP, "Chart layer: period.from is after period.to");
       if (json.isMember("step"))
         step = parseStep(TableJson::getString(json, "step"));
@@ -375,9 +387,13 @@ void ChartLayer::init(Json::Value& theJson,
     json = JsonTools::remove(theJson, "y_axis");
     if (!json.isNull())
     {
-      TableJson::checkKeys(
-          object(json, "y_axis"), {"max_ticks", "format", "class", "dx", "dy"}, "y_axis");
+      TableJson::checkKeys(object(json, "y_axis"),
+                           {"max_ticks", "label_every", "format", "class", "dx", "dy"},
+                           "y_axis");
       y_axis.max_ticks = integer(json, "max_ticks", y_axis.max_ticks);
+      y_axis.label_every = integer(json, "label_every", y_axis.label_every);
+      if (y_axis.label_every < 1)
+        throw Fmi::Exception(BCP, "Chart layer: 'y_axis.label_every' must be at least 1");
       if (y_axis.max_ticks < 3)
         throw Fmi::Exception(BCP, "Chart layer: 'y_axis.max_ticks' must be at least 3");
       y_axis.format_json = json["format"];
@@ -404,7 +420,8 @@ void ChartLayer::init(Json::Value& theJson,
     json = JsonTools::remove(theJson, "title");
     if (!json.isNull())
     {
-      TableJson::checkKeys(object(json, "title"), {"text", "format", "class", "dy"}, "title");
+      TableJson::checkKeys(
+          object(json, "title"), {"text", "format", "range_format", "class", "dy"}, "title");
       Title t;
       const auto& txt = json["text"];
       if (txt.isString())
@@ -420,6 +437,12 @@ void ChartLayer::init(Json::Value& theJson,
         t.format = TableJson::getString(json, "format");
       if (txt.isNull() == !t.format.has_value())
         throw Fmi::Exception(BCP, "Chart layer: title needs exactly one of 'text' and 'format'");
+      if (json.isMember("range_format"))
+      {
+        if (!t.format)
+          throw Fmi::Exception(BCP, "Chart layer: 'title.range_format' needs 'title.format'");
+        t.range_format = TableJson::getString(json, "range_format");
+      }
       t.css_class = string(json, "class", t.css_class);
       t.dy = number(json, "dy", t.dy);
       title = t;
@@ -446,7 +469,8 @@ std::string ChartLayer::seriesProducer(const Series& theSeries, const State& the
   return theState.getConfig().defaultModel();
 }
 
-std::string ChartLayer::seriesProducer(const Json::Value& theSeriesJson, const State& theState) const
+std::string ChartLayer::seriesProducer(const Json::Value& theSeriesJson,
+                                       const State& theState) const
 {
   const auto& producer = theSeriesJson["producer"];
   if (producer.isString())
@@ -500,7 +524,7 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     // Context without data: language, product day and zone
     const auto base = makeCellContext(*this, theState, {}, layer_name, std::nullopt, locations, {});
     const auto slots = chartSlots(base.product_day.date(), from, to, step);
-    if (!slots.empty() && slots.back().end - slots.front().start > max_days)
+    if (!slots.empty() && slots.back().end - slots.front().start > max_period)
       throw Fmi::Exception(BCP, "Chart layer: the period is too long")
           .addParameter("days", Fmi::to_string(slots.back().end - slots.front().start));
 
@@ -512,8 +536,12 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     {
       if (s.observation)
       {
-        values.push_back(observationValues(
-            s, seriesProducer(s, theState), *location.fmisid, slots, base.product_day.date(), theState));
+        values.push_back(observationValues(s,
+                                           seriesProducer(s, theState),
+                                           *location.fmisid,
+                                           slots,
+                                           base.product_day.date(),
+                                           theState));
         for (const auto& value : values.back())
           if (value)
           {
@@ -692,12 +720,15 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
       // Without an explicit precision the decimals of the step, so labels never repeat
       if (!y_axis.format_json.isObject() || !y_axis.format_json.isMember("precision"))
         fmt.precision = stepDecimals(axis->ticks[1] - axis->ticks[0]);
-      for (double tick : axis->ticks)
+      for (const auto i : labelIndices(axis->ticks.size(), y_axis.label_every))
+      {
+        const double tick = axis->ticks[i];
         group_cdt["tags"].PushBack(anchoredText(left + y_axis.dx,
                                                 valueY(tick, *axis, top, bottom) + y_axis.dy,
                                                 y_axis.css_class,
                                                 format(tick, fmt),
                                                 "end"));
+      }
     }
 
     // The label of a slot is its first day
@@ -717,8 +748,12 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
       std::string txt;
       if (title->format)
       {
-        const Fmi::LocalDateTime t(base.product_day.date(), Fmi::Hours(12), base.product_zone);
-        txt = formatTime(t, *title->format, base.language);
+        // The period shown: from its first to its last day
+        const auto first_day = base.product_day.date() + (slots.empty() ? 0 : slots.front().start);
+        const auto last_day = base.product_day.date() + (slots.empty() ? 0 : slots.back().end - 1);
+        const Fmi::LocalDateTime first(first_day, Fmi::Hours(12), base.product_zone);
+        const Fmi::LocalDateTime last(last_day, Fmi::Hours(12), base.product_zone);
+        txt = chartTitle(first, last, *title->format, title->range_format, base.language);
       }
       else
       {
@@ -779,6 +814,7 @@ std::size_t ChartLayer::hash_value(const State& theState) const
     {
       Fmi::hash_combine(hash, Fmi::hash_value(end.month_start));
       Fmi::hash_combine(hash, Fmi::hash_value(end.day));
+      Fmi::hash_combine(hash, Fmi::hash_value(end.months));
     }
     Fmi::hash_combine(hash, Fmi::hash_value(static_cast<int>(step)));
     for (const auto& s : series)
@@ -807,6 +843,7 @@ std::size_t ChartLayer::hash_value(const State& theState) const
     Fmi::hash_combine(hash, Fmi::hash_value(x_axis.css_class));
     Fmi::hash_combine(hash, Fmi::hash_value(x_axis.dy));
     Fmi::hash_combine(hash, Fmi::hash_value(y_axis.max_ticks));
+    Fmi::hash_combine(hash, Fmi::hash_value(y_axis.label_every));
     Fmi::hash_combine(hash, y_axis.format.hash_value());
     Fmi::hash_combine(hash, Fmi::hash_value(y_axis.css_class));
     Fmi::hash_combine(hash, Fmi::hash_value(y_axis.dx));
@@ -822,6 +859,7 @@ std::size_t ChartLayer::hash_value(const State& theState) const
         Fmi::hash_combine(hash, Fmi::hash_value(lang_text.second));
       }
       Fmi::hash_combine(hash, Fmi::hash_value(title->format));
+      Fmi::hash_combine(hash, Fmi::hash_value(title->range_format));
       Fmi::hash_combine(hash, Fmi::hash_value(title->css_class));
       Fmi::hash_combine(hash, Fmi::hash_value(title->dy));
     }

@@ -219,9 +219,10 @@ test_press_localextrema: test_press_localextrema.cpp ../../obj/press/LocalExtrem
 	  -lsmartmet-newbase -lsmartmet-macgyver -lfmt $(LIBS)
 
 # Press chart axes, polylines, period and observation days need press/ChartModel.o and
-# press/ChartObservations.o, built by the top-level Makefile
-test_press_chart: test_press_chart.cpp ../../obj/press/ChartModel.o ../../obj/press/ChartObservations.o
-	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/ChartModel.o ../../obj/press/ChartObservations.o -lsmartmet-timeseries -lsmartmet-spine -lsmartmet-macgyver -lfmt $(LIBS)
+# press/ChartObservations.o (and the title formats press/TimeFormat.o), built by the top-level
+# Makefile
+test_press_chart: test_press_chart.cpp ../../obj/press/ChartModel.o ../../obj/press/ChartObservations.o ../../obj/press/TimeFormat.o
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/ChartModel.o ../../obj/press/ChartObservations.o ../../obj/press/TimeFormat.o -lsmartmet-timeseries -lsmartmet-spine -lsmartmet-macgyver -lfmt $(LIBS)
 
 test_press_textwrap: test_press_textwrap.cpp ../../obj/press/TextWrap.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TextWrap.o $(LIBS)

@@ -1479,8 +1479,8 @@ in <context>`. A nested block that is not an object throws.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `from` | string or object | `"month_start"` | `"month_start"` (the first day of the month of the product day) or `{"day": N}` (N days from the product day, an int within ±366), else throws. |
-| `to` | object | `{"day": 0}` | `{"day": N}`, the last day of the period; a string throws. A `from.day` greater than `to.day` throws, a period of more than 366 days throws at render. |
+| `from` | string or object | `"month_start"` | `"month_start"` (the first day of the month of the product day) or `{"day": N, "months": M}`: the product day shifted by M whole calendar months (an int within ±12, default 0; the day of the month is clamped to the last day of the target month, 31.3. one month back is 28.2.) and then by N days (an int within ±366, default 0), else throws. `{"months": -1}` is the same date one month ago, 24.10. for the product day 24.11. |
+| `to` | object | `{"day": 0}` | `{"day": N, "months": M}` as above, the last day of the period; a string throws. A `from.day` greater than `to.day` with equal `months` throws; a period of more than 367 days throws at render. |
 | `step` | string | `"day"` | The slots: `day` (one per day) or `month` (one per calendar month, the days of the month within the period), else throws. `month` needs an `aggregate` in every series, else throws. |
 
 ### `series[]`
@@ -1513,6 +1513,7 @@ in <context>`. A nested block that is not an object throws.
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `max_ticks` | int | `6` | The most ticks (and labels) of the axis, at least 3 (two ticks cannot cover values on both sides of 0), else throws. |
+| `label_every` | int | `1` | A label on every N-th tick starting from the lowest, so `2` labels the ticks -10, 0, 10 of -10, -5, 0, 5, 10 (as the matplotlib graphs). The grid lines are drawn at every tick. Less than 1 throws. |
 | `format` | object | `{}` | Number format of the tick labels (9.3) with the page defaults (`zero_sign`, `decimal_separator`). Without an explicit `precision` the decimals of the tick step are used (step 5: 0 decimals, 0.5: 1, 0.25: 2), so labels never repeat. |
 | `class` | string | `"y_axis"` | CSS class of the labels. |
 | `dx` | number | `-1.5` | Offset of the label anchor (its right end) from the left edge of the plot area. |
@@ -1535,7 +1536,8 @@ in <context>`. A nested block that is not an object throws.
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `text` | string or object | none | The title, or per language `{"fi": "...", "sv": "..."}`: the layer language, then the plugin's default language, else empty. Exactly one of `text` and `format` is required, else throws. |
-| `format` | string | none | Time format (9.4) of the product day in the layer language, e.g. `"%~B %Y"` = `Elokuu 2008`. |
+| `format` | string | none | Time format (9.4) of the last day of the period (the product day when the period ends on it) in the layer language, e.g. `"%~B %Y"` = `Elokuu 2008`. |
+| `range_format` | string | none | Needs `format`, else throws. When the first and the last day of the period format differently with `range_format`, the title is `range_format` of the first day, the literal ` - `, then `format` of the last day: `"range_format": "%~B"` with `"format": "%~B %Y"` gives `Lokakuu - Marraskuu 2026` for 24.10.-23.11. and `Marraskuu 2026` for 1.11.-23.11.; `"%Y"` and `"%Y"` give `2025 - 2026` for a period over a year change. |
 | `class` | string | `"title"` | CSS class of the title. |
 | `dy` | number | `0` | Baseline of the title from the bottom edge of the chart (`y + height`), negative is up. |
 

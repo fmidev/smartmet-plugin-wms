@@ -1,4 +1,5 @@
 #include "press/ChartModel.h"
+#include "press/TimeFormat.h"
 #include <macgyver/Exception.h>
 #include <algorithm>
 #include <cmath>
@@ -106,6 +107,38 @@ std::vector<std::vector<std::pair<double, double>>> polylines(
   return lines;
 }
 
+namespace
+{
+int daysInMonth(int theYear, int theMonth)
+{
+  static const int days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+  const bool leap = ((theYear % 4 == 0 && theYear % 100 != 0) || theYear % 400 == 0);
+  return days[theMonth - 1] + (theMonth == 2 && leap ? 1 : 0);
+}
+}  // namespace
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The day offset of a period end
+ */
+// ----------------------------------------------------------------------
+
+int periodOffset(const Fmi::Date& theProductDay, const ChartPeriodEnd& theEnd)
+{
+  if (theEnd.month_start)
+    return 1 - static_cast<int>(theProductDay.day());
+  if (theEnd.months == 0)
+    return theEnd.day;
+
+  const int month0 = static_cast<int>(theProductDay.year()) * 12 +
+                     (static_cast<int>(theProductDay.month()) - 1) + theEnd.months;
+  const int year = (month0 >= 0 ? month0 / 12 : -((11 - month0) / 12));
+  const int month = month0 - year * 12 + 1;
+  const int day = std::min(static_cast<int>(theProductDay.day()), daysInMonth(year, month));
+  const Fmi::Date date(year, month, day);
+  return (date - theProductDay) + theEnd.day;
+}
+
 // ----------------------------------------------------------------------
 /*!
  * \brief The day offsets of the chart period
@@ -116,11 +149,9 @@ std::vector<int> chartDays(const Fmi::Date& theProductDay,
                            const ChartPeriodEnd& theFrom,
                            const ChartPeriodEnd& theTo)
 {
-  auto offset = [&](const ChartPeriodEnd& end)
-  { return end.month_start ? 1 - static_cast<int>(theProductDay.day()) : end.day; };
-
   std::vector<int> days;
-  for (int d = offset(theFrom); d <= offset(theTo); d++)
+  const int last = periodOffset(theProductDay, theTo);
+  for (int d = periodOffset(theProductDay, theFrom); d <= last; d++)
     days.push_back(d);
   return days;
 }
@@ -151,6 +182,30 @@ std::vector<ChartSlot> chartSlots(const Fmi::Date& theProductDay,
     slots.push_back(ChartSlot{day, day + 1});
   }
   return slots;
+}
+
+std::vector<std::size_t> labelIndices(std::size_t theCount, int theEvery)
+{
+  std::vector<std::size_t> indices;
+  const auto every = static_cast<std::size_t>(std::max(theEvery, 1));
+  for (std::size_t i = 0; i < theCount; i += every)
+    indices.push_back(i);
+  return indices;
+}
+
+std::string chartTitle(const Fmi::LocalDateTime& theFirst,
+                       const Fmi::LocalDateTime& theLast,
+                       const std::string& theFormat,
+                       const std::optional<std::string>& theRangeFormat,
+                       const std::string& theLanguage)
+{
+  if (theRangeFormat)
+  {
+    const auto first = formatTime(theFirst, *theRangeFormat, theLanguage);
+    if (first != formatTime(theLast, *theRangeFormat, theLanguage))
+      return first + " - " + formatTime(theLast, theFormat, theLanguage);
+  }
+  return formatTime(theLast, theFormat, theLanguage);
 }
 
 std::optional<double> combineSlot(const std::vector<std::optional<double>>& theDays,

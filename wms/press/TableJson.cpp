@@ -220,8 +220,8 @@ TableLocation parseLocation(const Json::Value& theJson,
   {
     const auto& fmisid = theJson["fmisid"];
     if (!fmisid.isInt() || fmisid.asInt() <= 0)
-      throw Fmi::Exception(BCP,
-                           "Chart layer: location '" + loc.name + "' fmisid must be a positive integer");
+      throw Fmi::Exception(
+          BCP, "Chart layer: location '" + loc.name + "' fmisid must be a positive integer");
     loc.fmisid = fmisid.asInt();
   }
   const auto& place = theJson["place"];

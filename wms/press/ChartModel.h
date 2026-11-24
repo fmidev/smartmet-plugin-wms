@@ -11,8 +11,10 @@
 #pragma once
 
 #include <macgyver/DateTime.h>
+#include <macgyver/LocalDateTime.h>
 #include <cstddef>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -41,13 +43,18 @@ Axis niceAxis(double data_min, double data_max, int max_ticks);
 std::vector<std::vector<std::pair<double, double>>> polylines(
     const std::vector<std::optional<double>>& ys);
 
-// An end of the chart period: the first day of the month of the product day, or a day offset
-// from the product day
+// An end of the chart period: the first day of the month of the product day, or the product day
+// shifted by whole calendar months (the day clamped to the last day of the month, 31.3. one
+// month back is 28.2.) and then by a day offset
 struct ChartPeriodEnd
 {
   bool month_start = false;
   int day = 0;
+  int months = 0;
 };
+
+// The day offset of a period end from the product day
+int periodOffset(const Fmi::Date& theProductDay, const ChartPeriodEnd& theEnd);
 
 // The day offsets (from the product day) of the period, empty if it ends before it starts
 std::vector<int> chartDays(const Fmi::Date& theProductDay,
@@ -118,6 +125,18 @@ std::vector<BarRect> referenceMarks(const std::vector<std::optional<double>>& ys
                                     double slot_width,
                                     double bar_width,
                                     double offset);
+
+// The indices 0, n, 2n, ... below theCount: the ticks of the y axis with a label (from the lowest)
+std::vector<std::size_t> labelIndices(std::size_t theCount, int theEvery);
+
+// The title of a period from theFirst to theLast day: theFormat of the last day, preceded by
+// theRangeFormat of the first day and " - " when the two days format differently with
+// theRangeFormat ("Lokakuu - Marraskuu 2026"), e.g. a period over two months
+std::string chartTitle(const Fmi::LocalDateTime& theFirst,
+                       const Fmi::LocalDateTime& theLast,
+                       const std::string& theFormat,
+                       const std::optional<std::string>& theRangeFormat,
+                       const std::string& theLanguage);
 
 // x of slot index i of n slots: the centre of the i-th of n equal slots between left and right
 double dayX(std::size_t i, std::size_t n, double left, double right);

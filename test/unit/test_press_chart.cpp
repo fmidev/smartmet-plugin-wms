@@ -404,3 +404,83 @@ BOOST_AUTO_TEST_CASE(obs_days_trace)
   BOOST_CHECK_EQUAL(*combineSlot({daily[1]}, SlotCombine::Sum, false, 0.0), 2.5);
   BOOST_CHECK(!combineSlot({daily[2]}, SlotCombine::Sum, false, 0.0));
 }
+
+// ----------------------------------------------------------------------
+// Calendar-month periods, y label spacing and two-month titles
+// ----------------------------------------------------------------------
+
+BOOST_AUTO_TEST_CASE(period_months_back)
+{
+  // One month back from 31.3. is the last day of February, then the day offset
+  const Fmi::Date day(2026, 3, 31);
+  const auto days = chartDays(day, ChartPeriodEnd{false, 0, -1}, ChartPeriodEnd{false, 0});
+  BOOST_REQUIRE(!days.empty());
+  BOOST_CHECK_EQUAL(day + days.front(), Fmi::Date(2026, 2, 28));
+  BOOST_CHECK_EQUAL(days.back(), 0);
+  BOOST_CHECK_EQUAL(days.size(), 32u);
+
+  // A leap year February, and the year boundary both ways
+  BOOST_CHECK_EQUAL(Fmi::Date(2028, 3, 31) + periodOffset(Fmi::Date(2028, 3, 31), {false, 0, -1}),
+                    Fmi::Date(2028, 2, 29));
+  BOOST_CHECK_EQUAL(Fmi::Date(2026, 1, 15) + periodOffset(Fmi::Date(2026, 1, 15), {false, 0, -1}),
+                    Fmi::Date(2025, 12, 15));
+  BOOST_CHECK_EQUAL(Fmi::Date(2026, 12, 31) + periodOffset(Fmi::Date(2026, 12, 31), {false, 0, 2}),
+                    Fmi::Date(2027, 2, 28));
+  BOOST_CHECK_EQUAL(
+      Fmi::Date(2026, 11, 24) + periodOffset(Fmi::Date(2026, 11, 24), {false, 0, -12}),
+      Fmi::Date(2025, 11, 24));
+  // Months, then days
+  BOOST_CHECK_EQUAL(
+      Fmi::Date(2026, 11, 24) + periodOffset(Fmi::Date(2026, 11, 24), {false, -1, -1}),
+      Fmi::Date(2026, 10, 23));
+}
+
+BOOST_AUTO_TEST_CASE(period_months_back_plain)
+{
+  const Fmi::Date day(2026, 11, 24);
+  const auto days = chartDays(day, ChartPeriodEnd{false, 0, -1}, ChartPeriodEnd{false, -1});
+  BOOST_REQUIRE(!days.empty());
+  BOOST_CHECK_EQUAL(day + days.front(), Fmi::Date(2026, 10, 24));
+  BOOST_CHECK_EQUAL(day + days.back(), Fmi::Date(2026, 11, 23));
+  BOOST_CHECK_EQUAL(days.size(), 31u);
+  // Without months the offsets are as before
+  BOOST_CHECK_EQUAL(periodOffset(day, ChartPeriodEnd{false, -5}), -5);
+  BOOST_CHECK_EQUAL(periodOffset(day, ChartPeriodEnd{true, 0}), -23);
+}
+
+BOOST_AUTO_TEST_CASE(y_label_every_2)
+{
+  // Ticks -10, -5, 0, 5, 10: labels on -10, 0, 10
+  const auto every2 = labelIndices(5, 2);
+  BOOST_REQUIRE_EQUAL(every2.size(), 3u);
+  BOOST_CHECK_EQUAL(every2[0], 0u);
+  BOOST_CHECK_EQUAL(every2[1], 2u);
+  BOOST_CHECK_EQUAL(every2[2], 4u);
+  BOOST_CHECK_EQUAL(labelIndices(5, 1).size(), 5u);
+  BOOST_CHECK_EQUAL(labelIndices(4, 2).size(), 2u);
+  BOOST_CHECK(labelIndices(0, 2).empty());
+}
+
+BOOST_AUTO_TEST_CASE(title_range)
+{
+  const auto tz = Fmi::TimeZoneFactory::instance().time_zone_from_string("Europe/Helsinki");
+  auto at = [&](int y, int m, int d)
+  { return Fmi::LocalDateTime(Fmi::Date(y, m, d), Fmi::Hours(12), tz); };
+  const std::optional<std::string> range("%~B");
+  // 24.10. - 23.11.: two months
+  BOOST_CHECK_EQUAL(chartTitle(at(2026, 10, 24), at(2026, 11, 23), "%~B %Y", range, "fi"),
+                    "Lokakuu - Marraskuu 2026");
+  // 1.11. - 23.11.: one month
+  BOOST_CHECK_EQUAL(chartTitle(at(2026, 11, 1), at(2026, 11, 23), "%~B %Y", range, "fi"),
+                    "Marraskuu 2026");
+  // Without a range format the last day only
+  BOOST_CHECK_EQUAL(chartTitle(at(2026, 10, 24), at(2026, 11, 23), "%~B %Y", std::nullopt, "fi"),
+                    "Marraskuu 2026");
+  // Years
+  BOOST_CHECK_EQUAL(
+      chartTitle(at(2025, 12, 1), at(2026, 11, 23), "%Y", std::optional<std::string>("%Y"), "fi"),
+      "2025 - 2026");
+  BOOST_CHECK_EQUAL(
+      chartTitle(at(2026, 1, 1), at(2026, 11, 23), "%Y", std::optional<std::string>("%Y"), "fi"),
+      "2026");
+}
