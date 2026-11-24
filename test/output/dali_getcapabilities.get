@@ -5673,6 +5673,34 @@
         {
           "image" : 
           {
+            "height" : 300,
+            "width" : 240
+          },
+          "name" : "press_chart_obs_period",
+          "path" : 
+          [
+            "test",
+            "press_chart_obs_period"
+          ],
+          "producer" : "ecmwf_eurooppa_pinta",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 240,
+            "ysize" : 300
+          },
+          "time" : 
+          {
+            "default" : "20080814T120000",
+            "origintime" : "20080804T120000",
+            "values" : "20080804T120000/20080809T120000/PT3H,20080809T180000/20080814T120000/PT6H"
+          },
+          "title" : "Press chart observations calendar-month periods",
+          "url_template" : "/dali?customer=test&product=press_chart_obs_period&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 150,
             "width" : 240
           },

@@ -125,16 +125,16 @@ int daysInMonth(int theYear, int theMonth)
 
 int periodOffset(const Fmi::Date& theProductDay, const ChartPeriodEnd& theEnd)
 {
-  if (theEnd.month_start)
-    return 1 - static_cast<int>(theProductDay.day());
-  if (theEnd.months == 0)
+  if (!theEnd.month_start && theEnd.months == 0)
     return theEnd.day;
 
   const int month0 = static_cast<int>(theProductDay.year()) * 12 +
                      (static_cast<int>(theProductDay.month()) - 1) + theEnd.months;
   const int year = (month0 >= 0 ? month0 / 12 : -((11 - month0) / 12));
   const int month = month0 - year * 12 + 1;
-  const int day = std::min(static_cast<int>(theProductDay.day()), daysInMonth(year, month));
+  const int day = (theEnd.month_start
+                       ? 1
+                       : std::min(static_cast<int>(theProductDay.day()), daysInMonth(year, month)));
   const Fmi::Date date(year, month, day);
   return (date - theProductDay) + theEnd.day;
 }

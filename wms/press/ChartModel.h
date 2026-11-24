@@ -43,9 +43,9 @@ Axis niceAxis(double data_min, double data_max, int max_ticks);
 std::vector<std::vector<std::pair<double, double>>> polylines(
     const std::vector<std::optional<double>>& ys);
 
-// An end of the chart period: the first day of the month of the product day, or the product day
-// shifted by whole calendar months (the day clamped to the last day of the month, 31.3. one
-// month back is 28.2.) and then by a day offset
+// An end of the chart period: the product day shifted by whole calendar months (the day clamped
+// to the last day of the month, 31.3. one month back is 28.2.) or, with month_start, the first day
+// of that month (months 0: the month of the product day), and then by a day offset
 struct ChartPeriodEnd
 {
   bool month_start = false;

@@ -82,7 +82,7 @@ ChartPeriodEnd parsePeriodEnd(const Json::Value& theJson, const std::string& the
         BCP, "Chart layer: unknown period." + theName + " '" + theJson.asString() + "'");
   }
   TableJson::checkKeys(
-      object(theJson, "period." + theName), {"day", "months"}, "period." + theName);
+      object(theJson, "period." + theName), {"day", "months", "month_start"}, "period." + theName);
   const int day = integer(theJson, "day", 0);
   if (std::abs(day) > max_days)
     throw Fmi::Exception(BCP, "Chart layer: period." + theName + ".day out of range")
@@ -91,7 +91,13 @@ ChartPeriodEnd parsePeriodEnd(const Json::Value& theJson, const std::string& the
   if (std::abs(months) > max_months)
     throw Fmi::Exception(BCP, "Chart layer: period." + theName + ".months out of range")
         .addParameter("months", std::to_string(months));
-  return ChartPeriodEnd{false, day, months};
+  const auto& month_start = theJson["month_start"];
+  if (!month_start.isNull() && !month_start.isBool())
+    throw Fmi::Exception(BCP,
+                         "Chart layer: 'period." + theName + ".month_start' must be a boolean");
+  if (month_start.asBool() && theTo)
+    throw Fmi::Exception(BCP, "Chart layer: period.to cannot be a month start");
+  return ChartPeriodEnd{month_start.asBool(), day, months};
 }
 
 ChartLayer::Series parseSeries(const Json::Value& theJson, bool theObservation)
@@ -341,7 +347,7 @@ void ChartLayer::init(Json::Value& theJson,
         from = parsePeriodEnd(json["from"], "from", false);
       if (json.isMember("to"))
         to = parsePeriodEnd(json["to"], "to", true);
-      if (!from.month_start && from.months == to.months && from.day > to.day)
+      if (!from.month_start && !to.month_start && from.months == to.months && from.day > to.day)
         throw Fmi::Exception(BCP, "Chart layer: period.from is after period.to");
       if (json.isMember("step"))
         step = parseStep(TableJson::getString(json, "step"));

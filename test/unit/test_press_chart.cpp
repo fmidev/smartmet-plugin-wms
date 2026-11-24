@@ -484,3 +484,21 @@ BOOST_AUTO_TEST_CASE(title_range)
       chartTitle(at(2026, 1, 1), at(2026, 11, 23), "%Y", std::optional<std::string>("%Y"), "fi"),
       "2026");
 }
+
+BOOST_AUTO_TEST_CASE(period_month_start_months_back)
+{
+  // The first day of the month 11 months back: 12 calendar months with the current one
+  const Fmi::Date day(2026, 11, 21);
+  const auto first = periodOffset(day, ChartPeriodEnd{true, 0, -11});
+  BOOST_CHECK_EQUAL(day + first, Fmi::Date(2025, 12, 1));
+  const auto slots =
+      chartSlots(day, ChartPeriodEnd{true, 0, -11}, ChartPeriodEnd{false, 0}, ChartStep::Month);
+  BOOST_REQUIRE_EQUAL(slots.size(), 12u);
+  BOOST_CHECK_EQUAL(day + slots.front().start, Fmi::Date(2025, 12, 1));
+  BOOST_CHECK_EQUAL(slots.back().end, 1);
+  BOOST_CHECK_EQUAL(day + slots.back().start, Fmi::Date(2026, 11, 1));
+  // months 0 is the month of the product day
+  BOOST_CHECK_EQUAL(periodOffset(day, ChartPeriodEnd{true, 0, 0}), -20);
+  // and a day offset applies after it
+  BOOST_CHECK_EQUAL(day + periodOffset(day, ChartPeriodEnd{true, 3, -1}), Fmi::Date(2026, 10, 4));
+}
