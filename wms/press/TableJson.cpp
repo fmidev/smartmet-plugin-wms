@@ -190,7 +190,10 @@ LocalTimeMode parseLocalTime(const std::string& theName)
   throw Fmi::Exception(BCP, "Table layer: unknown localtime '" + theName + "'");
 }
 
-TableLocation parseLocation(const Json::Value& theJson, bool thePlace, bool theOffset)
+TableLocation parseLocation(const Json::Value& theJson,
+                            bool thePlace,
+                            bool theOffset,
+                            bool theFmisid)
 {
   std::set<std::string> keys{"name", "display", "longitude", "latitude", "tz"};
   if (thePlace)
@@ -200,6 +203,8 @@ TableLocation parseLocation(const Json::Value& theJson, bool thePlace, bool theO
     keys.insert("dx");
     keys.insert("dy");
   }
+  if (theFmisid)
+    keys.insert("fmisid");
   checkKeys(theJson, keys, "locations");
   TableLocation loc;
   loc.name = getString(theJson, "name");
@@ -211,6 +216,14 @@ TableLocation parseLocation(const Json::Value& theJson, bool thePlace, bool theO
   loc.latitude = getDouble(theJson, "latitude", 0);
   if (theJson.isMember("tz"))
     loc.tz = getString(theJson, "tz");
+  if (theJson.isMember("fmisid"))
+  {
+    const auto& fmisid = theJson["fmisid"];
+    if (!fmisid.isInt() || fmisid.asInt() <= 0)
+      throw Fmi::Exception(BCP,
+                           "Chart layer: location '" + loc.name + "' fmisid must be a positive integer");
+    loc.fmisid = fmisid.asInt();
+  }
   const auto& place = theJson["place"];
   if (!place.isNull())
   {

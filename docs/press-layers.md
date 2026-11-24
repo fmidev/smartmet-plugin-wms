@@ -1375,8 +1375,20 @@ climatological normal minimum and maximum as thin lines and the normal mean dash
 precipitation bar graphs (replace `plot_year_precipitation_bars` and
 `plot_month_precipitation_bars`): the monthly precipitation sums of a year, or the daily sums of a
 month, as bars with the climatological normal of each month or day as a reference mark. Each
-series reads its own querydata, so forecasts, observations and climatology (querydata) can share
-one chart.
+series reads its own data: forecasts and climatology from querydata at the `location`
+longitude and latitude, observations from the observation engine for the station
+`location.fmisid`, so forecasts, observations and climatology can share one chart (the data point
+of the observations and of the climatology need not be the same place).
+
+Observation series: a series whose producer is an observation station type of the observation
+engine (`opendata_daily`, `daily`, ...) gets one value per day from the engine for the station
+`location.fmisid`, the daily values of the production data jobs: for example `MinimumTemperature`
+and `MaximumTemperature` of `opendata_daily`, `rrday` of `daily` and the monthly `rrmon` of
+`opendata_daily`. The values are placed by the UTC date of their time stamp (daily values are
+stamped 00 UTC, monthly values at the start of the month), whatever `press.tz` is. A day without
+a value is a missing value (a gap in a line, no bar). A station without any rows in the period
+is not an error: the chart has the frame, the title and the x labels but no lines, bars, grid or
+y labels. A chart with an observation series is never served from the product cache.
 
 Period, slots and values:
 - The period is the days from `period.from` to `period.to`, both relative to the product day
@@ -1439,7 +1451,7 @@ for the y labels, `middle` for the x labels and the title); fonts come from CSS 
 | `width` | number | `0` | Width of the chart. The plot area inside the margins must have a positive width and height, else throws. |
 | `height` | number | `0` | Height of the chart. |
 | `margins` | object | `{}` | Insets of the plot area, see `margins`. |
-| `location` | object | required | The location of all series, a table location (4.2): `name`, `display`, `longitude`, `latitude`, `tz`. The time zone is looked up by coordinates when a series uses `localtime: "station"` and `tz` is not given. |
+| `location` | object | required | The location of all series, a table location (4.2): `name`, `display`, `longitude`, `latitude`, `tz`, and the chart-only `fmisid`. The time zone is looked up by coordinates when a series uses `localtime: "station"` and `tz` is not given. `fmisid` (positive int, else throws; the other layers throw on it as an unknown key) is the observation station of the observation series; it is required when any series has an observation producer, else throws `Chart layer: an observation series needs location.fmisid`. Querydata series read at `longitude` and `latitude`, so the station and the data point may differ. |
 | `period` | object | `{}` | The days and slots of the chart, see `period`. |
 | `series` | array of object | required | Non-empty array of series, see `series[]`, else throws. |
 | `x_axis` | object | `{}` | The slot labels, see `x_axis`. |
@@ -1476,11 +1488,11 @@ in <context>`. A nested block that is not an object throws.
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `type` | string | required | `line` (a polyline through the slot values), `bar` (a `<rect>` per slot from 0 to the value) or `reference` (a horizontal `<line>` per slot at the value, e.g. the normals), else throws; a missing `type` throws `chart series needs a 'type'`. |
-| `producer` | string | layer producer | The querydata of the series, else the layer `producer`, else the plugin default model. An observation producer throws. |
-| `parameter` | string | required | The parameter, e.g. `Temperature`, `NormalMaxTemperatureF50`. Not available in the data throws at render. |
-| `hour` | int | `12` | The hour of each day, 0-23, else throws. Without `aggregate` the value at this hour; with it the window is resolved on the local day of this hour (and from it with `relative`). |
-| `localtime` | string | by the page `compat` | The local time mode of `hour` and of the aggregate window (9.1): `utc`, `product`, `station` or `legacy`, else throws. |
-| `aggregate` | object | none | Time aggregation over a window of each day, the table cell `aggregate` block (9.2), e.g. `{"function": "max", "hours": [8, 19]}`. Climatology: `years` reads the same day of the given year. Its `function` also combines the daily values of a month slot, and its `allow_missing` lets a slot skip missing days (see above). Required with `period.step: "month"`. |
+| `producer` | string | layer producer | The querydata of the series, else the layer `producer`, else the plugin default model. An observation station type makes it an observation series (needs `location.fmisid`). |
+| `parameter` | string | required | The parameter, e.g. `Temperature`, `NormalMaxTemperatureF50`; for an observation series the observation engine parameter name, e.g. `MaximumTemperature`, `rrday`, `rrmon`. Not available in the data throws at render. |
+| `hour` | int | `12` | The hour of each day, 0-23, else throws. Without `aggregate` the value at this hour; with it the window is resolved on the local day of this hour (and from it with `relative`). Ignored by observation series. |
+| `localtime` | string | by the page `compat` | The local time mode of `hour` and of the aggregate window (9.1): `utc`, `product`, `station` or `legacy`, else throws. Ignored by observation series (the UTC date of the time stamp is used). |
+| `aggregate` | object | none | Time aggregation over a window of each day, the table cell `aggregate` block (9.2), e.g. `{"function": "max", "hours": [8, 19]}`. Climatology: `years` reads the same day of the given year. Its `function` also combines the daily values of a month slot, and its `allow_missing` lets a slot skip missing days (see above). Required with `period.step: "month"`. An observation series accepts only `function` and `allow_missing` (the values are already daily or monthly, `hours` is not needed), any other key throws; e.g. `{"function": "sum", "allow_missing": true}` for `rrmon` month slots. |
 | `class` | string | `"series"` | CSS class of the `<polyline>`s, `<rect>`s or reference `<line>`s. Bars default to `fill="black"` and lines to `fill="none" stroke="black"` presentation attributes, which any CSS rule of the class overrides. |
 | `dash` | array of number | none | `stroke-dasharray` of the line or reference mark, e.g. `[2, 1]`. Not a non-empty array of non-negative numbers throws. |
 | `width` | number | `0.8` | `bar` and `reference`: the width as a fraction of the slot, in (0, 1], else throws. Given on a `line` series throws. |

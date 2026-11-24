@@ -32,6 +32,7 @@ struct TableLocation
   double longitude = 0;
   double latitude = 0;
   std::optional<std::string> tz;
+  std::optional<int> fmisid;  // chart only: the observation station of observation series
 
   // Pointgrid placement, the data point when neither is set
   std::optional<NFmiPoint> place;                    // longitude and latitude

@@ -62,6 +62,7 @@ class ChartLayer : public Layer
     double width = 0.8;  // bar and reference: fraction of the slot
     double offset = 0;   // bar and reference: shift from the slot centre, fraction of the slot
     std::optional<double> min_value;  // daily values below it are raised to it
+    bool observation = false;         // the producer is an observation station type
   };
 
   struct XAxis
@@ -111,6 +112,7 @@ class ChartLayer : public Layer
 
  private:
   std::string seriesProducer(const Series& theSeries, const State& theState) const;
+  std::string seriesProducer(const Json::Value& theSeriesJson, const State& theState) const;
   Engine::Querydata::Q seriesModel(const Series& theSeries, const State& theState) const;
   std::size_t seriesModelHash(const Series& theSeries, const State& theState) const;
 

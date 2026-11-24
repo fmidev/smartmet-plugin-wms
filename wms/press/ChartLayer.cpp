@@ -2,6 +2,7 @@
 #include "Config.h"
 #include "JsonTools.h"
 #include "State.h"
+#include "press/ChartObservations.h"
 #include "press/Settings.h"
 #include "press/TableJson.h"
 #include "press/TimeFormat.h"
@@ -82,7 +83,7 @@ ChartPeriodEnd parsePeriodEnd(const Json::Value& theJson, const std::string& the
   return ChartPeriodEnd{false, day};
 }
 
-ChartLayer::Series parseSeries(const Json::Value& theJson)
+ChartLayer::Series parseSeries(const Json::Value& theJson, bool theObservation)
 {
   TableJson::checkKeys(object(theJson, "series"),
                        {"type",
@@ -108,14 +109,30 @@ ChartLayer::Series parseSeries(const Json::Value& theJson)
   s.parameter = TableJson::getString(theJson, "parameter");
   if (s.parameter.empty())
     throw Fmi::Exception(BCP, "Chart layer: series needs a 'parameter'");
-  s.param = parseParameter(s.parameter);
+  // Observation parameter names are the names of the observation engine, not newbase ones
+  if (!theObservation)
+    s.param = parseParameter(s.parameter);
   s.hour = integer(theJson, "hour", s.hour);
   if (s.hour < 0 || s.hour > 23)
     throw Fmi::Exception(BCP, "Chart layer: series 'hour' must be in the range 0-23");
   if (theJson.isMember("localtime"))
     s.localtime = TableJson::parseLocalTime(TableJson::getString(theJson, "localtime"));
+  s.observation = theObservation;
   if (theJson.isMember("aggregate"))
-    s.aggregate = TableJson::parseAggregate(object(theJson["aggregate"], "aggregate"));
+  {
+    auto aggregate = object(theJson["aggregate"], "aggregate");
+    if (theObservation)
+    {
+      // The observations are already daily or monthly values: no hours, years or time shifts
+      TableJson::checkKeys(aggregate,
+                           {"function", "allow_missing"},
+                           "observation series aggregate (the values are already daily)");
+      aggregate["hours"] = Json::Value(Json::arrayValue);
+      aggregate["hours"].append(0);
+      aggregate["hours"].append(23);
+    }
+    s.aggregate = TableJson::parseAggregate(aggregate);
+  }
   s.css_class = string(theJson, "class", s.css_class);
   const auto& dash = theJson["dash"];
   if (!dash.isNull())
@@ -172,6 +189,41 @@ SlotCombine slotCombine(Modifier theFunction)
       break;
   }
   throw Fmi::Exception(BCP, "Chart layer: month slots need an aggregate function");
+}
+
+// The slot values of an observation series: the daily or monthly observations of the station by
+// the UTC date of their time stamps, combined as the daily values of the slots
+std::vector<std::optional<double>> observationValues(const ChartLayer::Series& theSeries,
+                                                     const std::string& theStationType,
+                                                     int theFmisid,
+                                                     const std::vector<ChartSlot>& theSlots,
+                                                     const Fmi::Date& theProductDay,
+                                                     const State& theState)
+{
+  std::vector<std::optional<double>> ys;
+  if (theSlots.empty())
+    return ys;
+
+  const Fmi::DateTime start(theProductDay + theSlots.front().start, Fmi::Hours(0));
+  const Fmi::DateTime end(theProductDay + theSlots.back().end, Fmi::Hours(0));
+  const auto observations =
+      readObservationDays(theState, theStationType, theFmisid, theSeries.parameter, start, end);
+
+  const auto combine =
+      (theSeries.aggregate ? slotCombine(theSeries.aggregate->function) : SlotCombine::Sum);
+  const bool allow_missing = (theSeries.aggregate && theSeries.aggregate->rules.allow_missing);
+
+  for (const auto& slot : theSlots)
+  {
+    std::vector<std::optional<double>> daily;
+    for (int day = slot.start; day < slot.end; day++)
+    {
+      const auto it = observations.find(theProductDay + day);
+      daily.emplace_back(it == observations.end() ? std::nullopt : std::optional<double>(it->second));
+    }
+    ys.push_back(combineSlot(daily, combine, allow_missing, theSeries.min_value));
+  }
+  return ys;
 }
 
 // A line, rect or polyline with the default stroke the CSS of the class can override
@@ -267,7 +319,7 @@ void ChartLayer::init(Json::Value& theJson,
     json = JsonTools::remove(theJson, "location");
     if (json.isNull())
       throw Fmi::Exception(BCP, "Chart layer: 'location' is required");
-    location = TableJson::parseLocation(object(json, "location"));
+    location = TableJson::parseLocation(object(json, "location"), false, false, true);
 
     json = JsonTools::remove(theJson, "period");
     if (!json.isNull())
@@ -287,7 +339,12 @@ void ChartLayer::init(Json::Value& theJson,
     if (!json.isArray() || json.empty())
       throw Fmi::Exception(BCP, "Chart layer: 'series' must be a non-empty array");
     for (const auto& j : json)
-      series.push_back(parseSeries(j));
+    {
+      const bool observation = theState.isObservation(seriesProducer(j, theState));
+      if (observation && !location.fmisid)
+        throw Fmi::Exception(BCP, "Chart layer: an observation series needs location.fmisid");
+      series.push_back(parseSeries(j, observation));
+    }
 
     // A month slot combines the daily aggregates of its days
     if (step == ChartStep::Month)
@@ -389,6 +446,16 @@ std::string ChartLayer::seriesProducer(const Series& theSeries, const State& the
   return theState.getConfig().defaultModel();
 }
 
+std::string ChartLayer::seriesProducer(const Json::Value& theSeriesJson, const State& theState) const
+{
+  const auto& producer = theSeriesJson["producer"];
+  if (producer.isString())
+    return producer.asString();
+  if (paraminfo.producer)
+    return *paraminfo.producer;
+  return theState.getConfig().defaultModel();
+}
+
 Engine::Querydata::Q ChartLayer::seriesModel(const Series& theSeries, const State& theState) const
 {
   const auto producer = seriesProducer(theSeries, theState);
@@ -443,6 +510,24 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     double vmax = -std::numeric_limits<double>::infinity();
     for (const auto& s : series)
     {
+      if (s.observation)
+      {
+        values.push_back(observationValues(
+            s, seriesProducer(s, theState), *location.fmisid, slots, base.product_day.date(), theState));
+        for (const auto& value : values.back())
+          if (value)
+          {
+            vmin = std::min(vmin, *value);
+            vmax = std::max(vmax, *value);
+            if (s.type == "bar")
+            {
+              vmin = std::min(vmin, 0.0);
+              vmax = std::max(vmax, 0.0);
+            }
+          }
+        continue;
+      }
+
       auto q = seriesModel(s, theState);
       if (!q)
         throw Fmi::Exception(BCP, "Chart layer: no querydata for the series producer")
@@ -680,6 +765,11 @@ std::size_t ChartLayer::hash_value(const State& theState) const
 {
   try
   {
+    // Observations change without the layer changing
+    for (const auto& s : series)
+      if (s.observation)
+        return Fmi::bad_hash;
+
     auto hash = Layer::hash_value(theState);
 
     for (double v : {x, y, width, height, margin_left, margin_right, margin_top, margin_bottom})
@@ -711,6 +801,7 @@ std::size_t ChartLayer::hash_value(const State& theState) const
       if (s.min_value)
         Fmi::hash_combine(hash, Fmi::hash_value(*s.min_value));
     }
+    Fmi::hash_combine(hash, Fmi::hash_value(location.fmisid));
     Fmi::hash_combine(hash, Fmi::hash_value(x_axis.format));
     Fmi::hash_combine(hash, Fmi::hash_value(x_axis.every));
     Fmi::hash_combine(hash, Fmi::hash_value(x_axis.css_class));

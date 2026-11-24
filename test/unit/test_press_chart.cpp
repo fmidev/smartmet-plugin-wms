@@ -9,8 +9,11 @@
 #include <boost/test/unit_test.hpp>
 
 #include "press/ChartModel.h"
+#include "press/ChartObservations.h"
 
 #include <macgyver/Exception.h>
+#include <macgyver/TimeZoneFactory.h>
+#include <spine/None.h>
 #include <algorithm>
 #include <cmath>
 
@@ -311,4 +314,93 @@ BOOST_AUTO_TEST_CASE(reference_marks)
   BOOST_CHECK_EQUAL(marks[0].low, 7);
   BOOST_CHECK_EQUAL(marks[0].high, 7);
   BOOST_CHECK_EQUAL(marks[1].low, -2);
+}
+
+// ----------------------------------------------------------------------
+// Observation series: the values by the UTC date of the time stamp
+// ----------------------------------------------------------------------
+
+namespace
+{
+namespace TS = SmartMet::TimeSeries;
+
+// A time stamp given as UTC, with the local time of the zone
+Fmi::LocalDateTime stamp(const std::string& theUtc, const std::string& theZone = "UTC")
+{
+  const auto tz = Fmi::TimeZoneFactory::instance().time_zone_from_string(theZone);
+  return Fmi::LocalDateTime(Fmi::DateTime::from_iso_string(theUtc), tz);
+}
+}  // namespace
+
+BOOST_AUTO_TEST_CASE(obs_days_daily_stamp)
+{
+  // Daily values at 00 UTC: the keys are the UTC dates, also when the series has local time
+  for (const auto* zone : {"UTC", "Europe/Helsinki", "America/New_York"})
+  {
+    TS::TimeSeries ts;
+    ts.emplace_back(TS::TimedValue(stamp("20261101T000000", zone), TS::Value(1.5)));
+    ts.emplace_back(TS::TimedValue(stamp("20261102T000000", zone), TS::Value(-1.0)));
+    ts.emplace_back(TS::TimedValue(stamp("20261103T230000", zone), TS::Value(4)));
+    const auto days = observationDays(ts);
+    BOOST_REQUIRE_EQUAL(days.size(), 3u);
+    BOOST_CHECK_EQUAL(days.at(Fmi::Date(2026, 11, 1)), 1.5);
+    BOOST_CHECK_EQUAL(days.at(Fmi::Date(2026, 11, 2)), -1.0);
+    BOOST_CHECK_EQUAL(days.at(Fmi::Date(2026, 11, 3)), 4.0);  // 23 UTC is still the 3rd
+  }
+}
+
+BOOST_AUTO_TEST_CASE(obs_days_month_stamp)
+{
+  // A monthly value stamped at the month start
+  TS::TimeSeries ts;
+  ts.emplace_back(TS::TimedValue(stamp("20261001T000000", "Europe/Helsinki"), TS::Value(77.0)));
+  const auto days = observationDays(ts);
+  BOOST_REQUIRE_EQUAL(days.size(), 1u);
+  BOOST_CHECK_EQUAL(days.at(Fmi::Date(2026, 10, 1)), 77.0);
+}
+
+BOOST_AUTO_TEST_CASE(obs_days_missing)
+{
+  TS::TimeSeries ts;
+  ts.emplace_back(TS::TimedValue(stamp("20261101T000000"), TS::Value(SmartMet::Spine::None())));
+  ts.emplace_back(TS::TimedValue(stamp("20261102T000000"), TS::Value("text")));
+  ts.emplace_back(TS::TimedValue(stamp("20261103T000000"), TS::Value(std::nan(""))));
+  ts.emplace_back(TS::TimedValue(stamp("20261104T000000"), TS::Value(2.0)));
+  const auto days = observationDays(ts);
+  BOOST_REQUIRE_EQUAL(days.size(), 1u);
+  BOOST_CHECK_EQUAL(days.begin()->first, Fmi::Date(2026, 11, 4));
+}
+
+BOOST_AUTO_TEST_CASE(obs_days_first_wins)
+{
+  TS::TimeSeries ts;
+  ts.emplace_back(TS::TimedValue(stamp("20261101T000000"), TS::Value(1.0)));
+  ts.emplace_back(TS::TimedValue(stamp("20261101T120000"), TS::Value(2.0)));
+  const auto days = observationDays(ts);
+  BOOST_REQUIRE_EQUAL(days.size(), 1u);
+  BOOST_CHECK_EQUAL(days.begin()->second, 1.0);
+}
+
+BOOST_AUTO_TEST_CASE(obs_days_empty)
+{
+  BOOST_CHECK(observationDays(TS::TimeSeries()).empty());
+}
+
+// Trace precipitation (-1) is raised to 0 by min_value, a missing day is no bar: the slot code
+// combines the daily values of the observations
+BOOST_AUTO_TEST_CASE(obs_days_trace)
+{
+  TS::TimeSeries ts;
+  ts.emplace_back(TS::TimedValue(stamp("20261101T000000"), TS::Value(-1.0)));
+  ts.emplace_back(TS::TimedValue(stamp("20261102T000000"), TS::Value(2.5)));
+  const auto days = observationDays(ts);
+  std::vector<std::optional<double>> daily;
+  for (int d = 1; d <= 3; d++)
+  {
+    const auto it = days.find(Fmi::Date(2026, 11, d));
+    daily.emplace_back(it == days.end() ? std::nullopt : std::optional<double>(it->second));
+  }
+  BOOST_CHECK_EQUAL(*combineSlot({daily[0]}, SlotCombine::Sum, false, 0.0), 0.0);
+  BOOST_CHECK_EQUAL(*combineSlot({daily[1]}, SlotCombine::Sum, false, 0.0), 2.5);
+  BOOST_CHECK(!combineSlot({daily[2]}, SlotCombine::Sum, false, 0.0));
 }
