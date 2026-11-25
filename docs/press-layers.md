@@ -275,7 +275,7 @@ Every cell definition is evaluated for every location and time. Common keys:
 
 | Key | Type | Default | Validation |
 |---|---|---|---|
-| `type` | string | `"number"` | `"number"`, `"symbol"`, `"text"`, `"multisymbol"`, `"name"` or `"time"`, else throws. Selects the allowed key set. `multisymbol`, `name` and `time` cells have their own key sets, see below. |
+| `type` | string | `"number"` | `"number"`, `"symbol"`, `"text"`, `"multisymbol"`, `"name"`, `"time"` or `"constant"`, else throws. Selects the allowed key set. `multisymbol`, `name`, `time` and `constant` cells have their own key sets, see below. |
 | `parameter` | string | required | Querydata parameter name (e.g. `Temperature`, `WeatherSymbol3`); malformed names throw at init; a parameter that is not in the data throws at render (`parameter not available in the data`), except `SolarElevation`, see below. |
 | `class` | string | `""` | Base CSS class; the value class of `classes[]` is appended after a space. |
 | `dx`, `dy` | number | `0` | Offset of the text (`number`) or of the symbol origin (`symbol`) from the cell's top-left. |
@@ -495,6 +495,25 @@ cells.
 
 ```json
 { "type": "time", "class": "time", "format": "%H.%M", "tz": "legacy", "dx": 30, "dy": 14 }
+```
+
+`constant` cells draw a fixed text for every location and time they are active in (qdpress `#Text`
+inside `#Parameters`: a legend text per station). Keys (others throw):
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `type` | string | none | `"constant"`. |
+| `text` | string or object | required | The text. A string is used in every language; an object maps languages to texts with the fallback of the `texts[].text` of text cells (the layer language with its tag fallback, the plugin default language, then `default`; rendering throws when none exists). The text is XML-escaped. A missing key or any other type throws at init. |
+| `class` | string | `""` | CSS class of the `<text>`. |
+| `dx`, `dy` | number | `0` | Offset of the text from the cell's top-left (table) or the point (pointgrid). |
+| `active_rows` | array of int | none | As for every cell. |
+| `active_columns` | array of int | none | As for every cell. |
+
+Output: `<text class="<class>" x y>text</text>`. They read no data: a layer whose cells are all
+`name`, `time` and `constant` cells needs no querydata.
+
+```json
+{ "type": "constant", "class": "legend", "dx": 16, "dy": 30, "text": { "fi": "Selkeää", "sv": "Klart" } }
 ```
 
 ### 4.9 Example

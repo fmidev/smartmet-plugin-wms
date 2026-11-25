@@ -75,7 +75,7 @@ struct CellRotate
 
 struct Cell
 {
-  std::string type;  // "number", "symbol", "text", "multisymbol", "name" or "time"
+  std::string type;  // "number", "symbol", "text", "multisymbol", "name", "time" or "constant"
   std::string parameter;
   FmiParameterName param = kFmiBadParameter;
   std::string css_class;  // base class, value classes are appended

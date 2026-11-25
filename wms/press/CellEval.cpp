@@ -201,7 +201,7 @@ CellContext makeCellContext(const Layer& theLayer,
 bool cellsNeedData(const std::vector<Cell>& theCells)
 {
   for (const auto& cell : theCells)
-    if (cell.type != "name" && cell.type != "time")
+    if (cell.type != "name" && cell.type != "time" && cell.type != "constant")
       return true;
   return false;
 }
@@ -231,6 +231,11 @@ CellData cellData(const Cell& theCell,
                                            theContext.names),
                                 theLocation,
                                 theContext.product_day);
+    return data;
+  }
+  if (theCell.type == "constant")
+  {
+    data.name = ruleText(theCell.texts.front(), theContext.language, theContext.default_language);
     return data;
   }
   if (theCell.type == "time")
@@ -338,7 +343,8 @@ float cellValue(const Cell& theCell,
                 const CellContext& theContext)
 {
   // A multisymbol cell has no single value (see cellValues), a name or time cell no value at all
-  if (theCell.type == "multisymbol" || theCell.type == "name" || theCell.type == "time")
+  if (theCell.type == "multisymbol" || theCell.type == "name" || theCell.type == "time" ||
+      theCell.type == "constant")
     return kFloatMissing;
 
   auto& info = *theContext.info;
@@ -559,7 +565,7 @@ void addCell(CTPP::CDT& theGlobals,
   const auto theValue = theData.value;
   const auto theDirection = theData.direction;
 
-  if (cell.type == "name")
+  if (cell.type == "name" || cell.type == "constant")
   {
     theGroup["tags"].PushBack(text(x, y, cell.css_class, theData.name));
     return;

@@ -531,6 +531,8 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
   }
   else if (cell.type == "name")
     checkKeys(theJson, keys({"time_suffix"}), "name cell");
+  else if (cell.type == "constant")
+    checkKeys(theJson, keys({"text"}), "constant cell");
   else if (cell.type == "time")
     checkKeys(theJson, keys({"format", "language", "tz"}), "time cell");
   else
@@ -538,6 +540,23 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
 
   cell.active_rows = parseIndexes(theJson, "active_rows");
   cell.active_columns = parseIndexes(theJson, "active_columns");
+
+  if (cell.type == "constant")
+  {
+    // A constant text (qdpress #Text in #Parameters): the one catch-all text rule
+    cell.css_class = getString(theJson, "class");
+    cell.dx = getDouble(theJson, "dx", 0);
+    cell.dy = getDouble(theJson, "dy", 0);
+    cell.format.init(cell.format_json, nullptr);
+    Json::Value rule(Json::objectValue);
+    if (!theJson.isMember("text"))
+      throw Fmi::Exception(BCP, "Table layer: constant cell needs 'text'");
+    rule["text"] = theJson["text"];
+    Json::Value rules(Json::arrayValue);
+    rules.append(rule);
+    cell.texts = parseTexts(rules, false);
+    return cell;
+  }
 
   if (cell.type == "name")
   {
