@@ -5841,6 +5841,62 @@
         {
           "image" : 
           {
+            "height" : 80,
+            "width" : 220
+          },
+          "name" : "press_condition_data_hour_tz",
+          "path" : 
+          [
+            "test",
+            "press_condition_data_hour_tz"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 80
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press data condition hour_tz",
+          "url_template" : "/dali?customer=test&product=press_condition_data_hour_tz&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 40,
+            "width" : 100
+          },
+          "name" : "press_condition_data_hour_tz_bad",
+          "path" : 
+          [
+            "test",
+            "press_condition_data_hour_tz_bad"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 100,
+            "ysize" : 40
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press data condition with an unknown hour_tz",
+          "url_template" : "/dali?customer=test&product=press_condition_data_hour_tz_bad&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 180,
             "width" : 220
           },
@@ -6089,6 +6145,62 @@
           },
           "title" : "Press extreme over grid data without locations",
           "url_template" : "/dali?customer=test&product=press_extreme_grid_nolocations&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 80,
+            "width" : 260
+          },
+          "name" : "press_extreme_place",
+          "path" : 
+          [
+            "test",
+            "press_extreme_place"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 260,
+            "ysize" : 80
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press extreme place format",
+          "url_template" : "/dali?customer=test&product=press_extreme_place&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 40,
+            "width" : 100
+          },
+          "name" : "press_extreme_place_bad",
+          "path" : 
+          [
+            "test",
+            "press_extreme_place_bad"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 100,
+            "ysize" : 40
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press extreme place fill without max_length",
+          "url_template" : "/dali?customer=test&product=press_extreme_place_bad&time={time}"
         },
         {
           "image" : 
@@ -6495,6 +6607,62 @@
         {
           "image" : 
           {
+            "height" : 70,
+            "width" : 250
+          },
+          "name" : "press_table_constant",
+          "path" : 
+          [
+            "test",
+            "press_table_constant"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 250,
+            "ysize" : 70
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press table constant text cell",
+          "url_template" : "/dali?customer=test&product=press_table_constant&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 40,
+            "width" : 100
+          },
+          "name" : "press_table_constant_bad",
+          "path" : 
+          [
+            "test",
+            "press_table_constant_bad"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 100,
+            "ysize" : 40
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press table constant cell without text",
+          "url_template" : "/dali?customer=test&product=press_table_constant_bad&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 80,
             "width" : 250
           },
@@ -6523,6 +6691,62 @@
         {
           "image" : 
           {
+            "height" : 80,
+            "width" : 250
+          },
+          "name" : "press_table_multisymbol_aggregate",
+          "path" : 
+          [
+            "test",
+            "press_table_multisymbol_aggregate"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 250,
+            "ysize" : 80
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press table multisymbol aggregate",
+          "url_template" : "/dali?customer=test&product=press_table_multisymbol_aggregate&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 40,
+            "width" : 100
+          },
+          "name" : "press_table_multisymbol_aggregate_bad_count",
+          "path" : 
+          [
+            "test",
+            "press_table_multisymbol_aggregate_bad_count"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 100,
+            "ysize" : 40
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press table multisymbol aggregate array of the wrong length",
+          "url_template" : "/dali?customer=test&product=press_table_multisymbol_aggregate_bad_count&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 90,
             "width" : 250
           },
@@ -6547,6 +6771,62 @@
           },
           "title" : "Press table multisymbol night",
           "url_template" : "/dali?customer=test&product=press_table_multisymbol_night&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 70,
+            "width" : 300
+          },
+          "name" : "press_table_name_time",
+          "path" : 
+          [
+            "test",
+            "press_table_name_time"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 300,
+            "ysize" : 70
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press table name cell with the time of the cell",
+          "url_template" : "/dali?customer=test&product=press_table_name_time&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 40,
+            "width" : 100
+          },
+          "name" : "press_table_name_time_bad",
+          "path" : 
+          [
+            "test",
+            "press_table_name_time_bad"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 100,
+            "ysize" : 40
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press table name cell time_suffix without a format",
+          "url_template" : "/dali?customer=test&product=press_table_name_time_bad&time={time}"
         },
         {
           "image" : 
@@ -6971,6 +7251,34 @@
         {
           "image" : 
           {
+            "height" : 160,
+            "width" : 220
+          },
+          "name" : "press_textblock_prefix",
+          "path" : 
+          [
+            "test",
+            "press_textblock_prefix"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 160
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press textblock prefix",
+          "url_template" : "/dali?customer=test&product=press_textblock_prefix&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 60,
             "width" : 220
           },
@@ -7135,6 +7443,90 @@
           },
           "title" : "Press timetext Russian",
           "url_template" : "/dali?customer=test&product=press_timetext_ru&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 110,
+            "width" : 260
+          },
+          "name" : "press_timetext_second",
+          "path" : 
+          [
+            "test",
+            "press_timetext_second"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 260,
+            "ysize" : 110
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press timetext second time",
+          "url_template" : "/dali?customer=test&product=press_timetext_second&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 30,
+            "width" : 100
+          },
+          "name" : "press_timetext_second_bad_key",
+          "path" : 
+          [
+            "test",
+            "press_timetext_second_bad_key"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 100,
+            "ysize" : 30
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press timetext second with an unknown key",
+          "url_template" : "/dali?customer=test&product=press_timetext_second_bad_key&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 30,
+            "width" : 100
+          },
+          "name" : "press_timetext_second_no_second",
+          "path" : 
+          [
+            "test",
+            "press_timetext_second_no_second"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 100,
+            "ysize" : 30
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press timetext flag 2 without a second time",
+          "url_template" : "/dali?customer=test&product=press_timetext_second_no_second&time={time}"
         },
         {
           "image" : 
