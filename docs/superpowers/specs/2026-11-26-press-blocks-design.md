@@ -224,3 +224,25 @@ converter writes `map` for both former block kinds.
 `map` is the existing GIS MapLayer (used by products and by the block's own `background.map` and
 `overlay[].map`). Read "`map` block" in the amendment above as the `weathermap` block, which now
 also takes `contours` and `overlay`; `contourmap` is removed.
+
+## Amendment 2026-11-26: masks (user decision)
+
+Masks such as "only over the Finnish land and sea area" or "only where Temperature < 0", using
+Dali's existing `inside`/`outside` (a Map) and `intersect` (an Intersection or a list), as on
+isoband/isoline and the Positions of symbol/number/arrow layers (docs/reference.md).
+
+- **Block-wide:** `weathermap` takes optional `inside` and `outside` (a Map). They apply to the
+  contours (passed to every isoband/isoline) and to the town items (towns whose position is
+  outside the mask draw no items). Not to the background, not to `overlay` (coast and border lines
+  stay complete). A per-part mask is combined with the block-wide one (both must hold).
+- **Per contour:** each `contours[]` entry takes `inside`, `outside`, `intersect`, passed to its
+  isoband/isoline layers.
+- **Per town item:** each `items[]` entry takes `inside`, `outside` (by the town's
+  longitude/latitude) and `intersect` (evaluated with the item's data at the town's data point and
+  time, e.g. a snow symbol only where `{"parameter": "Temperature", "hilimit": 0}`). This is a new
+  opt-in feature of the press `pointgrid` cell (the same three keys on any pointgrid cell), which
+  the block uses; documented with pointgrid.
+- **Named shapes:** a Map in a file `layers/shapes/<name>.json` in the customer directory (or
+  `dali/resources/layers/shapes/`), referenced with Dali's existing include form
+  `"json:shapes/<name>.json"` wherever a Map is accepted. No new name syntax. wms-conf gets a real
+  `shapes/finland.json` (Finnish land and sea area) for the examples and Slayer's list.
