@@ -64,6 +64,8 @@ void GridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& 
     // Get projection details
 
     auto q = getModel(theState);
+    if (!q)
+      throw Fmi::Exception(BCP, "Grid layer needs gridded querydata");
 
     projection.update(q);
     const auto& crs = projection.getCRS();

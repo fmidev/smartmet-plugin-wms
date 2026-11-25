@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=grid_cells&source=grid&projection.crs=EPSG:4326&projection.x1=0&projection.y1=50&projection.x2=40&projection.y2=70 HTTP/1.0

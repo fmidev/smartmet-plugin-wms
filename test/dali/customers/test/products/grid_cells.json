@@ -1,0 +1,28 @@
+{
+    "title": "Grid cells",
+    "producer": "ecmwf_skandinavia_painepinta",
+    "projection":
+    {
+	"crs": "data",
+	"xsize": 500,
+	"ysize": 500
+    },
+    "views":
+    [
+	{
+	    "layers":
+	    [
+		{
+		    "qid": "g",
+		    "layer_type": "grid",
+		    "attributes":
+		    {
+			"fill": "none",
+			"stroke": "black",
+			"stroke-width": "0.5px"
+		    }
+		}
+	    ]
+	}
+    ]
+}
