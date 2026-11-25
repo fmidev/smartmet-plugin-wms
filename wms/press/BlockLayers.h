@@ -1,6 +1,6 @@
 // ======================================================================
 /*!
- * \brief Press blocks: weathermap, contourmap and superblock
+ * \brief Press blocks: map and superblock
  *
  * All three derive from GroupLayer: they write one <g> (with the block qid, x/y translate and
  * attributes) and build their content as inner layers in init() from JSON they synthesise from
@@ -28,18 +28,8 @@ std::string partQid(const std::string& theQid, const std::string& thePart);
 
 // ----------------------------------------------------------------------
 
+// The block of layer_type "weathermap": background, contours, overlay and town items in one group
 class WeatherMapLayer : public GroupLayer
-{
- public:
-  void init(Json::Value& theJson,
-            const State& theState,
-            const Config& theConfig,
-            const Properties& theProperties) override;
-};
-
-// ----------------------------------------------------------------------
-
-class ContourMapLayer : public GroupLayer
 {
  public:
   void init(Json::Value& theJson,
@@ -51,8 +41,8 @@ class ContourMapLayer : public GroupLayer
   std::size_t hash_value(const State& theState) const override;
 
  private:
-  double width = 0;
-  double height = 0;
+  double width_ = 0;
+  double height_ = 0;
   std::string clip_id;  // empty: not clipped
 };
 

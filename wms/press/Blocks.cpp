@@ -46,6 +46,8 @@ bool typeMatches(const std::string& theType, const Json::Value& theValue)
     return theValue.isBool();
   if (theType == "object")
     return theValue.isObject();
+  if (theType == "array")
+    return theValue.isArray();
   return false;
 }
 
@@ -487,8 +489,9 @@ SuperBlockDefinition parseSuperBlock(const Json::Value& theJson, const std::stri
           throw Fmi::Exception(BCP, pc + ": 'type' is required");
         param.type = p["type"].asString();
         if (param.type != "int" && param.type != "number" && param.type != "string" &&
-            param.type != "bool" && param.type != "object")
-          throw Fmi::Exception(BCP, pc + ": type must be int, number, string, bool or object");
+            param.type != "bool" && param.type != "object" && param.type != "array")
+          throw Fmi::Exception(BCP,
+                               pc + ": type must be int, number, string, bool, object or array");
         if (p.isMember("label"))
           param.label = p["label"].asString();
         if (p.isMember("choices"))

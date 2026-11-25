@@ -902,7 +902,7 @@ Test product `press_group.json`. The key set is the common one of all blocks: `q
 ### 8.4 Blocks and superblocks: common rules
 
 A block is a layer type that expands into existing layers when the product is initialised:
-`weathermap` (8.5) and `contourmap` (8.6). A superblock (8.7) is a layer type that expands a local
+`weathermap` (8.5). A superblock (8.6) is a layer type that expands a local
 JSON definition. `table`, `chart`, `extreme`, `textblock`, `timetext` and `image` are already block
 level and are used as they are. Blocks and superblocks derive from the `group` layer (8.3): each
 writes one `<g>` with its `qid`, `attributes`, `x`/`y` translation and `condition`, and its inner
@@ -919,12 +919,12 @@ Common keys of every block and superblock (the `group` keys of 8.3 plus):
 | `producer`, `time`, `language`, `condition`, `attributes`, `css` | | | As for other layers. The inner layers inherit producer, time and language. |
 | `layers` | | not allowed | A block builds its own layers; giving `layers` throws. |
 
-Blocks read these customer files (paths relative to `dali/customers/<customer>/`):
+Parts are drawn by the existing layers; a block is `weathermap` only (`contourmap` and the plain symbol map are the same block). Blocks read these customer files (paths relative to `dali/customers/<customer>/`):
 
-- `areas/<name>.json`: area presets (8.8), named by `area`. `<name>` is the bare name.
-- `symbols/<set>/mapping.json`: symbol-set mappings (8.9), named by `symbols`. `<set>` is the path
+- `areas/<name>.json`: area presets (8.7), named by `area`. `<name>` is the bare name.
+- `symbols/<set>/mapping.json`: symbol-set mappings (8.8), named by `symbols`. `<set>` is the path
   of the set and may be nested (`dalipress/laitos`).
-- `superblocks/<name>.json`: superblock definitions (8.7), named by `definition`.
+- `superblocks/<name>.json`: superblock definitions (8.6), named by `definition`.
 
 `<name>` and `<set>` are relative paths of letters, digits and `_-./`; an empty name, a leading `/`,
 `..` or an empty part throws. The top level `mappings/` directory is not used: it holds the
@@ -933,52 +933,57 @@ file is read on the next request.
 
 ### 8.5 `weathermap`
 
-Weather symbols and numbers at hand-placed or projected towns over an artwork or a drawn map. It
-replaces a group of a background `image` and one `pointgrid` per time. Test product
-`press_weathermap.json` (renders equal to the hand-written group, `checks/press_weathermap.sh`).
+One block for a map: an artwork or drawn background, contours, overlay map layers and the weather
+symbols and numbers at towns, drawn on top of each other in this order. A plain symbol map and a
+plain contour map are the same block with a part left out. It replaces a group of a background
+`image` and one `pointgrid` per time, and a view with its own projection that includes a partial
+view. Test products `press_weathermap.json` (renders equal to the hand-written group, `checks/
+press_weathermap.sh`), `press_weathermap_contours.json` (equal to the hand-written isoband layer),
+`press_weathermap_contours_clip.json`, `press_weathermap_combined.json` (contours and towns).
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `area` | string or object | none | Area preset name (8.8) or an inline area. Needed for towns without `place.x`/`place.y` and for a `map` background; then `width` and `height` are required too. |
-| `background` | object | none | Exactly one of `symbol` (an image stretched to `width` x `height`, `width` required) and `map` (a `map` layer drawn in `area`), plus optional `attributes`. Unknown keys throw. |
-| `towns` | array | required | Non-empty. Each town: `name`, `display` (as a pointgrid location), `longitude` and `latitude` (the data point, both required), `tz`, `place`, `dx`, `dy`. `place: {x, y}` is a hand-placed position in block coordinates; `place: {longitude, latitude}` or no place is projected through `area`. `dx`, `dy` (also inside `place`) move the drawn position. A town that is neither hand-placed nor projectable (no `area`) throws `Weathermap '<qid>' town '<name>' has no place {x, y} and the block has no area to project it with`. Unknown keys throw. |
-| `items` | array | from `show` | What is drawn at each town: pointgrid cells (4.8 and 12.1) `{type, parameter, symbols, format, dx, dy, class, scale, ...}`; any key of a cell is allowed. `type` is `number` (default), `symbol`, `text`, `name`, ..., or `wind`: a symbol cell of `WindSpeedMS` rotated by `WindDirection` (the cell `symbols` is required). A `symbol` item without `symbols` uses the block `symbols`; `symbols` is an array (as the cell) or a symbol set name (8.9); the cell `parameter` and `scale` default to the mapping's. |
-| `show` | array of string | `["symbol", "temperature"]` | Shortcut when `items` is absent: `symbol` = the block `symbols` mapping as a symbol cell (`dx` 0, `dy` 0), `temperature` = `Temperature` number, precision 0, `dy` 14, `wind` = `WindSpeedMS` number, precision 0, `dy` 26. Other values throw. |
-| `symbols` | string or array | none | Default symbol set (a name, 8.9) or table of the `symbol` items. |
-| `at` | object | pointgrid default | The time of the map (12.4) when `times` is absent. |
-| `times` | array | one, `at` | Several times draw one pointgrid each (a qdpress segment with several steps). Each entry is `{at: {...}, dx, dy}` (or the `at` object itself); `dx`/`dy` offset all the towns of that time. |
+| `x`, `y` | number | `0`, `0` | Top-left corner in the parent coordinates. |
+| `width`, `height` | number | none | Size in page points. Required with `area` (both), and `width` with a background symbol. Not positive or not a number throws. |
+| `area` | string or object | none | Area preset name (8.7) or an inline area. Required (else it throws at init) when there are `contours`, `overlay` or a `map` background, and for towns without `place.x`/`place.y`. |
+| `background` | object | none | Exactly one of `symbol` (an `image` stretched to `width` x `height`) and `map` (a GIS `map` layer drawn in `area`: `schema`, `table`, ... as the `map` layer key), plus optional `attributes`. Unknown keys throw. |
+| `contours` | array | none | Contour layers drawn in list order, see below. Non-empty. |
+| `overlay` | array | none | `map` layers drawn over the contours (coast, borders): `{"map": {...}, "attributes": {...}}`; the area projection. |
+| `towns` | array | none | Non-empty. Each town: `name`, `display` (as a pointgrid location), `longitude` and `latitude` (the data point, both required), `tz`, `place`, `dx`, `dy`. `place: {x, y}` is a hand-placed position in block coordinates; `place: {longitude, latitude}` or no place is projected through `area`. `dx`, `dy` (also inside `place`) move the drawn position. A town that is neither hand-placed nor projectable (no `area`) throws `Weathermap '<qid>' town '<name>' has no place {x, y} and the block has no area to project it with`. Unknown keys throw. |
+| `items` | array | from `show` | What is drawn at each town: pointgrid cells (4.8 and 12.1) `{type, parameter, symbols, format, dx, dy, class, scale, ...}`; any key of a cell is allowed. `type` is `number` (default), `symbol`, `text`, `name`, ..., or `wind`: a symbol cell of `WindSpeedMS` rotated by `WindDirection` (the cell `symbols` is required). A `symbol` item without `symbols` uses the block `symbols`; `symbols` is an array (as the cell) or a symbol set path (8.8); the cell `parameter` and `scale` default to the mapping's. `items` and `times` without `towns` throw. |
+| `show` | array of string | `["symbol", "temperature"]` with `towns` | Shortcut when `items` is absent: `symbol` = the block `symbols` mapping as a symbol cell (`dx` 0, `dy` 0), `temperature` = `Temperature` number, precision 0, `dy` 14, `wind` = `WindSpeedMS` number, precision 0, `dy` 26; in this order. Other values throw. |
+| `symbols` | string or array | none | Default symbol set path (8.8) or table of the `symbol` items. |
+| `at` | object | pointgrid default | The time of the town items (12.4) when `times` is absent. It is also the default time of the `contours` entries without `at` or `time` (resolved like a view `at`, 9.7, so only `day`, `hour`, `localtime` `utc`/`product`, `on`, `latest` can be used then). |
+| `times` | array | one, `at` | Several times of the town items draw one pointgrid each (a qdpress segment with several steps). Each entry is `{at: {...}, dx, dy}` (or the `at` object itself); `dx`/`dy` offset all the towns of that time. |
+| `clip` | bool | `true` with a `qid` and contours, overlay or a `map` background; else `false` | Clip to `0,0,width,height` of the block with a `clipPath` `<qid>_clip` (in the block coordinates, after `x`, `y` and `attributes.transform`). `true` without a `qid` or without `area` throws. Town items are not clipped by default so that symbols at the edge stay whole. |
 
-Expands to: `group` (translate `x`,`y`) -> `<qid>.bg` (`image` or `map`) -> `<qid>.t1`, `<qid>.t2`,
-... (`pointgrid`, in this order). With an `area` the pointgrids and the map get its projection with
-`xsize` = `width`, `ysize` = `height`; without one they use the projection of the view (hand-placed
-towns need none).
-
-### 8.6 `contourmap`
-
-An isoband and/or isoline map of one parameter in an area, with smoothing and overlay layers.
-Replaces a view with its own projection that includes a partial view file. Test products
-`press_contourmap.json` (equal to the hand-written layers, `checks/press_contourmap.sh`) and
-`press_contourmap_clip.json`.
+One `contours[]` entry (a group of its layers, with the area projection, `producer`, `time` and
+`css` of the entry). Unknown keys throw.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `area` | string or object | required | Area preset (8.8) or inline area. The projection gets `xsize` = `width`, `ysize` = `height`. |
-| `width`, `height` | number | required | The size of the map in the block coordinates; also the clip rectangle. The converter uses the pixel size of the old partial and moves it with `attributes.transform`. |
+| `qid` | string | `contour<i>` | Part name, `i` from 1: the group's qid is `<map qid>.<qid>`, its layers `<map qid>.<qid>.isobands`, `.isolines`, `.labels`. Two entries with the same qid throw. |
 | `parameter` | string | required | The contoured parameter. |
+| `producer` | string | the block's | Data of this entry. |
+| `at` | object | the block's `at` | Valid time as a view `at` (9.7); replaced by `time` before init. Not allowed in a superblock definition (throws; use `time` there). |
+| `time` | | the block's | The generic `time`. Not together with `at`. |
 | `isobands` | array | none | The isobands of an `isoband` layer, or the Dali include string `"json:isobands/<name>.json"` (customer `layers/isobands`, then the resources), which the server expands before the block sees it. |
-| `isoband_attributes` | object | none | `attributes` of the isoband layer. |
-| `isolines` | array | none | The `isolines` of an `isoline` layer (`{value, attributes, ...}`). At least one of `isobands` and `isolines` is required. |
-| `isoline_attributes` | object | none | `attributes` of the isoline layer. |
+| `isoband_attributes`, `isoline_attributes` | object | `attributes` | `attributes` of the isoband and the isoline layer. |
+| `attributes` | object | none | Styling of the entry's isoband and isoline layers unless the specific key is given. |
+| `isolines` | array | none | The `isolines` of an `isoline` layer (`{value, attributes, ...}`). At least one of `isobands` and `isolines`, else throws. |
 | `labels` | object | none | `{"attributes": {...}}`: an `isolabel` layer for the `isolines` (needs them). |
 | `time_aggregate` | object | none | `{"function": "sum", "interval_start": N}`: the sum of the time steps of the last N minutes, as the isoband keys `time_aggregate` and `interval_start` (a 72 hour sum is 4320). |
-| `smoothing` | string or object | `"none"` | `"none"`: no smoother, no filter. `"shape2ps"`: the rule of 9.8: a box smoother from the area's `grid.cell_m` and the Bezier filter `{accuracy 2, maxdepth 8}`. An object `{"method": "shape2ps", "factor": 2, "radius": 10}` sets the PseudoGaussian numbers (`radius` in pixels, or `radius_m` in metres of the area; defaults 2 and 10); `shape2ps` throws without `grid.cell_m` in the area or with a geographic area. An object without `method` is explicit: `{"smoother": {...}, "filter": {...}}` as in the layer. |
-| `overlay` | array | none | Map layers drawn on top (coast, borders): `{"map": {...}, "attributes": {...}}`. |
-| `clip` | bool | `true` with a `qid` | Clip to `0,0,width,height` of the block with a `clipPath` `<qid>_clip`; `true` without a `qid` throws. The clip is in the coordinates of the block (after `x`, `y` and `attributes.transform`). |
+| `smoothing` | string or object | `"none"` | `"none"`: no smoother, no filter. `"shape2ps"`: the rule of 9.8: a box smoother from the area's `grid.cell_m` and the Bezier filter `{accuracy 2, maxdepth 8}`. `{"method": "shape2ps", "factor": 2, "radius": 10}` sets the PseudoGaussian numbers (`radius` in pixels or `radius_m` in metres of the area; defaults 2 and 10); `shape2ps` throws without `grid.cell_m` or with a geographic area. An object without `method` is explicit: `{"smoother": {...}, "filter": {...}}` as in the layer. |
+| `css` | string | none | The `css` of the entry's layers. |
 
-Expands to: `group` (translate, clip) -> `<qid>.isobands` -> `<qid>.isolines` -> `<qid>.labels` ->
-`<qid>.overlay1`, ... Every inner layer has the area projection and the smoother.
+Expands to, in drawing order: `group` (translate `x`,`y`, the clip path) -> `<qid>.background` (`image`
+or `map`) -> the contour groups -> `<qid>.overlay1`, ... (`map`) -> the town items: `<qid>.towns`
+(one time) or `<qid>.towns1`, `<qid>.towns2`, ... (`pointgrid`; symbols are drawn before numbers
+by the order of `items`). With an `area` the contours, the maps and the pointgrids get its
+projection with `xsize` = `width`, `ysize` = `height`; without one the pointgrids use the
+projection of the view (hand-placed towns need none). A block without any part throws.
 
-### 8.7 `superblock`
+### 8.6 `superblock`
 
 A composition of blocks, time texts, images and other layers with a layout and a few exposed
 settings, defined in a customer file; new combinations need no code. The instance:
@@ -996,7 +1001,7 @@ The definition `superblocks/<name>.json` (test `mappanel.json`, `mappair.json`, 
 |---|---|---|---|
 | `title`, `description` | string | none | For the editor. |
 | `parameters` | object | `{}` | `<name>: {type, default, label, choices, min, max}`. Names: letters, digits, `_`. |
-| `parameters.<name>.type` | string | required | `int`, `number`, `string`, `bool` or `object`. |
+| `parameters.<name>.type` | string | required | `int`, `number`, `string`, `bool`, `object` or `array`. |
 | `parameters.<name>.default` | | none | Without a default the setting is required. It must have the type. |
 | `parameters.<name>.label` | string | none | Form label. |
 | `parameters.<name>.choices` | array | none | Allowed values (of the type). |
@@ -1020,7 +1025,7 @@ The definition `superblocks/<name>.json` (test `mappanel.json`, `mappair.json`, 
   leaves the part qids as they are. Nesting is limited to 8 levels.
 - The cache hash has the definition (it is expanded into the layers) and the settings.
 
-### 8.8 Area presets: `areas/<name>.json`
+### 8.7 Area presets: `areas/<name>.json`
 
 | Key | Type | Default | Description |
 |---|---|---|---|
@@ -1030,7 +1035,7 @@ The definition `superblocks/<name>.json` (test `mappanel.json`, `mappair.json`, 
 
 An inline `area` object is either such a preset or the bare projection. Unknown keys throw.
 
-### 8.9 Symbol-set mappings: `symbols/<set>/mapping.json`
+### 8.8 Symbol-set mappings: `symbols/<set>/mapping.json`
 
 Maps the values of a parameter to symbols of the set, so that blocks name the set instead of
 repeating a table of 26 entries.
@@ -1385,6 +1390,8 @@ A partial that shows a sum over time (the qdpress 3 day precipitation forecast, 
 `interval_start` (minutes): the isobands of the sum of the querydata time steps in
 (valid time - interval_start, valid time] (`docs/reference.md`, isoband layer; test product
 `press_isoband_sum`).
+
+The `contours[]` entries of a `weathermap` block (8.5) take the same `at` (the layers nested in the layers of a view are searched); in a superblock definition use `time`.
 
 Test products: `press_view_at` (all modes, `runtime` and `dayshift=1`), `press_view_at_bad`.
 
@@ -2098,8 +2105,7 @@ into the bleed.
 | `chart` | `location`, non-empty `series` (each with `parameter`), `title` with `text` or `format`; observation series also `location.fmisid` | one querydata `line` series of `Temperature` |
 | `tag` group | `tag: "g"` with `layers`; `tags[].tag` for tag arrays | `{"tag": "g", "layers": []}` |
 | `group` | nothing | `{"layer_type": "group", "x": 0, "y": 0, "layers": []}` (8.3) |
-| `weathermap` | `width`, `height`, `towns` (each with `longitude`, `latitude` and `place.x`/`place.y`, or an `area`) | see 17.3 |
-| `contourmap` | `area`, `width`, `height`, `parameter`, `isobands` or `isolines` | see 17.3 |
+| `weathermap` | at least one of `background`, `contours`, `overlay`, `towns`; `area` + `width` + `height` for contours, overlay and projected towns | see 17.3 |
 | `superblock` | `definition` (an existing `superblocks/<name>.json`) | see 17.3 |
 
 ### 17.3 Minimal blocks and superblocks
@@ -2114,8 +2120,8 @@ examples render there.
 { "qid": "panel", "layer_type": "group", "x": 100, "y": 50, "layers": [] }
 ```
 
-`weathermap` (8.5), towns projected through the area, symbols of the set mapping, the default
-`show` (symbol and temperature) at 12 UTC of the product day:
+`weathermap` (8.5), a symbol map: towns projected through the area, symbols of the set mapping, the
+default `show` (symbol and temperature) at 12 UTC of the product day:
 
 ```json
 { "qid": "map1", "layer_type": "weathermap", "x": 20, "y": 30, "width": 200, "height": 300,
@@ -2130,15 +2136,19 @@ examples render there.
 With a hand-placed artwork instead of an area: `"background": {"symbol": "<symbol>"}` and towns with
 `"place": {"x": 100, "y": 120}`.
 
-`contourmap` (8.6), temperature isobands of the include file, smoothed as shape2ps:
+`weathermap`, a contour map: temperature isobands of the include file, smoothed as shape2ps:
 
 ```json
-{ "qid": "cmap", "layer_type": "contourmap", "x": 20, "y": 350, "width": 200, "height": 300,
-  "producer": "pal_skandinavia", "area": "finland", "parameter": "Temperature",
-  "isobands": "json:isobands/temperature.json", "smoothing": "shape2ps" }
+{ "qid": "cmap", "layer_type": "weathermap", "x": 20, "y": 350, "width": 200, "height": 300,
+  "area": "finland",
+  "contours": [ { "parameter": "Temperature", "producer": "pal_skandinavia",
+                  "isobands": "json:isobands/temperature.json", "smoothing": "shape2ps" } ] }
 ```
 
-`superblock` (8.7), the titled map panel of the definition `superblocks/mappanel.json`:
+`weathermap`, contours and town items in one block: both parts above together (`contours` and
+`towns`, with the `symbols` and `at` of the first example); the contours are drawn first.
+
+`superblock` (8.6), the titled map panel of the definition `superblocks/mappanel.json`:
 
 ```json
 { "qid": "day2", "layer_type": "superblock", "definition": "mappanel", "x": 230, "y": 10,

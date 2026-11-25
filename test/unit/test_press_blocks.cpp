@@ -148,6 +148,7 @@ const char* definition = R"({
     "scale":{"type":"number","default":1.5},
     "flag":{"type":"bool","default":false},
     "extra":{"type":"object","default":{"a":1}},
+    "list":{"type":"array","default":[1,2]},
     "must":{"type":"string"}
   },
   "layers":[{"qid":"title","layer_type":"timetext","day":"$day","format":"%A ${day}.","$day":"key",
@@ -160,13 +161,14 @@ BOOST_AUTO_TEST_CASE(superblock_definition_and_settings)
 {
   const auto def = parseSuperBlock(parse(definition), "mappanel");
   BOOST_CHECK_EQUAL(def.title, "Map panel");
-  BOOST_CHECK_EQUAL(def.parameters.size(), 6u);
+  BOOST_CHECK_EQUAL(def.parameters.size(), 7u);
   BOOST_REQUIRE(def.width);
 
   const auto v = resolveSettings(def, parse(R"({"day":2,"must":"m"})"), "mappanel");
   BOOST_CHECK_EQUAL(v["day"].asInt(), 2);
   BOOST_CHECK_EQUAL(v["area"].asString(), "finland");  // the default
   BOOST_CHECK_EQUAL(v["extra"]["a"].asInt(), 1);
+  BOOST_CHECK_EQUAL(v["list"].size(), 2u);
 
   auto fails = [&](const char* settings, const char* text)
   { return failsWith([&] { resolveSettings(def, parse(settings), "mappanel"); }, text); };

@@ -23,8 +23,6 @@ namespace Press
 {
 namespace
 {
-const char* weathermap_what = "Weathermap";
-
 std::string describe(const std::string& theKind, const std::string& theQid)
 {
   return theKind + (theQid.empty() ? "" : " '" + theQid + "'");
@@ -317,10 +315,195 @@ std::string partQid(const std::string& theQid, const std::string& thePart)
   return theQid.empty() ? std::string() : theQid + "." + thePart;
 }
 
+namespace
+{
+// The smoothing of a contour entry: null smoother/filter for "none"
+void readSmoothing(const Json::Value& theJson,
+                   const AreaPreset* theArea,
+                   const Json::Value& theProjection,
+                   const std::string& theContext,
+                   Json::Value& theSmoother,
+                   Json::Value& theFilter)
+{
+  if (theJson.isNull() || (theJson.isString() && theJson.asString() == "none"))
+    return;
+
+  Json::Value spec = theJson;
+  if (spec.isString() && spec.asString() == "shape2ps")
+  {
+    spec = Json::Value(Json::objectValue);
+    spec["method"] = "shape2ps";
+  }
+  if (!spec.isObject())
+    throw Fmi::Exception(BCP,
+                         theContext + ": 'smoothing' must be \"none\", \"shape2ps\" or an object");
+
+  if (spec.isMember("method"))
+  {
+    rejectUnknownKeys(spec, {"method", "factor", "radius", "radius_m"}, theContext + " smoothing");
+    if (spec["method"] != "shape2ps")
+      throw Fmi::Exception(BCP, theContext + ": smoothing.method must be \"shape2ps\"");
+    if (theArea == nullptr || theArea->grid_cell_m <= 0)
+      throw Fmi::Exception(BCP,
+                           theContext + ": smoothing shape2ps needs grid.cell_m in the area");
+    const double mpp = areaMetresPerPixel(theProjection);
+    const double factor = spec.isMember("factor")
+                              ? numberKey(spec["factor"], theContext + ": smoothing.factor")
+                              : 2.0;
+    double radius = spec.isMember("radius")
+                        ? numberKey(spec["radius"], theContext + ": smoothing.radius")
+                        : 10.0;
+    if (spec.isMember("radius_m"))
+      radius = numberKey(spec["radius_m"], theContext + ": smoothing.radius_m") / mpp;
+    const auto box =
+        shape2psSmoother(pseudoGaussianVariance(factor, radius), theArea->grid_cell_m / mpp);
+    if (box)
+    {
+      theSmoother = Json::Value(Json::objectValue);
+      theSmoother["method"] = "box";
+      theSmoother["radius"] = box->radius;
+      theSmoother["passes"] = box->passes;
+    }
+    theFilter = Json::Value(Json::objectValue);
+    theFilter["bezier"]["accuracy"] = 2;
+    theFilter["bezier"]["maxdepth"] = 8;
+  }
+  else
+  {
+    rejectUnknownKeys(spec, {"smoother", "filter"}, theContext + " smoothing");
+    theSmoother = spec.get("smoother", Json::Value());
+    theFilter = spec.get("filter", Json::Value());
+  }
+}
+
+// One contours[] entry as a group of its contour layers
+Json::Value contourEntry(const Json::Value& theEntry,
+                         std::size_t theIndex,
+                         const std::string& theBlockQid,
+                         const AreaPreset& theArea,
+                         const Json::Value& theProjection,
+                         const std::string& theContext)
+{
+  const std::string context = theContext + " contour " + Fmi::to_string(theIndex);
+  if (!theEntry.isObject())
+    throw Fmi::Exception(BCP, context + " must be an object");
+  rejectUnknownKeys(theEntry,
+                    {"qid", "parameter", "producer", "at", "time", "isobands", "isoband_attributes",
+                     "isolines", "isoline_attributes", "labels", "time_aggregate", "smoothing",
+                     "attributes", "css"},
+                    context);
+
+  if (theEntry.isMember("at"))
+    throw Fmi::Exception(BCP,
+                         context + ": 'at' is resolved only for blocks of the product JSON, not "
+                                   "for those of a superblock definition: use 'time'");
+  if (!theEntry.isMember("parameter") || !theEntry["parameter"].isString() ||
+      theEntry["parameter"].asString().empty())
+    throw Fmi::Exception(BCP, context + ": 'parameter' is required");
+  if (!theEntry.isMember("isobands") && !theEntry.isMember("isolines"))
+    throw Fmi::Exception(BCP, context + ": 'isobands' or 'isolines' is required");
+  if (theEntry.isMember("labels") && !theEntry.isMember("isolines"))
+    throw Fmi::Exception(BCP, context + ": 'labels' needs 'isolines'");
+
+  std::string name = "contour" + Fmi::to_string(theIndex);
+  if (theEntry.isMember("qid"))
+  {
+    if (!theEntry["qid"].isString() || theEntry["qid"].asString().empty())
+      throw Fmi::Exception(BCP, context + ": 'qid' must be a non-empty string");
+    name = theEntry["qid"].asString();
+  }
+  const std::string qid = partQid(theBlockQid, name);
+  auto sub = [&](const std::string& part) { return qid.empty() ? std::string() : qid + "." + part; };
+
+  Json::Value smoother;
+  Json::Value filter;
+  readSmoothing(theEntry.get("smoothing", Json::Value()), &theArea, theProjection, context,
+                smoother, filter);
+
+  Json::Value group(Json::objectValue);
+  if (!qid.empty())
+    group["qid"] = qid;
+  group["layer_type"] = "group";
+  for (const char* key : {"producer", "time"})
+    if (theEntry.isMember(key))
+      group[key] = theEntry[key];
+  group["projection"] = theProjection;
+  if (theEntry.isMember("css"))
+    group["css"] = theEntry["css"];
+
+  Json::Value inner(Json::arrayValue);
+  auto contour_layer = [&](const std::string& type, const std::string& part)
+  {
+    Json::Value layer(Json::objectValue);
+    if (!sub(part).empty())
+      layer["qid"] = sub(part);
+    layer["layer_type"] = type;
+    layer["parameter"] = theEntry["parameter"];
+    if (!smoother.isNull())
+      layer["smoother"] = smoother;
+    return layer;
+  };
+
+  if (theEntry.isMember("isobands"))
+  {
+    if (!theEntry["isobands"].isArray())
+      throw Fmi::Exception(
+          BCP, context + ": 'isobands' must be an array or a json: include of one");
+    auto layer = contour_layer("isoband", "isobands");
+    layer["isobands"] = theEntry["isobands"];
+    if (theEntry.isMember("isoband_attributes"))
+      layer["attributes"] = theEntry["isoband_attributes"];
+    else if (theEntry.isMember("attributes"))
+      layer["attributes"] = theEntry["attributes"];
+    if (!filter.isNull())
+      layer["filter"] = filter;
+    if (theEntry.isMember("time_aggregate"))
+    {
+      const auto& aggregate = theEntry["time_aggregate"];
+      if (!aggregate.isObject())
+        throw Fmi::Exception(BCP, context + ": 'time_aggregate' must be an object");
+      rejectUnknownKeys(aggregate, {"function", "interval_start"}, context + " time_aggregate");
+      layer["time_aggregate"] = aggregate.get("function", "sum");
+      layer["interval_start"] = aggregate.get("interval_start", Json::Value());
+    }
+    inner.append(layer);
+  }
+  if (theEntry.isMember("isolines"))
+  {
+    if (!theEntry["isolines"].isArray())
+      throw Fmi::Exception(BCP, context + ": 'isolines' must be an array");
+    auto layer = contour_layer("isoline", "isolines");
+    layer["isolines"] = theEntry["isolines"];
+    if (theEntry.isMember("isoline_attributes"))
+      layer["attributes"] = theEntry["isoline_attributes"];
+    else if (theEntry.isMember("attributes"))
+      layer["attributes"] = theEntry["attributes"];
+    if (!filter.isNull())
+      layer["filter"] = filter;
+    inner.append(layer);
+
+    if (theEntry.isMember("labels"))
+    {
+      const auto& labels_json = theEntry["labels"];
+      if (!labels_json.isObject())
+        throw Fmi::Exception(BCP, context + ": 'labels' must be an object");
+      rejectUnknownKeys(labels_json, {"attributes"}, context + " labels");
+      auto labels = contour_layer("isolabel", "labels");
+      labels["isolines"] = theEntry["isolines"];
+      if (labels_json.isMember("attributes"))
+        labels["attributes"] = labels_json["attributes"];
+      inner.append(labels);
+    }
+  }
+  group["layers"] = inner;
+  return group;
+}
+}  // namespace
+
 void WeatherMapLayer::init(Json::Value& theJson,
-                           const State& theState,
-                           const Config& theConfig,
-                           const Properties& theProperties)
+                         const State& theState,
+                         const Config& theConfig,
+                         const Properties& theProperties)
 {
   try
   {
@@ -332,18 +515,21 @@ void WeatherMapLayer::init(Json::Value& theJson,
     // The block keys first, the common ones are handled by the group
     const auto area_json = JsonTools::remove(theJson, "area");
     const auto background_json = JsonTools::remove(theJson, "background");
+    const auto contours_json = JsonTools::remove(theJson, "contours");
+    const auto overlay_json = JsonTools::remove(theJson, "overlay");
     const auto towns_json = JsonTools::remove(theJson, "towns");
     const auto items_json = JsonTools::remove(theJson, "items");
     const auto show_json = JsonTools::remove(theJson, "show");
     const auto symbols_json = JsonTools::remove(theJson, "symbols");
     const auto times_json = JsonTools::remove(theJson, "times");
     const auto at_json = JsonTools::remove(theJson, "at");
+    const auto clip_json = JsonTools::remove(theJson, "clip");
     const auto width_json = JsonTools::remove(theJson, "width");
     const auto height_json = JsonTools::remove(theJson, "height");
 
     GroupLayer::init(theJson, theState, theConfig, theProperties);
 
-    const std::string context = describe(weathermap_what, qid);
+    const std::string context = describe("Weathermap", qid);
 
     const auto area = readArea(area_json, theState, context);
 
@@ -355,8 +541,24 @@ void WeatherMapLayer::init(Json::Value& theJson,
       height = numberKey(height_json, context + ": height");
     if ((width && *width <= 0) || (height && *height <= 0))
       throw Fmi::Exception(BCP, context + ": width and height must be positive");
+
+    const bool has_contours = !contours_json.isNull();
+    const bool has_overlay = !overlay_json.isNull();
+    const bool has_map_background =
+        background_json.isObject() && background_json.isMember("map");
+
+    if ((has_contours || has_overlay || has_map_background) && !area)
+      throw Fmi::Exception(BCP, context + ": contours, overlay and a background map need an area");
     if (area && (!width || !height))
       throw Fmi::Exception(BCP, context + ": an area needs both width and height");
+
+    Json::Value projection;
+    if (area)
+    {
+      projection = areaProjection(*area, *width, *height);
+      width_ = *width;
+      height_ = *height;
+    }
 
     Json::Value inner(Json::arrayValue);
 
@@ -367,13 +569,13 @@ void WeatherMapLayer::init(Json::Value& theJson,
         throw Fmi::Exception(BCP, context + ": 'background' must be an object");
       rejectUnknownKeys(background_json, {"symbol", "map", "attributes"}, context + " background");
       const bool has_symbol = background_json.isMember("symbol");
-      const bool has_map = background_json.isMember("map");
-      if (has_symbol == has_map)
-        throw Fmi::Exception(BCP, context + ": the background needs exactly one of 'symbol' and 'map'");
+      if (has_symbol == has_map_background)
+        throw Fmi::Exception(BCP,
+                             context + ": the background needs exactly one of 'symbol' and 'map'");
 
       Json::Value layer(Json::objectValue);
-      if (!partQid(qid, "bg").empty())
-        layer["qid"] = partQid(qid, "bg");
+      if (!partQid(qid, "background").empty())
+        layer["qid"] = partQid(qid, "background");
       if (has_symbol)
       {
         if (!width)
@@ -388,246 +590,35 @@ void WeatherMapLayer::init(Json::Value& theJson,
       }
       else
       {
-        if (!area)
-          throw Fmi::Exception(BCP, context + ": a background map needs an area");
         layer["layer_type"] = "map";
         layer["map"] = background_json["map"];
-        layer["projection"] = areaProjection(*area, *width, *height);
+        layer["projection"] = projection;
       }
       if (background_json.isMember("attributes"))
         layer["attributes"] = background_json["attributes"];
       inner.append(layer);
     }
 
-    // The towns and the cells
-    const auto towns = readTowns(towns_json, area.has_value(), context);
-    const auto times = readTimes(times_json, at_json, context);
-
-    Json::Value cells(Json::arrayValue);
-    const Json::Value items = items_json.isNull() ? defaultItems(show_json, context) : items_json;
-    if (!items.isArray())
-      throw Fmi::Exception(BCP, context + ": 'items' must be an array");
-    for (const auto& item : items)
-      cells.append(cellOfItem(item, symbols_json, theState, context));
-
-    int index = 0;
-    for (const auto& t : times)
+    // Contours
+    if (has_contours)
     {
-      index++;
-      Json::Value layer(Json::objectValue);
-      if (!partQid(qid, "t" + Fmi::to_string(index)).empty())
-        layer["qid"] = partQid(qid, "t" + Fmi::to_string(index));
-      layer["layer_type"] = "pointgrid";
-      if (!t.at.isNull())
-        layer["at"] = t.at;
-      if (area)
-        layer["projection"] = areaProjection(*area, *width, *height);
-
-      Json::Value locations(Json::arrayValue);
-      for (const auto& town : towns)
+      if (!contours_json.isArray() || contours_json.empty())
+        throw Fmi::Exception(BCP, context + ": 'contours' must be a non-empty array");
+      std::set<std::string> used;
+      std::size_t index = 0;
+      for (const auto& entry : contours_json)
       {
-        Json::Value location = town.location;
-        const double dx = town.dx + t.dx;
-        const double dy = town.dy + t.dy;
-        if (dx != 0 || dy != 0)
-        {
-          if (!location.isMember("place"))
-            location["place"] = Json::Value(Json::objectValue);
-          location["place"]["dx"] = dx;
-          location["place"]["dy"] = dy;
-        }
-        locations.append(location);
-      }
-      layer["locations"] = locations;
-      layer["cells"] = cells;
-      inner.append(layer);
-    }
-
-    layers.init(inner, theState, theConfig, *this);
-  }
-  catch (...)
-  {
-    throw Fmi::Exception::Trace(BCP, "Operation failed!").addParameter("qid", qid);
-  }
-}
-
-// ----------------------------------------------------------------------
-// contourmap
-// ----------------------------------------------------------------------
-
-void ContourMapLayer::init(Json::Value& theJson,
-                           const State& theState,
-                           const Config& theConfig,
-                           const Properties& theProperties)
-{
-  try
-  {
-    if (!theJson.isObject())
-      throw Fmi::Exception(BCP, "Contourmap JSON is not a JSON object");
-    if (theJson.isMember("layers"))
-      throw Fmi::Exception(BCP, "A contourmap builds its own layers, 'layers' is not allowed");
-
-    const auto area_json = JsonTools::remove(theJson, "area");
-    const auto parameter_json = JsonTools::remove(theJson, "parameter");
-    const auto isobands_json = JsonTools::remove(theJson, "isobands");
-    const auto isoband_attributes = JsonTools::remove(theJson, "isoband_attributes");
-    const auto isolines_json = JsonTools::remove(theJson, "isolines");
-    const auto isoline_attributes = JsonTools::remove(theJson, "isoline_attributes");
-    const auto labels_json = JsonTools::remove(theJson, "labels");
-    const auto aggregate_json = JsonTools::remove(theJson, "time_aggregate");
-    const auto smoothing_json = JsonTools::remove(theJson, "smoothing");
-    const auto overlay_json = JsonTools::remove(theJson, "overlay");
-    const auto clip_json = JsonTools::remove(theJson, "clip");
-    const auto width_json = JsonTools::remove(theJson, "width");
-    const auto height_json = JsonTools::remove(theJson, "height");
-
-    GroupLayer::init(theJson, theState, theConfig, theProperties);
-
-    const std::string context = describe("Contourmap", qid);
-
-    if (area_json.isNull())
-      throw Fmi::Exception(BCP, context + ": 'area' is required");
-    const auto area = *readArea(area_json, theState, context);
-
-    if (width_json.isNull() || height_json.isNull())
-      throw Fmi::Exception(BCP, context + ": 'width' and 'height' are required");
-    width = numberKey(width_json, context + ": width");
-    height = numberKey(height_json, context + ": height");
-    if (width <= 0 || height <= 0)
-      throw Fmi::Exception(BCP, context + ": width and height must be positive");
-
-    if (!parameter_json.isString() || parameter_json.asString().empty())
-      throw Fmi::Exception(BCP, context + ": 'parameter' is required");
-    if (isobands_json.isNull() && isolines_json.isNull())
-      throw Fmi::Exception(BCP, context + ": 'isobands' or 'isolines' is required");
-    if (!labels_json.isNull() && isolines_json.isNull())
-      throw Fmi::Exception(BCP, context + ": 'labels' needs 'isolines'");
-
-    // Clipping to the block: on by default for a block with a qid (it names the clip path)
-    bool clip = !qid.empty();
-    if (!clip_json.isNull())
-    {
-      if (!clip_json.isBool())
-        throw Fmi::Exception(BCP, context + ": 'clip' must be a boolean");
-      clip = clip_json.asBool();
-      if (clip && qid.empty())
-        throw Fmi::Exception(BCP, context + ": 'clip' needs a qid");
-    }
-    if (clip)
-    {
-      clip_id = qid + "_clip";
-      attributes.add("clip-path", "url(#" + clip_id + ")");
-    }
-
-    const Json::Value projection = areaProjection(area, width, height);
-
-    // The smoothing of the contour layers
-    Json::Value smoother;
-    Json::Value filter;
-    if (smoothing_json.isNull() || (smoothing_json.isString() && smoothing_json.asString() == "none"))
-    {
-    }
-    else
-    {
-      Json::Value spec = smoothing_json;
-      if (spec.isString() && spec.asString() == "shape2ps")
-        spec = Json::Value(Json::objectValue), spec["method"] = "shape2ps";
-      if (!spec.isObject())
-        throw Fmi::Exception(BCP, context + ": 'smoothing' must be \"none\", \"shape2ps\" or an object");
-
-      if (spec.isMember("method"))
-      {
-        rejectUnknownKeys(spec, {"method", "factor", "radius", "radius_m"}, context + " smoothing");
-        if (spec["method"] != "shape2ps")
-          throw Fmi::Exception(BCP, context + ": smoothing.method must be \"shape2ps\"");
-        if (area.grid_cell_m <= 0)
-          throw Fmi::Exception(
-              BCP, context + ": smoothing shape2ps needs grid.cell_m in the area");
-        const double mpp = areaMetresPerPixel(projection);
-        const double factor = spec.isMember("factor") ? numberKey(spec["factor"], context + ": smoothing.factor") : 2.0;
-        double radius = spec.isMember("radius") ? numberKey(spec["radius"], context + ": smoothing.radius") : 10.0;
-        if (spec.isMember("radius_m"))
-          radius = numberKey(spec["radius_m"], context + ": smoothing.radius_m") / mpp;
-        const auto box = shape2psSmoother(pseudoGaussianVariance(factor, radius), area.grid_cell_m / mpp);
-        if (box)
-        {
-          smoother = Json::Value(Json::objectValue);
-          smoother["method"] = "box";
-          smoother["radius"] = box->radius;
-          smoother["passes"] = box->passes;
-        }
-        filter = Json::Value(Json::objectValue);
-        filter["bezier"]["accuracy"] = 2;
-        filter["bezier"]["maxdepth"] = 8;
-      }
-      else
-      {
-        rejectUnknownKeys(spec, {"smoother", "filter"}, context + " smoothing");
-        smoother = spec.get("smoother", Json::Value());
-        filter = spec.get("filter", Json::Value());
+        ++index;
+        auto group = contourEntry(entry, index, qid, *area, projection, context);
+        if (!qid.empty() && !used.insert(group["qid"].asString()).second)
+          throw Fmi::Exception(BCP, context + ": two contours have the qid '" +
+                                        group["qid"].asString() + "'");
+        inner.append(group);
       }
     }
 
-    Json::Value inner(Json::arrayValue);
-    auto contour_layer = [&](const std::string& type, const std::string& part)
-    {
-      Json::Value layer(Json::objectValue);
-      if (!partQid(qid, part).empty())
-        layer["qid"] = partQid(qid, part);
-      layer["layer_type"] = type;
-      layer["parameter"] = parameter_json;
-      layer["projection"] = projection;
-      if (!smoother.isNull())
-        layer["smoother"] = smoother;
-      return layer;
-    };
-
-    if (!isobands_json.isNull())
-    {
-      if (!isobands_json.isArray())
-        throw Fmi::Exception(BCP, context + ": 'isobands' must be an array or a json: include of one");
-      auto layer = contour_layer("isoband", "isobands");
-      layer["isobands"] = isobands_json;
-      if (!isoband_attributes.isNull())
-        layer["attributes"] = isoband_attributes;
-      if (!filter.isNull())
-        layer["filter"] = filter;
-      if (!aggregate_json.isNull())
-      {
-        if (!aggregate_json.isObject())
-          throw Fmi::Exception(BCP, context + ": 'time_aggregate' must be an object");
-        rejectUnknownKeys(aggregate_json, {"function", "interval_start"}, context + " time_aggregate");
-        layer["time_aggregate"] = aggregate_json.get("function", "sum");
-        layer["interval_start"] = aggregate_json.get("interval_start", Json::Value());
-      }
-      inner.append(layer);
-    }
-    if (!isolines_json.isNull())
-    {
-      if (!isolines_json.isArray())
-        throw Fmi::Exception(BCP, context + ": 'isolines' must be an array");
-      auto layer = contour_layer("isoline", "isolines");
-      layer["isolines"] = isolines_json;
-      if (!isoline_attributes.isNull())
-        layer["attributes"] = isoline_attributes;
-      if (!filter.isNull())
-        layer["filter"] = filter;
-      inner.append(layer);
-
-      if (!labels_json.isNull())
-      {
-        if (!labels_json.isObject())
-          throw Fmi::Exception(BCP, context + ": 'labels' must be an object");
-        rejectUnknownKeys(labels_json, {"attributes"}, context + " labels");
-        auto labels = contour_layer("isolabel", "labels");
-        labels["isolines"] = isolines_json;
-        if (labels_json.isMember("attributes"))
-          labels["attributes"] = labels_json["attributes"];
-        inner.append(labels);
-      }
-    }
-
-    if (!overlay_json.isNull())
+    // Overlay
+    if (has_overlay)
     {
       if (!overlay_json.isArray())
         throw Fmi::Exception(BCP, context + ": 'overlay' must be an array");
@@ -650,6 +641,81 @@ void ContourMapLayer::init(Json::Value& theJson,
       }
     }
 
+    // The town items
+    if (towns_json.isNull())
+    {
+      if (!items_json.isNull() || !times_json.isNull())
+        throw Fmi::Exception(BCP, context + ": 'items' and 'times' need 'towns'");
+    }
+    else
+    {
+      const auto towns = readTowns(towns_json, area.has_value(), context);
+      const auto times = readTimes(times_json, at_json, context);
+
+      Json::Value cells(Json::arrayValue);
+      const Json::Value items = items_json.isNull() ? defaultItems(show_json, context) : items_json;
+      if (!items.isArray())
+        throw Fmi::Exception(BCP, context + ": 'items' must be an array");
+      for (const auto& item : items)
+        cells.append(cellOfItem(item, symbols_json, theState, context));
+
+      int index = 0;
+      for (const auto& t : times)
+      {
+        index++;
+        const std::string part = (times.size() == 1 ? "towns" : "towns" + Fmi::to_string(index));
+        Json::Value layer(Json::objectValue);
+        if (!partQid(qid, part).empty())
+          layer["qid"] = partQid(qid, part);
+        layer["layer_type"] = "pointgrid";
+        if (!t.at.isNull())
+          layer["at"] = t.at;
+        if (area)
+          layer["projection"] = projection;
+
+        Json::Value locations(Json::arrayValue);
+        for (const auto& town : towns)
+        {
+          Json::Value location = town.location;
+          const double dx = town.dx + t.dx;
+          const double dy = town.dy + t.dy;
+          if (dx != 0 || dy != 0)
+          {
+            if (!location.isMember("place"))
+              location["place"] = Json::Value(Json::objectValue);
+            location["place"]["dx"] = dx;
+            location["place"]["dy"] = dy;
+          }
+          locations.append(location);
+        }
+        layer["locations"] = locations;
+        layer["cells"] = cells;
+        inner.append(layer);
+      }
+    }
+
+    if (inner.empty())
+      throw Fmi::Exception(
+          BCP, context + ": the map has no parts: give a background, contours, overlay or towns");
+
+    // Clipping to the block: on by default for contours, overlay and a drawn map background
+    bool clip = !qid.empty() && (has_contours || has_overlay || has_map_background);
+    if (!clip_json.isNull())
+    {
+      if (!clip_json.isBool())
+        throw Fmi::Exception(BCP, context + ": 'clip' must be a boolean");
+      clip = clip_json.asBool();
+      if (clip && qid.empty())
+        throw Fmi::Exception(BCP, context + ": 'clip' needs a qid");
+      if (clip && !area)
+        throw Fmi::Exception(BCP, context + ": 'clip' needs the block size (an area)");
+    }
+    if (clip)
+    {
+      clip_id = qid + "_clip";
+      attributes.add("clip-path", "url(#" + clip_id + ")");
+    }
+
     layers.init(inner, theState, theConfig, *this);
   }
   catch (...)
@@ -658,7 +724,7 @@ void ContourMapLayer::init(Json::Value& theJson,
   }
 }
 
-void ContourMapLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void WeatherMapLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -672,7 +738,8 @@ void ContourMapLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, S
       clip_cdt["end"] = "</clipPath>";
       clip_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
       clip_cdt["attributes"]["id"] = clip_id;
-      clip_cdt["cdata"] = fmt::format(R"(<rect x="0" y="0" width="{}" height="{}"/>)", width, height);
+      clip_cdt["cdata"] =
+          fmt::format(R"(<rect x="0" y="0" width="{}" height="{}"/>)", width_, height_);
       theLayersCdt.PushBack(clip_cdt);
     }
 
@@ -685,11 +752,11 @@ void ContourMapLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, S
   }
 }
 
-std::size_t ContourMapLayer::hash_value(const State& theState) const
+std::size_t WeatherMapLayer::hash_value(const State& theState) const
 {
   auto hash = GroupLayer::hash_value(theState);
-  Fmi::hash_combine(hash, Fmi::hash_value(width));
-  Fmi::hash_combine(hash, Fmi::hash_value(height));
+  Fmi::hash_combine(hash, Fmi::hash_value(width_));
+  Fmi::hash_combine(hash, Fmi::hash_value(height_));
   Fmi::hash_combine(hash, Fmi::hash_value(clip_id));
   return hash;
 }

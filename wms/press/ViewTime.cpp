@@ -133,6 +133,47 @@ Fmi::DateTime viewTime(const Json::Value& theAt,
   return (utc ? local : localToUtc(local, zone));
 }
 
+// The contours[] entries of a weathermap block give their valid time with 'at' like a view (an
+// entry without 'at' or 'time' uses the block's 'at', if any). The layers nested in the layers of
+// the view (groups, blocks) are searched, the layers of a superblock definition are not
+void resolveLayerTimes(Json::Value& theLayers,
+                       const Json::Value& theProduct,
+                       const std::string& thePressTz,
+                       const State& theState)
+{
+  if (!theLayers.isArray())
+    return;
+  for (auto& layer : theLayers)
+  {
+    if (!layer.isObject())
+      continue;
+    if (layer.get("layer_type", "").asString() == "weathermap" && layer["contours"].isArray())
+    {
+      for (auto& entry : layer["contours"])
+      {
+        if (!entry.isObject())
+          continue;
+        const bool own = entry.isMember("at");
+        if (own && entry.isMember("time"))
+          throw Fmi::Exception(BCP, "Contour 'at' and 'time' cannot both be given");
+        if (!own && (entry.isMember("time") || !layer.isMember("at")))
+          continue;
+        Json::Value producer_holder(Json::objectValue);
+        if (entry.isMember("producer"))
+          producer_holder["producer"] = entry["producer"];
+        else if (layer.isMember("producer"))
+          producer_holder["producer"] = layer["producer"];
+        const auto t = viewTime(own ? entry["at"] : layer["at"], theProduct, producer_holder,
+                                thePressTz, theState);
+        entry.removeMember("at");
+        entry["time"] = Fmi::to_iso_string(t);
+      }
+    }
+    if (layer.isMember("layers"))
+      resolveLayerTimes(layer["layers"], theProduct, thePressTz, theState);
+  }
+}
+
 }  // namespace
 
 void resolveViewTimes(Json::Value& theProduct, const State& theState)
@@ -152,6 +193,8 @@ void resolveViewTimes(Json::Value& theProduct, const State& theState)
 
     for (auto& view : views)
     {
+      if (view.isObject() && view.isMember("layers"))
+        resolveLayerTimes(view["layers"], theProduct, press_tz, theState);
       if (!view.isObject() || !view.isMember("at"))
         continue;
       if (view.isMember("time"))
