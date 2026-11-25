@@ -12,6 +12,7 @@
 #include <unicode/unistr.h>
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <cstdio>
 #include <memory>
 #include <mutex>
@@ -173,6 +174,41 @@ icu::Locale parseTag(const std::string& theTag)
   const auto loc = icu::Locale::forLanguageTag(theTag, status);
   if (U_FAILURE(status) || std::string(loc.getLanguage()).empty())
     throw Fmi::Exception(BCP, "Invalid language tag '" + theTag + "'");
+
+  // Only the Unicode extension is accepted (no private use, no other extensions), and in it only
+  // the calendar (ca) and numbering system (nu) keywords: nothing else is used
+  UErrorCode s2 = U_ZERO_ERROR;
+  std::string canonical;
+  {
+    icu::StringByteSink<std::string> sink(&canonical);
+    loc.toLanguageTag(sink, s2);
+  }
+  if (U_FAILURE(s2))
+    throw Fmi::Exception(BCP, "Invalid language tag '" + theTag + "'");
+  std::size_t pos = 0;
+  while (pos <= canonical.size())
+  {
+    auto end = canonical.find('-', pos);
+    if (end == std::string::npos)
+      end = canonical.size();
+    if (end - pos == 1 && canonical[pos] != 'u' && pos > 0)
+      throw Fmi::Exception(BCP, "Only the -u- extension is allowed in language tag '" + theTag + "'");
+    pos = end + 1;
+  }
+  UErrorCode s3 = U_ZERO_ERROR;
+  std::unique_ptr<icu::StringEnumeration> keywords(loc.createKeywords(s3));
+  if (U_SUCCESS(s3) && keywords)
+  {
+    const char* key = nullptr;
+    while ((key = keywords->next(nullptr, s3)) != nullptr && U_SUCCESS(s3))
+    {
+      const std::string name = key;
+      if (name != "calendar" && name != "numbers")
+        throw Fmi::Exception(BCP,
+                             "Only the ca and nu keywords are allowed in language tag '" + theTag +
+                                 "'");
+    }
+  }
   return loc;
 }
 
@@ -212,6 +248,11 @@ std::string baseTag(const icu::Locale& theLocale)
     out += "-" + script;
   if (!country.empty())
     out += "-" + country;
+  std::string variant = theLocale.getVariant();
+  for (auto& c : variant)
+    c = (c == '_') ? '-' : static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+  if (!variant.empty())
+    out += "-" + variant;
   return out;
 }
 
@@ -227,10 +268,15 @@ struct IcuLanguage
   std::vector<std::string> month_abbrevs;
   std::vector<std::string> months_in_date;
 
-  std::mutex mutex;
+  std::mutex mutex;  // guards the rest
   std::unique_ptr<icu::DateTimePatternGenerator> generator;
-  std::map<std::string, std::string> patterns;  // skeleton -> pattern
+  // skeleton -> formatter in zone GMT (at most max_formatters kept, more are built per call)
+  std::map<std::string, std::unique_ptr<icu::SimpleDateFormat>> formatters;
+  std::unique_ptr<icu::BreakIterator> graphemes;
 };
+
+constexpr std::size_t max_formatters = 64;
+constexpr std::size_t max_languages = 256;
 
 std::vector<std::string> collect(
     const icu::UnicodeString* strings, int32_t count, int32_t first, int32_t n)
@@ -284,17 +330,27 @@ std::shared_ptr<IcuLanguage> makeIcuLanguage(const std::string& theTag)
   return data;
 }
 
-// Cache by the tag as given; thread safe
+// Cache by the canonical tag; thread safe. The objects are built outside the global lock. At the
+// size limit new languages are built per call and not kept (nothing is evicted).
 std::shared_ptr<IcuLanguage> icuLanguage(const std::string& theTag)
 {
   static std::mutex mutex;
   static std::map<std::string, std::shared_ptr<IcuLanguage>> cache;
+
+  const auto key = toTag(parseTag(theTag));
+  {
+    std::lock_guard<std::mutex> lock(mutex);
+    auto it = cache.find(key);
+    if (it != cache.end())
+      return it->second;
+  }
+  auto data = makeIcuLanguage(key);
   std::lock_guard<std::mutex> lock(mutex);
-  auto it = cache.find(theTag);
+  auto it = cache.find(key);
   if (it != cache.end())
     return it->second;
-  auto data = makeIcuLanguage(theTag);
-  cache.emplace(theTag, data);
+  if (cache.size() < max_languages)
+    cache.emplace(key, data);
   return data;
 }
 
@@ -306,24 +362,31 @@ std::string icuUpper(const std::string& s, const icu::Locale& theLocale)
   return toUtf8(u);
 }
 
-// Upper case of the first grapheme, the rest unchanged
-std::string icuCapitalise(const std::string& s, const icu::Locale& theLocale)
+// Title case of the first grapheme, the rest unchanged
+std::string icuCapitalise(const std::string& s, IcuLanguage& theLanguage)
 {
   if (s.empty())
     return s;
   auto u = icu::UnicodeString::fromUTF8(s);
-  UErrorCode status = U_ZERO_ERROR;
-  std::unique_ptr<icu::BreakIterator> brk(
-      icu::BreakIterator::createCharacterInstance(theLocale, status));
-  if (U_FAILURE(status))
-    throw Fmi::Exception(BCP, "ICU break iterator failed");
-  brk->setText(u);
-  const int32_t end = brk->next();
+  int32_t end = 0;
+  {
+    std::lock_guard<std::mutex> lock(theLanguage.mutex);
+    UErrorCode status = U_ZERO_ERROR;
+    if (!theLanguage.graphemes)
+      theLanguage.graphemes.reset(
+          icu::BreakIterator::createCharacterInstance(theLanguage.name_locale, status));
+    if (U_FAILURE(status) || !theLanguage.graphemes)
+      throw Fmi::Exception(BCP, "ICU break iterator failed");
+    theLanguage.graphemes->setText(u);
+    end = theLanguage.graphemes->next();
+  }
   if (end == icu::BreakIterator::DONE)
     return s;
   icu::UnicodeString first(u, 0, end);
   icu::UnicodeString rest(u, end);
-  first.toUpper(theLocale);
+  first.toTitle(nullptr,
+                theLanguage.name_locale,
+                U_TITLECASE_NO_LOWERCASE | U_TITLECASE_NO_BREAK_ADJUSTMENT);
   first.append(rest);
   return toUtf8(first);
 }
@@ -342,7 +405,7 @@ long long daysFromCivil(long long y, unsigned m, unsigned d)
 // ICU date pattern letters accepted in a skeleton
 bool validSkeleton(const std::string& s)
 {
-  static const std::string letters = "GyYuUrQqMLlwWdDFgEecabBhHKkjJCmsSAzZOvVXx";
+  static const std::string letters = "GyYuUrQqMLlwWdDFgEecabBhHKkjJCmsS";
   if (s.empty())
     return false;
   for (const char c : s)
@@ -361,42 +424,42 @@ std::string formatSkeleton(const std::string& theSkeleton,
                            int minute,
                            int second)
 {
-  std::string pattern;
-  {
-    std::lock_guard<std::mutex> lock(theLanguage.mutex);
-    auto it = theLanguage.patterns.find(theSkeleton);
-    if (it != theLanguage.patterns.end())
-      pattern = it->second;
-    else
-    {
-      UErrorCode status = U_ZERO_ERROR;
-      if (!theLanguage.generator)
-      {
-        theLanguage.generator.reset(
-            icu::DateTimePatternGenerator::createInstance(theLanguage.locale, status));
-        if (U_FAILURE(status))
-          throw Fmi::Exception(BCP, "ICU pattern generator failed");
-      }
-      const auto p = theLanguage.generator->getBestPattern(
-          icu::UnicodeString::fromUTF8(theSkeleton), status);
-      if (U_FAILURE(status))
-        throw Fmi::Exception(BCP, "No ICU date pattern for skeleton '" + theSkeleton + "'");
-      pattern = toUtf8(p);
-      theLanguage.patterns.emplace(theSkeleton, pattern);
-    }
-  }
-
   // The local wall clock fields as if they were UTC, formatted in zone GMT
   const long long days = daysFromCivil(year, static_cast<unsigned>(month), static_cast<unsigned>(day));
   const double ms = static_cast<double>(days * 86400LL + hour * 3600LL + minute * 60LL + second) * 1000.0;
 
+  std::lock_guard<std::mutex> lock(theLanguage.mutex);
   UErrorCode status = U_ZERO_ERROR;
-  icu::SimpleDateFormat fmt(icu::UnicodeString::fromUTF8(pattern), theLanguage.locale, status);
-  if (U_FAILURE(status))
-    throw Fmi::Exception(BCP, "ICU date format failed for skeleton '" + theSkeleton + "'");
-  fmt.setTimeZone(*icu::TimeZone::getGMT());
+  icu::SimpleDateFormat* fmt = nullptr;
+  std::unique_ptr<icu::SimpleDateFormat> temporary;
+  auto it = theLanguage.formatters.find(theSkeleton);
+  if (it != theLanguage.formatters.end())
+    fmt = it->second.get();
+  else
+  {
+    if (!theLanguage.generator)
+    {
+      theLanguage.generator.reset(
+          icu::DateTimePatternGenerator::createInstance(theLanguage.locale, status));
+      if (U_FAILURE(status))
+        throw Fmi::Exception(BCP, "ICU pattern generator failed");
+    }
+    const auto pattern = theLanguage.generator->getBestPattern(
+        icu::UnicodeString::fromUTF8(theSkeleton), status);
+    if (U_FAILURE(status))
+      throw Fmi::Exception(BCP, "No ICU date pattern for skeleton '" + theSkeleton + "'");
+    auto made = std::make_unique<icu::SimpleDateFormat>(pattern, theLanguage.locale, status);
+    if (U_FAILURE(status))
+      throw Fmi::Exception(BCP, "ICU date format failed for skeleton '" + theSkeleton + "'");
+    made->setTimeZone(*icu::TimeZone::getGMT());
+    fmt = made.get();
+    if (theLanguage.formatters.size() < max_formatters)
+      theLanguage.formatters.emplace(theSkeleton, std::move(made));
+    else
+      temporary = std::move(made);
+  }
   icu::UnicodeString out;
-  fmt.format(ms, out);
+  fmt->format(ms, out);
   return toUtf8(out);
 }
 
@@ -677,7 +740,7 @@ std::string formatTime(const Fmi::LocalDateTime& theTime,
     auto upperCase = [&](const std::string& s)
     { return icu ? icuUpper(s, icu->name_locale) : upper(s); };
     auto capitalise = [&](const std::string& s)
-    { return icu ? icuCapitalise(s, icu->name_locale) : capitaliseFirst(s); };
+    { return icu ? icuCapitalise(s, *icu) : capitaliseFirst(s); };
 
     std::string out;
     for (std::size_t i = 0; i < theFormat.size(); ++i)

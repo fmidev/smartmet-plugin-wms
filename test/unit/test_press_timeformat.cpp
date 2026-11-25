@@ -462,3 +462,31 @@ BOOST_AUTO_TEST_CASE(icu_cache_threads)
   for (const auto& r : results)
     BOOST_CHECK_EQUAL(r, "понедельник ноября 23 ноября");
 }
+
+BOOST_AUTO_TEST_CASE(tags_variants_and_extensions)
+{
+  BOOST_CHECK_EQUAL(canonicalTag("ca-ES-valencia"), "ca-ES-valencia");
+  const std::vector<std::string> v{"ca-ES-valencia", "ca-ES", "ca"};
+  BOOST_CHECK(tagFallbacks("ca-ES-valencia") == v);
+  BOOST_CHECK_THROW(canonicalTag("ru-x-private"), Fmi::Exception);
+  BOOST_CHECK_THROW(canonicalTag("ru-t-fi"), Fmi::Exception);
+  BOOST_CHECK_THROW(canonicalTag("ru-u-co-phonebk"), Fmi::Exception);
+  BOOST_CHECK_NO_THROW(canonicalTag("ar-u-ca-islamic-nu-arab"));
+  const auto t = helsinki("20261123T100000");
+  BOOST_CHECK_THROW(formatTime(t, "%A", "ru-x-a1"), Fmi::Exception);
+}
+
+BOOST_AUTO_TEST_CASE(skeleton_zone_letters_rejected)
+{
+  const auto t = helsinki("20261123T100000");
+  for (const char* sk : {"%{Hmz}", "%{HmZ}", "%{Hmv}", "%{HmV}", "%{HmO}", "%{HmX}", "%{Hmx}"})
+    BOOST_CHECK_THROW(formatTime(t, sk, "en"), Fmi::Exception);
+  BOOST_CHECK_THROW(checkTimeFormat("%{Hmz}"), Fmi::Exception);
+}
+
+BOOST_AUTO_TEST_CASE(capitalise_is_title_case)
+{
+  const auto t = helsinki("20261124T100000");  // Tuesday
+  // Greek: the accent of the first letter stays (upper case would drop it)
+  BOOST_CHECK_EQUAL(formatTime(t, "%~A", "el"), "Τρίτη");
+}

@@ -213,3 +213,17 @@ BOOST_AUTO_TEST_CASE(settings_number_locale)
   BOOST_CHECK_NE(make(R"({"number_locale":true})").hash_value(), make("{}").hash_value());
   BOOST_CHECK_THROW(make(R"({"number_locale":"yes"})"), Fmi::Exception);
 }
+
+BOOST_AUTO_TEST_CASE(hash_of_default_settings_is_unchanged)
+{
+  // The values of the code before names and number_locale existed (commit 2b276358)
+  Press::Settings s;
+  BOOST_CHECK_EQUAL(s.hash_value(), 7492542379784632559ull);
+  s.tz = "Europe/Helsinki";
+  s.zero_sign = false;
+  s.decimal_separator = ",";
+  s.compat = Press::Compat::Qdpress;
+  s.settings = "press/settings.json";
+  s.palette = "p.json";
+  BOOST_CHECK_EQUAL(s.hash_value(), 4052467207257344840ull);
+}

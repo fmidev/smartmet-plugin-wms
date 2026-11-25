@@ -210,3 +210,34 @@ BOOST_AUTO_TEST_CASE(number_format_locale)
   BOOST_CHECK_NO_THROW(v.init(json, nullptr));
   BOOST_CHECK_EQUAL(format(12.5, v), "12.5");
 }
+
+BOOST_AUTO_TEST_CASE(number_format_hash_unchanged)
+{
+  // The values of the code before locale existed (commit 2b276358)
+  NumberFormat n;
+  BOOST_CHECK_EQUAL(n.hash_value(), 1932013641524309283ull);
+  n.precision = 2;
+  n.plus = PlusRule::Always;
+  n.decimal_separator = ",";
+  n.prefix = "x";
+  n.whole_from = 10;
+  BOOST_CHECK_EQUAL(n.hash_value(), 16072646930213459336ull);
+}
+
+BOOST_AUTO_TEST_CASE(number_format_page_locale_without_format)
+{
+  // press.number_locale applies also to a number without a format object
+  Settings page;
+  page.number_locale = true;
+  NumberFormat f;
+  f.init(Json::Value(), &page, "ar-u-nu-arab");
+  BOOST_CHECK_EQUAL(format(12.5, f), "١٢");  // precision 0: 12.5 -> "12" (banker's) or "13"
+}
+
+BOOST_AUTO_TEST_CASE(number_format_locale_unknown_language)
+{
+  Json::Value json(Json::objectValue);
+  json["locale"] = true;
+  NumberFormat f;
+  BOOST_CHECK_THROW(f.init(json, nullptr, "xx"), Fmi::Exception);
+}

@@ -143,8 +143,8 @@ test_press_settings: test_press_settings.cpp $(PRESS_SETTINGS_OBJS)
 	  $(if $(LIBCONFIG_LIB),-L$(LIBCONFIG_LIB) -Wl$(comma)-rpath$(comma)$(LIBCONFIG_LIB)) -lconfig++ $(LIBS)
 
 # Press number formatting needs press/NumberFormat.o, built by the top-level Makefile
-test_press_numberformat: test_press_numberformat.cpp ../../obj/press/NumberFormat.o
-	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/NumberFormat.o -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
+test_press_numberformat: test_press_numberformat.cpp ../../obj/press/NumberFormat.o ../../obj/press/TimeFormat.o
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/NumberFormat.o ../../obj/press/TimeFormat.o -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
 
 # Press time formatting needs press/TimeFormat.o, built by the top-level Makefile
 test_press_timeformat: test_press_timeformat.cpp ../../obj/press/TimeFormat.o

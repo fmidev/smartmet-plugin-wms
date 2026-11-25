@@ -1,10 +1,13 @@
 #include "press/NumberFormat.h"
 #include "press/Settings.h"
+#include "press/TimeFormat.h"
 #include <fmt/format.h>
 #include <json/json.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <cmath>
+#include <map>
+#include <mutex>
 #include <unicode/decimfmt.h>
 #include <unicode/locid.h>
 #include <unicode/unistr.h>
@@ -60,7 +63,64 @@ std::string utf8(const icu::UnicodeString& s)
   s.toUTF8String(out);
   return out;
 }
+
+struct LocaleSymbols
+{
+  std::string decimal_separator;
+  std::string minus;
+  std::vector<std::string> digits;
+};
+
+LocaleSymbols makeSymbols(const std::string& theLanguage)
+{
+  UErrorCode status = U_ZERO_ERROR;
+  const auto loc = icu::Locale::forLanguageTag(theLanguage, status);
+  if (U_FAILURE(status))
+    throw Fmi::Exception(BCP, "Invalid language tag '" + theLanguage + "'");
+  const icu::DecimalFormatSymbols symbols(loc, status);
+  if (U_FAILURE(status))
+    throw Fmi::Exception(BCP, "No number symbols for language '" + theLanguage + "'");
+  LocaleSymbols out;
+  out.decimal_separator =
+      utf8(symbols.getSymbol(icu::DecimalFormatSymbols::kDecimalSeparatorSymbol));
+  out.minus = utf8(symbols.getSymbol(icu::DecimalFormatSymbols::kMinusSignSymbol));
+  out.digits.push_back(utf8(symbols.getSymbol(icu::DecimalFormatSymbols::kZeroDigitSymbol)));
+  for (int d = 0; d < 9; d++)
+    out.digits.push_back(utf8(symbols.getSymbol(static_cast<icu::DecimalFormatSymbols::ENumberFormatSymbol>(
+        icu::DecimalFormatSymbols::kOneDigitSymbol + d))));
+  return out;
+}
+
+// The symbols of a language, cached by the canonical tag (at most 256 kept)
+LocaleSymbols symbolsOf(const std::string& theLanguage)
+{
+  checkLanguage(theLanguage);  // no silent root locale, as for the time names
+  const auto key = canonicalTag(theLanguage);
+  static std::mutex mutex;
+  static std::map<std::string, LocaleSymbols> cache;
+  {
+    std::lock_guard<std::mutex> lock(mutex);
+    const auto it = cache.find(key);
+    if (it != cache.end())
+      return it->second;
+  }
+  auto made = makeSymbols(key);
+  std::lock_guard<std::mutex> lock(mutex);
+  if (cache.size() < 256)
+    cache.emplace(key, made);
+  return made;
+}
 }  // namespace
+
+void NumberFormat::applyLocale(const std::string& theLanguage)
+{
+  if (!locale || theLanguage.empty())
+    return;
+  const auto symbols = symbolsOf(theLanguage);
+  decimal_separator = symbols.decimal_separator;
+  minus = symbols.minus;
+  digits = symbols.digits;
+}
 
 void NumberFormat::init(const Json::Value& theJson, const Settings* thePage, const std::string& theLanguage)
 {
@@ -74,7 +134,10 @@ void NumberFormat::init(const Json::Value& theJson, const Settings* thePage, con
     }
 
     if (theJson.isNull())
+    {
+      applyLocale(theLanguage);
       return;
+    }
     if (!theJson.isObject())
       throw Fmi::Exception(BCP, "Number format JSON is not a JSON object");
 
@@ -118,24 +181,7 @@ void NumberFormat::init(const Json::Value& theJson, const Settings* thePage, con
       zero_sign = j.asBool();
 
     // The symbols of the language first, the explicit keys of the format win
-    if (locale && !theLanguage.empty())
-    {
-      UErrorCode status = U_ZERO_ERROR;
-      const auto loc = icu::Locale::forLanguageTag(theLanguage, status);
-      if (U_FAILURE(status))
-        throw Fmi::Exception(BCP, "Invalid language tag '" + theLanguage + "'");
-      const icu::DecimalFormatSymbols symbols(loc, status);
-      if (U_FAILURE(status))
-        throw Fmi::Exception(BCP, "No number symbols for language '" + theLanguage + "'");
-      decimal_separator = utf8(symbols.getSymbol(icu::DecimalFormatSymbols::kDecimalSeparatorSymbol));
-      minus = utf8(symbols.getSymbol(icu::DecimalFormatSymbols::kMinusSignSymbol));
-      digits.clear();
-      digits.push_back(utf8(symbols.getSymbol(icu::DecimalFormatSymbols::kZeroDigitSymbol)));
-      for (int d = 0; d < 9; d++)
-        digits.push_back(utf8(symbols.getSymbol(
-            static_cast<icu::DecimalFormatSymbols::ENumberFormatSymbol>(
-                icu::DecimalFormatSymbols::kOneDigitSymbol + d))));
-    }
+    applyLocale(theLanguage);
 
     if (const auto& j = theJson["minus"]; !j.isNull())
       minus = j.asString();
@@ -169,9 +215,13 @@ std::size_t NumberFormat::hash_value() const
     Fmi::hash_combine(hash, Fmi::hash_value(missing));
     Fmi::hash_combine(hash, Fmi::hash_value(prefix));
     Fmi::hash_combine(hash, Fmi::hash_value(suffix));
-    Fmi::hash_combine(hash, Fmi::hash_value(locale));
-    for (const auto& digit : digits)
-      Fmi::hash_combine(hash, Fmi::hash_value(digit));
+    // Only when set, so that the hash of a format without locale is what it was before
+    if (locale)
+    {
+      Fmi::hash_combine(hash, Fmi::hash_value(locale));
+      for (const auto& digit : digits)
+        Fmi::hash_combine(hash, Fmi::hash_value(digit));
+    }
     return hash;
   }
   catch (...)

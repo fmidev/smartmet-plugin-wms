@@ -198,9 +198,13 @@ std::size_t Settings::hash_value() const
     Fmi::hash_combine(hash, Fmi::hash_value(decimal_separator));
     Fmi::hash_combine(hash, page ? hashValue(*page) : 0);
     Fmi::hash_combine(hash, Fmi::hash_value(settings));
-    Fmi::hash_combine(hash, hashNameOverrides(names));
-    Fmi::hash_combine(hash, Fmi::hash_value(names_file));
-    Fmi::hash_combine(hash, Fmi::hash_value(number_locale));
+    // Only the keys that are set, so that the hash of a product without them is what it was before
+    if (!names.empty())
+      Fmi::hash_combine(hash, hashNameOverrides(names));
+    if (!names_file.empty())
+      Fmi::hash_combine(hash, Fmi::hash_value(names_file));
+    if (number_locale)
+      Fmi::hash_combine(hash, Fmi::hash_value(number_locale));
     return hash;
   }
   catch (...)

@@ -816,7 +816,7 @@ All keys optional. A non-object `format` and an unknown key (e.g. `precison`) th
 | `decimal_separator` | string | page `decimal_separator` (`"."`) | Replaces the decimal point. |
 | `missing` | string | `"-"` | Text of a missing value (also overridden by the cell's `missing.text`). A value is missing when it is the data missing value (32700) or not finite. |
 | `prefix`, `suffix` | string | `""` | Printed before (before the minus sign) and after the number; not printed for a missing value. |
-| `locale` | bool | page `number_locale` (`false`) | `true` or `false`, else throws. `true`: the decimal separator, the minus sign and the digits come from the ICU number symbols of the layer language (the `-u-nu-` extension of the tag picks the digits: `ar-u-nu-arab` prints `١٢٫٥`); the explicit `decimal_separator` and `minus` of this format still win over them (the page `decimal_separator` does not). `zero_sign`, `precision`, `whole_from`, `plus`, `prefix` and `suffix` work as without it; `plus` still prints an ASCII `+`. The `negative` class condition tests the sign of the value as before (it does not depend on the localised minus text). Without a language (init time checks) it is not applied. |
+| `locale` | bool | page `number_locale` (`false`) | `true` or `false`, else throws. `true`: the decimal separator, the minus sign and the digits come from the ICU number symbols of the layer language (the `-u-nu-` extension of the tag picks the digits: `ar-u-nu-arab` prints `١٢٫٥`); the explicit `decimal_separator` and `minus` of this format still win over them (the page `decimal_separator` does not). `zero_sign`, `precision`, `whole_from`, `plus`, `prefix` and `suffix` work as without it; `plus` still prints an ASCII `+`. The `negative` class condition tests the sign of the value as before (it does not depend on the localised minus text). Without a language (init time checks) it is not applied. A language ICU has no data for throws. Applies also to numbers without a `format` object when `press.number_locale` is true. |
 
 Zero: an exact `0.0` prints as `0` (no decimals, no plus), a negative zero (`-0.0`, as stored in
 some data) prints `-0` when `zero_sign` is true. `plus` and `whole_from` use the unrounded value.
@@ -829,12 +829,15 @@ Used by `timetext.format`, `row_header`/`column_header` `format`, time cells, ex
 the chart axes and titles. Text outside tokens is copied. Token = `%` + optional flags + letter (or
 `{skeleton}`). Unknown tokens, a trailing `%`, an invalid `%{...}`, an invalid language tag and a
 language ICU has no data for throw (a format of `timetext` and time cells at init, the others at
-render).
+render). A bad format or language at init fails the whole product even when a condition switches the
+layer off.
 
 **Languages** are BCP 47 tags: `fi`, `sv`, `en`, `ar`, `ru`, `pt-BR`, `zh-Hant`, `sr-Latn`, ...
 The tag must parse and ICU must have date data for its language, else it throws (no silent
 fallback to English). Unicode extensions choose calendar and digits for `%{...}` only:
-`th-u-ca-buddhist`, `ar-u-nu-arab`, `ne-u-nu-deva`.
+`th-u-ca-buddhist`, `ar-u-nu-arab`, `ne-u-nu-deva`. Only the `-u-` extension with the keywords `ca`
+and `nu` is accepted: private use (`-x-`), other extensions and other `-u-` keywords throw. Variants
+are kept (`ca-ES-valencia` is not `ca-ES`; its fallbacks are `ca-ES`, then `ca`).
 
 **`fi`, `sv` and `en` use the compiled-in house-style names and case code** (never ICU), also for a
 tag whose language subtag is one of them (`sv-FI`, `SV`, `en-GB`): their output does not depend on
@@ -862,7 +865,7 @@ case (names and `%{...}` only; throws for other tokens); `~` capitalised first l
 ignored on other tokens). In `fi`, `sv` and `en`: `^` upper-cases ASCII letters and `ä ö å é`
 (`%^B` = `KESÄKUU`), `~` the first letter (`%~a` = `Su`, `%~A` in `sv` = `Söndag`, `%~#B` =
 `Marraskuuta`). In other languages `^` is upper case with the rules of the language (ICU: Turkish
-`%^A` of `Pazartesi` is `PAZARTESİ`) and `~` upper-cases the first character (grapheme) with the
+`%^A` of `Pazartesi` is `PAZARTESİ`) and `~` title-cases the first character (grapheme) with the
 language's rules; both change nothing for scripts without case.
 
 **`%{skeleton}`** (all languages, `fi`, `sv` and `en` included): an ICU date skeleton such as
@@ -874,7 +877,8 @@ style. It is the only token that honours the calendar and digit extensions of th
 (`th-u-ca-buddhist` and `%{y}`: `พ.ศ. 2569`; `ar-u-nu-arab` and `%{d}`: `٢٣`); plain `%Y` and `%d`
 stay Gregorian with ASCII digits. The flags `^` and `~` apply to the whole output. An empty
 skeleton, an unterminated `%{` and a skeleton with a character that is not an ICU date pattern letter
-throw. The formatted time is the same local time as for the other tokens (9.1).
+throw; so do the time zone letters `z Z v V O X x` (the text is always the local time of the layer
+zone, there is no zone name to print). The formatted time is the same local time as for the other tokens (9.1).
 
 **Translation objects** (`{"fi": ..., "sv": ..., "default": ...}` in the layer `text`, `display`,
 `names`, text cell `text`, chart title `text`): the language is looked up with BCP 47 fallback: the
