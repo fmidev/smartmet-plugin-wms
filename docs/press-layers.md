@@ -873,6 +873,31 @@ Caveat: the Dali "negative x/y means from the right/bottom edge" rewrite of tag 
 `x` and `y` attributes uses the view box, not the group, so avoid negative `x`/`y` attributes inside
 groups.
 
+### 8.3 `group` layer (press containers)
+
+`"layer_type": "group"` is the one container of press products: every press group, block and
+superblock is a `group` or derives from it. It always writes one `<g>` around its inner `layers`,
+so the group has a real element, its `qid` is marked with `data-qid` (11) and it can be moved,
+hidden or given a condition as one unit. Replaces `tag: "g"` in press products (the older
+`tag: "g"` groups keep working unchanged). The `group` layer type used to write no element at all;
+a product relying on that gets a `<g>` now.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `layers` | array | `[]` | Inner layers, in coordinates relative to the group origin. They inherit producer, time, language, ... as for any layer. An empty array gives an empty `<g>`. |
+| `x`, `y` | number | none | Translation of the group origin in the parent coordinates (page points). Written as `translate(x,y)` in front of `attributes.transform`: with `x: 100, y: 50` and `transform: "scale(2)"` the element has `transform="translate(100,50) scale(2)"`. Either key alone uses 0 for the other. Not a number throws. |
+| `attributes` | object | none | SVG attributes of the `<g>` (`transform`, `class`, `clip-path`, ...). |
+| `condition` | object | none | Press condition (see 9.6). A false condition writes nothing at all, not even the `<g>`. |
+| `compression` | int | `1` | Unused. |
+
+```json
+{ "qid": "panel", "layer_type": "group", "x": 100, "y": 50,
+  "layers": [ { "qid": "dot", "tag": "circle", "attributes": { "cx": "5", "cy": "5", "r": "4" } } ] }
+```
+
+Test product `press_group.json`. The key set is the common one of all blocks: `qid`, `x`, `y`,
+`attributes`, `css`, `condition` and the inherited `producer`, `time`, `language`.
+
 ## 9. Semantics
 
 ### 9.1 Product day and local time modes
@@ -1308,8 +1333,8 @@ tag of its own (a plain `tag` layer such as a single `circle`, or the background
 WKT layers which emit bare elements) the first of its child elements is marked instead. An
 element already marked by an inner layer keeps the inner, more specific qid. Known limitations:
 
-- A `group` layer emits no element of its own, so its qid lands on the first element of its
-  first child layer, and only if that child has no qid itself.
+- A `group` layer writes a `<g>` carrying its qid (8.3); the same holds for the blocks and
+  superblocks that derive from it.
 - A layer that emits several sibling elements without a wrapping group gets only the first
   element marked.
 - Layers that emit nothing (no data, not valid at the requested time) get no attribute.

@@ -2,8 +2,11 @@
 #include "JsonTools.h"
 #include "Layer.h"
 #include "Layers.h"
+#include "State.h"
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
+#include <ctpp2/CDT.hpp>
+#include <macgyver/StringConversion.h>
 #include <string>
 
 namespace SmartMet
@@ -29,11 +32,60 @@ void GroupLayer::init(Json::Value& theJson,
 
     compression = 1;
     JsonTools::remove_int(compression, theJson, "compression");
+
+    JsonTools::remove_double(x, theJson, "x");
+    JsonTools::remove_double(y, theJson, "y");
   }
   catch (...)
   {
     throw Fmi::Exception::Trace(BCP, "Operation failed!");
   }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Write the opening <g>
+ *
+ * The group carries the layer attributes. A translation by x and y, if given, is written in front
+ * of the transform attribute. The element is the first one the layer adds, so Layers::generate
+ * marks it with the data-qid of the group.
+ */
+// ----------------------------------------------------------------------
+
+bool GroupLayer::generateStart(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+{
+  if (!validLayer(theState))
+    return false;
+
+  addCss(theGlobals, theState);
+
+  Attributes attrs = attributes;
+  if (x || y)
+  {
+    std::string transform = "translate(" + Fmi::to_string(x ? *x : 0.0) + "," +
+                            Fmi::to_string(y ? *y : 0.0) + ")";
+    const std::string old = attrs.value("transform");
+    if (!old.empty())
+      transform += " " + old;
+    attrs.add("transform", transform);
+  }
+
+  CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+  group_cdt["start"] = "<g";
+  group_cdt["end"] = "";
+  group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+  theState.addAttributes(theGlobals, group_cdt, attrs);
+  theLayersCdt.PushBack(group_cdt);
+  return true;
+}
+
+void GroupLayer::generateEnd(CTPP::CDT& theLayersCdt) const
+{
+  CTPP::CDT end_cdt(CTPP::CDT::HASH_VAL);
+  end_cdt["start"] = "";
+  end_cdt["end"] = "</g>";
+  end_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+  theLayersCdt.PushBack(end_cdt);
 }
 
 // ----------------------------------------------------------------------
@@ -46,11 +98,12 @@ void GroupLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
 {
   try
   {
-    if (!validLayer(theState))
+    if (!generateStart(theGlobals, theLayersCdt, theState))
       return;
 
-    // Generating layers
     layers.generate(theGlobals, theLayersCdt, theState);
+
+    generateEnd(theLayersCdt);
   }
   catch (...)
   {
@@ -81,6 +134,11 @@ std::size_t GroupLayer::hash_value(const State& theState) const
   {
     std::size_t hash = 0;
     Fmi::hash_combine(hash, Layer::hash_value(theState));
+    // The new keys only when set
+    if (x)
+      Fmi::hash_combine(hash, Fmi::hash_value("group x " + Fmi::to_string(*x)));
+    if (y)
+      Fmi::hash_combine(hash, Fmi::hash_value("group y " + Fmi::to_string(*y)));
     return hash;
   }
   catch (...)

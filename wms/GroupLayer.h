@@ -8,6 +8,7 @@
 
 #include "Layer.h"
 #include <cstddef>
+#include <optional>
 
 namespace SmartMet
 {
@@ -30,6 +31,17 @@ class GroupLayer : public Layer
   std::size_t hash_value(const State& theState) const override;
 
   int compression = 0;
+
+  // Optional translation of the group origin (page points), written as translate(x,y) in front
+  // of attributes.transform
+  std::optional<double> x;
+  std::optional<double> y;
+
+ protected:
+  // Writes the opening <g> (when the layer is valid) and returns true, the caller then generates
+  // the content and calls generateEnd
+  bool generateStart(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
+  void generateEnd(CTPP::CDT& theLayersCdt) const;
 
  private:
 };  // class GroupLayer
