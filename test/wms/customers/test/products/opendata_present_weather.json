@@ -1,0 +1,46 @@
+{
+    "title": "Present weather observations",
+    "producer": "opendata",
+    "hidden": true,
+    "timestep": 60,
+    "projection":
+    {
+	"crs": "EPSG:4326",
+	"cx" : 25,
+	"cy" : 65,
+	"resolution" : 3,
+	"xsize": 500,
+	"ysize": 500
+    },
+    "views":
+    [
+	{
+	    "qid": "v1",
+	    "attributes":
+	    {
+		"id": "view1"
+	    },
+	    "layers":
+	    [
+		{
+		    "qid": "sea",
+		    "layer_type": "background",
+		    "attributes":
+		    {
+			"fill": "white"
+		    }
+		},
+		{
+		    "qid": "l1",
+		    "layer_type": "present_weather_observation",
+		    "mindistance": 20,
+		    "attributes":
+		    {
+			"font-family": "Roboto",
+			"font-size": 10
+		    }
+		}
+	    ]
+	}
+    ]
+}

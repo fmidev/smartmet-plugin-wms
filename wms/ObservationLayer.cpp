@@ -255,10 +255,17 @@ void ObservationLayer::getFeatureInfo(CTPP::CDT& theInfo, const State& theState)
       const auto& result = results.front();
       const auto fmisid = result.fmisid;
 
+      // processResultSet has replaced the station coordinates by pixel coordinates
+      double station_lon = result.x();
+      double station_lat = result.y();
+      box.itransform(station_lon, station_lat);
+      if (!transformation.transform(station_lon, station_lat))
+        return;
+
       // Output results
       theInfo["time"] = Fmi::to_iso_string(valid_time);
-      theInfo["longitude"] = std::round(result.longitude * 1e5) / 1e5;
-      theInfo["latitude"] = std::round(result.latitude * 1e5) / 1e5;
+      theInfo["longitude"] = std::round(station_lon * 1e5) / 1e5;
+      theInfo["latitude"] = std::round(station_lat * 1e5) / 1e5;
       theInfo["features"]["Value"] = result.symbol;
       enrich_with_station_info(theInfo, theState, fmisid);
     }

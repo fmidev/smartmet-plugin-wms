@@ -1,0 +1,1 @@
+GET /wms?service=wms&request=GetFeatureInfo&version=1.3.0&layers=test:opendata_present_weather&query_layers=test:opendata_present_weather&styles=&crs=EPSG:4326&bbox=59,17,71,34&width=600&height=1000&format=image/svg%2Bxml&i=238&j=795&info_format=application/json&time=20130805T0200 HTTP/1.0

@@ -1,0 +1,14 @@
+{
+"time": "20130805T020000",
+"longitude": 23.74664,
+"latitude": 61.46572,
+"location": "Härmälä",
+"region": "Tampere",
+"features":
+{
+"Fmisid": 101124,
+"StationName": "Tampere Härmälä",
+"URL": "https://hav.fmi.fi/hav/asema/?fmisid=101124",
+"Value": 237
+}
+}
