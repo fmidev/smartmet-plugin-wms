@@ -219,3 +219,8 @@ Drawing order inside the block's `<g>`: background, contours (list order), overl
 (symbols, then numbers/texts/wind in `items` order). Part qids: `<qid>.background`,
 `<qid>.<contour qid>`, `<qid>.overlay<i>`, `<qid>.towns` (`<qid>.towns<i>` per time). The
 converter writes `map` for both former block kinds.
+
+**Naming correction (2026-11-26):** the merged block is `layer_type: "weathermap"`, not `map`:
+`map` is the existing GIS MapLayer (used by products and by the block's own `background.map` and
+`overlay[].map`). Read "`map` block" in the amendment above as the `weathermap` block, which now
+also takes `contours` and `overlay`; `contourmap` is removed.
