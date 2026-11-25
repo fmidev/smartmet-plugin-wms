@@ -490,7 +490,9 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
     cell.type = "number";
 
   // The keys of every cell type
-  const std::set<std::string> common{"type", "class", "dx", "dy", "active_rows", "active_columns"};
+  const std::set<std::string> common{"type",        "class",       "dx",     "dy",
+                                     "active_rows", "active_columns", "inside", "outside",
+                                     "intersect"};
   auto keys = [&common](std::set<std::string> theKeys)
   {
     theKeys.insert(common.begin(), common.end());
@@ -540,6 +542,17 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
 
   cell.active_rows = parseIndexes(theJson, "active_rows");
   cell.active_columns = parseIndexes(theJson, "active_columns");
+  for (const auto& [name, target] : {std::make_pair("inside", &cell.mask_inside),
+                                     std::make_pair("outside", &cell.mask_outside),
+                                     std::make_pair("intersect", &cell.mask_intersect)})
+    if (theJson.isMember(name))
+    {
+      const auto& j = theJson[name];
+      if (!j.isObject() && !(j.isArray() && !j.empty()))
+        throw Fmi::Exception(BCP, std::string("Pointgrid layer: cell '") + name +
+                                      "' must be an object or a non-empty array of them");
+      *target = j;
+    }
 
   if (cell.type == "constant")
   {

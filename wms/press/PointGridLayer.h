@@ -12,7 +12,9 @@
 
 #pragma once
 
+#include "Intersections.h"
 #include "Layer.h"
+#include "Map.h"
 #include "press/CellEval.h"
 #include "press/TableModel.h"
 #include <json/value.h>
@@ -51,6 +53,20 @@ class PointGridLayer : public Layer
   std::vector<Cell> cells;
 
  private:
+  // The parsed masks of a cell, and the cells that read the data of its intersections
+  struct CellMask
+  {
+    std::vector<Map> inside;
+    std::vector<Map> outside;
+    Intersections intersect;
+    std::vector<std::size_t> intersect_cells;  // index in mask_cells for each intersect parameter
+    std::vector<std::string> intersect_parameters;
+    bool active = false;
+  };
+  std::vector<CellMask> masks;  // per cell
+  std::vector<Cell> mask_cells;  // hidden cells reading the intersection parameters
+  void initMasks(const Config& theConfig);
+
   bool dataProjection() const;
   bool trueNorth() const;
 

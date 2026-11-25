@@ -949,10 +949,12 @@ press_weathermap.sh`), `press_weathermap_contours.json` (equal to the hand-writt
 | `background` | object | none | Exactly one of `symbol` (an `image` stretched to `width` x `height`) and `map` (a GIS `map` layer drawn in `area`: `schema`, `table`, ... as the `map` layer key), plus optional `attributes`. Unknown keys throw. |
 | `contours` | array | none | Contour layers drawn in list order, see below. Non-empty. |
 | `overlay` | array | none | `map` layers drawn over the contours (coast, borders): `{"map": {...}, "attributes": {...}}`; the area projection. |
+| `inside`, `outside` | object | none | A shape (a Map, as in the isoband layer: `schema`, `table`, `where`, ...), usually the include `"json:shapes/<name>.json"` (a Map file in the customer `layers/shapes/`, else the resources). Applied to the contours (passed to every isoband and isoline layer) and to the town items (towns whose data point is outside draw no items, 12.6). Not applied to the background, the overlay or the isolabel layers (isolabel has no masks). A contour entry that has its own `inside` (or `outside`) as well throws: the layers have one inside and one outside shape; use the other slot, or a mask on one of them. Items combine the block-wide mask and their own (all must hold). Not an object throws. |
 | `towns` | array | none | Non-empty. Each town: `name`, `display` (as a pointgrid location), `longitude` and `latitude` (the data point, both required), `tz`, `place`, `dx`, `dy`. `place: {x, y}` is a hand-placed position in block coordinates; `place: {longitude, latitude}` or no place is projected through `area`. `dx`, `dy` (also inside `place`) move the drawn position. A town that is neither hand-placed nor projectable (no `area`) throws `Weathermap '<qid>' town '<name>' has no place {x, y} and the block has no area to project it with`. Unknown keys throw. |
-| `items` | array | from `show` | What is drawn at each town: pointgrid cells (4.8 and 12.1) `{type, parameter, symbols, format, dx, dy, class, scale, ...}`; any key of a cell is allowed. `type` is `number` (default), `symbol`, `text`, `name`, ..., or `wind`: a symbol cell of `WindSpeedMS` rotated by `WindDirection` (the cell `symbols` is required). A `symbol` item without `symbols` uses the block `symbols`; `symbols` is an array (as the cell) or a symbol set path (8.8); the cell `parameter` and `scale` default to the mapping's. `items` and `times` without `towns` throw. |
-| `show` | array of string | `["symbol", "temperature"]` with `towns` | Shortcut when `items` is absent: `symbol` = the block `symbols` mapping as a symbol cell (`dx` 0, `dy` 0), `temperature` = `Temperature` number, precision 0, `dy` 14, `wind` = `WindSpeedMS` number, precision 0, `dy` 26; in this order. Other values throw. |
+| `items` | array | from `show` | What is drawn at each town: pointgrid cells (4.8 and 12.1) `{type, parameter, symbols, format, dx, dy, class, scale, inside, outside, intersect, ...}`; any key of a cell is allowed, with the masks of 12.6. `type` is `number` (default), `symbol`, `text`, `name`, ..., or `wind`. The missing keys of an item default as the `show` shortcut expands (below). `items` and `times` without `towns` throw. |
+| `show` | array of string | `["symbol", "temperature"]` with `towns` | Shortcut when `items` is absent: `symbol`, `temperature` and `wind` expand to the minimal items `{type: "symbol", parameter: "WeatherSymbol3"}`, `{type: "number", parameter: "Temperature"}` and `{type: "wind", parameter: "WindSpeedMS"}`, in this order; then the item defaults apply, so the minimal items and `show` render identically (`checks/press_weathermap_items.sh`). Other values throw. |
 | `symbols` | string or array | none | Default symbol set path (8.8) or table of the `symbol` items. |
+| `wind_symbols` | string or array | none | Symbol set (8.8) or table of the `wind` items, the arrows by the wind speed. |
 | `at` | object | pointgrid default | The time of the town items (12.4) when `times` is absent. It is also the default time of the `contours` entries without `at` or `time` (resolved like a view `at`, 9.7, so only `day`, `hour`, `localtime` `utc`/`product`, `on`, `latest` can be used then). |
 | `times` | array | one, `at` | Several times of the town items draw one pointgrid each (a qdpress segment with several steps). Each entry is `{at: {...}, dx, dy}` (or the `at` object itself); `dx`/`dy` offset all the towns of that time. |
 | `clip` | bool | `true` with a `qid` and contours, overlay or a `map` background; else `false` | Clip to `0,0,width,height` of the block with a `clipPath` `<qid>_clip` (in the block coordinates, after `x`, `y` and `attributes.transform`). `true` without a `qid` or without `area` throws. Town items are not clipped by default so that symbols at the edge stay whole. |
@@ -973,8 +975,19 @@ One `contours[]` entry (a group of its layers, with the area projection, `produc
 | `isolines` | array | none | The `isolines` of an `isoline` layer (`{value, attributes, ...}`). At least one of `isobands` and `isolines`, else throws. |
 | `labels` | object | none | `{"attributes": {...}}`: an `isolabel` layer for the `isolines` (needs them). |
 | `time_aggregate` | object | none | `{"function": "sum", "interval_start": N}`: the sum of the time steps of the last N minutes, as the isoband keys `time_aggregate` and `interval_start` (a 72 hour sum is 4320). |
+| `inside`, `outside` | object | the block's | Shapes (Maps, usually `"json:shapes/<name>.json"`), the isoband and isoline keys, combined with the block-wide ones as above. |
+| `intersect` | object or array | none | The isoband and isoline key: Intersections such as `{"parameter": "Temperature", "hilimit": 0}` (only where the parameter is below 0), evaluated with the data of the layer. |
 | `smoothing` | string or object | `"none"` | `"none"`: no smoother, no filter. `"shape2ps"`: the rule of 9.8: a box smoother from the area's `grid.cell_m` and the Bezier filter `{accuracy 2, maxdepth 8}`. `{"method": "shape2ps", "factor": 2, "radius": 10}` sets the PseudoGaussian numbers (`radius` in pixels or `radius_m` in metres of the area; defaults 2 and 10); `shape2ps` throws without `grid.cell_m` or with a geographic area. An object without `method` is explicit: `{"smoother": {...}, "filter": {...}}` as in the layer. |
 | `css` | string | none | The `css` of the entry's layers. |
+
+Item defaults (a key the item gives is never changed; the cell keys of 4.8 apply otherwise):
+
+| Item | Defaults |
+|---|---|
+| `symbol` | `dx` 0, `dy` 0; `symbols` is the block `symbols` (a set path: its mapping gives the value to symbol table, the `scale` unless the item has one, the `parameter` unless given), else the item's own array or set path; none of them throws. |
+| `number`, `Temperature` | `dx` 0, `dy` 14 (below the symbol), `format` `{"precision": 0}`. |
+| `number`, `WindSpeedMS` | `dx` 0, `dy` 26, `format` `{"precision": 0}`. |
+| `wind` | A `symbol` cell: `parameter` `WindSpeedMS`, `rotate` `{"parameter": "WindDirection"}` (the symbol is rotated by the wind direction, 4.8), `dx` 0, `dy` 0; `symbols` is the item's own, else the block `wind_symbols`; none of them throws. |
 
 Expands to, in drawing order: `group` (translate `x`,`y`, the clip path) -> `<qid>.background` (`image`
 or `map`) -> the contour groups -> `<qid>.overlay1`, ... (`map`) -> the town items: `<qid>.towns`
@@ -1607,6 +1620,21 @@ Test product `press_pointgrid` (EPSG:3067 view of Finland):
 Kokkola shows the value of the inland point at the coast; Edge is placed 5 pixels left of the map
 and its cells are drawn at `x = 3`.
 
+### 12.6 Masks of a cell: `inside`, `outside`, `intersect`
+
+Opt-in keys of a pointgrid cell (a table cell throws), so that for example a snow symbol is drawn
+only inside a shape or only where it is freezing. Without them the output and the hash are
+unchanged. The `weathermap` items (8.5) pass them through.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `inside` | object or array | none | A shape (a Map: `schema`, `table`, `where`, ...; usually the include `"json:shapes/<name>.json"`) or an array of them. The cell is drawn only for locations whose data point (`longitude`, `latitude`) is inside all of them. A shape that cannot be fetched throws. |
+| `outside` | object or array | none | The cell is not drawn for locations whose data point is inside any of the shapes. |
+| `intersect` | object or array | none | Intersections as in the isoband layer (`parameter`, `lolimit`, `hilimit`, `value`, `multiplier`, `offset`, `unit_conversion`): the cell is drawn only where the values of the parameters at the data point and the cell time satisfy the limits (the Dali Intersection semantics: all intersections must hold, a missing value does not exclude). The values come from the layer data; `producer`, `level` and `interpolation` of an intersection are not used. |
+
+Not an object or a non-empty array throws. The shapes are in the CRS of the view; the data point is
+transformed to it. Test products `press_weathermap_masks.json` (`checks/press_weathermap_masks.sh`).
+
 ## 13. Layer `extreme`
 
 Replaces the qdpress `AreaMaximum` / `AreaMinimum` boxes: the minimum or maximum of a parameter
@@ -2110,7 +2138,7 @@ into the bleed.
 
 ### 17.3 Minimal blocks and superblocks
 
-The names below exist in the `press` customer of wms-conf (`areas/finland.json`,
+The names below exist in the `press` customer of wms-conf (`areas/finland.json`, `layers/shapes/finland.json`,
 `symbols/converted/symbols/FMI/Weather/Classic/mapping.json`, `superblocks/mappanel.json`), so the
 examples render there.
 
@@ -2147,6 +2175,21 @@ With a hand-placed artwork instead of an area: `"background": {"symbol": "<symbo
 
 `weathermap`, contours and town items in one block: both parts above together (`contours` and
 `towns`, with the `symbols` and `at` of the first example); the contours are drawn first.
+
+With masks: contours and town items only inside the Finnish land area (`shapes/finland.json`),
+and a snow symbol only where it freezes:
+
+```json
+{ "qid": "mask1", "layer_type": "weathermap", "x": 20, "y": 30, "width": 200, "height": 300,
+  "producer": "pal_skandinavia", "area": "finland", "inside": "json:shapes/finland.json",
+  "contours": [ { "parameter": "Temperature", "isobands": "json:isobands/temperature.json" } ],
+  "symbols": "converted/symbols/FMI/Weather/Classic",
+  "towns": [ { "name": "Oulu", "longitude": 25.47, "latitude": 65.01 } ],
+  "items": [ { "type": "symbol", "parameter": "WeatherSymbol3",
+               "intersect": { "parameter": "Temperature", "hilimit": 0 } },
+             { "type": "number", "parameter": "Temperature" } ],
+  "at": { "day": 0, "hour": 12, "localtime": "utc" } }
+```
 
 `superblock` (8.6), the titled map panel of the definition `superblocks/mappanel.json`:
 

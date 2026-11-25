@@ -148,6 +148,9 @@ void TableLayer::init(Json::Value& theJson,
       for (auto& j : json)
       {
         cells.push_back(TableJson::parseCell(j, theConfig));
+        if (cells.back().hasMask())
+          throw Fmi::Exception(
+              BCP, "Table layer: cells cannot have 'inside', 'outside' or 'intersect' (pointgrid only)");
         // A table has no map whose north the direction could be corrected to
         if (cells.back().rotate && cells.back().rotate->true_north)
           throw Fmi::Exception(BCP, "Table layer: rotate 'north' 'true' needs a map (pointgrid)");

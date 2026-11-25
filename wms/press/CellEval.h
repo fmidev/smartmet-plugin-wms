@@ -118,6 +118,17 @@ struct Cell
   // Drawn only in these rows / columns (0-based); empty: all
   std::vector<int> active_rows;
   std::vector<int> active_columns;
+
+  // Masks of a pointgrid cell (JSON as given, parsed by the layer): a Map or an array of Maps
+  // (inside: all must hold, outside: none may) by the longitude/latitude of the location, and
+  // intersections evaluated with the data at the data point and time. Null: no mask.
+  Json::Value mask_inside;
+  Json::Value mask_outside;
+  Json::Value mask_intersect;
+  bool hasMask() const
+  {
+    return !mask_inside.isNull() || !mask_outside.isNull() || !mask_intersect.isNull();
+  }
 };
 
 // True if some cell needs querydata (all but name and time cells)

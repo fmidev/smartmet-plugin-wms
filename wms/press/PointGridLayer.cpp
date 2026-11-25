@@ -7,6 +7,7 @@
 #include "press/TableJson.h"
 #include <ctpp2/CDT.hpp>
 #include <engines/geonames/Engine.h>
+#include <engines/gis/Engine.h>
 #include <gis/CoordinateTransformation.h>
 #include <gis/OGR.h>
 #include <macgyver/Exception.h>
@@ -96,11 +97,66 @@ void PointGridLayer::init(Json::Value& theJson,
         if (!cells.back().active_columns.empty())
           throw Fmi::Exception(BCP, "Pointgrid layer: cells cannot have 'active_columns'");
       }
+      initMasks(theConfig);
     }
   }
   catch (...)
   {
     throw Fmi::Exception::Trace(BCP, "Operation failed!").addParameter("qid", qid);
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Parse the masks of the cells (inside, outside, intersect)
+ *
+ * The parameters of the intersections are read with hidden cells of the layer, so that they use
+ * the same data, location and time as the cell values.
+ */
+// ----------------------------------------------------------------------
+
+void PointGridLayer::initMasks(const Config& theConfig)
+{
+  masks.assign(cells.size(), CellMask());
+  for (std::size_t k = 0; k < cells.size(); k++)
+  {
+    const auto& cell = cells[k];
+    if (!cell.hasMask())
+      continue;
+    auto& mask = masks[k];
+    mask.active = true;
+
+    auto maps = [&theConfig](const Json::Value& theJson, std::vector<Map>& theMaps)
+    {
+      if (theJson.isNull())
+        return;
+      Json::Value list = theJson.isArray() ? theJson : Json::Value(Json::arrayValue);
+      if (!theJson.isArray())
+        list.append(theJson);
+      for (auto& j : list)
+      {
+        Map map;
+        map.init(j, theConfig);
+        theMaps.push_back(map);
+      }
+    };
+    maps(cell.mask_inside, mask.inside);
+    maps(cell.mask_outside, mask.outside);
+
+    if (!cell.mask_intersect.isNull())
+    {
+      Json::Value json = cell.mask_intersect;
+      mask.intersect.init(json, theConfig);
+      for (const auto& name : mask.intersect.parameters())
+      {
+        Json::Value def(Json::objectValue);
+        def["type"] = "number";
+        def["parameter"] = name;
+        mask.intersect_parameters.push_back(name);
+        mask.intersect_cells.push_back(mask_cells.size());
+        mask_cells.push_back(TableJson::parseCell(def, theConfig));
+      }
+    }
   }
 }
 
@@ -143,17 +199,52 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
       return;
 
     // The querydata is needed for the cell values and for a crs=data projection only
+    // The hidden cells of the intersection masks are after the real cells
+    std::vector<Cell> all_cells = cells;
+    all_cells.insert(all_cells.end(), mask_cells.begin(), mask_cells.end());
+
     Engine::Querydata::Q q;
-    if (cellsNeedData(cells) || dataProjection())
+    if (cellsNeedData(all_cells) || dataProjection())
       q = getModel(theState);
 
     const auto ctx = makeCellContext(
-        *this, theState, q, "Pointgrid layer", point_time.localtime, locations, cells);
+        *this, theState, q, "Pointgrid layer", point_time.localtime, locations, all_cells);
 
     // Update projection specs from querydata in case crs=data
     projection.update(q);
 
     addCss(theGlobals, theState);
+
+    // The shapes of the inside and outside masks in the view CRS
+    struct Shapes
+    {
+      std::vector<OGRGeometryPtr> inside;
+      std::vector<OGRGeometryPtr> outside;
+    };
+    std::vector<Shapes> shapes(cells.size());
+    std::unique_ptr<Fmi::CoordinateTransformation> mask_transformation;
+    for (std::size_t k = 0; k < cells.size(); k++)
+    {
+      if (!masks[k].active || (masks[k].inside.empty() && masks[k].outside.empty()))
+        continue;
+      const auto& gis = theState.getGisEngine();
+      for (const auto& map : masks[k].inside)
+      {
+        auto shape = gis.getShape(&projection.getCRS(), map.options);
+        if (!shape)
+          throw Fmi::Exception(BCP, "Pointgrid layer: received an empty inside shape");
+        shapes[k].inside.push_back(shape);
+      }
+      for (const auto& map : masks[k].outside)
+      {
+        auto shape = gis.getShape(&projection.getCRS(), map.options);
+        if (shape)
+          shapes[k].outside.push_back(shape);
+      }
+      if (!mask_transformation)
+        mask_transformation =
+            std::make_unique<Fmi::CoordinateTransformation>("WGS84", projection.getCRS());
+    }
 
     // One group with the layer attributes, the qid is the default id
     Attributes attrs = attributes;
@@ -216,6 +307,41 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
       {
         if (!isActive(cells[k].active_rows, row))
           continue;
+        if (masks[k].active)
+        {
+          // inside/outside by the data point, intersections by the data at the data point
+          bool allowed = true;
+          if (!shapes[k].inside.empty() || !shapes[k].outside.empty())
+          {
+            double mx = loc.longitude;
+            double my = loc.latitude;
+            if (!mask_transformation->transform(mx, my))
+              allowed = false;
+            else
+            {
+              for (const auto& shape : shapes[k].outside)
+                if (Fmi::OGR::inside(*shape, mx, my))
+                  allowed = false;
+              for (const auto& shape : shapes[k].inside)
+                if (!Fmi::OGR::inside(*shape, mx, my))
+                  allowed = false;
+            }
+          }
+          if (allowed && !masks[k].intersect_parameters.empty())
+          {
+            Intersections::IntersectValues values;
+            for (std::size_t i = 0; i < masks[k].intersect_parameters.size(); i++)
+            {
+              const auto& mask_cell = all_cells[cells.size() + masks[k].intersect_cells[i]];
+              const float value = cellValue(mask_cell, loc, t, ctx);
+              if (value != kFloatMissing)
+                values[masks[k].intersect_parameters[i]] = value;
+            }
+            allowed = masks[k].intersect.inside(values);
+          }
+          if (!allowed)
+            continue;
+        }
         auto data = cellData(cells[k], k, loc, t, ctx);
         if (north_transformation && cells[k].rotate && cells[k].rotate->true_north &&
             data.direction != kFloatMissing)
@@ -263,7 +389,7 @@ std::size_t PointGridLayer::hash_value(const State& theState) const
   try
   {
     auto hash = Layer::hash_value(theState);
-    if (cellsNeedData(cells) || dataProjection())
+    if (cellsNeedData(cells) || !mask_cells.empty() || dataProjection())
       Fmi::hash_combine(hash, getModelHashValueOrEmpty(theState));
 
     for (const auto& loc : locations)
@@ -299,6 +425,21 @@ std::size_t PointGridLayer::hash_value(const State& theState) const
         hash, Fmi::hash_value(point_time.localtime ? static_cast<int>(*point_time.localtime) : -1));
 
     hash_combine_cells(hash, cells, theState);
+
+    // The masks only when there are some: the hash of the layers without them stays the same
+    for (std::size_t k = 0; k < masks.size(); k++)
+    {
+      if (!masks[k].active)
+        continue;
+      Fmi::hash_combine(hash, Fmi::hash_value(static_cast<int>(k)));
+      Fmi::hash_combine(hash, Fmi::hash_value(std::string("inside")));
+      for (const auto& map : masks[k].inside)
+        Fmi::hash_combine(hash, map.hash_value(theState));
+      Fmi::hash_combine(hash, Fmi::hash_value(std::string("outside")));
+      for (const auto& map : masks[k].outside)
+        Fmi::hash_combine(hash, map.hash_value(theState));
+      Fmi::hash_combine(hash, masks[k].intersect.hash_value(theState));
+    }
     return hash;
   }
   catch (...)

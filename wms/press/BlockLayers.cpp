@@ -216,8 +216,41 @@ SymbolSource readSymbols(const Json::Value& theSymbols,
   return source;
 }
 
+// The item defaults by type and parameter: the missing keys of an item are those the `show`
+// shortcut expands to, so that the minimal items and `show` render identically
+void applyItemDefaults(Json::Value& theCell)
+{
+  const std::string type = theCell.get("type", "number").asString();
+  const std::string parameter = theCell.get("parameter", "").asString();
+  auto dflt = [&theCell](const char* key, const Json::Value& value)
+  {
+    if (!theCell.isMember(key))
+      theCell[key] = value;
+  };
+  if (type == "symbol" || type == "wind")
+  {
+    dflt("dx", 0);
+    dflt("dy", 0);
+  }
+  else if (type == "number" && parameter == "Temperature")
+  {
+    dflt("dx", 0);
+    dflt("dy", 14);
+    if (!theCell.isMember("format"))
+      theCell["format"]["precision"] = 0;
+  }
+  else if (type == "number" && parameter == "WindSpeedMS")
+  {
+    dflt("dx", 0);
+    dflt("dy", 26);
+    if (!theCell.isMember("format"))
+      theCell["format"]["precision"] = 0;
+  }
+}
+
 Json::Value cellOfItem(const Json::Value& theItem,
                        const Json::Value& theBlockSymbols,
+                       const Json::Value& theWindSymbols,
                        const State& theState,
                        const std::string& theContext)
 {
@@ -226,11 +259,10 @@ Json::Value cellOfItem(const Json::Value& theItem,
   Json::Value cell = theItem;
   std::string type = cell.get("type", "number").asString();
 
+  // wind: a symbol cell of the wind speed rotated by the wind direction
   const bool wind = (type == "wind");
   if (wind)
   {
-    type = "symbol";
-    cell["type"] = "symbol";
     if (!cell.isMember("parameter"))
       cell["parameter"] = "WindSpeedMS";
     if (!cell.isMember("rotate"))
@@ -240,14 +272,21 @@ Json::Value cellOfItem(const Json::Value& theItem,
       cell["rotate"] = rotate;
     }
   }
+  applyItemDefaults(cell);
+  if (wind)
+  {
+    type = "symbol";
+    cell["type"] = "symbol";
+  }
 
   if (type == "symbol")
   {
-    Json::Value symbols = cell.get("symbols", theBlockSymbols);
+    Json::Value symbols = cell.get("symbols", wind ? theWindSymbols : theBlockSymbols);
     if (symbols.isNull())
       throw Fmi::Exception(
-          BCP, theContext + ": a " + (wind ? "wind" : "symbol") +
-                   " item needs 'symbols' (a symbol set name or an array), or the block 'symbols'");
+          BCP, theContext + ": " + (wind ? "a wind item needs 'symbols' or the block 'wind_symbols'"
+                                         : "a symbol item needs 'symbols' or the block 'symbols'") +
+                   " (a symbol set name or an array)");
     const auto source = readSymbols(symbols, theState, theContext);
     cell["symbols"] = source.entries;
     if (!cell.isMember("parameter"))
@@ -262,6 +301,7 @@ Json::Value cellOfItem(const Json::Value& theItem,
   return cell;
 }
 
+// The `show` shortcut: the minimal items
 Json::Value defaultItems(const Json::Value& theShow, const std::string& theContext)
 {
   Json::Value show = theShow;
@@ -282,24 +322,17 @@ Json::Value defaultItems(const Json::Value& theShow, const std::string& theConte
     if (name == "symbol")
     {
       item["type"] = "symbol";
-      item["dx"] = 0;
-      item["dy"] = 0;
+      item["parameter"] = "WeatherSymbol3";
     }
     else if (name == "temperature")
     {
       item["type"] = "number";
       item["parameter"] = "Temperature";
-      item["dx"] = 0;
-      item["dy"] = 14;
-      item["format"]["precision"] = 0;
     }
     else if (name == "wind")
     {
-      item["type"] = "number";
+      item["type"] = "wind";
       item["parameter"] = "WindSpeedMS";
-      item["dx"] = 0;
-      item["dy"] = 26;
-      item["format"]["precision"] = 0;
     }
     else
       throw Fmi::Exception(BCP, theContext + ": 'show' entries must be symbol, temperature or wind");
@@ -382,6 +415,8 @@ Json::Value contourEntry(const Json::Value& theEntry,
                          const std::string& theBlockQid,
                          const AreaPreset& theArea,
                          const Json::Value& theProjection,
+                         const Json::Value& theBlockInside,
+                         const Json::Value& theBlockOutside,
                          const std::string& theContext)
 {
   const std::string context = theContext + " contour " + Fmi::to_string(theIndex);
@@ -390,7 +425,7 @@ Json::Value contourEntry(const Json::Value& theEntry,
   rejectUnknownKeys(theEntry,
                     {"qid", "parameter", "producer", "at", "time", "isobands", "isoband_attributes",
                      "isolines", "isoline_attributes", "labels", "time_aggregate", "smoothing",
-                     "attributes", "css"},
+                     "attributes", "css", "inside", "outside", "intersect"},
                     context);
 
   if (theEntry.isMember("at"))
@@ -432,6 +467,24 @@ Json::Value contourEntry(const Json::Value& theEntry,
     group["css"] = theEntry["css"];
 
   Json::Value inner(Json::arrayValue);
+  // The masks: the layers have one inside and one outside Map, so the block-wide mask and that of
+  // the entry cannot both be given for the same slot
+  Json::Value inside = theBlockInside;
+  Json::Value outside = theBlockOutside;
+  if (theEntry.isMember("inside"))
+  {
+    if (!inside.isNull())
+      throw Fmi::Exception(BCP, context + ": 'inside' is also given for the whole block, a contour "
+                                          "layer has only one inside shape");
+    inside = theEntry["inside"];
+  }
+  if (theEntry.isMember("outside"))
+  {
+    if (!outside.isNull())
+      throw Fmi::Exception(BCP, context + ": 'outside' is also given for the whole block, a "
+                                          "contour layer has only one outside shape");
+    outside = theEntry["outside"];
+  }
   auto contour_layer = [&](const std::string& type, const std::string& part)
   {
     Json::Value layer(Json::objectValue);
@@ -441,6 +494,16 @@ Json::Value contourEntry(const Json::Value& theEntry,
     layer["parameter"] = theEntry["parameter"];
     if (!smoother.isNull())
       layer["smoother"] = smoother;
+    // isolabel layers have no masks
+    if (type != "isolabel")
+    {
+      if (!inside.isNull())
+        layer["inside"] = inside;
+      if (!outside.isNull())
+        layer["outside"] = outside;
+      if (theEntry.isMember("intersect"))
+        layer["intersect"] = theEntry["intersect"];
+    }
     return layer;
   };
 
@@ -517,10 +580,13 @@ void WeatherMapLayer::init(Json::Value& theJson,
     const auto background_json = JsonTools::remove(theJson, "background");
     const auto contours_json = JsonTools::remove(theJson, "contours");
     const auto overlay_json = JsonTools::remove(theJson, "overlay");
+    const auto inside_json = JsonTools::remove(theJson, "inside");
+    const auto outside_json = JsonTools::remove(theJson, "outside");
     const auto towns_json = JsonTools::remove(theJson, "towns");
     const auto items_json = JsonTools::remove(theJson, "items");
     const auto show_json = JsonTools::remove(theJson, "show");
     const auto symbols_json = JsonTools::remove(theJson, "symbols");
+    const auto wind_symbols_json = JsonTools::remove(theJson, "wind_symbols");
     const auto times_json = JsonTools::remove(theJson, "times");
     const auto at_json = JsonTools::remove(theJson, "at");
     const auto clip_json = JsonTools::remove(theJson, "clip");
@@ -546,6 +612,10 @@ void WeatherMapLayer::init(Json::Value& theJson,
     const bool has_overlay = !overlay_json.isNull();
     const bool has_map_background =
         background_json.isObject() && background_json.isMember("map");
+
+    if ((!inside_json.isNull() && !inside_json.isObject()) ||
+        (!outside_json.isNull() && !outside_json.isObject()))
+      throw Fmi::Exception(BCP, context + ": 'inside' and 'outside' must be a shape (a Map)");
 
     if ((has_contours || has_overlay || has_map_background) && !area)
       throw Fmi::Exception(BCP, context + ": contours, overlay and a background map need an area");
@@ -609,7 +679,7 @@ void WeatherMapLayer::init(Json::Value& theJson,
       for (const auto& entry : contours_json)
       {
         ++index;
-        auto group = contourEntry(entry, index, qid, *area, projection, context);
+        auto group = contourEntry(entry, index, qid, *area, projection, inside_json, outside_json, context);
         if (!qid.empty() && !used.insert(group["qid"].asString()).second)
           throw Fmi::Exception(BCP, context + ": two contours have the qid '" +
                                         group["qid"].asString() + "'");
@@ -657,7 +727,27 @@ void WeatherMapLayer::init(Json::Value& theJson,
       if (!items.isArray())
         throw Fmi::Exception(BCP, context + ": 'items' must be an array");
       for (const auto& item : items)
-        cells.append(cellOfItem(item, symbols_json, theState, context));
+      {
+        auto cell = cellOfItem(item, symbols_json, wind_symbols_json, theState, context);
+        // The block-wide masks are combined with those of the item (all must hold)
+        for (const auto& [name, block] : {std::make_pair("inside", &inside_json),
+                                          std::make_pair("outside", &outside_json)})
+          if (!block->isNull())
+          {
+            Json::Value list(Json::arrayValue);
+            list.append(*block);
+            if (cell.isMember(name))
+            {
+              if (cell[name].isArray())
+                for (const auto& m : cell[name])
+                  list.append(m);
+              else
+                list.append(cell[name]);
+            }
+            cell[name] = list;
+          }
+        cells.append(cell);
+      }
 
       int index = 0;
       for (const auto& t : times)
