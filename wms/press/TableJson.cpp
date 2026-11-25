@@ -549,7 +549,13 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
     {
       // The time of the cell after the name, formatted as in a time cell
       const auto& suffix = theJson["time_suffix"];
-      checkKeys(suffix, {"format", "language", "tz"}, "name cell time_suffix");
+      checkKeys(suffix, {"format", "language", "tz", "hours"}, "name cell time_suffix");
+      if (suffix.isMember("hours"))
+      {
+        if (!suffix["hours"].isInt())
+          throw Fmi::Exception(BCP, "Table layer: name cell time_suffix hours must be an integer");
+        cell.name_time_shift = suffix["hours"].asInt();
+      }
       if (!suffix.isMember("format"))
         throw Fmi::Exception(BCP, "Table layer: name cell time_suffix needs a format");
       cell.name_time = true;

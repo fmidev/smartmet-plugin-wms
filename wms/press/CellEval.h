@@ -113,6 +113,7 @@ struct Cell
   // name cells: the time of the cell is appended to the name (time_format, language, tz as in a
   // time cell)
   bool name_time = false;
+  int name_time_shift = 0;  // hours added to the cell time (name cells with a time suffix)
 
   // Drawn only in these rows / columns (0-based); empty: all
   std::vector<int> active_rows;
