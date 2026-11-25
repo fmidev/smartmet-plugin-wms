@@ -6628,6 +6628,34 @@
         {
           "image" : 
           {
+            "height" : 400,
+            "width" : 460
+          },
+          "name" : "press_qid_dots_bad",
+          "path" : 
+          [
+            "test",
+            "press_qid_dots_bad"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "EPSG:3067",
+            "xsize" : 460,
+            "ysize" : 400
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press qid_dots_bad",
+          "url_template" : "/dali?customer=test&product=press_qid_dots_bad&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 200,
             "width" : 300
           },
@@ -6684,6 +6712,62 @@
         {
           "image" : 
           {
+            "height" : 400,
+            "width" : 460
+          },
+          "name" : "press_superblock_at_bad",
+          "path" : 
+          [
+            "test",
+            "press_superblock_at_bad"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "EPSG:3067",
+            "xsize" : 460,
+            "ysize" : 400
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press superblock_at_bad",
+          "url_template" : "/dali?customer=test&product=press_superblock_at_bad&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 400,
+            "width" : 460
+          },
+          "name" : "press_superblock_includes",
+          "path" : 
+          [
+            "test",
+            "press_superblock_includes"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "EPSG:3067",
+            "xsize" : 460,
+            "ysize" : 400
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press superblock_includes",
+          "url_template" : "/dali?customer=test&product=press_superblock_includes&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 600,
             "width" : 460
           },
@@ -6708,6 +6792,34 @@
           },
           "title" : "Press superblock error missing_definition_bad",
           "url_template" : "/dali?customer=test&product=press_superblock_missing_definition_bad&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 400,
+            "width" : 460
+          },
+          "name" : "press_superblock_noqid_bad",
+          "path" : 
+          [
+            "test",
+            "press_superblock_noqid_bad"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "EPSG:3067",
+            "xsize" : 460,
+            "ysize" : 400
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press superblock_noqid_bad",
+          "url_template" : "/dali?customer=test&product=press_superblock_noqid_bad&time={time}"
         },
         {
           "image" : 
@@ -7888,6 +8000,34 @@
         {
           "image" : 
           {
+            "height" : 400,
+            "width" : 460
+          },
+          "name" : "press_weathermap_contourqid_bad",
+          "path" : 
+          [
+            "test",
+            "press_weathermap_contourqid_bad"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "EPSG:3067",
+            "xsize" : 460,
+            "ysize" : 400
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press weathermap_contourqid_bad",
+          "url_template" : "/dali?customer=test&product=press_weathermap_contourqid_bad&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 600,
             "width" : 300
           },
@@ -7940,6 +8080,34 @@
           },
           "title" : "Press weathermap contours clip",
           "url_template" : "/dali?customer=test&product=press_weathermap_contours_clip&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 220,
+            "width" : 220
+          },
+          "name" : "press_weathermap_isolines",
+          "path" : 
+          [
+            "test",
+            "press_weathermap_isolines"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "EPSG:3067",
+            "xsize" : 220,
+            "ysize" : 220
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press weathermap isolines only",
+          "url_template" : "/dali?customer=test&product=press_weathermap_isolines&time={time}"
         },
         {
           "image" : 
