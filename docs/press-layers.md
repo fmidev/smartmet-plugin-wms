@@ -1875,6 +1875,7 @@ Top-level key of the product JSON, written by the editor (Slayer) for the templa
 | `description` | string | none | What the template is for. |
 | `thumbnail` | string | none | Picture of the page, a path relative to the customer directory. |
 | `fields` | array of object | `[]` | The settings the customiser shows, in this order, see `fields[]`. |
+| `from` | string | none | Set on a product made from a template: the template file it was made from. Such a product keeps its `fields` for the customiser but is not listed as a template itself. |
 
 #### `fields[]`
 
@@ -1883,3 +1884,45 @@ Top-level key of the product JSON, written by the editor (Slayer) for the templa
 | `label` | string | required | Text shown for the field. |
 | `qid` | string | none | The layer or view whose setting this is. Omitted: the product root. |
 | `key` | string | required | Dotted path inside that node; numbers are array indexes, e.g. `press.page.width`, `cells.0.parameter`, `locations`. A whole `locations` array is edited as a location list. |
+
+## 17. Minimal products and layers
+
+What the editor writes for "New press product" and "Add layer", so that a fresh product or layer
+renders instead of failing. Data layers need a producer with data (the product `producer`, the
+layer `producer` or the plugin default); in a preview a producer without data is the most likely
+error.
+
+### 17.1 Minimal product
+
+A page-only press product needs no projection (test product `press_page.json`). The page size
+comes from `press.page` in `mm` or `pt`; do not set the product level `width`/`height` (throws) and
+do not use the projection `xsize`/`ysize` for the page. Layer coordinates are page points from the
+top left corner of the trim. A projection belongs only to views that draw maps; such a view carries
+its own `projection` with `xsize`/`ysize`.
+
+```json
+{ "title": "New product", "language": "fi",
+  "press": { "tz": "Europe/Helsinki",
+             "page": { "width": 210, "height": 297, "unit": "mm", "bleed": 3, "crop_marks": true } },
+  "views": [ { "qid": "page", "layers": [
+      { "qid": "paper", "layer_type": "tag", "tag": "rect",
+        "attributes": { "x": 0, "y": 0, "width": 595.2756, "height": 841.8898, "fill": "white" } } ] } ] }
+```
+
+The paper is a `tag` `rect` of the trim size in points (mm × 72 / 25.4); negative coordinates draw
+into the bleed.
+
+### 17.2 Minimal layer of each press type
+
+| Layer | Required for a fresh layer | Suggested starting values |
+|---|---|---|
+| `textblock` | exactly one of `text`, `source` | `text: {"fi": "Teksti"}`, `width: 100`, `attributes: {"font-family": "Roboto", "font-size": "10px"}` |
+| `timetext` | nothing | defaults: `kind: "valid"`, `day: 0`, `hour: 12`, `format: "%A %-d.%-m."` (needs the producer for `valid`) |
+| `image` | `symbol`, `x`, `y`, `width` and/or `height` | an existing symbol of the customer |
+| `table` | `locations` (each with `longitude`, `latitude`), `times`, `geometry` (`row_height`, `column_width` > 0), `cells` | one location (Helsinki 24.94, 60.17), `times: {"days": [0], "hours": [12]}`, `geometry: {"row_height": 12, "column_width": 40}`, `cells: [{"type": "number", "parameter": "Temperature"}]` |
+| `pointgrid` | `locations` (each with `longitude`, `latitude`), `cells`, a place per location | as `table`, with `place` lon/lat = the data point |
+| `extreme` | `parameter`, `function` (`max`/`min`), the candidates (section 13) | `Temperature`, `max` |
+| `centres` | `parameter`; `high` and/or `low`, each with exactly one of `text`, `symbol` | `Pressure`, `high: {"text": "H"}`, `low: {"text": "L"}` |
+| `chart` | `location`, non-empty `series` (each with `parameter`), `title` with `text` or `format`; observation series also `location.fmisid` | one querydata `line` series of `Temperature` |
+| `tag` group | `tag: "g"` with `layers`; `tags[].tag` for tag arrays | `{"tag": "g", "layers": []}` |
+
