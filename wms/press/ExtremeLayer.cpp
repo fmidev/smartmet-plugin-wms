@@ -1,4 +1,5 @@
 #include "press/ExtremeLayer.h"
+#include <unicode/unistr.h>
 #include "Config.h"
 #include "JsonTools.h"
 #include "State.h"
@@ -188,6 +189,39 @@ void ExtremeLayer::init(Json::Value& theJson,
       }
     }
 
+    json = JsonTools::remove(theJson, "place");
+    if (!json.isNull())
+    {
+      TableJson::checkKeys(json, {"max_length", "capitalize", "fill", "none"}, "place");
+      if (json.isMember("max_length"))
+      {
+        if (!json["max_length"].isInt() || json["max_length"].asInt() < 1)
+          throw Fmi::Exception(BCP, "Extreme layer: place.max_length must be a positive integer");
+        place.max_length = json["max_length"].asInt();
+      }
+      if (json.isMember("capitalize"))
+      {
+        if (!json["capitalize"].isBool())
+          throw Fmi::Exception(BCP, "Extreme layer: place.capitalize must be a boolean");
+        place.capitalize = json["capitalize"].asBool();
+      }
+      if (json.isMember("fill"))
+      {
+        if (!json["fill"].isString() || json["fill"].asString().empty() ||
+            icu::UnicodeString::fromUTF8(json["fill"].asString()).countChar32() != 1)
+          throw Fmi::Exception(BCP, "Extreme layer: place.fill must be one character");
+        if (place.max_length == 0)
+          throw Fmi::Exception(BCP, "Extreme layer: place.fill needs place.max_length");
+        place.fill = json["fill"].asString();
+      }
+      if (json.isMember("none"))
+      {
+        if (!json["none"].isString())
+          throw Fmi::Exception(BCP, "Extreme layer: place.none must be a string");
+        place.none = json["none"].asString();
+      }
+    }
+
     missing = removeString(theJson, "missing", missing);
     x = removeDouble(theJson, "x");
     y = removeDouble(theJson, "y");
@@ -355,6 +389,7 @@ void ExtremeLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
     tf.language = ctx.language;
     tf.names = ctx.names;
     tf.missing = missing;
+    tf.place = place;
     if (ctx.localtime == LocalTimeMode::Station && zone_name)
       tf.zone = Fmi::TimeZoneFactory::instance().time_zone_from_string(*zone_name);
     else if (ctx.localtime != LocalTimeMode::Utc)
@@ -475,6 +510,14 @@ std::size_t ExtremeLayer::hash_value(const State& theState) const
         Fmi::hash_combine(hash, Fmi::hash_value(lang_text.first));
         Fmi::hash_combine(hash, Fmi::hash_value(lang_text.second));
       }
+    }
+    // Set only with the key place, other hashes stay the same
+    if (!place.Default())
+    {
+      Fmi::hash_combine(hash, Fmi::hash_value(place.max_length));
+      Fmi::hash_combine(hash, Fmi::hash_value(place.capitalize));
+      Fmi::hash_combine(hash, Fmi::hash_value(place.fill));
+      Fmi::hash_combine(hash, Fmi::hash_value(place.none));
     }
     Fmi::hash_combine(hash, Fmi::hash_value(missing));
     Fmi::hash_combine(hash, Fmi::hash_value(x));

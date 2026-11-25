@@ -1489,9 +1489,22 @@ plain text as before.
 | `parts` | boolean | `false` | `true`: every placeholder is a `<tspan class="extreme-<name>">` inside the `<text>`, see above. Not a boolean throws. |
 | `time_format` | string | `"%H:%M"` | Format of `{time}` (9.4). The time is shown in UTC for `localtime: "utc"`, in the location's zone for `"station"`, else in `press.tz`. `{time}` is empty when the extreme has no time (no `aggregate` with `min` or `max`, or gridded data). |
 | `names` | object | `{}` | Display names of data station names: `{"<station name in data>": {"fi": "...", "sv": "..."}}`. The layer language (with the tag fallback of 9.4), then the plugin's default language, else the data name. Not an object throws. |
+| `place` | object | `{}` | How `{place}` is written (qdpress `#ExtremePlace` `MaxLength`, `Capitalize`, `FillWithUnderScore`), see `place`. Unknown keys throw. |
 | `missing` | string | `"-"` | The whole text when every candidate is missing. |
 | `x` | number | `0` | Text anchor position. |
 | `y` | number | `0` | |
+
+### `place`
+
+The text of `{place}`, in the order of qdpress: the place (or `none`), cut to `max_length`, padded
+with `fill`, then capitalised. The default (no key) leaves `{place}` as it is.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `max_length` | int | none | At least 1, else throws. The longest text in characters (a UTF-8 `ä` counts one). A longer place is cut as qdpress `CutOffString`: at the last comma or space, the text before it without trailing commas and spaces, repeated until it fits; a text without any separator is cut to `max_length` characters plus a `.` (one character over the maximum). |
+| `fill` | string | none | One character, else throws; needs `max_length`, else throws. The place is padded on the right to `max_length` characters with it (qdpress `FillWithUnderScore` pads with `_`). |
+| `capitalize` | bool | `false` | `true`: qdpress `Capitalize`: the text is lower cased, then the first letter and the letter after every space is upper cased (`KEMI-TORNIO ÄÄNEKOSKI` gives `Kemi-tornio Äänekoski`). |
+| `none` | string | `""` | The text of an extreme without a place (a `PrecipitationAmount` extreme that is not positive), before the cutting and padding: qdpress uses `-`, so `{"max_length": 5, "fill": "_", "none": "-"}` gives `-____`. |
 
 ### `companions.<name>`
 

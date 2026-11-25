@@ -188,3 +188,45 @@ BOOST_AUTO_TEST_CASE(value_class)
   BOOST_CHECK(!extremeValueClass(rules, kFloatMissing, NumberFormat()));
   BOOST_CHECK(!extremeValueClass({}, 1.0F, NumberFormat()));
 }
+
+// {place}: MaxLength, Capitalize and FillWithUnderScore of the qdpress #ExtremePlace
+BOOST_AUTO_TEST_CASE(extreme_place_format)
+{
+  ExtremePlaceFormat f;
+  BOOST_CHECK(f.Default());
+  BOOST_CHECK_EQUAL(formatExtremePlace(std::string("Utsjoki"), f), "Utsjoki");
+  BOOST_CHECK_EQUAL(formatExtremePlace(std::nullopt, f), "");
+
+  // NFmiPressProduct::CutOffString: at the last comma or space that leaves a short enough text
+  f.max_length = 21;
+  BOOST_CHECK_EQUAL(formatExtremePlace(std::string("Maarianhamina, Ahvenanmaa"), f), "Maarianhamina");
+  BOOST_CHECK_EQUAL(formatExtremePlace(std::string("Helsinki Kaisaniemi Kumpula"), f),
+                    "Helsinki Kaisaniemi");
+  // short texts stay
+  BOOST_CHECK_EQUAL(formatExtremePlace(std::string("Vaasa"), f), "Vaasa");
+  // no separator: cut and a dot (one over the maximum)
+  f.max_length = 5;
+  BOOST_CHECK_EQUAL(formatExtremePlace(std::string("Ylimmäinen"), f), "Ylimm.");
+  // the characters count, not the bytes of UTF-8
+  f.max_length = 8;
+  BOOST_CHECK_EQUAL(formatExtremePlace(std::string("Älvdalen kommun"), f), "Älvdalen");
+  f.max_length = 3;
+  BOOST_CHECK_EQUAL(formatExtremePlace(std::string("ÄÖÅÄÖ"), f), "ÄÖÅ.");
+  BOOST_CHECK_EQUAL(formatExtremePlace(std::string("ÄÖÅ"), f), "ÄÖÅ");
+
+  // fill and the text without a place
+  f.max_length = 5;
+  f.fill = "_";
+  f.none = "-";
+  BOOST_CHECK_EQUAL(formatExtremePlace(std::nullopt, f), "-____");
+  BOOST_CHECK_EQUAL(formatExtremePlace(std::string("Oulu"), f), "Oulu_");
+  BOOST_CHECK_EQUAL(formatExtremePlace(std::string("Åbo"), f), "Åbo__");
+
+  // FirstInWordToUpper: lower case, a capital after a space
+  ExtremePlaceFormat c;
+  c.capitalize = true;
+  BOOST_CHECK_EQUAL(formatExtremePlace(std::string("KEMI-TORNIO ÄÄNEKOSKI"), c),
+                    "Kemi-tornio Äänekoski");
+  BOOST_CHECK_EQUAL(formatExtremePlace(std::string("kuusamo"), c), "Kuusamo");
+  BOOST_CHECK_EQUAL(formatExtremePlace(std::nullopt, c), "");
+}

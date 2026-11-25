@@ -37,8 +37,31 @@ struct ExtremeResult
   std::map<std::string, float> companions;  // companion values at the place and time
 };
 
+// How {place} is written (the layer key `place`; qdpress #ExtremePlace MaxLength, Capitalize,
+// FillWithUnderScore). The default changes nothing.
+struct ExtremePlaceFormat
+{
+  int max_length = 0;       // 0: no limit; else qdpress CutOffString (characters, not bytes)
+  bool capitalize = false;  // qdpress FirstInWordToUpper: lower case, then a capital after a space
+  std::string fill;         // one character: the place is padded to max_length with it
+  std::string none;         // the text of an extreme without a place (qdpress "-"), default empty
+
+  bool Default() const
+  {
+    return max_length == 0 && !capitalize && fill.empty() && none.empty();
+  }
+};
+
+// The text of {place}: none when the place is not known, cut to max_length (the longest
+// separator, a comma or a space, that leaves at most max_length characters: the text up to it
+// without trailing commas and spaces; without any separator the first max_length characters
+// and a '.'), padded with fill, then capitalised
+std::string formatExtremePlace(const std::optional<std::string>& thePlace,
+                               const ExtremePlaceFormat& theFormat);
+
 struct ExtremeTextFormat
 {
+  ExtremePlaceFormat place;
   NumberFormat value;
   std::map<std::string, NumberFormat> companions;
   std::string time_format = "%H:%M";

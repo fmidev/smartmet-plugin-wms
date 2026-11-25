@@ -4,6 +4,8 @@
 #include <macgyver/LocalDateTime.h>
 #include <macgyver/TimeZoneFactory.h>
 #include <newbase/NFmiGlobals.h>
+#include <unicode/uchar.h>
+#include <unicode/unistr.h>
 
 namespace SmartMet
 {
@@ -20,7 +22,91 @@ bool builtin(const std::string& theName)
   return theName == "value" || theName == "place" || theName == "time";
 }
 
+// UTF-8 to code points and back
+std::u32string toCodePoints(const std::string& theUtf8)
+{
+  const auto u = icu::UnicodeString::fromUTF8(theUtf8);
+  std::u32string out;
+  for (int32_t i = 0; i < u.length();)
+  {
+    const UChar32 c = u.char32At(i);
+    out += static_cast<char32_t>(c);
+    i += U16_LENGTH(c);
+  }
+  return out;
+}
+
+std::string fromCodePoints(const std::u32string& theCodePoints)
+{
+  icu::UnicodeString u;
+  for (const auto c : theCodePoints)
+    u.append(static_cast<UChar32>(c));
+  std::string out;
+  u.toUTF8String(out);
+  return out;
+}
+
 }  // namespace
+
+std::string formatExtremePlace(const std::optional<std::string>& thePlace,
+                               const ExtremePlaceFormat& theFormat)
+{
+  std::u32string s = toCodePoints(thePlace ? *thePlace : theFormat.none);
+
+  // NFmiPressProduct::CutOffString
+  if (theFormat.max_length > 0)
+  {
+    const auto max = static_cast<std::size_t>(theFormat.max_length);
+    while (s.size() > max)
+    {
+      const auto pos = s.find_last_of(U", ");
+      if (pos != std::u32string::npos && pos > 0)
+      {
+        s.resize(pos);
+        while (!s.empty() && s.back() == U',')
+          s.pop_back();
+        while (!s.empty() && s.back() == U' ')
+          s.pop_back();
+      }
+      else if (pos == 0)
+        s.clear();
+      else
+      {
+        s.resize(max);
+        s += U'.';
+        break;
+      }
+    }
+    // FillWithUnderScore: NFmiString::FillR
+    if (!theFormat.fill.empty())
+    {
+      const auto fill = toCodePoints(theFormat.fill);
+      while (s.size() < max)
+        s += fill.front();
+    }
+  }
+
+  // NFmiString::FirstInWordToUpper
+  if (theFormat.capitalize)
+  {
+    icu::UnicodeString u;
+    for (const auto c : s)
+      u.append(static_cast<UChar32>(c));
+    u.toLower();
+    std::u32string lower;
+    for (int32_t i = 0; i < u.length();)
+    {
+      const UChar32 c = u.char32At(i);
+      lower += static_cast<char32_t>(c);
+      i += U16_LENGTH(c);
+    }
+    for (std::size_t i = 0; i < lower.size(); i++)
+      if (i == 0 || lower[i - 1] == U' ')
+        lower[i] = static_cast<char32_t>(u_toupper(static_cast<UChar32>(lower[i])));
+    s = lower;
+  }
+  return fromCodePoints(s);
+}
 
 bool validPlaceholderName(const std::string& theName)
 {
@@ -122,7 +208,8 @@ std::vector<ExtremePart> renderExtremeParts(const std::string& theTemplate,
     if (name == "value")
       part.text = format(theResult.value, theFormat.value);
     else if (name == "place")
-      part.text = theResult.place.value_or("");
+      part.text = theFormat.place.Default() ? theResult.place.value_or("")
+                                            : formatExtremePlace(theResult.place, theFormat.place);
     else if (name == "time")
     {
       if (theResult.time)

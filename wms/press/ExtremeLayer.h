@@ -14,6 +14,7 @@
 
 #include "Layer.h"
 #include "press/CellEval.h"
+#include "press/ExtremeText.h"
 #include "press/NumberFormat.h"
 #include "press/TableModel.h"
 #include <json/value.h>
@@ -69,6 +70,7 @@ class ExtremeLayer : public Layer
   NumberFormat format;
   std::string time_format = "%H:%M";
   std::map<std::string, std::map<std::string, std::string>> names;  // data name -> language
+  ExtremePlaceFormat place;  // how {place} is written
   std::string missing = "-";
   double x = 0;
   double y = 0;
