@@ -1,5 +1,6 @@
 #include "press/BlockLayers.h"
 #include "Config.h"
+#include "Plugin.h"
 #include "JsonTools.h"
 #include "Layers.h"
 #include "State.h"
@@ -11,7 +12,10 @@
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
 #include <cmath>
+#include <filesystem>
+#include <map>
 #include <set>
+#include <spine/Json.h>
 
 namespace SmartMet
 {
@@ -33,7 +37,16 @@ Json::Value customerJson(const State& theState, const std::string& theRelativePa
 {
   const auto root =
       customerRoot(theState.getConfig().rootDirectory(theState.useWms()), theState.getCustomer());
-  return readJsonFile(resolveCustomerPath(root, theRelativePath));
+  const auto path = resolveCustomerPath(root, theRelativePath);
+  // cached by the modification time of the file, like the json: includes of the products
+  try
+  {
+    return theState.getPlugin().getJsonCache().get(path);
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Reading the customer file failed!").addParameter("Path", path);
+  }
 }
 
 double numberKey(const Json::Value& theJson, const std::string& theContext)
@@ -181,6 +194,9 @@ std::vector<MapTime> readTimes(const Json::Value& theTimes,
     {
       at.removeMember("dx");
       at.removeMember("dy");
+      // only an offset: the time of the block
+      if (at.empty())
+        at = theAt;
     }
     t.at = at;
     times.push_back(t);
@@ -343,6 +359,66 @@ Json::Value defaultItems(const Json::Value& theShow, const std::string& theConte
 
 }  // namespace
 
+void defaultContourCss(Json::Value& theJson,
+                       const std::string& theRoot,
+                       const std::string& theLayersRoot)
+{
+  if (theJson.isArray())
+  {
+    for (auto& item : theJson)
+      defaultContourCss(item, theRoot, theLayersRoot);
+  }
+  else if (theJson.isObject())
+  {
+    if (theJson.get("layer_type", "").asString() == "weathermap" && theJson["contours"].isArray())
+      for (auto& entry : theJson["contours"])
+      {
+        if (!entry.isObject() || entry.isMember("css") || !entry["isobands"].isString())
+          continue;
+        const std::string value = entry["isobands"].asString();
+        const std::string prefix = "json:isobands/";
+        if (value.rfind(prefix, 0) != 0 || value.size() < prefix.size() + 6 ||
+            value.compare(value.size() - 5, 5, ".json") != 0 ||
+            value.find("..") != std::string::npos)
+          continue;
+        const std::string css =
+            "isobands/" + value.substr(prefix.size(), value.size() - prefix.size() - 5) + ".css";
+        std::error_code ec;
+        if (std::filesystem::exists(theLayersRoot + css, ec) ||
+            std::filesystem::exists(theRoot + "/resources/layers/" + css, ec))
+          entry["css"] = css;
+      }
+    for (const auto& name : theJson.getMemberNames())
+      defaultContourCss(theJson[name], theRoot, theLayersRoot);
+  }
+}
+
+namespace
+{
+// Every qid of the layers (nested ones too) must be unique: throws naming the qid and the two layers
+void collectQids(const Layers& theLayers, std::map<std::string, std::string>& theQids)
+{
+  for (const auto& layer : theLayers.layers)
+  {
+    if (!layer->qid.empty())
+    {
+      const std::string kind = layer->type ? *layer->type : std::string("layer");
+      const auto result = theQids.emplace(layer->qid, kind);
+      if (!result.second)
+        throw Fmi::Exception(BCP, "The qid '" + layer->qid + "' is used by a " + result.first->second +
+                                      " layer and a " + kind + " layer of the block");
+    }
+    collectQids(layer->layers, theQids);
+  }
+}
+
+void checkUniqueQids(const Layers& theLayers)
+{
+  std::map<std::string, std::string> qids;
+  collectQids(theLayers, qids);
+}
+}  // namespace
+
 std::string partQid(const std::string& theQid, const std::string& thePart)
 {
   return theQid.empty() ? std::string() : theQid + "." + thePart;
@@ -417,6 +493,7 @@ Json::Value contourEntry(const Json::Value& theEntry,
                          const Json::Value& theProjection,
                          const Json::Value& theBlockInside,
                          const Json::Value& theBlockOutside,
+                         bool theBlockHasAt,
                          const std::string& theContext)
 {
   const std::string context = theContext + " contour " + Fmi::to_string(theIndex);
@@ -430,8 +507,12 @@ Json::Value contourEntry(const Json::Value& theEntry,
 
   if (theEntry.isMember("at"))
     throw Fmi::Exception(BCP,
-                         context + ": 'at' is resolved only for blocks of the product JSON, not "
-                                   "for those of a superblock definition: use 'time'");
+                         context + ": 'at' is resolved only for press products (a 'press' block) "
+                                   "and not inside superblock definitions: use 'time'");
+  if (theBlockHasAt && !theEntry.isMember("time"))
+    throw Fmi::Exception(BCP, context + ": the block 'at' sets the time of the contours only for "
+                                          "press products, not inside superblock definitions: "
+                                          "give the contour a 'time'");
   if (!theEntry.isMember("parameter") || !theEntry["parameter"].isString() ||
       theEntry["parameter"].asString().empty())
     throw Fmi::Exception(BCP, context + ": 'parameter' is required");
@@ -446,6 +527,9 @@ Json::Value contourEntry(const Json::Value& theEntry,
     if (!theEntry["qid"].isString() || theEntry["qid"].asString().empty())
       throw Fmi::Exception(BCP, context + ": 'qid' must be a non-empty string");
     name = theEntry["qid"].asString();
+    if (name == "background" || name.rfind("towns", 0) == 0 || name.rfind("overlay", 0) == 0)
+      throw Fmi::Exception(BCP, context + ": the qid '" + name +
+                                    "' is a part of the block itself (background, towns, overlay)");
   }
   const std::string qid = partQid(theBlockQid, name);
   auto sub = [&](const std::string& part) { return qid.empty() ? std::string() : qid + "." + part; };
@@ -679,7 +763,7 @@ void WeatherMapLayer::init(Json::Value& theJson,
       for (const auto& entry : contours_json)
       {
         ++index;
-        auto group = contourEntry(entry, index, qid, *area, projection, inside_json, outside_json, context);
+        auto group = contourEntry(entry, index, qid, *area, projection, inside_json, outside_json, !at_json.isNull(), context);
         if (!qid.empty() && !used.insert(group["qid"].asString()).second)
           throw Fmi::Exception(BCP, context + ": two contours have the qid '" +
                                         group["qid"].asString() + "'");
@@ -802,11 +886,14 @@ void WeatherMapLayer::init(Json::Value& theJson,
     }
     if (clip)
     {
+      if (!attributes.value("clip-path").empty())
+        throw Fmi::Exception(BCP, context + ": 'clip' conflicts with attributes.clip-path");
       clip_id = qid + "_clip";
       attributes.add("clip-path", "url(#" + clip_id + ")");
     }
 
     layers.init(inner, theState, theConfig, *this);
+    checkUniqueQids(layers);
   }
   catch (...)
   {
@@ -896,10 +983,25 @@ void SuperBlockLayer::init(Json::Value& theJson,
       throw Fmi::Exception(BCP, "Superblock: 'definition' must be the name of a definition");
     const std::string name = definition_json.asString();
 
+    if (qid.empty())
+      throw Fmi::Exception(BCP, "A superblock needs a qid: it prefixes the qids of the parts");
+
     DepthGuard guard;
 
-    const auto definition =
-        parseSuperBlock(customerJson(theState, superBlockFile(name)), name);
+    // The definition goes through the include expansion of the products (json: and ref:) before
+    // the settings are substituted, so that substituted values cannot inject includes
+    Json::Value raw = customerJson(theState, superBlockFile(name));
+    {
+      const auto root = customerRoot(theState.getConfig().rootDirectory(theState.useWms()),
+                                     theState.getCustomer());
+      defaultContourCss(raw, theState.getConfig().rootDirectory(theState.useWms()), root + "/layers/");
+      Spine::JSON::preprocess(raw,
+                              theState.getConfig().rootDirectory(theState.useWms()),
+                              root + "/layers/",
+                              theState.getPlugin().getJsonCache());
+      Spine::JSON::dereference(raw);
+    }
+    const auto definition = parseSuperBlock(raw, name);
     const auto values = resolveSettings(definition, settings_json, name);
     Json::Value parts = substituteParameters(definition.layers, values, name);
 
@@ -908,6 +1010,7 @@ void SuperBlockLayer::init(Json::Value& theJson,
       prefixQids(parts, qid);
 
     layers.init(parts, theState, theConfig, *this);
+    checkUniqueQids(layers);
   }
   catch (...)
   {

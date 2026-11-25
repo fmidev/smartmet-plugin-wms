@@ -17,6 +17,7 @@
 #include "ogc/QueryStatus.h"
 #include "press/ConverterCache.h"
 #include "press/PagePdf.h"
+#include "press/BlockLayers.h"
 #include "press/ViewTime.h"
 #ifdef WMS_WITH_PRESS_CMYK
 #include "press/PdfCmyk.h"
@@ -1522,6 +1523,8 @@ Json::Value Plugin::getProductJson(const Spine::HTTP::Request &theRequest,
     // Expand the JSON
 
     std::string layers_root = customer_root + "/layers/";
+
+    Press::defaultContourCss(json, itsConfig.rootDirectory(theState.useWms()), layers_root);
 
     Spine::JSON::preprocess(
         json, itsConfig.rootDirectory(theState.useWms()), layers_root, itsJsonCache);

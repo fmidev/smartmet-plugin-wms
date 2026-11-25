@@ -453,7 +453,7 @@ SuperBlockDefinition parseSuperBlock(const Json::Value& theJson, const std::stri
     const std::string context = "Superblock '" + theName + "'";
     if (!theJson.isObject())
       throw Fmi::Exception(BCP, context + " definition must be a JSON object");
-    rejectUnknown(theJson, {"title", "description", "parameters", "width", "height", "layers"},
+    rejectUnknown(theJson, {"title", "description", "parameters", "width", "height", "layers", "refs"},
                   context);
 
     SuperBlockDefinition def;

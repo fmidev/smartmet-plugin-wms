@@ -913,7 +913,7 @@ Common keys of every block and superblock (the `group` keys of 8.3 plus):
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `qid` | string | none | Identity. The inner layers get the qids `<qid>.<part>` (`<qid>.bg`, `<qid>.t1`, ...); a block without a qid gives its parts none. Every part keeps the whole chain, also inside nested superblocks (`day2.map.t1`). Do not write dots in qids of the product JSON: the dotted form is made by the plugin. |
+| `qid` | string | none | Identity. The inner layers get the qids `<qid>.<part>` (`<qid>.bg`, `<qid>.t1`, ...); a `weathermap` without a qid gives its parts none, a superblock needs a qid (it throws without one). Every part keeps the whole chain, also inside nested superblocks (`day2.map.t1`). Dots in qids of the product JSON are rejected (press products: `The qid ... must not contain dots`); the dotted form is made by the plugin. After the expansion the qids of all inner layers must be unique: a duplicate throws naming the qid and the two layer types. |
 | `x`, `y` | number | `0`, `0` | Top-left corner in the coordinates of the parent (page points). |
 | `width`, `height` | number | required for map blocks | Size in page points. |
 | `producer`, `time`, `language`, `condition`, `attributes`, `css` | | | As for other layers. The inner layers inherit producer, time and language. |
@@ -924,7 +924,7 @@ Parts are drawn by the existing layers; a block is `weathermap` only (`contourma
 - `areas/<name>.json`: area presets (8.7), named by `area`. `<name>` is the bare name.
 - `symbols/<set>/mapping.json`: symbol-set mappings (8.8), named by `symbols`. `<set>` is the path
   of the set and may be nested (`dalipress/laitos`).
-- `superblocks/<name>.json`: superblock definitions (8.6), named by `definition`.
+- `superblocks/<name>.json`: superblock definitions (8.6), named by `definition`; `<name>` may have subdirectories: `"definition": "local_paper/block1"` is `superblocks/local_paper/block1.json`.
 
 `<name>` and `<set>` are relative paths of letters, digits and `_-./`; an empty name, a leading `/`,
 `..` or an empty part throws. The top level `mappings/` directory is not used: it holds the
@@ -964,12 +964,12 @@ One `contours[]` entry (a group of its layers, with the area projection, `produc
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `qid` | string | `contour<i>` | Part name, `i` from 1: the group's qid is `<map qid>.<qid>`, its layers `<map qid>.<qid>.isobands`, `.isolines`, `.labels`. Two entries with the same qid throw. |
+| `qid` | string | `contour<i>` | Part name (`background`, `towns*` and `overlay*` are the block's own parts and throw), `i` from 1: the group's qid is `<map qid>.<qid>`, its layers `<map qid>.<qid>.isobands`, `.isolines`, `.labels`. Two entries with the same qid throw. |
 | `parameter` | string | required | The contoured parameter. |
 | `producer` | string | the block's | Data of this entry. |
-| `at` | object | the block's `at` | Valid time as a view `at` (9.7); replaced by `time` before init. Not allowed in a superblock definition (throws; use `time` there). |
+| `at` | object | the block's `at` | Valid time as a view `at` (9.7); replaced by `time` before init, for press products (with a `press` block) and the layers of the product JSON. Not allowed in a superblock definition or a product without `press` (throws; use `time`). A block `at` with a contour that has neither `at` nor `time` has the same limit and throws there instead of silently using the view time. |
 | `time` | | the block's | The generic `time`. Not together with `at`. |
-| `isobands` | array | none | The isobands of an `isoband` layer, or the Dali include string `"json:isobands/<name>.json"` (customer `layers/isobands`, then the resources), which the server expands before the block sees it. |
+| `isobands` | array | none | The isobands of an `isoband` layer, or the Dali include string `"json:isobands/<name>.json"` (customer `layers/isobands`, then the resources), which the server expands before the block sees it. With such an include and no `css` the entry gets `"css": "isobands/<name>.css"` when that file exists (customer `layers`, else the resources), so the classes of the isobands are defined. |
 | `isoband_attributes`, `isoline_attributes` | object | `attributes` | `attributes` of the isoband and the isoline layer. |
 | `attributes` | object | none | Styling of the entry's isoband and isoline layers unless the specific key is given. |
 | `isolines` | array | none | The `isolines` of an `isoline` layer (`{value, attributes, ...}`). At least one of `isobands` and `isolines`, else throws. |
@@ -1003,7 +1003,7 @@ settings, defined in a customer file; new combinations need no code. The instanc
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `definition` | string | required | The bare name of `superblocks/<name>.json`. |
+| `definition` | string | required | The name of `superblocks/<name>.json`, with subdirectories if any (`local_paper/block1`). |
 | `settings` | object | `{}` | The values of the declared parameters. |
 | `qid`, `x`, `y`, `attributes`, `condition`, ... | | | Common block keys (8.4). The instance writes `group` (translate `x`,`y`) -> the parts. |
 
@@ -1014,6 +1014,7 @@ The definition `superblocks/<name>.json` (test `mappanel.json`, `mappair.json`, 
 |---|---|---|---|
 | `title`, `description` | string | none | For the editor. |
 | `parameters` | object | `{}` | `<name>: {type, default, label, choices, min, max}`. Names: letters, digits, `_`. |
+| `refs` | object | none | Targets of `ref:` includes inside the definition. |
 | `parameters.<name>.type` | string | required | `int`, `number`, `string`, `bool`, `object` or `array`. |
 | `parameters.<name>.default` | | none | Without a default the setting is required. It must have the type. |
 | `parameters.<name>.label` | string | none | Form label. |
@@ -1036,6 +1037,7 @@ The definition `superblocks/<name>.json` (test `mappanel.json`, `mappair.json`, 
   prefix); two instances of one definition on a page therefore have unique qids. A superblock
   nested in a superblock continues the chain (`pair.left.map.t1`). An instance without a `qid`
   leaves the part qids as they are. Nesting is limited to 8 levels.
+- The definition goes through the include expansion of the products before the substitution: `json:` includes (`"isobands": "json:isobands/<name>.json"`, `"inside": "json:shapes/finland.json"`) and `ref:` paths work in it; a substituted value is never expanded. The files of areas, mappings and definitions are read through the plugin's JSON cache (checked by modification time).
 - The cache hash has the definition (it is expanded into the layers) and the settings.
 
 ### 8.7 Area presets: `areas/<name>.json`
@@ -1057,7 +1059,7 @@ repeating a table of 26 entries.
 |---|---|---|---|
 | `parameter` | string | `"WeatherSymbol3"` | The parameter of a `symbol` item that uses the set. |
 | `values` | object | required | `"<value>": "<symbol name>"`, the name relative to the set directory (`symbols/<set>/`). The keys are numbers; each value is an exact match. Non-empty. |
-| `scale` | number | none | Default `scale` of the symbol items (> 0). |
+| `scale` | number | none | Default `scale` of the symbol items that have none (> 0); the converter writes the one most products use for the set (for example 0.15 for `FMI/Weather/Classic`, a ~200 x 300 pt map may want 0.3). |
 | `title` | string | none | Description. |
 
 The block makes the cell `symbols` `[{"value": v, "symbol": "<set>/<name>"}, ...]` from it. A value

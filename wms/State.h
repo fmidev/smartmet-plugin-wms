@@ -145,6 +145,7 @@ class State
 
   const Spine::HTTP::Request& getRequest() const { return itsRequest; }
   Plugin& getPlugin() { return itsPlugin; }
+  const Plugin& getPlugin() const { return itsPlugin; }
 
   const std::string& getName() const { return itsName; }
   void setName(const std::string& theName) { itsName = theName; }

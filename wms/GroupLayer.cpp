@@ -113,6 +113,18 @@ void GroupLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Count the qids of the inner layers too
+ */
+// ----------------------------------------------------------------------
+
+void GroupLayer::check_warnings(Warnings& warnings) const
+{
+  Layer::check_warnings(warnings);
+  layers.check_warnings(warnings);
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief GetFeatureInfo
  */
 // ----------------------------------------------------------------------
@@ -134,6 +146,8 @@ std::size_t GroupLayer::hash_value(const State& theState) const
   {
     std::size_t hash = 0;
     Fmi::hash_combine(hash, Layer::hash_value(theState));
+    // The group writes a <g> since the press blocks: cached responses of the old output are stale
+    Fmi::hash_combine(hash, Fmi::hash_value(std::string("group g v2")));
     // The new keys only when set
     if (x)
       Fmi::hash_combine(hash, Fmi::hash_value("group x " + Fmi::to_string(*x)));

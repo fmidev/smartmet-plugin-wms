@@ -176,12 +176,31 @@ void resolveLayerTimes(Json::Value& theLayers,
 
 }  // namespace
 
+void checkDottedQids(const Json::Value& theJson)
+{
+  if (theJson.isArray())
+  {
+    for (const auto& item : theJson)
+      checkDottedQids(item);
+  }
+  else if (theJson.isObject())
+  {
+    if (theJson["qid"].isString() && theJson["qid"].asString().find('.') != std::string::npos)
+      throw Fmi::Exception(BCP, "The qid '" + theJson["qid"].asString() +
+                                    "' must not contain dots: the plugin makes the dotted qids of "
+                                    "the parts of blocks and superblocks");
+    for (const auto& name : theJson.getMemberNames())
+      checkDottedQids(theJson[name]);
+  }
+}
+
 void resolveViewTimes(Json::Value& theProduct, const State& theState)
 {
   try
   {
     if (!theProduct.isObject() || !theProduct.isMember("press"))
       return;
+    checkDottedQids(theProduct["views"]);
     auto& views = theProduct["views"];
     if (!views.isArray())
       return;

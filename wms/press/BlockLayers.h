@@ -12,6 +12,7 @@
 #pragma once
 
 #include "GroupLayer.h"
+#include <json/forwards.h>
 #include <optional>
 #include <string>
 
@@ -25,6 +26,13 @@ namespace Press
 {
 // <qid>.<part>, or empty for a block without qid
 std::string partQid(const std::string& theQid, const std::string& thePart);
+
+// A contour entry of a weathermap with "isobands": "json:isobands/<name>.json" and no css gets
+// "css": "isobands/<name>.css" if that file exists (customer layers, else the resources). Applied
+// before the includes are expanded, to the products and to the superblock definitions.
+void defaultContourCss(Json::Value& theJson,
+                       const std::string& theRoot,
+                       const std::string& theLayersRoot);
 
 // ----------------------------------------------------------------------
 

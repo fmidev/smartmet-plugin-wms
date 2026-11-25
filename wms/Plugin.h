@@ -108,6 +108,9 @@ using ImageCache = Spine::SmartMetCache;
 class Plugin : public SmartMetPlugin
 {
  public:
+  // The cache of the JSON files (mtime checked), also used by the press blocks for their files
+  Spine::JsonCache& getJsonCache() const { return itsJsonCache; }
+
   ~Plugin() override;
   Plugin(Spine::Reactor* theReactor, const char* theConfig);
 
