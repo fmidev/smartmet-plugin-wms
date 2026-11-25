@@ -1,0 +1,30 @@
+{
+    "title": "Press contourmap",
+    "producer": "pal_skandinavia",
+    "projection": { "crs": "EPSG:3067", "bbox": "50000,6600000,750000,7800000", "xsize": 300, "ysize": 600 },
+    "views": [
+        {
+            "qid": "v1",
+            "layers": [
+                // The block, smoothed by the shape2ps rule (docs 9.8), not clipped
+                { "qid": "cm", "layer_type": "contourmap", "x": 0, "y": 0, "width": 300, "height": 300,
+                  "area": "finland", "parameter": "Precipitation1h",
+                  "isobands": "json:isobands/precipitation.json",
+                  "isoband_attributes": { "stroke": "#ffffff", "stroke-width": 1 },
+                  "smoothing": "shape2ps", "clip": false },
+                // The equivalent hand-written group with an isoband layer
+                { "qid": "cmref", "layer_type": "group", "x": 0, "y": 300,
+                  "layers": [
+                      { "qid": "cmref_isobands", "layer_type": "isoband", "parameter": "Precipitation1h",
+                        "isobands": "json:isobands/precipitation.json",
+                        "attributes": { "stroke": "#ffffff", "stroke-width": 1 },
+                        "projection": { "crs": "EPSG:3067", "bboxcrs": "EPSG:3067",
+                                        "x1": 50000, "y1": 6600000, "x2": 750000, "y2": 7800000,
+                                        "xsize": 300, "ysize": 300 },
+                        "smoother": { "method": "box", "radius": 1, "passes": 3 },
+                        "filter": { "bezier": { "accuracy": 2, "maxdepth": 8 } } }
+                  ] }
+            ]
+        }
+    ]
+}

@@ -39,6 +39,7 @@
 #include "WKTLayer.h"
 #include "WeatherObjectsLayer.h"
 #include "WindRoseLayer.h"
+#include "press/BlockLayers.h"
 #include "press/CentresLayer.h"
 #include "press/ChartLayer.h"
 #include "press/ExtremeLayer.h"
@@ -110,6 +111,9 @@ Layer* create(const Json::Value& theJson)
         {"stream", make_layer<StreamLayer>},
         {"symbol", make_layer<SymbolLayer>},
         {"centres", make_layer<Press::CentresLayer>},
+        {"weathermap", make_layer<Press::WeatherMapLayer>},
+        {"contourmap", make_layer<Press::ContourMapLayer>},
+        {"superblock", make_layer<Press::SuperBlockLayer>},
         {"chart", make_layer<Press::ChartLayer>},
         {"extreme", make_layer<Press::ExtremeLayer>},
         {"image", make_layer<Press::ImageLayer>},
