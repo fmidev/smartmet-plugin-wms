@@ -8,6 +8,7 @@ PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation 
         test_press_numberformat test_press_timeformat test_press_table test_press_timetext test_press_textwrap test_press_image \
         test_press_textmeasure test_press_page test_press_condition test_press_customersettings \
         test_press_extreme test_press_localextrema test_press_chart test_press_multisymbol \
+        test_press_unicodelayout \
         test_colormap
 ifeq ($(WMS_PRESS_CMYK),1)
 PROGS += press_cmyk_tool test_press_pdfcmyk
@@ -225,6 +226,10 @@ test_press_localextrema: test_press_localextrema.cpp ../../obj/press/LocalExtrem
 test_press_chart: test_press_chart.cpp ../../obj/press/ChartModel.o ../../obj/press/ChartObservations.o ../../obj/press/TimeFormat.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/ChartModel.o ../../obj/press/ChartObservations.o ../../obj/press/TimeFormat.o -lsmartmet-timeseries -lsmartmet-spine -lsmartmet-macgyver -lfmt $(LIBS)
 
+# Press unicode text layout (ICU breaks, bidi) needs press/UnicodeLayout.o and press/TimeFormat.o
+test_press_unicodelayout: test_press_unicodelayout.cpp ../../obj/press/UnicodeLayout.o ../../obj/press/TimeFormat.o
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/UnicodeLayout.o ../../obj/press/TimeFormat.o -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
+
 test_press_textwrap: test_press_textwrap.cpp ../../obj/press/TextWrap.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TextWrap.o $(LIBS)
 
@@ -289,6 +294,7 @@ test: $(PROGS)
 	./test_press_table --log_level=message
 	./test_press_timetext --log_level=message
 	./test_press_textwrap --log_level=message
+	./test_press_unicodelayout --log_level=message
 	./test_press_image --log_level=message
 	./test_press_textmeasure --log_level=message
 	./test_press_page --log_level=message
