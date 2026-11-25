@@ -180,3 +180,42 @@ the converter's structure-equality test for superblocks.
 3. Superblock substitution is whole-value `$name` or textual `${name}`, no expressions.
 4. The converter creates superblocks only for repeated structures; one-offs stay groups.
 5. Block positions and sizes are page points; a contour map's view uses them as `xsize`/`ysize`.
+
+## Amendment 2026-11-26: one `map` block (user decision)
+
+A map often needs contours and symbols on top of each other (map + contours + symbols +
+temperatures). **One `map` block replaces `weathermap` and `contourmap`;** a plain symbol map or a
+plain contour map is the same block with a part left out.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `x`, `y`, `width`, `height` | number | `0`, `0`, required, required | Placement and size in page points. |
+| `area` | string or object | none | Area preset name or inline `projection`. Required when there are `contours`, a `map` background or towns without `place`; missing then throws at init. |
+| `background` | object | none | `{"symbol": "<artwork>"}` or `{"map": {schema, table, …}, "attributes": {…}}`. |
+| `contours` | array | none | Contour layers drawn in list order, see below. |
+| `overlay` | array | none | Map layers drawn over the contours (coast, borders): `{map: {…}, attributes}`. |
+| `towns` | array | none | As in the former weathermap: `{name, display?, longitude, latitude, place?{x, y}, dx, dy}`. |
+| `items` | array | from `show` | What is drawn at each town (former weathermap `items`). |
+| `show` | array of string | `["symbol", "temperature"]` when `towns` is given | Shortcut when `items` is absent; symbols are drawn before numbers. |
+| `symbols` | string | none | Symbol set path (`symbols/<set>/mapping.json`). |
+| `times` | array of `at` | one (`at`) | Several times of the town items, one pointgrid each. |
+
+One `contours[]` entry:
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `qid` | string | `contour<i>` | Part name: the part's qid is `<map qid>.<qid>`. |
+| `parameter` | string | required | Contoured parameter. |
+| `producer`, `at` | | the block's | Data and time of this entry. |
+| `isobands` | string or array | none | `"json:isobands/<name>.json"` or inline isobands. |
+| `isolines` | array | none | Isolines with optional labels. |
+| `time_aggregate` | object | none | As the isoband layer key. |
+| `smoothing` | string or object | `"none"` | `"none"`, `"shape2ps"` (docs 9.8, cell size from the area's `grid.cell_m`) or `{smoother, filter}`. |
+| `attributes`, `css` | | none | Styling of this entry's layers. |
+
+At least one of `isobands` and `isolines` per entry, else throws.
+
+Drawing order inside the block's `<g>`: background, contours (list order), overlay, town items
+(symbols, then numbers/texts/wind in `items` order). Part qids: `<qid>.background`,
+`<qid>.<contour qid>`, `<qid>.overlay<i>`, `<qid>.towns` (`<qid>.towns<i>` per time). The
+converter writes `map` for both former block kinds.
