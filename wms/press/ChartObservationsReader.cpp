@@ -55,9 +55,22 @@ ObservationDays readObservationDays(const State& theState,
     settings.taggedFMISIDs.emplace_back(Fmi::to_string(theFmisid), theFmisid);
 
     auto res = theState.getObsEngine().values(settings);
-    if (!res || res->size() != 1)
-      return {};
-    return observationDays(res->front());
+    ObservationDays days;
+    if (res && res->size() == 1)
+      days = observationDays(res->front());
+    if (days.empty())
+    {
+      // Make the cause visible: an unknown parameter name of the station type (e.g.
+      // MaximumTemperature instead of tmax for "daily") gives an empty series, not an error
+      Fmi::Exception(BCP, "Chart observations: no values, check the parameter name of the station type")
+          .addParameter("stationtype", theStationType)
+          .addParameter("fmisid", Fmi::to_string(theFmisid))
+          .addParameter("parameter", theParameter)
+          .addParameter("starttime", Fmi::to_iso_string(theStart))
+          .addParameter("endtime", Fmi::to_iso_string(theEnd))
+          .printError();
+    }
+    return days;
   }
   catch (...)
   {
