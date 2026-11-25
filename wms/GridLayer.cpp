@@ -88,9 +88,9 @@ void GridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& 
     OGRGeometryPtr geom(g);
 
     std::size_t j1 = 0;
-    std::size_t j2 = analysis.valid.height() - 1;
+    std::size_t j2 = analysis.valid.height();
     std::size_t i1 = 0;
-    std::size_t i2 = analysis.valid.width() - 1;
+    std::size_t i2 = analysis.valid.width();
 
     for (std::size_t j = j1; j < j2; j++)
     {

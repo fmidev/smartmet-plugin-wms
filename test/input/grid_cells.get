@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=grid_cells HTTP/1.0
