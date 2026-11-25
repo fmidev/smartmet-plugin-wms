@@ -2206,6 +2206,32 @@
         {
           "image" : 
           {
+            "height" : 500,
+            "width" : 700
+          },
+          "name" : "fronts_moved",
+          "path" : 
+          [
+            "test",
+            "fronts_moved"
+          ],
+          "projection" : 
+          {
+            "bboxcrs" : "WGS84",
+            "crs" : "EPSG:3857",
+            "x1" : -2,
+            "x2" : 42,
+            "xsize" : 700,
+            "y1" : 47,
+            "y2" : 67,
+            "ysize" : 500
+          },
+          "title" : "Weather fronts \u2013 synthetic example",
+          "url_template" : "/dali?customer=test&product=fronts_moved&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 1200,
             "width" : 1200
           },

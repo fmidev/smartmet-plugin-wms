@@ -1,0 +1,5 @@
+GET /dali?customer=test&product=fronts HTTP/1.0
+GET /dali?customer=test&product=fronts&wf.cold.spacing=20 HTTP/1.0
+GET /dali?customer=test&product=fronts&wf.cold.font_size=60 HTTP/1.0
+GET /dali?customer=test&product=fronts&wf.warm.glyph1=X HTTP/1.0
+GET /dali?customer=test&product=fronts_moved HTTP/1.0

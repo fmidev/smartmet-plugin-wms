@@ -18,6 +18,7 @@
 #include <json/value.h>
 #include <macgyver/Exception.h>
 #include <macgyver/StringConversion.h>
+#include <macgyver/Hash.h>
 #include <algorithm>
 #include <cmath>
 #include <optional>
@@ -367,7 +368,41 @@ std::size_t WeatherFrontsLayer::hash_value(const State& theState) const
 {
   try
   {
-    return Layer::hash_value(theState);
+    auto hash = Layer::hash_value(theState);
+
+    // The styles of the front types
+
+    for (const auto& [type, style] : itsStyles)
+    {
+      Fmi::hash_combine(hash, Fmi::hash_value(static_cast<int>(type)));
+      Fmi::hash_combine(hash, Fmi::hash_value(style.line_css));
+      Fmi::hash_combine(hash, Fmi::hash_value(style.glyph_css));
+      Fmi::hash_combine(hash, Fmi::hash_value(style.glyph1));
+      Fmi::hash_combine(hash, Fmi::hash_value(style.glyph2));
+      Fmi::hash_combine(hash, Fmi::hash_value(style.font_size));
+      Fmi::hash_combine(hash, Fmi::hash_value(style.spacing));
+    }
+
+    // The fronts themselves
+
+    Fmi::hash_combine(hash, Fmi::hash_value(itsSourceType));
+    if (itsSource)
+    {
+      // The time may not have been set yet when the hash is calculated
+      const auto curves = itsSource->getFronts(getValidTime(Fmi::DateTime()));
+      for (const auto& curve : curves)
+      {
+        Fmi::hash_combine(hash, Fmi::hash_value(static_cast<int>(curve.type)));
+        Fmi::hash_combine(hash, Fmi::hash_value(static_cast<int>(curve.side)));
+        for (const auto& point : curve.points)
+        {
+          Fmi::hash_combine(hash, Fmi::hash_value(point.first));
+          Fmi::hash_combine(hash, Fmi::hash_value(point.second));
+        }
+      }
+    }
+
+    return hash;
   }
   catch (...)
   {
