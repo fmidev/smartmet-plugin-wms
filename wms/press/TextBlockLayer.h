@@ -55,6 +55,7 @@ class TextBlockLayer : public Layer
   double indent = 0;                  // the first line of a paragraph starts this much later
   std::string source;                 // name of a text in the plugin configuration (press.texts)
   Text text{"text"};                  // inline text, per language
+  Text prefix{"prefix"};              // put in front of the text or source text, per language
 
  private:
   // The paragraph fitter options of the layer; keeps the hyphenator they point to

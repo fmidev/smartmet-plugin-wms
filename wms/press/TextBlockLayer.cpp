@@ -169,6 +169,9 @@ void TextBlockLayer::init(Json::Value& theJson,
     auto json = JsonTools::remove(theJson, "text");
     if (!json.isNull())
       text.init(json, theConfig);
+    json = JsonTools::remove(theJson, "prefix");
+    if (!json.isNull())
+      prefix.init(json, theConfig);
 
     if (!source.empty() && !text.empty())
       throw Fmi::Exception(BCP, "Textblock layer: give either text or source, not both");
@@ -238,15 +241,30 @@ void TextBlockLayer::checkClassic() const
 
 std::string TextBlockLayer::content(const std::string& theLanguage, const Config& theConfig) const
 {
+  // The prefix of the text (qdpress AddInFront), in the same language rules as the text
+  std::string front;
+  if (!prefix.empty())
+  {
+    const std::string* found_prefix = nullptr;
+    for (const auto& tag : languageCandidates(theLanguage, theConfig.defaultLanguage()))
+      if ((found_prefix = prefix.find(tag)) != nullptr)
+        break;
+    front = found_prefix ? *found_prefix : prefix.translate(theLanguage, theConfig.defaultLanguage());
+  }
+
   if (!source.empty())
-    return readSource(theConfig);
+  {
+    const auto body = readSource(theConfig);
+    // A prefix needs a text to be in front of
+    return body.empty() ? body : front + body;
+  }
 
   // Regional tags (sv-FI) find the texts of their fallbacks (sv) first
   const std::string* found = nullptr;
   for (const auto& tag : languageCandidates(theLanguage, theConfig.defaultLanguage()))
     if ((found = text.find(tag)) != nullptr)
       break;
-  return found ? *found : text.translate(theLanguage, theConfig.defaultLanguage());
+  return front + (found ? *found : text.translate(theLanguage, theConfig.defaultLanguage()));
 }
 
 // ----------------------------------------------------------------------
@@ -572,6 +590,9 @@ std::size_t TextBlockLayer::hash_value(const State& theState) const
       Fmi::hash_combine(hash, Fmi::hash_value(indent));
     }
     Fmi::hash_combine(hash, text.hash_value(theState));
+    // Set only with the key prefix, other hashes stay the same
+    if (!prefix.empty())
+      Fmi::hash_combine(hash, prefix.hash_value(theState));
 
     const auto& config = theState.getConfig();
     const auto lang = language ? *language : config.defaultLanguage();
