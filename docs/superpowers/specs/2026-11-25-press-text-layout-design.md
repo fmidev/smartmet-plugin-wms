@@ -114,6 +114,16 @@ subsection; the measuring paragraph names pango for the unicode path. Slayer is 
   asserts line counts, piece order/direction and that no line exceeds the width (re-measured).
 - Byte-identity: all existing tests; the converted products on the bench before/after.
 
+## Follow-ups (decided 2026-11-25, not in this design)
+
+- **qdpress paragraph fidelity for converted products** (next, its own design): `textblock`
+  `shape` polygons (qdpress `AreaPath`: per line the polygon's intersections with the text line give
+  the start and end x; fill as much as fits, next line), qdpress hyphenation (Finnish rule, also
+  used for Swedish), first-line indent, tolerance. Both layout paths must accept per-line start/end
+  x, so this design keeps line width a per-line value internally.
+- Hyphenation for other languages with libhyphen patterns; **in the future, Finnish support for
+  libhyphen** (user note).
+
 ## Left to the builder
 
 Pango context/font map sharing strategy, segment data structures, exact error texts, how widths
