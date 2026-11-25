@@ -34,6 +34,11 @@ ifneq ($(wildcard $(DYNLIB_STAGE)/include/smartmet/dynlib),)
   DYNLIB_LIB_FLAGS := -L$(DYNLIB_STAGE)/lib64 -Wl,-rpath,$(DYNLIB_STAGE)/lib64
 endif
 
+# Pango (with fontconfig) measures the text of the unicode layout of press textblocks; not one of the
+# REQUIRES names of makefile.inc
+INCLUDES += $(shell pkg-config --cflags pangocairo)
+PANGO_LIBS := $(shell pkg-config --libs pangocairo)
+
 LIBS += $(PREFIX_LDFLAGS) \
 	-lsmartmet-grid-content \
 	-lsmartmet-grid-files \
@@ -52,7 +57,7 @@ LIBS += $(PREFIX_LDFLAGS) \
 	-lboost_iostreams \
 	-lbz2 -lz \
 	-lheatmap \
-	-llcms2 $(PRESS_QPDF_LIBS) \
+	-llcms2 $(PRESS_QPDF_LIBS) $(PANGO_LIBS) \
 	-lprotobuf
 
 # Templates

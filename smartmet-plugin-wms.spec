@@ -64,6 +64,8 @@ BuildRequires: qpdf-devel >= 10.3
 %endif
 # BuildRequires: flex-devel
 BuildRequires: cairo-devel
+# Measures the text of the unicode layout of press textblocks
+BuildRequires: pango-devel
 BuildRequires: bzip2-devel
 BuildRequires: libconfig17-devel
 BuildRequires: libwebp13-devel
@@ -78,6 +80,8 @@ BuildRequires: librsvg2-devel
 #TestRequires: librsvg2-tools
 %endif
 Requires: cairo
+Requires: pango
+Requires: fontconfig
 Requires: %{smartmet_fmt}
 Requires: jsoncpp
 Requires: lcms2
@@ -102,6 +106,10 @@ Requires: protobuf
 %endif
 # Default font for some layers:
 Requires: google-roboto-fonts
+# Scripts of the press unicode text layout need fonts on the server (measuring) and in the renderer;
+# the tests use Droid Arabic Kufi, Droid Sans Thai and Noto Sans CJK SC:
+#TestRequires: google-droid-sans-fonts
+#TestRequires: google-noto-sans-cjk-fonts
 Requires: smartmet-library-dynlib >= 26.12.3-2
 Requires: smartmet-library-grid-content >= 26.12.4-3
 Requires: smartmet-library-grid-files >= 26.12.4
