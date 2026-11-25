@@ -65,20 +65,25 @@ PangoContext* threadContext()
   return tc.context.get();
 }
 
-bool isBold(const std::string& theWeight)
+// CSS font-weight as a pango weight (numeric, 100..1000): numbers as they are, bold and bolder 700,
+// lighter 300, anything else normal
+int pangoWeight(const std::string& theWeight)
 {
   if (theWeight == "bold" || theWeight == "bolder")
-    return true;
+    return PANGO_WEIGHT_BOLD;
+  if (theWeight == "lighter")
+    return PANGO_WEIGHT_LIGHT;
   try
   {
     std::size_t used = 0;
     const int w = std::stoi(theWeight, &used);
-    return used == theWeight.size() && w >= 600;
+    if (used == theWeight.size())
+      return std::clamp(w, 100, 1000);
   }
   catch (...)
   {
-    return false;
   }
+  return PANGO_WEIGHT_NORMAL;
 }
 
 std::unique_ptr<PangoFontDescription, FontDescDeleter> describe(const std::string& theFamily,
@@ -94,7 +99,7 @@ std::unique_ptr<PangoFontDescription, FontDescDeleter> describe(const std::strin
   std::unique_ptr<PangoFontDescription, FontDescDeleter> desc(pango_font_description_new());
   pango_font_description_set_family(desc.get(), family.c_str());
   pango_font_description_set_absolute_size(desc.get(), theSize * PANGO_SCALE);
-  pango_font_description_set_weight(desc.get(), isBold(theWeight) ? PANGO_WEIGHT_BOLD : PANGO_WEIGHT_NORMAL);
+  pango_font_description_set_weight(desc.get(), static_cast<PangoWeight>(pangoWeight(theWeight)));
   pango_font_description_set_style(desc.get(),
                                    theStyle == "italic"    ? PANGO_STYLE_ITALIC
                                    : theStyle == "oblique" ? PANGO_STYLE_OBLIQUE
@@ -116,13 +121,28 @@ double pangoWidth(const std::string& theText,
   auto* context = threadContext();
   pango_context_set_language(context, pango_language_from_string(theTag.c_str()));
 
-  const auto desc = describe(theFamily, theSize, theStyle, theWeight);
-  std::unique_ptr<PangoLayout, ObjectDeleter> layout(pango_layout_new(context));
-  pango_layout_set_font_description(layout.get(), desc.get());
-  pango_layout_set_text(layout.get(), theText.c_str(), static_cast<int>(theText.size()));
+  // The layout and its font description are reused while the font stays the same
+  struct Cached
+  {
+    std::string key;
+    std::unique_ptr<PangoLayout, ObjectDeleter> layout;
+  };
+  thread_local Cached cached;
+  const auto key = theFamily + '\n' + std::to_string(theSize) + '\n' + theStyle + '\n' + theWeight +
+                   '\n' + theTag;
+  if (!cached.layout || cached.key != key)
+  {
+    const auto desc = describe(theFamily, theSize, theStyle, theWeight);
+    cached.layout.reset(pango_layout_new(context));
+    pango_layout_set_font_description(cached.layout.get(), desc.get());
+    cached.key = key;
+  }
+  auto* layout = cached.layout.get();
+  pango_layout_context_changed(layout);
+  pango_layout_set_text(layout, theText.c_str(), static_cast<int>(theText.size()));
 
   PangoRectangle logical;
-  pango_layout_get_extents(layout.get(), nullptr, &logical);
+  pango_layout_get_extents(layout, nullptr, &logical);
   return static_cast<double>(logical.width) / PANGO_SCALE;
 }
 

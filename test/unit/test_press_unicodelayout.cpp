@@ -226,3 +226,99 @@ BOOST_AUTO_TEST_CASE(invalid_align_throws)
   BOOST_CHECK_THROW(layoutParagraph("aa", "en", Direction::Ltr, "center", span(0, 50), fake, 0),
                     std::exception);
 }
+
+BOOST_AUTO_TEST_CASE(paragraph_separator_does_not_throw)
+{
+  // U+2029 inside a paragraph used to make ubidi_setLine throw
+  const auto lines = layoutParagraph("abc\xE2\x80\xA9" "def ghi", "en", Direction::Auto, "start",
+                                     span(0, 1000), fake, 0);
+  BOOST_REQUIRE_EQUAL(lines.size(), 1u);
+  BOOST_CHECK((texts(lines[0]) == std::vector<std::string>{"abc", "def", "ghi"}));
+  // NEL, VT, FF and the file separators are spaces too
+  for (const char* sep : {"\xC2\x85", "\x0B", "\x0C", "\x1C", "\x1E"})
+  {
+    const auto l = layoutParagraph(std::string("abc") + sep + "def", "en", Direction::Auto, "start",
+                                   span(0, 1000), fake, 0);
+    BOOST_REQUIRE_EQUAL(l.size(), 1u);
+    BOOST_CHECK_EQUAL(l[0].pieces.size(), 2u);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(line_separator_forces_break)
+{
+  const auto lines = layoutParagraph("ab cd\xE2\x80\xA8" "ef", "en", Direction::Ltr, "justify",
+                                     span(0, 1000), fake, 0);
+  BOOST_REQUIRE_EQUAL(lines.size(), 2u);
+  BOOST_CHECK((texts(lines[0]) == std::vector<std::string>{"ab", "cd"}));
+  BOOST_CHECK_CLOSE(lines[0].pieces[1].x, 30, 1e-9);  // not justified: it is a last line
+  BOOST_CHECK((texts(lines[1]) == std::vector<std::string>{"ef"}));
+}
+
+BOOST_AUTO_TEST_CASE(gaps_from_actual_whitespace)
+{
+  // The Arabic glued to the Latin has no space between them visually
+  const auto lines =
+      layoutParagraph("xx أب جدabc yy", "en", Direction::Ltr, "start", span(0, 1000), fake, 0);
+  BOOST_REQUIRE_EQUAL(lines.size(), 1u);
+  const std::vector<std::string> expect{"xx", "جد", "أب", "abc", "yy"};
+  BOOST_REQUIRE(texts(lines[0]) == expect);
+  const auto& p = lines[0].pieces;
+  BOOST_CHECK_CLOSE(p[0].x, 0, 1e-9);
+  BOOST_CHECK_CLOSE(p[1].x, 30 + 20, 1e-9);  // right edge of a left-to-right placed rtl piece
+  BOOST_CHECK_CLOSE(p[2].x, 60 + 20, 1e-9);
+  BOOST_CHECK_CLOSE(p[3].x, 80, 1e-9);       // abc directly after أب
+  BOOST_CHECK_CLOSE(p[4].x, 80 + 30 + 10, 1e-9);
+}
+
+BOOST_AUTO_TEST_CASE(bidi_controls_not_in_pieces)
+{
+  const auto lines = layoutParagraph("abc \xE2\x80\xAB" "أب cd\xE2\x80\xAC ef", "en", Direction::Ltr,
+                                     "start", span(0, 1000), fake, 0);
+  BOOST_REQUIRE_EQUAL(lines.size(), 1u);
+  for (const auto& piece : lines[0].pieces)
+  {
+    BOOST_CHECK(!piece.text.empty());
+    BOOST_CHECK(piece.text.find("\xE2\x80\xAB") == std::string::npos);
+    BOOST_CHECK(piece.text.find("\xE2\x80\xAC") == std::string::npos);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(ideographic_space_is_trailing)
+{
+  const auto segs = lineBreakSegments("文\xE3\x80\x80" "字", "zh-Hans");
+  BOOST_REQUIRE(segs.size() >= 2);
+  BOOST_CHECK_EQUAL(segs[0].text, "文");
+  BOOST_CHECK_EQUAL(segs[0].trailing_spaces, "\xE3\x80\x80");
+  const auto lines = layoutParagraph("文\xE3\x80\x80" "字", "zh-Hans", Direction::Ltr, "right",
+                                     span(0, 100), fake, 0);
+  BOOST_REQUIRE_EQUAL(lines.size(), 1u);
+  BOOST_CHECK_CLOSE(lines[0].pieces.back().x + 10, 100, 1e-9);  // ends at the right edge
+}
+
+BOOST_AUTO_TEST_CASE(split_unicode_paragraphs)
+{
+  using V = std::vector<std::string>;
+  BOOST_CHECK(splitUnicodeParagraphs("\n\naa  bb\ncc\n\n\n\tdd\t ee \n\n") == (V{"aa bb cc", "dd ee"}));
+  BOOST_CHECK(splitUnicodeParagraphs(" \n \n").empty());
+  BOOST_CHECK(splitUnicodeParagraphs("aa\xE2\x80\xA9" "bb") == (V{"aa", "bb"}));
+  BOOST_CHECK(splitUnicodeParagraphs("aa\xC2\x85" "bb") == (V{"aa bb"}));
+  // A newline between two characters of a script without spaces is removed
+  BOOST_CHECK(splitUnicodeParagraphs("天气\n晴朗") == (V{"天气晴朗"}));
+  BOOST_CHECK(splitUnicodeParagraphs("ภาษา\nไทย") == (V{"ภาษาไทย"}));
+  BOOST_CHECK(splitUnicodeParagraphs("天气\nabc") == (V{"天气 abc"}));
+  BOOST_CHECK(splitUnicodeParagraphs("abc\n天气") == (V{"abc 天气"}));
+  BOOST_CHECK(splitUnicodeParagraphs("كتب\nأحمد") == (V{"كتب أحمد"}));
+}
+
+BOOST_AUTO_TEST_CASE(needs_unicode_layout_by_script)
+{
+  BOOST_CHECK(!needsUnicodeLayout("Huomenna on pilvistä, 5 °C ≤ 10 mm & tuuli"));
+  BOOST_CHECK(!needsUnicodeLayout("Привет мир"));
+  BOOST_CHECK(!needsUnicodeLayout("Ελληνικά"));
+  BOOST_CHECK(!needsUnicodeLayout("Amanhã nublado."));
+  BOOST_CHECK(needsUnicodeLayout("天气"));
+  BOOST_CHECK(needsUnicodeLayout("ไทย"));
+  BOOST_CHECK(needsUnicodeLayout("שלום"));
+  BOOST_CHECK(needsUnicodeLayout("hello مرحبا"));
+  BOOST_CHECK(needsUnicodeLayout("नमस्ते"));
+}

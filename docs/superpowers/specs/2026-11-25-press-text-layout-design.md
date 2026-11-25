@@ -54,13 +54,14 @@ Chinese paragraph into one overflowing word, and per-word placement breaks right
 ### Which path
 
 New `textblock` key `layout`: `"classic"` (today's code: toy measuring, space wrapping) or
-`"unicode"` (this design). Default: `"classic"` when the layer language's language subtag is `fi`,
-`sv` or `en`, else `"unicode"`. Other values throw. Existing products are all fi/sv/en, so nothing
+`"unicode"` (this design). Default (changed 2026-11-25, controller ruling): `"unicode"` when the text has a
+character whose ICU script is not Latin, Greek, Cyrillic, Common or Inherited, or a strong
+right-to-left character, else `"classic"`. Other values throw. Existing products are Latin script, so nothing
 changes unless a product asks.
 
 ### Unicode path
 
-1. **Paragraphs:** the same splitting as today (blank line = paragraph break, single newline =
+1. **Paragraphs:** as today, plus the newline rule of the fix wave (see press-layers.md section 6; blank line = paragraph break, single newline =
    space, blank runs collapse, leading/trailing blank lines dropped).
 2. **Direction:** new key `direction`: `"auto"` (default: per paragraph, from the first strong
    character, ICU `UBIDI_DEFAULT_LTR`), `"ltr"`, `"rtl"`; else throws.
@@ -131,7 +132,7 @@ of trailing spaces are kept apart from segment widths.
 
 ## Calls made by the author (for the user to check)
 
-- Default path chosen by language (fi/sv/en classic), with `layout` to override either way.
+- Default path chosen by the script of the text (Latin/Greek/Cyrillic classic), with `layout` to override either way.
 - No splitting of over-long segments (a Chinese line always breaks between characters anyway;
   an over-long Latin/Arabic word overflows as today).
 - Justification of space-less lines spreads over segment gaps (simple, renderer-independent);

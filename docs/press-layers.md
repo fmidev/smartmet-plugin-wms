@@ -589,7 +589,7 @@ side text. Emits `<g>` with one `<text>` per line.
 | `text` | string or object | none | Inline text. A string, or `{ "fi": "...", "sv": "...", "default": "..." }` per language (string values; an `attributes` key is also accepted and ignored here). Language choice, in order: the layer language (with the tag fallback of 9.4: `sv-FI` finds `sv`), the plugin's default language, then `default`; if none exists the render throws. |
 | `source` | string | `""` | Name in the plugin's `press.texts`. Unknown name throws at init. |
 | `align` | string | `"start"` | `"start"`, `"left"`, `"right"` or `"justify"`, else throws. `start` is left for left-to-right and right for right-to-left paragraphs; on the classic layout it equals `left` and `right` throws. See below. |
-| `layout` | string | by language | `"classic"` or `"unicode"`, else throws. Default: `classic` when the language subtag of the layer language is `fi`, `sv` or `en`, otherwise `unicode`. See "Unicode layout". |
+| `layout` | string | by script | `"classic"` or `"unicode"`, else throws. Default: `unicode` when the text contains a character whose script is not Latin, Greek, Cyrillic, Common or Inherited, or a strong right-to-left character; otherwise `classic`. See "Unicode layout". |
 | `direction` | string | `"auto"` | `"auto"` (per paragraph from the first strong character), `"ltr"` or `"rtl"`, else throws. Unicode layout only: with `layout` `classic` (given, or by language) it throws. |
 
 Exactly one of `text` and `source` is required; both or neither throws. Font family and size come
@@ -620,23 +620,31 @@ same font as the wrapping. Each word is positioned explicitly because librsvg ig
 
 For Arabic, Hebrew, Persian, Urdu (right-to-left), Thai, Lao, Khmer, Myanmar (no spaces between
 words), Chinese, Japanese, Korean, Devanagari and every other script the classic layout cannot
-handle. It is chosen by `layout: "unicode"` or, without `layout`, by every layer language other
-than `fi`, `sv` and `en` (so existing products are not affected). `direction`, `align: "start"`
-and `align: "right"` exist only here.
+handle. It is chosen by `layout: "unicode"` or, without `layout`, by the text itself: any character
+of a script other than Latin, Greek, Cyrillic, Common and Inherited (ICU `uscript_getScript`), or any
+strong right-to-left character. Text in Latin, Greek and Cyrillic script (also `pt`, `de`, ...) stays
+on the classic layout, so existing products are not affected. `direction` and `align: "right"`
+exist only here (with the classic layout they throw; `align: "start"` is `left` there).
 
-- Paragraphs are split as in the classic layout (blank line = paragraph break, a single newline is
-  a space, runs of blanks collapse, leading and trailing blank lines dropped; one empty line is
-  kept between paragraphs).
+- Paragraphs: a blank line is a paragraph break, as are U+2029 and U+001C..U+001E; runs of blanks
+  collapse, leading and trailing blank lines are dropped, one empty line is kept between
+  paragraphs. A single newline is a space (as the CSS segment break transformation), except between
+  two characters of a script written without spaces (Han, Hiragana, Katakana, Thai, Lao, Khmer,
+  Myanmar), where it is removed. U+0085, VT and FF are spaces; U+2028 forces a line break (the line
+  before it is not justified). The bidi controls U+202A..U+202E and U+2066..U+2069 take part in the
+  analysis but are not written to the pieces.
 - Direction: per paragraph, `auto` from the first strong character (ICU, default left-to-right
   when there is none), or forced by `direction`.
 - Line break opportunities are those of ICU for the layer language (UAX #14 with ICU dictionaries
   for Thai, Lao, Khmer, Myanmar, CJK); the text between two opportunities is a segment, trailing
-  spaces belong to the segment before them. Wrapping is greedy over segments; a segment wider
+  spaces (U+0020 and the ideographic space U+3000) belong to the segment before them and are not
+  drawn at the end of a line. Wrapping is greedy over segments; a segment wider
   than the box gets a line of its own (no character level splitting, an over-long word overflows
   the box as in the classic layout).
 - Widths come from pango with fontconfig (the shaping and font fallback librsvg draws with),
   with the layer `font-family`, `font-size`, `font-style` and `font-weight`, unhinted and
-  unrounded, in the language of the layer. `font-family` may be a comma separated list; quotes
+  unrounded, in the language of the layer; numeric weights (100..1000) are used as they are,
+  `bold` and `bolder` are 700, `lighter` 300. `font-family` may be a comma separated list; quotes
   are ignored. The default `line_height` is `1.2 *` (ascent + descent) of the pango font metrics
   for the language (not the height of "Ag").
 - Each visual line is a `<text y text-anchor="start">` holding one

@@ -38,6 +38,17 @@ struct Segment
 // dictionaries for Thai, Lao, Khmer, Myanmar and CJK)
 std::vector<Segment> lineBreakSegments(const std::string& theParagraph, const std::string& theTag);
 
+// The paragraphs of a text for layoutParagraph: blank lines (and U+2029, U+001C..U+001E) separate
+// paragraphs, a single newline is a space (CSS segment break transformation) except between two
+// characters of a script without spaces (Han, Hiragana, Katakana, Thai, Lao, Khmer, Myanmar), where
+// it is removed; U+0085, VT and FF are spaces; runs of blanks collapse; U+2028 is kept (forced line
+// break in layoutParagraph). Blank paragraphs are dropped.
+std::vector<std::string> splitUnicodeParagraphs(const std::string& theText);
+
+// True if the text needs the unicode layout: it contains a character of a script other than Latin,
+// Greek, Cyrillic, Common and Inherited, or a strong right-to-left character
+bool needsUnicodeLayout(const std::string& theText);
+
 enum class Direction
 {
   Auto,
@@ -66,7 +77,11 @@ using Measure = std::function<double(const std::string&)>;
 // block (so that a shape can give every line its own span)
 using LineSpan = std::function<std::pair<double, double>(std::size_t theLine)>;
 
-// Lay out one paragraph (no newlines, blank runs already collapsed). theAlign is "start", "left",
+// Lay out one paragraph (no newlines, blank runs already collapsed). Other paragraph and line
+// separators are handled: U+2029, U+0085, U+001C..U+001E, VT and FF become spaces, U+2028 forces a
+// line break (the line before it is aligned as a last line). The bidi controls U+202A..U+202E and
+// U+2066..U+2069 take part in the analysis but are not part of the pieces. Trailing spaces are
+// U+0020 and U+3000. theAlign is "start", "left",
 // "right" or "justify". theFirstLine is the text block line index of the first line of the
 // paragraph (given to theSpan). Wrapping is greedy; a segment wider than the line gets a line of
 // its own. Justification fills every line but the last one: the missing width goes to the spaces,

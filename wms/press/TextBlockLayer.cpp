@@ -191,34 +191,40 @@ void TextBlockLayer::checkClassic() const
 
 // ----------------------------------------------------------------------
 /*!
- * \brief Which layout path lays out the text of the language
- *
- * Without the layout key the classic path (toy font measuring, space wrapping) serves fi, sv and
- * en, everything else goes to the unicode path.
+ * \brief The text of the layer in the language, empty if unavailable
  */
 // ----------------------------------------------------------------------
 
-bool TextBlockLayer::useUnicodeLayout(const std::string& theLanguage) const
+std::string TextBlockLayer::content(const std::string& theLanguage, const Config& theConfig) const
+{
+  if (!source.empty())
+    return readSource(theConfig);
+
+  // Regional tags (sv-FI) find the texts of their fallbacks (sv) first
+  const std::string* found = nullptr;
+  for (const auto& tag : languageCandidates(theLanguage, theConfig.defaultLanguage()))
+    if ((found = text.find(tag)) != nullptr)
+      break;
+  return found ? *found : text.translate(theLanguage, theConfig.defaultLanguage());
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Which layout path lays out the text
+ *
+ * Without the layout key the classic path (toy font measuring, space wrapping) serves text in
+ * Latin, Greek and Cyrillic script, the unicode path everything with another script or a strong
+ * right-to-left character.
+ */
+// ----------------------------------------------------------------------
+
+bool TextBlockLayer::useUnicodeLayout(const std::string& theContent) const
 {
   if (layout == "unicode")
     return true;
   if (layout == "classic")
     return false;
-
-  std::string primary;
-  try
-  {
-    primary = tagFallbacks(theLanguage).back();
-  }
-  catch (...)
-  {
-    primary = theLanguage.substr(0, theLanguage.find_first_of("-_"));
-  }
-  std::transform(primary.begin(),
-                 primary.end(),
-                 primary.begin(),
-                 [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-  return !(primary == "fi" || primary == "sv" || primary == "en");
+  return needsUnicodeLayout(theContent);
 }
 
 // ----------------------------------------------------------------------
@@ -237,24 +243,13 @@ void TextBlockLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
     const auto& config = theState.getConfig();
     const auto lang = language ? *language : config.defaultLanguage();
 
-    std::string content;
-    if (source.empty())
-    {
-      // Regional tags (sv-FI) find the texts of their fallbacks (sv) first
-      const std::string* found = nullptr;
-      for (const auto& tag : languageCandidates(lang, config.defaultLanguage()))
-        if ((found = text.find(tag)) != nullptr)
-          break;
-      content = found ? *found : text.translate(lang, config.defaultLanguage());
-    }
-    else
-      content = readSource(config);
+    const std::string content = this->content(lang, config);
 
     // An unavailable text is dropped
     if (content.empty())
       return;
 
-    if (useUnicodeLayout(lang))
+    if (useUnicodeLayout(content))
     {
       generateUnicode(content, lang, theGlobals, theLayersCdt, theState);
       return;
@@ -360,7 +355,7 @@ void TextBlockLayer::generateUnicode(const std::string& theContent,
   // Paragraphs are separated by one empty line, as in the classic layout
   std::vector<LaidLine> lines;
   bool first = true;
-  for (const auto& paragraph : splitParagraphs(theContent))
+  for (const auto& paragraph : splitUnicodeParagraphs(theContent))
   {
     if (!first)
       lines.emplace_back();
@@ -439,7 +434,19 @@ std::size_t TextBlockLayer::hash_value(const State& theState) const
     Fmi::hash_combine(hash, Fmi::hash_value(lang));
 
     // The classic path ignores these (and its hash is what it always was)
-    if (useUnicodeLayout(lang))
+    std::string chosen;
+    if (layout.empty())
+    {
+      try
+      {
+        chosen = content(lang, config);
+      }
+      catch (...)
+      {
+        // generate reports the missing text
+      }
+    }
+    if (useUnicodeLayout(chosen))
     {
       Fmi::hash_combine(hash, Fmi::hash_value(std::string("unicode")));
       Fmi::hash_combine(hash, Fmi::hash_value(direction.empty() ? std::string("auto") : direction));

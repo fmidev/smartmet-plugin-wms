@@ -152,3 +152,17 @@ BOOST_AUTO_TEST_CASE(arabic_and_chinese_within_width_pango)
   const auto& cl = cn[0].pieces.back();
   BOOST_CHECK_CLOSE(cl.x + chinese(cl.text), 210, 1e-6);
 }
+
+BOOST_AUTO_TEST_CASE(pango_numeric_weights)
+{
+  const std::string text = "The quick brown fox jumps over the lazy dog";
+  const double w300 = pangoWidth(text, "Roboto", 14, "normal", "300", "en");
+  const double w400 = pangoWidth(text, "Roboto", 14, "normal", "400", "en");
+  const double w500 = pangoWidth(text, "Roboto", 14, "normal", "500", "en");
+  const double w700 = pangoWidth(text, "Roboto", 14, "normal", "700", "en");
+  BOOST_CHECK_CLOSE(w400, pangoWidth(text, "Roboto", 14, "normal", "normal", "en"), 1e-9);
+  BOOST_CHECK_CLOSE(w700, pangoWidth(text, "Roboto", 14, "normal", "bold", "en"), 1e-9);
+  BOOST_CHECK(w300 != w400);
+  BOOST_CHECK(w500 != w400);
+  BOOST_CHECK(w700 > w500);
+}

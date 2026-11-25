@@ -51,8 +51,11 @@ class TextBlockLayer : public Layer
   // The text of the source file converted to UTF-8, empty if not available
   std::string readSource(const Config& theConfig) const;
 
-  // True if the text of the language is laid out by the unicode path (see press-layers.md 6)
-  bool useUnicodeLayout(const std::string& theLanguage) const;
+  // The text of the layer in the language, empty if unavailable
+  std::string content(const std::string& theLanguage, const Config& theConfig) const;
+
+  // True if the text is laid out by the unicode path (see press-layers.md 6)
+  bool useUnicodeLayout(const std::string& theContent) const;
 
   // Right alignment and a direction only exist in the unicode layout
   void checkClassic() const;

@@ -85,26 +85,6 @@ std::vector<std::string> wrapText(const std::string& theText,
   return lines;
 }
 
-std::vector<std::string> splitParagraphs(const std::string& theText)
-{
-  std::vector<std::string> ret;
-  for (const auto& paragraph : split_paragraphs(theText))
-  {
-    std::string collapsed;
-    std::istringstream words(paragraph);
-    std::string word;
-    while (words >> word)
-    {
-      if (!collapsed.empty())
-        collapsed += ' ';
-      collapsed += word;
-    }
-    if (!collapsed.empty())
-      ret.push_back(collapsed);
-  }
-  return ret;
-}
-
 std::vector<std::string> splitWords(const std::string& theLine)
 {
   std::vector<std::string> words;
