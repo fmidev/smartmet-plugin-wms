@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include "press/TimeFormat.h"
 #include "press/TimeWindow.h"
 #include <macgyver/DateTime.h>
 #include <macgyver/LocalDateTime.h>
@@ -179,7 +180,7 @@ Fmi::LocalDateTime headerDisplayTime(const Fmi::DateTime& theUtc,
 std::string timeCellText(const Fmi::DateTime& theUtc,
                          const std::string& theTz,
                          const std::string& theFormat,
-                         const std::string& theLanguage,
+                         const TimeLocale& theLanguage,
                          const TableLocation& theLocation,
                          const Fmi::DateTime& theProductDay);
 

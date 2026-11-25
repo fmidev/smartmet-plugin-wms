@@ -173,8 +173,18 @@ void TextBlockLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
     const auto& config = theState.getConfig();
     const auto lang = language ? *language : config.defaultLanguage();
 
-    const std::string content =
-        source.empty() ? text.translate(lang, config.defaultLanguage()) : readSource(config);
+    std::string content;
+    if (source.empty())
+    {
+      // Regional tags (sv-FI) find the texts of their fallbacks (sv) first
+      const std::string* found = nullptr;
+      for (const auto& tag : languageCandidates(lang, config.defaultLanguage()))
+        if ((found = text.find(tag)) != nullptr)
+          break;
+      content = found ? *found : text.translate(lang, config.defaultLanguage());
+    }
+    else
+      content = readSource(config);
 
     // An unavailable text is dropped
     if (content.empty())

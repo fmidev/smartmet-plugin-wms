@@ -103,6 +103,7 @@ namespace Press
 {
 struct Settings;
 class CustomerSettings;
+struct LoadedNames;
 }  // namespace Press
 
 class State
@@ -272,6 +273,13 @@ class State
     itsCustomerSettings = std::move(theSettings);
   }
 
+  // Press name overrides loaded from the press.names file for this request (press/Names.cpp)
+  const std::shared_ptr<const Press::LoadedNames>& pressNames() const { return itsPressNames; }
+  void pressNames(std::shared_ptr<const Press::LoadedNames> theNames) const
+  {
+    itsPressNames = std::move(theNames);
+  }
+
   // Generate an unique ID when one cannot be generated from a qid
   std::string generateUniqueId() const;
 
@@ -379,6 +387,7 @@ class State
   mutable std::optional<int> itsDayShift;           // dayshift, parsed on first use
   mutable std::optional<Fmi::DateTime> itsRunTime;  // runtime or wall clock, on first use
   mutable std::shared_ptr<const Press::CustomerSettings> itsCustomerSettings;
+  mutable std::shared_ptr<const Press::LoadedNames> itsPressNames;
 
   // Should we time execution?
   bool itUsesTimer = false;

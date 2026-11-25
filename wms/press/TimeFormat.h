@@ -18,6 +18,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace SmartMet
@@ -39,6 +40,11 @@ std::string canonicalTag(const std::string& theTag);
 // (-u-...) and private use are ignored: "sv-FI" -> {"sv-FI","sv"}, "th-u-ca-buddhist" -> {"th"}
 std::vector<std::string> tagFallbacks(const std::string& theTag);
 
+// The keys to try for a translation object: the tag as given, its fallbacks, then the same for the
+// default language (no duplicates). Never throws: an unparsable tag gives just itself.
+std::vector<std::string> languageCandidates(const std::string& theTag,
+                                            const std::string& theDefaultTag);
+
 // Language subtag of the tag, lower case ("sv-FI" -> "sv"); throws on a bad tag
 std::string languageSubtag(const std::string& theTag);
 
@@ -47,6 +53,9 @@ bool tagUsesTable(const std::string& theTag);
 
 // Throws unless the tag parses and ICU has date data for its language (fi, sv and en always pass)
 void checkLanguage(const std::string& theTag);
+
+// Throws if the format has an unknown token, a bad flag or a bad %{skeleton} (language independent)
+void checkTimeFormat(const std::string& theFormat);
 
 // House-style name lists of one language (press.names); empty optional = not overridden
 struct NameOverrides
@@ -73,6 +82,13 @@ std::size_t hashNameOverrides(const NameOverridesMap& theMap);
 // Language and optional name overrides (not owned) for the formatting
 struct TimeLocale
 {
+  // Implicit: a plain language string means no overrides
+  TimeLocale(const char* theTag) : tag(theTag) {}
+  TimeLocale(std::string theTag, const NameOverridesMap* theOverrides = nullptr)
+      : tag(std::move(theTag)), overrides(theOverrides)
+  {
+  }
+
   std::string tag;
   const NameOverridesMap* overrides = nullptr;
 };
@@ -80,10 +96,6 @@ struct TimeLocale
 std::string formatTime(const Fmi::LocalDateTime& theTime,
                        const std::string& theFormat,
                        const TimeLocale& theLocale);
-
-std::string formatTime(const Fmi::LocalDateTime& theTime,
-                       const std::string& theFormat,
-                       const std::string& theLanguage);
 
 }  // namespace Press
 }  // namespace Dali

@@ -46,6 +46,13 @@ class Text
                         const std::string& theDefaultLanguage) const;
 
   bool empty() const { return translations.empty(); }
+
+  // The translation of exactly the given language key, nullptr if none
+  const std::string* find(const std::string& theLanguage) const
+  {
+    const auto it = translations.find(theLanguage);
+    return it == translations.end() ? nullptr : &it->second;
+  }
   std::string dump() const;
 
  private:

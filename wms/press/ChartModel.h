@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include "press/TimeFormat.h"
 #include <macgyver/DateTime.h>
 #include <macgyver/LocalDateTime.h>
 #include <cstddef>
@@ -136,7 +137,7 @@ std::string chartTitle(const Fmi::LocalDateTime& theFirst,
                        const Fmi::LocalDateTime& theLast,
                        const std::string& theFormat,
                        const std::optional<std::string>& theRangeFormat,
-                       const std::string& theLanguage);
+                       const TimeLocale& theLanguage);
 
 // x of slot index i of n slots: the centre of the i-th of n equal slots between left and right
 double dayX(std::size_t i, std::size_t n, double left, double right);

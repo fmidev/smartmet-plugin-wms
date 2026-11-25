@@ -5,6 +5,7 @@
 #include "State.h"
 #include "press/Settings.h"
 #include "press/TableModel.h"
+#include "press/Names.h"
 #include "press/TimeFormat.h"
 #include <ctpp2/CDT.hpp>
 #include <engines/querydata/Engine.h>
@@ -84,6 +85,9 @@ void TimeTextLayer::init(Json::Value& theJson,
     if (!hour_tz.empty())
       Fmi::TimeZoneFactory::instance().time_zone_from_string(hour_tz);  // throws if unknown
     JsonTools::remove_string(format, theJson, "format", format);
+    checkTimeFormat(format);
+    if (language)
+      checkLanguage(*language);
     JsonTools::remove_double(longitude, theJson, "longitude");
     JsonTools::remove_double(latitude, theJson, "latitude");
     JsonTools::remove_string(polar, theJson, "polar", polar);
@@ -126,7 +130,8 @@ void TimeTextLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Sta
     if (!page)
       page = &default_settings;
 
-    const auto lang = language ? *language : theState.getConfig().defaultLanguage();
+    const TimeLocale lang(language ? *language : theState.getConfig().defaultLanguage(),
+                          nameOverrides(theState));
     // The time zone of the layer ("tz" is parsed by Properties), by default the press time zone
     const auto product_zone = Fmi::TimeZoneFactory::instance().time_zone_from_string(page->tz);
     const Fmi::TimeZonePtr zone = (layer_tz ? tz : product_zone);

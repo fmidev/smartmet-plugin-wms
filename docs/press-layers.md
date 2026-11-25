@@ -105,9 +105,11 @@ optional; an empty object `{}` is valid. An unknown key throws `Press does not h
 | `decimal_separator` | string | `"."` | any string | Default of the number format `decimal_separator`. |
 | `page` | object | none | See 3.1; unknown keys throw | Print page: trim size, bleed and optional crop marks. |
 | `settings` | string | none | Path relative to the customer directory, same path rules as `palette` (checked for every output type) | The customer switches file read by layer and view conditions, see 9.6. A missing file means empty settings. |
+| `names` | object or string | none | An object `{ "<language tag>": { ... } }`, or a path relative to the customer directory (same path rules as `palette`, checked for every output type) of a JSON file holding that object. Per language tag the optional keys `weekdays`, `weekdays_abbr` (7 strings, Monday first), `months`, `months_abbr`, `months_in_date` (12 strings); an unknown key, a non-array, a wrong length or a non-string throws, as does an invalid language tag, an empty path or any other type. | House-style names that replace the built-in or ICU names of the time tokens `%A`, `%a`, `%B`, `%b` and `%#B` (9.4) for that language, one list at a time (a list that is not given keeps the built-in or ICU names). The tag is looked up with the fallback of 9.4 (`sv-FI` finds `sv`). Not used by `%{...}`. A file is read once per request and its path, modification time and size are part of the product hash (a missing file throws). Nothing ships with it: converted products have no `names`. |
+| `number_locale` | bool | `false` | `true` or `false`, else throws | Default of the number format `locale` (9.3): numbers of all cells use the decimal separator, minus sign and digits of the layer language. |
 
-Which keys reach the layers: `zero_sign` and `decimal_separator` only as defaults of the number
-format of `table` cells; `tz` and `compat` by `table` and `timetext`; `colour_mode`, `palette` and
+Which keys reach the layers: `zero_sign`, `decimal_separator` and `number_locale` only as defaults of the number
+format of `table` cells; `names` by every layer that formats times; `tz` and `compat` by `table` and `timetext`; `colour_mode`, `palette` and
 `icc_profile` only the PDF conversion; `settings` and `tz` by conditions (9.6). A press layer in a
 product without a `press` block uses the defaults in the table above.
 
@@ -183,7 +185,7 @@ A table without `cells` renders only headers, stripes and grid and needs no data
 | Key | Type | Default | Validation |
 |---|---|---|---|
 | `name` | string | `""` | The row/column header text when there is no display name for the language. |
-| `display` | object | none | `{ "<language>": "<text>" }`, values must be strings. The language is the layer language. Used by the headers and by `name` cells. |
+| `display` | object | none | `{ "<language>": "<text>" }`, values must be strings. The language is the layer language, looked up with the tag fallback of 9.4 (`sv-FI` finds `sv`). Used by the headers and by `name` cells. |
 | `longitude` | number | required | Throws `... needs coordinates` if missing. |
 | `latitude` | number | required | |
 | `tz` | string | none | Time zone name. For `localtime: "station"` a missing `tz` is looked up from the coordinates at init. |
@@ -341,7 +343,7 @@ key throws).
 | `value` | number | none | Exact match. Together with `lolimit`/`hilimit` throws at init. |
 | `lolimit` | number | none | Matches if value >= lolimit (inclusive). |
 | `hilimit` | number | none | Matches if value < hilimit (exclusive). |
-| `text` | string or object | required | The output text. A string is used in every language; an object maps languages to texts, resolved as in other Dali texts: the layer `language`, then the plugin default language, then `default`; if none exists rendering throws. Anything else throws at init. The text is XML-escaped. |
+| `text` | string or object | required | The output text. A string is used in every language; an object maps languages to texts, resolved as in other Dali texts, with the tag fallback of 9.4: the layer `language` (`sv-FI` finds `sv`), then the plugin default language, then `default`; if none exists rendering throws. Anything else throws at init. The text is XML-escaped. |
 | `class` | string | `""` | CSS class appended after the cell `class` and the matching `classes[]` class. |
 
 An entry with neither `value` nor limits matches every value (catch-all). A value that no entry
@@ -480,8 +482,8 @@ several time columns (for example the same hour in two zones) in one table. Keys
 | `dx`, `dy` | number | `0` | Offset of the text from the cell's top-left (table) or the point (pointgrid). |
 | `active_rows` | array of int | none | As for every cell. |
 | `active_columns` | array of int | none | As for every cell. |
-| `format` | string | `"%H:%M"` | Time format tokens (9.4); an invalid format throws at render. |
-| `language` | string | the layer language | `"fi"`, `"sv"` or `"en"` (9.4), else throws at render. |
+| `format` | string | `"%H:%M"` | Time format tokens (9.4); an invalid format (unknown token, bad flag, bad `%{...}`) throws at init. |
+| `language` | string | the layer language | A BCP 47 language tag (9.4); a tag that does not parse or a language ICU has no data for throws at init. |
 | `tz` | string | the `tz` of the table time header if it has one, else `press.tz` | A zone name (unknown throws at init) or `"legacy"`: the qdpress station local time of the cell's location, the same rule as the header `tz` (Finland box: `Europe/Helsinki`, elsewhere the longitude offset). Empty throws. |
 
 Output: `<text class="<class>" x y>time</text>`. They read no data: a layer whose cells are all
@@ -549,11 +551,11 @@ Replaces `#TimeText`, `#ComputerTime` and `#SunTime`: one localised text. Emits
 | `day` | int | `0` | Day offset from the product day (`valid`, `sunrise`, `sunset`). |
 | `hour` | int | `12` | 0-23 else throws. Wall clock hour in `hour_tz` (`valid` only). |
 | `hour_tz` | string | `""` (the zone of the text) | Time zone name, unknown throws at init. The zone in which `hour` is given (`valid` only, ignored by the other kinds): `hour: 12, hour_tz: "UTC"` with the text in `Europe/Helsinki` and format `klo %-H` prints `klo 14` in winter and `klo 15` in summer. |
-| `format` | string | `"%A %-d.%-m."` | Time format (9.4). Checked at render. |
+| `format` | string | `"%A %-d.%-m."` | Time format (9.4). Checked at init. |
 | `longitude`, `latitude` | number | `24.94`, `60.17` | Location of the sun times. Not range checked. |
 | `polar` | string | `"-"` | Text when the sun does not rise or set on that local date. |
 
-Other keys used: layer `language` (`fi`, `sv`, `en`; other values throw at render), layer `tz`
+Other keys used: layer `language` (a BCP 47 tag, 9.4; a bad tag or a language without ICU data throws at init), layer `tz`
 (time zone of the text; only a `tz` key in the timetext layer itself counts, otherwise the text
 is in `press.tz`; a `tz` inherited from the product or a view is ignored, as Dali defaults it to
 UTC), layer `producer` (`origintime`), `time`. The cache key includes the zone of the text and
@@ -584,7 +586,7 @@ side text. Emits `<g>` with one `<text>` per line.
 | `x`, `y` | number | `0`, `0` | Position of the first line's baseline start. |
 | `width` | number | `100` | Wrap width, must be > 0. |
 | `line_height` | number | derived: `1.2 *` the height of "Ag" in the layer font | Must be > 0 when given. Distance between baselines. |
-| `text` | string or object | none | Inline text. A string, or `{ "fi": "...", "sv": "...", "default": "..." }` per language (string values; an `attributes` key is also accepted and ignored here). Language choice, in order: the layer language, the plugin's default language, then `default`; if none exists the render throws. |
+| `text` | string or object | none | Inline text. A string, or `{ "fi": "...", "sv": "...", "default": "..." }` per language (string values; an `attributes` key is also accepted and ignored here). Language choice, in order: the layer language (with the tag fallback of 9.4: `sv-FI` finds `sv`), the plugin's default language, then `default`; if none exists the render throws. |
 | `source` | string | `""` | Name in the plugin's `press.texts`. Unknown name throws at init. |
 | `align` | string | `"left"` | `"left"` or `"justify"`, else throws. See below. |
 
@@ -701,7 +703,7 @@ one child element per entry. It exists so that a text/rect/line set is one edita
 | `tags` | array of object | none | Must be an array. Mutually exclusive with `tag`, inner `layers` and `cdata` (each throws). The layer then needs no `tag`. An empty array does not count as given: the layer falls through to the `TagLayer tag must be defined and be non-empty` error unless `tag` is set. |
 | `tags[].tag` | string | required | Element name; non-empty string else throws. Not validated as an SVG element. |
 | `tags[].attributes` | object | none | Element attributes (same format as layer `attributes`). |
-| `tags[].cdata` | string or object | none | Element content as for `cdata` of a tag layer (string or per language object, language chosen as for `textblock.text`: layer language, plugin default language, `default`), XML-escaped. Without it the element is self-closing. |
+| `tags[].cdata` | string or object | none | Element content as for `cdata` of a tag layer (string or per language object, language chosen as for `textblock.text`: layer language, plugin default language, `default`; Dali's tag layer itself does not use the tag fallback of 9.4, so an `sv-FI` layer needs an `sv-FI` key here), XML-escaped. Without it the element is self-closing. |
 
 Unknown keys in an entry are ignored. An entry that is not an object throws.
 
@@ -814,6 +816,7 @@ All keys optional. A non-object `format` and an unknown key (e.g. `precison`) th
 | `decimal_separator` | string | page `decimal_separator` (`"."`) | Replaces the decimal point. |
 | `missing` | string | `"-"` | Text of a missing value (also overridden by the cell's `missing.text`). A value is missing when it is the data missing value (32700) or not finite. |
 | `prefix`, `suffix` | string | `""` | Printed before (before the minus sign) and after the number; not printed for a missing value. |
+| `locale` | bool | page `number_locale` (`false`) | `true` or `false`, else throws. `true`: the decimal separator, the minus sign and the digits come from the ICU number symbols of the layer language (the `-u-nu-` extension of the tag picks the digits: `ar-u-nu-arab` prints `١٢٫٥`); the explicit `decimal_separator` and `minus` of this format still win over them (the page `decimal_separator` does not). `zero_sign`, `precision`, `whole_from`, `plus`, `prefix` and `suffix` work as without it; `plus` still prints an ASCII `+`. The `negative` class condition tests the sign of the value as before (it does not depend on the localised minus text). Without a language (init time checks) it is not applied. |
 
 Zero: an exact `0.0` prints as `0` (no decimals, no plus), a negative zero (`-0.0`, as stored in
 some data) prints `-0` when `zero_sign` is true. `plus` and `whole_from` use the unrounded value.
@@ -822,32 +825,70 @@ The `negative` class condition tests the printed text after all these rules, so 
 
 ### 9.4 Time format tokens and languages
 
-Used by `timetext.format` and `row_header`/`column_header` `format`. Text outside tokens is copied.
-Token = `%` + optional flags + letter. Unknown tokens, a trailing `%` and an unknown language throw.
+Used by `timetext.format`, `row_header`/`column_header` `format`, time cells, extreme `{time}` and
+the chart axes and titles. Text outside tokens is copied. Token = `%` + optional flags + letter (or
+`{skeleton}`). Unknown tokens, a trailing `%`, an invalid `%{...}`, an invalid language tag and a
+language ICU has no data for throw (a format of `timetext` and time cells at init, the others at
+render).
 
-| Token | Output |
-|---|---|
-| `%A` | weekday name (`maanantai`, `måndag`, `Monday`) |
-| `%a` | short weekday (`ma`, `må`, `Mon`) |
-| `%B` | month name (`tammikuu`, `januari`, `January`) |
-| `%b` | short month name (`tammi helmi maalis huhti touko kesä heinä elo syys loka marras joulu`, `jan feb mar apr maj jun jul aug sep okt nov dec`, `Jan` ... `Dec`) |
-| `%d` | day of month, 2 digits |
-| `%m` | month number, 2 digits |
-| `%H` | hour 0-23, 2 digits |
-| `%M` | minute, 2 digits (always padded) |
-| `%Y` | year, 4 digits |
-| `%y` | year, 2 digits |
-| `%%` | a percent sign |
+**Languages** are BCP 47 tags: `fi`, `sv`, `en`, `ar`, `ru`, `pt-BR`, `zh-Hant`, `sr-Latn`, ...
+The tag must parse and ICU must have date data for its language, else it throws (no silent
+fallback to English). Unicode extensions choose calendar and digits for `%{...}` only:
+`th-u-ca-buddhist`, `ar-u-nu-arab`, `ne-u-nu-deva`.
+
+**`fi`, `sv` and `en` use the compiled-in house-style names and case code** (never ICU), also for a
+tag whose language subtag is one of them (`sv-FI`, `SV`, `en-GB`): their output does not depend on
+the ICU version. For every other language the names come from ICU.
+
+| Token | `fi`, `sv`, `en` (compiled-in) | Other languages (ICU) |
+|---|---|---|
+| `%A` | weekday name (`maanantai`, `måndag`, `Monday`) | weekday, stand-alone, wide (`понедельник`) |
+| `%a` | short weekday (`ma`, `må`, `Mon`) | weekday, stand-alone, abbreviated (`пн`) |
+| `%B` | month name (`tammikuu`, `januari`, `January`) | month, stand-alone, wide (`ноябрь`) |
+| `%#B` | partitive: Finnish adds `ta` (`tammikuuta`), nothing for `sv`, `en` | month, format (in date) context, wide (Russian genitive `ноября`) |
+| `%b` | short month (`tammi helmi maalis huhti touko kesä heinä elo syys loka marras joulu`, `jan feb mar apr maj jun jul aug sep okt nov dec`, `Jan` ... `Dec`) | month, stand-alone, abbreviated (`нояб.`) |
+| `%{skeleton}` | ICU style, see below | ICU style, see below |
+| `%d` | day of month, 2 digits | same: Gregorian, ASCII digits |
+| `%m` | month number, 2 digits | same |
+| `%H` | hour 0-23, 2 digits | same |
+| `%M` | minute, 2 digits (always padded) | same |
+| `%Y` | year, 4 digits | same |
+| `%y` | year, 2 digits | same |
+| `%%` | a percent sign | same |
 
 Flags (before the letter): `-` no zero padding (`d`, `m`, `H` only, ignored for others); `^` upper
-case (names only: `%^A`, `%^a`, `%^B`, `%^b`; throws for other tokens; Finnish and Swedish letters
-are upper-cased too); `~` capitalised first letter (names only: `%~a` = `Su`, `%~b` = `Kesä`,
-`%~A` = `Sunnuntai`, `%~B` = `Marraskuu`, `%~#B` = `Marraskuuta`, `%~A` in `sv` = `Söndag`;
-throws for other tokens; `^` wins when both are given); `#` partitive (`%#B` only: Finnish adds
-`ta`, so `tammikuuta`; nothing for `sv` and `en`; ignored on other tokens).
+case (names and `%{...}` only; throws for other tokens); `~` capitalised first letter (names and
+`%{...}` only; throws for other tokens; `^` wins when both are given); `#` partitive (`%#B` only,
+ignored on other tokens). In `fi`, `sv` and `en`: `^` upper-cases ASCII letters and `ä ö å é`
+(`%^B` = `KESÄKUU`), `~` the first letter (`%~a` = `Su`, `%~A` in `sv` = `Söndag`, `%~#B` =
+`Marraskuuta`). In other languages `^` is upper case with the rules of the language (ICU: Turkish
+`%^A` of `Pazartesi` is `PAZARTESİ`) and `~` upper-cases the first character (grapheme) with the
+language's rules; both change nothing for scripts without case.
 
-Languages: `fi`, `sv`, `en` only. Names are lower case in Finnish and Swedish; use `~` for the
-capitalised forms of qdpress (`Ww`, `Wwww`, `Nnnn`).
+**`%{skeleton}`** (all languages, `fi`, `sv` and `en` included): an ICU date skeleton such as
+`MMMMd`, `yMMMMEEEEd`, `Hm`, `MMMy`. The best pattern of the language is made by ICU and the time is
+formatted with it: `%{MMMMd}` on 23 November 2026 gives `23. marraskuuta` (`fi`), `23 november`
+(`sv`), `November 23` (`en`), `23 ноября` (`ru`). The output is always ICU style, also in `fi`,
+`sv` and `en` (`%{MMMd}` in `sv` gives `23 nov.`); the tokens above remain the way to the house
+style. It is the only token that honours the calendar and digit extensions of the tag
+(`th-u-ca-buddhist` and `%{y}`: `พ.ศ. 2569`; `ar-u-nu-arab` and `%{d}`: `٢٣`); plain `%Y` and `%d`
+stay Gregorian with ASCII digits. The flags `^` and `~` apply to the whole output. An empty
+skeleton, an unterminated `%{` and a skeleton with a character that is not an ICU date pattern letter
+throw. The formatted time is the same local time as for the other tokens (9.1).
+
+**Translation objects** (`{"fi": ..., "sv": ..., "default": ...}` in the layer `text`, `display`,
+`names`, text cell `text`, chart title `text`): the language is looked up with BCP 47 fallback: the
+tag as written, then the tag with trailing subtags removed one at a time (`sv-FI` finds `sv`,
+`zh-Hant-TW` finds `zh-Hant`, then `zh`; extensions such as `-u-nu-arab` are ignored), then the same
+for the plugin default language, then `default`. Tags without subtags (`fi`, `sv`, `en`) behave
+as before.
+
+House-style names for any language: `press.names` (section 3).
+
+Names of `fi`, `sv` and `en` are lower case in Finnish and Swedish; use `~` for the capitalised
+forms of qdpress (`Ww`, `Wwww`, `Nnnn`). Text layout for complex scripts (shaping, right-to-left,
+font fallback, line breaking without spaces) is not part of this: such languages print the right
+names, the layout may be off.
 
 ### 9.5 CSS classes of cell texts
 
@@ -1032,7 +1073,7 @@ Test products: `press_view_at` (all modes, `runtime` and `dayshift=1`), `press_v
 ## 10. Not yet supported
 
 - Per-location time headers in `station` mode (all headers are in the product zone), weighted
-  means in `aggregate`, languages other than `fi`/`sv`/`en` in time formats.
+  means in `aggregate`, text layout for complex scripts (shaping, right-to-left, font fallback).
 
 ## 11. Editor support
 
@@ -1263,7 +1304,7 @@ plain text as before.
 | `classes` | array of object | `[]` | Value classes, the table cell `classes` rules (9.1: `lolimit`, `hilimit`, `negative`, `class`), the first match wins. Evaluated on the extreme value with `format`. Not an array or an unknown key throws. |
 | `parts` | boolean | `false` | `true`: every placeholder is a `<tspan class="extreme-<name>">` inside the `<text>`, see above. Not a boolean throws. |
 | `time_format` | string | `"%H:%M"` | Format of `{time}` (9.4). The time is shown in UTC for `localtime: "utc"`, in the location's zone for `"station"`, else in `press.tz`. `{time}` is empty when the extreme has no time (no `aggregate` with `min` or `max`, or gridded data). |
-| `names` | object | `{}` | Display names of data station names: `{"<station name in data>": {"fi": "...", "sv": "..."}}`. The layer language, then the plugin's default language, else the data name. Not an object throws. |
+| `names` | object | `{}` | Display names of data station names: `{"<station name in data>": {"fi": "...", "sv": "..."}}`. The layer language (with the tag fallback of 9.4), then the plugin's default language, else the data name. Not an object throws. |
 | `missing` | string | `"-"` | The whole text when every candidate is missing. |
 | `x` | number | `0` | Text anchor position. |
 | `y` | number | `0` | |
@@ -1545,7 +1586,7 @@ in <context>`. A nested block that is not an object throws.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `text` | string or object | none | The title, or per language `{"fi": "...", "sv": "..."}`: the layer language, then the plugin's default language, else empty. Exactly one of `text` and `format` is required, else throws. |
+| `text` | string or object | none | The title, or per language `{"fi": "...", "sv": "..."}`: the layer language (with the tag fallback of 9.4), then the plugin's default language, else empty. Exactly one of `text` and `format` is required, else throws. |
 | `format` | string | none | Time format (9.4) of the last day of the period (the product day when the period ends on it) in the layer language, e.g. `"%~B %Y"` = `Elokuu 2008`. |
 | `range_format` | string | none | Needs `format`, else throws. When the first and the last day of the period format differently with `range_format`, the title is `range_format` of the first day, the literal ` - `, then `format` of the last day: `"range_format": "%~B"` with `"format": "%~B %Y"` gives `Lokakuu - Marraskuu 2026` for 24.10.-23.11. and `Marraskuu 2026` for 1.11.-23.11.; `"%Y"` and `"%Y"` give `2025 - 2026` for a period over a year change. |
 | `class` | string | `"title"` | CSS class of the title. |

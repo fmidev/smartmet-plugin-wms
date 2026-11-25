@@ -158,3 +158,55 @@ BOOST_AUTO_TEST_CASE(number_format_unknown_key)
     BOOST_CHECK(found);
   }
 }
+
+BOOST_AUTO_TEST_CASE(number_format_locale)
+{
+  Json::Value json(Json::objectValue);
+  json["precision"] = 1;
+  json["locale"] = true;
+
+  // German: decimal comma, ASCII digits
+  NumberFormat de;
+  de.init(json, nullptr, "de");
+  BOOST_CHECK_EQUAL(format(-3.26, de), "-3,3");
+  BOOST_CHECK_EQUAL(format(12.5, de), "12,5");
+
+  // Arabic digits through the -u-nu- extension
+  NumberFormat ar;
+  ar.init(json, nullptr, "ar-u-nu-arab");
+  const auto text = format(12.5, ar);
+  BOOST_CHECK_EQUAL(text, "١٢٫٥");
+  BOOST_CHECK(printsNegative(-1.0, ar));
+
+  // Without locale nothing changes
+  Json::Value plain(Json::objectValue);
+  plain["precision"] = 1;
+  NumberFormat n;
+  n.init(plain, nullptr, "de");
+  BOOST_CHECK_EQUAL(format(12.5, n), "12.5");
+
+  // Explicit decimal_separator and minus win
+  Json::Value explicit_json = json;
+  explicit_json["decimal_separator"] = "|";
+  explicit_json["minus"] = "~";
+  NumberFormat e;
+  e.init(explicit_json, nullptr, "de");
+  BOOST_CHECK_EQUAL(format(-3.26, e), "~3|3");
+
+  // The hash follows the symbols
+  NumberFormat fi, de2;
+  fi.init(json, nullptr, "en");
+  de2.init(json, nullptr, "de");
+  BOOST_CHECK_NE(fi.hash_value(), de2.hash_value());
+
+  // locale must be a bool
+  Json::Value bad(Json::objectValue);
+  bad["locale"] = "yes";
+  NumberFormat b;
+  BOOST_CHECK_THROW(b.init(bad, nullptr, "de"), Fmi::Exception);
+
+  // Without a language the locale is not applied (init time validation)
+  NumberFormat v;
+  BOOST_CHECK_NO_THROW(v.init(json, nullptr));
+  BOOST_CHECK_EQUAL(format(12.5, v), "12.5");
+}

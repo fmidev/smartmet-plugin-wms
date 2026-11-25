@@ -44,6 +44,7 @@ struct ExtremeTextFormat
   std::string time_format = "%H:%M";
   Fmi::TimeZonePtr zone;  // zone of {time}, UTC if empty
   std::string language = "fi";
+  const NameOverridesMap* names = nullptr;  // press.names
   std::string missing = "-";  // the whole text when the value is missing
 };
 

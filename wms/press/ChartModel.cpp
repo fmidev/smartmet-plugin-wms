@@ -197,7 +197,7 @@ std::string chartTitle(const Fmi::LocalDateTime& theFirst,
                        const Fmi::LocalDateTime& theLast,
                        const std::string& theFormat,
                        const std::optional<std::string>& theRangeFormat,
-                       const std::string& theLanguage)
+                       const TimeLocale& theLanguage)
 {
   if (theRangeFormat)
   {

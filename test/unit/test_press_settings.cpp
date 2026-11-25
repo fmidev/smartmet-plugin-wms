@@ -183,3 +183,33 @@ BOOST_AUTO_TEST_CASE(shift_days_keeps_the_local_wall_clock)
   // A nonexistent local hour moves one hour forward: 29.3.2026 03:00 local is 04:00 EEST
   BOOST_CHECK_EQUAL(Press::shiftDays(t("20260328T010000"), 1, hki), t("20260329T010000"));
 }
+
+BOOST_AUTO_TEST_CASE(settings_names_inline_and_file)
+{
+  auto s = make(R"({"names":{"ru":{"months_abbr":["a","b","c","d","e","f","g","h","i","j","k","l"]}}})");
+  BOOST_CHECK_EQUAL(s.names.size(), 1u);
+  BOOST_CHECK(s.names_file.empty());
+  BOOST_CHECK_NE(s.hash_value(), make("{}").hash_value());
+
+  // A different name gives a different hash
+  auto t = make(R"({"names":{"ru":{"months_abbr":["A","b","c","d","e","f","g","h","i","j","k","l"]}}})");
+  BOOST_CHECK_NE(s.hash_value(), t.hash_value());
+
+  auto f = make(R"({"names":"press/names.json"})");
+  BOOST_CHECK_EQUAL(f.names_file, "press/names.json");
+  BOOST_CHECK(f.names.empty());
+  BOOST_CHECK_NE(f.hash_value(), make("{}").hash_value());
+
+  BOOST_CHECK_THROW(make(R"({"names":""})"), Fmi::Exception);
+  BOOST_CHECK_THROW(make(R"({"names":5})"), Fmi::Exception);
+  BOOST_CHECK_THROW(make(R"({"names":{"ru":{"months":["a"]}}})"), Fmi::Exception);
+  BOOST_CHECK_THROW(make(R"({"names":{"ru":{"nonsense":[]}}})"), Fmi::Exception);
+}
+
+BOOST_AUTO_TEST_CASE(settings_number_locale)
+{
+  BOOST_CHECK(!make("{}").number_locale);
+  BOOST_CHECK(make(R"({"number_locale":true})").number_locale);
+  BOOST_CHECK_NE(make(R"({"number_locale":true})").hash_value(), make("{}").hash_value());
+  BOOST_CHECK_THROW(make(R"({"number_locale":"yes"})"), Fmi::Exception);
+}

@@ -88,6 +88,8 @@ ResolvedPaths resolvePaths(const std::string& theCustomerRoot, const Settings& t
                           : resolveCustomerPath(theCustomerRoot, theSettings.icc_profile);
     if (!theSettings.settings.empty())
       ret.settings = resolveCustomerPath(theCustomerRoot, theSettings.settings);
+    if (!theSettings.names_file.empty())
+      ret.names = resolveCustomerPath(theCustomerRoot, theSettings.names_file);
     return ret;
   }
   catch (...)
@@ -110,6 +112,24 @@ std::size_t filesHash(const ResolvedPaths& thePaths)
       Fmi::hash_combine(hash, Fmi::hash_value(s.first));
       Fmi::hash_combine(hash, Fmi::hash_value(s.second));
     }
+    return hash;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+std::size_t namesFileHash(const ResolvedPaths& thePaths)
+{
+  try
+  {
+    if (thePaths.names.empty())
+      return 0;
+    const auto s = stamp(thePaths.names);
+    std::size_t hash = Fmi::hash_value(thePaths.names);
+    Fmi::hash_combine(hash, Fmi::hash_value(s.first));
+    Fmi::hash_combine(hash, Fmi::hash_value(s.second));
     return hash;
   }
   catch (...)

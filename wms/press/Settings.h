@@ -7,6 +7,7 @@
 #pragma once
 
 #include "press/Page.h"
+#include "press/TimeFormat.h"
 #include <json/forwards.h>
 #include <macgyver/DateTime.h>
 #include <cstddef>
@@ -50,6 +51,9 @@ struct Settings
   std::string decimal_separator = ".";  // decimal separator of formatted numbers
   std::optional<PageGeometry> page;     // print page size, bleed and crop marks
   std::string settings;  // customer switches file, path relative to the customer directory
+  NameOverridesMap names;      // inline house-style names (press.names as an object)
+  std::string names_file;      // press.names as a path relative to the customer directory
+  bool number_locale = false;  // default of the number format key "locale"
 };
 
 // The product day: the date of the valid time in the press time zone. The day shift is already

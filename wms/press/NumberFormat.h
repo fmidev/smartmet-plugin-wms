@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace SmartMet
 {
@@ -39,9 +40,14 @@ struct NumberFormat
   std::string missing = "-";
   std::string prefix;
   std::string suffix;
+  bool locale = false;  // decimal separator, minus and digits of the language (ICU)
+  std::vector<std::string> digits;  // the ten digits 0-9 of the language, empty = ASCII
 
-  // The page settings (if any) provide the defaults of zero_sign and decimal_separator
-  void init(const Json::Value& theJson, const Settings* thePage);
+  // The page settings (if any) provide the defaults of zero_sign, decimal_separator and locale.
+  // With locale the decimal separator, minus and digits come from the number symbols of
+  // theLanguage (a BCP 47 tag; its -u-nu- extension picks the digits); the format's own
+  // decimal_separator and minus still win. Without a language the locale is not applied.
+  void init(const Json::Value& theJson, const Settings* thePage, const std::string& theLanguage = "");
   std::size_t hash_value() const;
 };
 

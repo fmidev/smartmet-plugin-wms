@@ -5,6 +5,9 @@
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <cmath>
+#include <unicode/decimfmt.h>
+#include <unicode/locid.h>
+#include <unicode/unistr.h>
 #include <set>
 #include <string>
 
@@ -50,9 +53,16 @@ std::string rawNumber(double v, const NumberFormat& f, bool& negative)
   }
   return s;
 }
+
+std::string utf8(const icu::UnicodeString& s)
+{
+  std::string out;
+  s.toUTF8String(out);
+  return out;
+}
 }  // namespace
 
-void NumberFormat::init(const Json::Value& theJson, const Settings* thePage)
+void NumberFormat::init(const Json::Value& theJson, const Settings* thePage, const std::string& theLanguage)
 {
   try
   {
@@ -60,6 +70,7 @@ void NumberFormat::init(const Json::Value& theJson, const Settings* thePage)
     {
       zero_sign = thePage->zero_sign;
       decimal_separator = thePage->decimal_separator;
+      locale = thePage->number_locale;
     }
 
     if (theJson.isNull())
@@ -75,7 +86,8 @@ void NumberFormat::init(const Json::Value& theJson, const Settings* thePage)
                                                 "decimal_separator",
                                                 "missing",
                                                 "prefix",
-                                                "suffix"};
+                                                "suffix",
+                                                "locale"};
     for (const auto& name : theJson.getMemberNames())
       if (known.count(name) == 0)
         throw Fmi::Exception(BCP, "Table layer: unknown setting '" + name + "' in format");
@@ -96,8 +108,35 @@ void NumberFormat::init(const Json::Value& theJson, const Settings* thePage)
       else
         throw Fmi::Exception(BCP, "Unknown number format plus value '" + name + "'");
     }
+    if (const auto& j = theJson["locale"]; !j.isNull())
+    {
+      if (!j.isBool())
+        throw Fmi::Exception(BCP, "Number format 'locale' must be true or false");
+      locale = j.asBool();
+    }
     if (const auto& j = theJson["zero_sign"]; !j.isNull())
       zero_sign = j.asBool();
+
+    // The symbols of the language first, the explicit keys of the format win
+    if (locale && !theLanguage.empty())
+    {
+      UErrorCode status = U_ZERO_ERROR;
+      const auto loc = icu::Locale::forLanguageTag(theLanguage, status);
+      if (U_FAILURE(status))
+        throw Fmi::Exception(BCP, "Invalid language tag '" + theLanguage + "'");
+      const icu::DecimalFormatSymbols symbols(loc, status);
+      if (U_FAILURE(status))
+        throw Fmi::Exception(BCP, "No number symbols for language '" + theLanguage + "'");
+      decimal_separator = utf8(symbols.getSymbol(icu::DecimalFormatSymbols::kDecimalSeparatorSymbol));
+      minus = utf8(symbols.getSymbol(icu::DecimalFormatSymbols::kMinusSignSymbol));
+      digits.clear();
+      digits.push_back(utf8(symbols.getSymbol(icu::DecimalFormatSymbols::kZeroDigitSymbol)));
+      for (int d = 0; d < 9; d++)
+        digits.push_back(utf8(symbols.getSymbol(
+            static_cast<icu::DecimalFormatSymbols::ENumberFormatSymbol>(
+                icu::DecimalFormatSymbols::kOneDigitSymbol + d))));
+    }
+
     if (const auto& j = theJson["minus"]; !j.isNull())
       minus = j.asString();
     if (const auto& j = theJson["decimal_separator"]; !j.isNull())
@@ -130,6 +169,9 @@ std::size_t NumberFormat::hash_value() const
     Fmi::hash_combine(hash, Fmi::hash_value(missing));
     Fmi::hash_combine(hash, Fmi::hash_value(prefix));
     Fmi::hash_combine(hash, Fmi::hash_value(suffix));
+    Fmi::hash_combine(hash, Fmi::hash_value(locale));
+    for (const auto& digit : digits)
+      Fmi::hash_combine(hash, Fmi::hash_value(digit));
     return hash;
   }
   catch (...)
@@ -159,6 +201,8 @@ std::string format(double theValue, const NumberFormat& theFormat)
     {
       if (s[i] == '.')
         out += theFormat.decimal_separator;
+      else if (s[i] >= '0' && s[i] <= '9' && !theFormat.digits.empty())
+        out += theFormat.digits[static_cast<std::size_t>(s[i] - '0')];
       else
         out += s[i];
     }

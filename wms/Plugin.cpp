@@ -571,6 +571,9 @@ void Dali::Plugin::daliQuery(Spine::Reactor & /* theReactor */,
 #endif
       if (press_cmyk_pdf && product_hash != Fmi::bad_hash)
         Fmi::hash_combine(product_hash, Press::filesHash(paths));
+      // A press.names file changes the texts of every output type
+      if (!paths.names.empty() && product_hash != Fmi::bad_hash)
+        Fmi::hash_combine(product_hash, Press::namesFileHash(paths));
     }
 
     // If request was ETag request, respond accordingly

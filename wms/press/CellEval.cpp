@@ -8,6 +8,7 @@
 #include "press/ConverterCache.h"
 #include "press/CustomerSettings.h"
 #include "press/LayerCondition.h"
+#include "press/Names.h"
 #include "press/Settings.h"
 #include <ctpp2/CDT.hpp>
 #include <fmt/format.h>
@@ -144,6 +145,7 @@ CellContext makeCellContext(const Layer& theLayer,
   ctx.layer = theLayerName;
   ctx.default_language = theState.getConfig().defaultLanguage();
   ctx.language = theLayer.language ? *theLayer.language : ctx.default_language;
+  ctx.names = nameOverrides(theState);
   if (theLocalTime)
     ctx.localtime = *theLocalTime;
   else
@@ -175,7 +177,7 @@ CellContext makeCellContext(const Layer& theLayer,
   for (const auto& cell : theCells)
   {
     NumberFormat f;
-    f.init(cell.format_json, page);
+    f.init(cell.format_json, page, ctx.language);
     if (cell.missing_text)
       f.missing = *cell.missing_text;
     ctx.formats.push_back(f);
@@ -227,7 +229,8 @@ CellData cellData(const Cell& theCell,
     data.time = timeCellText(theTime,
                              theCell.tz ? *theCell.tz : theContext.time_tz,
                              theCell.time_format,
-                             theCell.language ? *theCell.language : theContext.language,
+                             TimeLocale(theCell.language ? *theCell.language : theContext.language,
+                                        theContext.names),
                              theLocation,
                              theContext.product_day);
     return data;

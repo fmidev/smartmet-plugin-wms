@@ -19,7 +19,7 @@ CXXFLAGS = -std=c++17 -O0 -g -Wall -Wextra \
            -I../../wms \
            -I/usr/include/smartmet
 
-LIBS     = -lboost_unit_test_framework $(shell pkg-config --libs icu-i18n icu-uc)
+LIBS     = -lboost_unit_test_framework -ljsoncpp $(shell pkg-config --libs icu-i18n icu-uc)
 
 comma := ,
 
@@ -133,7 +133,8 @@ test_colormap: test_colormap.cpp $(COLORMAP_OBJS)
 	$(CXX) $(CXXFLAGS) -o $@ $< $(COLORMAP_OBJS) -lsmartmet-grid-files -lsmartmet-macgyver $(LIBS)
 
 # Press settings parsing needs press/Settings.o + Config.o, built by the top-level Makefile
-PRESS_SETTINGS_OBJS = ../../obj/press/Settings.o ../../obj/press/Page.o ../../obj/Config.o
+PRESS_SETTINGS_OBJS = ../../obj/press/Settings.o ../../obj/press/Page.o ../../obj/Config.o \
+                      ../../obj/press/TimeFormat.o
 
 test_press_settings: test_press_settings.cpp $(PRESS_SETTINGS_OBJS)
 	$(CXX) $(CXXFLAGS) $(if $(LIBCONFIG_INC),-I$(LIBCONFIG_INC)) -o $@ $< $(PRESS_SETTINGS_OBJS) \

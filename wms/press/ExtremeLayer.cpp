@@ -211,7 +211,7 @@ std::string ExtremeLayer::stationName(const std::string& theDataName,
   const auto it = names.find(theDataName);
   if (it == names.end())
     return theDataName;
-  for (const auto& lang : {theLanguage, theDefaultLanguage})
+  for (const auto& lang : languageCandidates(theLanguage, theDefaultLanguage))
   {
     const auto jt = it->second.find(lang);
     if (jt != it->second.end())
@@ -348,11 +348,12 @@ void ExtremeLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
     }
 
     ExtremeTextFormat tf;
-    tf.value.init(format_json, page);
+    tf.value.init(format_json, page, ctx.language);
     for (const auto& name_companion : companions)
-      tf.companions[name_companion.first].init(name_companion.second.format_json, page);
+      tf.companions[name_companion.first].init(name_companion.second.format_json, page, ctx.language);
     tf.time_format = time_format;
     tf.language = ctx.language;
+    tf.names = ctx.names;
     tf.missing = missing;
     if (ctx.localtime == LocalTimeMode::Station && zone_name)
       tf.zone = Fmi::TimeZoneFactory::instance().time_zone_from_string(*zone_name);

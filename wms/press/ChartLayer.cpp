@@ -721,7 +721,7 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     if (axis)
     {
       NumberFormat fmt;
-      fmt.init(y_axis.format_json, page);
+      fmt.init(y_axis.format_json, page, base.language);
       // Without an explicit precision the decimals of the step, so labels never repeat
       if (!y_axis.format_json.isObject() || !y_axis.format_json.isMember("precision"))
         fmt.precision = stepDecimals(axis->ticks[1] - axis->ticks[0]);
@@ -744,7 +744,7 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
       group_cdt["tags"].PushBack(anchoredText(dayX(i, slots.size(), left, right),
                                               bottom + x_axis.dy,
                                               x_axis.css_class,
-                                              formatTime(t, x_axis.format, base.language),
+                                              formatTime(t, x_axis.format, TimeLocale(base.language, base.names)),
                                               "middle"));
     }
 
@@ -758,11 +758,13 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
         const auto last_day = base.product_day.date() + (slots.empty() ? 0 : slots.back().end - 1);
         const Fmi::LocalDateTime first(first_day, Fmi::Hours(12), base.product_zone);
         const Fmi::LocalDateTime last(last_day, Fmi::Hours(12), base.product_zone);
-        txt = chartTitle(first, last, *title->format, title->range_format, base.language);
+        txt = chartTitle(first, last, *title->format, title->range_format, TimeLocale(base.language, base.names));
       }
       else
       {
-        for (const auto& lang : {base.language, base.default_language, std::string()})
+        auto langs = languageCandidates(base.language, base.default_language);
+        langs.push_back(std::string());
+        for (const auto& lang : langs)
         {
           const auto it = title->text.find(lang);
           if (it != title->text.end())

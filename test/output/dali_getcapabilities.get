@@ -6203,6 +6203,34 @@
           "url_template" : "/dali?customer=test&product=press_missing_palette&time={time}"
         },
         {
+          "image" : 
+          {
+            "height" : 90,
+            "width" : 260
+          },
+          "name" : "press_names_override",
+          "path" : 
+          [
+            "test",
+            "press_names_override"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 260,
+            "ysize" : 90
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press names override file",
+          "url_template" : "/dali?customer=test&product=press_names_override&time={time}"
+        },
+        {
           "name" : "press_page",
           "path" : 
           [
@@ -6523,6 +6551,34 @@
         {
           "image" : 
           {
+            "height" : 60,
+            "width" : 220
+          },
+          "name" : "press_table_number_locale",
+          "path" : 
+          [
+            "test",
+            "press_table_number_locale"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 60
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press table number locale",
+          "url_template" : "/dali?customer=test&product=press_table_number_locale&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 220,
             "width" : 300
           },
@@ -6803,6 +6859,34 @@
         {
           "image" : 
           {
+            "height" : 60,
+            "width" : 220
+          },
+          "name" : "press_textblock_region",
+          "path" : 
+          [
+            "test",
+            "press_textblock_region"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 60
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press textblock regional language tag",
+          "url_template" : "/dali?customer=test&product=press_textblock_region&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 110,
             "width" : 220
           },
@@ -6827,6 +6911,62 @@
           },
           "title" : "Press timetext",
           "url_template" : "/dali?customer=test&product=press_timetext&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 80,
+            "width" : 260
+          },
+          "name" : "press_timetext_buddhist",
+          "path" : 
+          [
+            "test",
+            "press_timetext_buddhist"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 260,
+            "ysize" : 80
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press timetext calendars and digits",
+          "url_template" : "/dali?customer=test&product=press_timetext_buddhist&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 120,
+            "width" : 260
+          },
+          "name" : "press_timetext_ru",
+          "path" : 
+          [
+            "test",
+            "press_timetext_ru"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 260,
+            "ysize" : 120
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press timetext Russian",
+          "url_template" : "/dali?customer=test&product=press_timetext_ru&time={time}"
         },
         {
           "image" : 

@@ -245,7 +245,9 @@ void CentresLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
     if (!page)
       page = &default_settings;
     NumberFormat fmt;
-    fmt.init(value.format_json, page);
+    fmt.init(value.format_json,
+             page,
+             language ? *language : theState.getConfig().defaultLanguage());
 
     addCss(theGlobals, theState);
 

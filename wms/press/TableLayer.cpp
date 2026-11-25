@@ -296,7 +296,9 @@ void TableLayer::addHeaders(CTPP::CDT& theGroup, const CellContext& theContext) 
         text(rect.x + time_header.dx,
              rect.y + time_header.dy,
              time_header.css_class,
-             formatTime(headerTime(theContext, time_header, j), time_format, theContext.language)));
+             formatTime(headerTime(theContext, time_header, j),
+                        time_format,
+                        TimeLocale(theContext.language, theContext.names))));
   }
 }
 

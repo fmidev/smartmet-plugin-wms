@@ -9,6 +9,9 @@
 
 #include "press/ConverterCache.h"
 #include "press/Settings.h"
+#include <cstdio>
+#include <fstream>
+#include <unistd.h>
 
 using namespace SmartMet::Plugin::Dali::Press;
 
@@ -62,4 +65,33 @@ BOOST_AUTO_TEST_CASE(customer_root_rejects_attacks)
   BOOST_CHECK_EQUAL(customerRoot("/srv/dali", "test"), "/srv/dali/customers/test");
   for (const char* bad : {"..", "../x", "a/../b", "./x"})
     BOOST_CHECK_THROW(customerRoot("/srv/dali", bad), std::exception);
+}
+
+BOOST_AUTO_TEST_CASE(names_file_hash_follows_the_file)
+{
+  const std::string path = "/tmp/test_press_paths_names_" + std::to_string(getpid()) + ".json";
+  {
+    std::ofstream out(path);
+    out << "{}";
+  }
+  ResolvedPaths p;
+  p.names = path;
+  const auto h1 = namesFileHash(p);
+  BOOST_CHECK_EQUAL(h1, namesFileHash(p));
+  {
+    std::ofstream out(path);
+    out << "{\"ru\": {}}";  // another size
+  }
+  BOOST_CHECK_NE(h1, namesFileHash(p));
+  std::remove(path.c_str());
+  BOOST_CHECK_THROW(namesFileHash(p), std::exception);
+
+  ResolvedPaths none;
+  BOOST_CHECK_EQUAL(namesFileHash(none), 0u);
+
+  Settings s;
+  s.names_file = "press/names.json";
+  BOOST_CHECK_EQUAL(resolvePaths("/c/test", s).names, "/c/test/press/names.json");
+  s.names_file = "../names.json";
+  BOOST_CHECK_THROW(resolvePaths("/c/test", s), std::exception);
 }

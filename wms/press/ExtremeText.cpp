@@ -130,8 +130,9 @@ std::vector<ExtremePart> renderExtremeParts(const std::string& theTemplate,
         const auto zone = theFormat.zone
                               ? theFormat.zone
                               : Fmi::TimeZoneFactory::instance().time_zone_from_string("UTC");
-        part.text = formatTime(
-            Fmi::LocalDateTime(*theResult.time, zone), theFormat.time_format, theFormat.language);
+        part.text = formatTime(Fmi::LocalDateTime(*theResult.time, zone),
+                               theFormat.time_format,
+                               TimeLocale(theFormat.language, theFormat.names));
       }
     }
     else

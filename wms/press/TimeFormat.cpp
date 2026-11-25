@@ -2,6 +2,7 @@
 #include <macgyver/DateTime.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
+#include <macgyver/TimeZoneFactory.h>
 #include <unicode/brkiter.h>
 #include <unicode/dtfmtsym.h>
 #include <unicode/dtptngen.h>
@@ -9,6 +10,7 @@
 #include <unicode/smpdtfmt.h>
 #include <unicode/timezone.h>
 #include <unicode/unistr.h>
+#include <algorithm>
 #include <array>
 #include <cstdio>
 #include <memory>
@@ -456,6 +458,10 @@ std::vector<std::string> tagFallbacks(const std::string& theTag)
 {
   try
   {
+    // The plain lower case language codes (fi, sv, en, ...) are their own only candidate
+    if (theTag.size() >= 2 && theTag.size() <= 3 &&
+        theTag.find_first_not_of("abcdefghijklmnopqrstuvwxyz") == std::string::npos)
+      return {theTag};
     std::string tag = baseTag(parseTag(theTag));
     std::vector<std::string> out;
     while (true)
@@ -474,6 +480,30 @@ std::vector<std::string> tagFallbacks(const std::string& theTag)
   }
 }
 
+std::vector<std::string> languageCandidates(const std::string& theTag,
+                                            const std::string& theDefaultTag)
+{
+  std::vector<std::string> out;
+  auto add = [&](const std::string& tag)
+  {
+    if (std::find(out.begin(), out.end(), tag) == out.end())
+      out.push_back(tag);
+  };
+  for (const auto* tag : {&theTag, &theDefaultTag})
+  {
+    add(*tag);
+    try
+    {
+      for (const auto& t : tagFallbacks(*tag))
+        add(t);
+    }
+    catch (...)
+    {
+    }
+  }
+  return out;
+}
+
 std::string languageSubtag(const std::string& theTag)
 {
   try
@@ -490,6 +520,20 @@ bool tagUsesTable(const std::string& theTag)
 {
   const auto lang = languageSubtag(theTag);
   return lang == "fi" || lang == "sv" || lang == "en";
+}
+
+void checkTimeFormat(const std::string& theFormat)
+{
+  try
+  {
+    const Fmi::LocalDateTime t(Fmi::DateTime::from_iso_string("20260615T100000"),
+                               Fmi::TimeZoneFactory::instance().time_zone_from_string("UTC"));
+    formatTime(t, theFormat, "en");
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Invalid time format").addParameter("format", theFormat);
+  }
 }
 
 void checkLanguage(const std::string& theTag)
@@ -589,13 +633,6 @@ std::size_t hashNameOverrides(const NameOverridesMap& theMap)
 // ----------------------------------------------------------------------
 // Formatting
 // ----------------------------------------------------------------------
-
-std::string formatTime(const Fmi::LocalDateTime& theTime,
-                       const std::string& theFormat,
-                       const std::string& theLanguage)
-{
-  return formatTime(theTime, theFormat, TimeLocale{theLanguage, nullptr});
-}
 
 std::string formatTime(const Fmi::LocalDateTime& theTime,
                        const std::string& theFormat,

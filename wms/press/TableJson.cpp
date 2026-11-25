@@ -1,4 +1,5 @@
 #include "press/TableJson.h"
+#include "press/TimeFormat.h"
 #include "Config.h"
 #include "JsonTools.h"
 #include <macgyver/Exception.h>
@@ -521,8 +522,12 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
     cell.format.init(cell.format_json, nullptr);
     if (theJson.isMember("format"))
       cell.time_format = getString(theJson, "format");
+    checkTimeFormat(cell.time_format);
     if (theJson.isMember("language"))
+    {
       cell.language = getString(theJson, "language");
+      checkLanguage(*cell.language);
+    }
     if (theJson.isMember("tz"))
     {
       cell.tz = getString(theJson, "tz");

@@ -42,6 +42,7 @@ struct ResolvedPaths
   std::string palette;      // empty if the product names no palette
   std::string icc_profile;  // never empty, the default profile if the product names none
   std::string settings;     // customer switches file, empty if the product names none
+  std::string names;        // press.names file, empty if the product has none
 };
 
 // Throws on bad paths. Does not check that the files exist.
@@ -50,6 +51,10 @@ ResolvedPaths resolvePaths(const std::string& theCustomerRoot, const Settings& t
 // Hash of the identity (path, modification time, size) of the palette and profile files.
 // Throws naming the path if a file is missing.
 std::size_t filesHash(const ResolvedPaths& thePaths);
+
+// Hash of the identity (path, modification time, size) of the press.names file; 0 without one.
+// Throws naming the path if the file is missing.
+std::size_t namesFileHash(const ResolvedPaths& thePaths);
 
 // Thread safe cache keyed by paths and file modification times
 class ConverterCache

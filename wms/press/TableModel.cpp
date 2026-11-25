@@ -47,9 +47,12 @@ std::string symbolTransform(double theX,
 
 const std::string& TableLocation::displayName(const std::string& theLanguage) const
 {
-  auto it = display.find(theLanguage);
-  if (it != display.end())
-    return it->second;
+  for (const auto& lang : languageCandidates(theLanguage, theLanguage))
+  {
+    auto it = display.find(lang);
+    if (it != display.end())
+      return it->second;
+  }
   return name;
 }
 
@@ -230,9 +233,9 @@ const std::string& ruleText(const TextRule& theRule,
                             const std::string& theLanguage,
                             const std::string& theDefaultLanguage)
 {
-  for (const auto* lang : {&theLanguage, &theDefaultLanguage})
+  for (const auto& lang : languageCandidates(theLanguage, theDefaultLanguage))
   {
-    auto it = theRule.text.find(*lang);
+    auto it = theRule.text.find(lang);
     if (it != theRule.text.end())
       return it->second;
   }
@@ -348,7 +351,7 @@ Fmi::LocalDateTime headerDisplayTime(const Fmi::DateTime& theUtc,
 std::string timeCellText(const Fmi::DateTime& theUtc,
                          const std::string& theTz,
                          const std::string& theFormat,
-                         const std::string& theLanguage,
+                         const TimeLocale& theLanguage,
                          const TableLocation& theLocation,
                          const Fmi::DateTime& theProductDay)
 {

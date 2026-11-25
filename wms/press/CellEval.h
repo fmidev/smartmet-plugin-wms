@@ -14,6 +14,7 @@
 #include "press/Aggregation.h"
 #include "press/MultiSymbol.h"
 #include "press/NumberFormat.h"
+#include "press/TimeFormat.h"
 #include "press/TableModel.h"
 #include "press/TimeWindow.h"
 #include <engines/querydata/Q.h>
@@ -141,6 +142,7 @@ struct CellContext
   std::string layer;  // layer name for error messages, e.g. "Table layer"
   std::string language;
   std::string default_language;
+  const NameOverridesMap* names = nullptr;  // press.names, for the time formats
   LocalTimeMode localtime = LocalTimeMode::Product;
   Fmi::DateTime product_day;  // midnight of the valid time's date in the press time zone
   std::string product_tz;

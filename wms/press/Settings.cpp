@@ -75,6 +75,23 @@ void Settings::init(Json::Value& theJson, const Config& theConfig)
           throw Fmi::Exception(BCP, "Press 'settings' must be a non-empty path string");
         settings = json.asString();
       }
+      else if (name == "names")
+      {
+        if (json.isString())
+        {
+          if (json.asString().empty())
+            throw Fmi::Exception(BCP, "Press 'names' must be an object or a non-empty path string");
+          names_file = json.asString();
+        }
+        else
+          names = parseNameOverridesMap(json);
+      }
+      else if (name == "number_locale")
+      {
+        if (!json.isBool())
+          throw Fmi::Exception(BCP, "Press 'number_locale' must be true or false");
+        number_locale = json.asBool();
+      }
       else
         throw Fmi::Exception(BCP, "Press does not have a setting named '" + name + "'");
     }
@@ -181,6 +198,9 @@ std::size_t Settings::hash_value() const
     Fmi::hash_combine(hash, Fmi::hash_value(decimal_separator));
     Fmi::hash_combine(hash, page ? hashValue(*page) : 0);
     Fmi::hash_combine(hash, Fmi::hash_value(settings));
+    Fmi::hash_combine(hash, hashNameOverrides(names));
+    Fmi::hash_combine(hash, Fmi::hash_value(names_file));
+    Fmi::hash_combine(hash, Fmi::hash_value(number_locale));
     return hash;
   }
   catch (...)
