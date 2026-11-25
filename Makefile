@@ -2,7 +2,7 @@ SUBNAME = wms
 SPEC = smartmet-plugin-$(SUBNAME)
 INCDIR = smartmet/plugins/$(SUBNAME)
 
-REQUIRES = gdal jsoncpp cairo fmt librsvg ctpp2 configpp webp
+REQUIRES = gdal jsoncpp cairo fmt librsvg ctpp2 configpp webp icu-i18n
 
 include $(or $(PREFIX),$(shell smartbuildcfg --prefix))/share/smartmet/devel/makefile.inc
 

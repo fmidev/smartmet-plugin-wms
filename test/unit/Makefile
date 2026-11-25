@@ -19,7 +19,7 @@ CXXFLAGS = -std=c++17 -O0 -g -Wall -Wextra \
            -I../../wms \
            -I/usr/include/smartmet
 
-LIBS     = -lboost_unit_test_framework
+LIBS     = -lboost_unit_test_framework $(shell pkg-config --libs icu-i18n icu-uc)
 
 comma := ,
 
@@ -147,7 +147,7 @@ test_press_numberformat: test_press_numberformat.cpp ../../obj/press/NumberForma
 
 # Press time formatting needs press/TimeFormat.o, built by the top-level Makefile
 test_press_timeformat: test_press_timeformat.cpp ../../obj/press/TimeFormat.o
-	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TimeFormat.o -lsmartmet-macgyver -lfmt $(LIBS)
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TimeFormat.o -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
 
 # Press multisymbol rules need press/MultiSymbol.o, built by the top-level Makefile
 test_press_multisymbol: test_press_multisymbol.cpp ../../obj/press/MultiSymbol.o

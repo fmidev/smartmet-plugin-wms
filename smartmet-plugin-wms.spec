@@ -55,6 +55,7 @@ BuildRequires: %{smartmet_fmt_devel}
 BuildRequires: ctpp2 >= 2.8.8
 BuildRequires: jsoncpp-devel
 BuildRequires: lcms2-devel
+BuildRequires: libicu-devel
 %if 0%{?rhel} && 0%{rhel} >= 9
 # CMYK PDF output of press products needs qpdf >= 10.3 (RHEL 9: 10.3 from CRB, RHEL 10: 11.x).
 # RHEL 8 has no usable qpdf: there the plugin is built without it (see press-cmyk.mk, keep the
@@ -80,6 +81,7 @@ Requires: cairo
 Requires: %{smartmet_fmt}
 Requires: jsoncpp
 Requires: lcms2
+Requires: libicu
 # The default CMYK ICC profile /usr/share/ghostscript/iccprofiles/default_cmyk.icc
 Requires: libgs
 %if 0%{?rhel} && 0%{rhel} >= 9
