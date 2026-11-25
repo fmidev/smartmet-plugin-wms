@@ -41,7 +41,8 @@ struct DataCondition
   std::string producer;
   std::string parameter;
   int day = 0;                                        // relative to the product day
-  int hour = 0;                                       // 0-23 wall clock hour in press.tz
+  int hour = 0;                                       // 0-23 wall clock hour in hour_tz
+  std::string hour_tz;                                // zone of hour, empty: press.tz
   std::optional<std::pair<double, double>> location;  // longitude, latitude; default any
   DataRequire require = DataRequire::Value;           // a value, or just the time
 

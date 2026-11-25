@@ -1,6 +1,7 @@
 #include "press/Condition.h"
 #include <json/value.h>
 #include <macgyver/Exception.h>
+#include <macgyver/TimeZoneFactory.h>
 #include <macgyver/Hash.h>
 #include <algorithm>
 
@@ -61,6 +62,14 @@ DataCondition DataCondition::parse(const Json::Value& theJson)
         ret.hour = json.asInt();
         has_hour = true;
       }
+      else if (name == "hour_tz")
+      {
+        if (!json.isString() || json.asString().empty())
+          throw Fmi::Exception(BCP, "Condition data 'hour_tz' must be a non-empty string");
+        // throws if the zone is unknown
+        Fmi::TimeZoneFactory::instance().time_zone_from_string(json.asString());
+        ret.hour_tz = json.asString();
+      }
       else if (name == "location")
       {
         if (!json.isObject() || json.size() != 2 || !json["longitude"].isNumeric() ||
@@ -107,6 +116,8 @@ std::size_t DataCondition::hash_value() const
   }
   if (require != DataRequire::Value)
     Fmi::hash_combine(hash, Fmi::hash_value(static_cast<int>(require)));
+  if (!hour_tz.empty())
+    Fmi::hash_combine(hash, Fmi::hash_value(hour_tz));
   return hash;
 }
 

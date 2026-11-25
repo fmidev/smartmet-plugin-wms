@@ -75,8 +75,14 @@ bool dataAvailable(const State& theState,
 
     const auto zone =
         Fmi::TimeZoneFactory::instance().time_zone_from_string(pressSettings(theState).tz);
+    // The hour is a wall clock hour in hour_tz, by default in press.tz
+    const auto hour_zone = theCondition.hour_tz.empty()
+                               ? zone
+                               : Fmi::TimeZoneFactory::instance().time_zone_from_string(
+                                     theCondition.hour_tz);
     const auto time = localToUtc(
-        Fmi::DateTime(theProductDay) + Fmi::Hours(24 * theCondition.day + theCondition.hour), zone);
+        Fmi::DateTime(theProductDay) + Fmi::Hours(24 * theCondition.day + theCondition.hour),
+        hour_zone);
 
     std::optional<NFmiPoint> lonlat;
     if (theCondition.location)
