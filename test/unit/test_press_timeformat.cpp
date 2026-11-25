@@ -490,3 +490,25 @@ BOOST_AUTO_TEST_CASE(capitalise_is_title_case)
   // Greek: the accent of the first letter stays (upper case would drop it)
   BOOST_CHECK_EQUAL(formatTime(t, "%~A", "el"), "Τρίτη");
 }
+
+// The flag 2: a token shows the second time of a timetext
+BOOST_AUTO_TEST_CASE(second_time_flag)
+{
+  const auto a = helsinki("20261116T100000");
+  const std::optional<Fmi::LocalDateTime> b = helsinki("20261221T100000");
+  BOOST_CHECK_EQUAL(formatTime(a, "%-d.%-m.–%2-d.%2-m.", "fi", b), "16.11.–21.12.");
+  // another year, names, ICU skeleton, 4 digit year, two digit hour
+  const std::optional<Fmi::LocalDateTime> c = helsinki("20270105T060000");
+  BOOST_CHECK_EQUAL(formatTime(a, "%-d.%-m.%Y–%2-d.%2-m.%2Y", "fi", c), "16.11.2026–5.1.2027");
+  BOOST_CHECK_EQUAL(formatTime(a, "%~a–%2~a klo %2-H", "fi", c), "Ma–Ti klo 8");
+  BOOST_CHECK_EQUAL(formatTime(a, "%{MMMMd}–%2{MMMMd}", "en", c), "November 16–January 5");
+  // flags in any order, %% stays a percent sign
+  BOOST_CHECK_EQUAL(formatTime(a, "%-d%%%2-d%-2d", "fi", c), "16%55");
+  // without a second time the flag is an error, in the format check as well
+  BOOST_CHECK_THROW(formatTime(a, "%2d", "fi"), Fmi::Exception);
+  BOOST_CHECK_THROW(checkTimeFormat("%2d"), Fmi::Exception);
+  BOOST_CHECK_NO_THROW(checkTimeFormat("%2d", true));
+  BOOST_CHECK_THROW(checkTimeFormat("%2Q", true), Fmi::Exception);
+  // a first time only format is as before with a second time given
+  BOOST_CHECK_EQUAL(formatTime(a, "%-d.%-m.", "fi", c), "16.11.");
+}

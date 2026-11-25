@@ -585,13 +585,13 @@ bool tagUsesTable(const std::string& theTag)
   return lang == "fi" || lang == "sv" || lang == "en";
 }
 
-void checkTimeFormat(const std::string& theFormat)
+void checkTimeFormat(const std::string& theFormat, bool theHasSecondTime)
 {
   try
   {
     const Fmi::LocalDateTime t(Fmi::DateTime::from_iso_string("20260615T100000"),
                                Fmi::TimeZoneFactory::instance().time_zone_from_string("UTC"));
-    formatTime(t, theFormat, "en");
+    formatTime(t, theFormat, "en", theHasSecondTime ? std::optional<Fmi::LocalDateTime>(t) : std::nullopt);
   }
   catch (...)
   {
@@ -699,7 +699,8 @@ std::size_t hashNameOverrides(const NameOverridesMap& theMap)
 
 std::string formatTime(const Fmi::LocalDateTime& theTime,
                        const std::string& theFormat,
-                       const TimeLocale& theLocale)
+                       const TimeLocale& theLocale,
+                       const std::optional<Fmi::LocalDateTime>& theSecond)
 {
   try
   {
@@ -727,15 +728,35 @@ std::string formatTime(const Fmi::LocalDateTime& theTime,
     const auto* ov_in_date =
         findOverride(theLocale.overrides, fallbacks, &NameOverrides::months_in_date);
 
-    const auto t = theTime.local_time();
-    const auto date = t.date();
-    const int year = date.year();
-    const int month = date.month();
-    const int day = date.day();
-    const int hour = static_cast<int>(t.time_of_day().hours());
-    const int minute = static_cast<int>(t.time_of_day().minutes());
-    const int second = static_cast<int>(t.time_of_day().seconds());
-    const int wday = (static_cast<int>(date.day_of_week().c_encoding()) + 6) % 7;  // Monday = 0
+    // The date and time fields of a time
+    struct Fields
+    {
+      int year;
+      int month;
+      int day;
+      int hour;
+      int minute;
+      int second;
+      int wday;  // Monday = 0
+    };
+    auto fields = [](const Fmi::LocalDateTime& theLocal)
+    {
+      const auto t = theLocal.local_time();
+      const auto date = t.date();
+      Fields f;
+      f.year = date.year();
+      f.month = date.month();
+      f.day = date.day();
+      f.hour = static_cast<int>(t.time_of_day().hours());
+      f.minute = static_cast<int>(t.time_of_day().minutes());
+      f.second = static_cast<int>(t.time_of_day().seconds());
+      f.wday = (static_cast<int>(date.day_of_week().c_encoding()) + 6) % 7;
+      return f;
+    };
+    const Fields first_fields = fields(theTime);
+    std::optional<Fields> second_fields;
+    if (theSecond)
+      second_fields = fields(*theSecond);
 
     auto upperCase = [&](const std::string& s)
     { return icu ? icuUpper(s, icu->name_locale) : upper(s); };
@@ -755,10 +776,13 @@ std::string formatTime(const Fmi::LocalDateTime& theTime,
       bool capital = false;
       bool unpadded = false;
       bool partitive = false;
+      bool second_time = false;
       ++i;
       for (; i < theFormat.size(); ++i)
       {
-        if (theFormat[i] == '^')
+        if (theFormat[i] == '2')
+          second_time = true;
+        else if (theFormat[i] == '^')
           up = true;
         else if (theFormat[i] == '~')
           capital = true;
@@ -775,6 +799,19 @@ std::string formatTime(const Fmi::LocalDateTime& theTime,
       const char tok = theFormat[i];
       std::string piece;
       bool isName = false;
+
+      // The time the token shows: the first, or with the flag 2 the second
+      if (second_time && !second_fields)
+        throw Fmi::Exception(BCP, "Time format '" + theFormat +
+                                      "' uses the flag '2' of the second time, but there is none");
+      const Fields& f = second_time ? *second_fields : first_fields;
+      const int year = f.year;
+      const int month = f.month;
+      const int day = f.day;
+      const int hour = f.hour;
+      const int minute = f.minute;
+      const int second = f.second;
+      const int wday = f.wday;
       switch (tok)
       {
         case 'A':

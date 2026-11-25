@@ -3,7 +3,8 @@
  * \brief Localised strftime-like time formatting for press layers
  *
  * Tokens: %A %a %B %#B %b %d %-d %m %-m %H %-H %M %Y %y %%, the ^ flag (uppercase) and ~ (capitalised
- * first letter) flags for the name tokens, and %{skeleton} (ICU date skeleton, all languages).
+ * first letter) flags for the name tokens, and %{skeleton} (ICU date skeleton, all languages). The
+ * flag 2 makes a token show the second time of the text (a timetext with `second`).
  *
  * Languages are BCP 47 tags. fi, sv and en (by the language subtag, so also sv-FI) use the
  * compiled-in house-style names and case code and never ICU for the name tokens and flags; all
@@ -54,8 +55,9 @@ bool tagUsesTable(const std::string& theTag);
 // Throws unless the tag parses and ICU has date data for its language (fi, sv and en always pass)
 void checkLanguage(const std::string& theTag);
 
-// Throws if the format has an unknown token, a bad flag or a bad %{skeleton} (language independent)
-void checkTimeFormat(const std::string& theFormat);
+// Throws if the format has an unknown token, a bad flag or a bad %{skeleton} (language independent).
+// The flag 2 (the token shows the second time of a timetext) is valid only with a second time.
+void checkTimeFormat(const std::string& theFormat, bool theHasSecondTime = false);
 
 // House-style name lists of one language (press.names); empty optional = not overridden
 struct NameOverrides
@@ -93,9 +95,12 @@ struct TimeLocale
   const NameOverridesMap* overrides = nullptr;
 };
 
+// A token with the flag 2 (%2d, %2-m, %2{MMMd}) shows theSecond instead of theTime; throws when
+// there is no second time
 std::string formatTime(const Fmi::LocalDateTime& theTime,
                        const std::string& theFormat,
-                       const TimeLocale& theLocale);
+                       const TimeLocale& theLocale,
+                       const std::optional<Fmi::LocalDateTime>& theSecond = std::nullopt);
 
 }  // namespace Press
 }  // namespace Dali

@@ -84,8 +84,38 @@ void TimeTextLayer::init(Json::Value& theJson,
     JsonTools::remove_string(hour_tz, theJson, "hour_tz", hour_tz);
     if (!hour_tz.empty())
       Fmi::TimeZoneFactory::instance().time_zone_from_string(hour_tz);  // throws if unknown
+    if (theJson.isMember("second"))
+    {
+      const Json::Value json = theJson["second"];
+      theJson.removeMember("second");
+      if (!json.isObject())
+        throw Fmi::Exception(BCP, "Timetext layer: 'second' must be an object");
+      if (kind != "valid")
+        throw Fmi::Exception(BCP, "Timetext layer: 'second' is for the kind valid only");
+      for (const auto& name : json.getMemberNames())
+        if (name != "day" && name != "hour")
+          throw Fmi::Exception(BCP, "Timetext layer: unknown setting '" + name + "' in second");
+      // As the first time unless given
+      second_day = day;
+      second_hour = hour;
+      auto integer = [&json](const char* theName, int& theValue)
+      {
+        if (!json.isMember(theName))
+          return;
+        const auto& j = json[theName];
+        if (!j.isInt())
+          throw Fmi::Exception(BCP,
+                               std::string("Timetext layer: 'second.") + theName + "' must be an integer");
+        theValue = j.asInt();
+      };
+      integer("day", second_day);
+      integer("hour", second_hour);
+      if (second_hour < 0 || second_hour > 23)
+        throw Fmi::Exception(BCP, "Timetext layer: second.hour must be 0-23");
+      has_second = true;
+    }
     JsonTools::remove_string(format, theJson, "format", format);
-    checkTimeFormat(format);
+    checkTimeFormat(format, has_second);
     if (language)
       checkLanguage(*language);
     JsonTools::remove_double(longitude, theJson, "longitude");
@@ -162,7 +192,11 @@ void TimeTextLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Sta
             hour_tz.empty() ? zone
                             : Fmi::TimeZoneFactory::instance().time_zone_from_string(hour_tz);
         const auto utc = validTextTime(product_day, day, hour, hour_zone);
-        content = formatTime(Fmi::LocalDateTime(utc, zone), format, lang);
+        std::optional<Fmi::LocalDateTime> second;
+        if (has_second)
+          second = Fmi::LocalDateTime(
+              validTextTime(product_day, second_day, second_hour, hour_zone), zone);
+        content = formatTime(Fmi::LocalDateTime(utc, zone), format, lang, second);
       }
       else
       {
@@ -215,6 +249,11 @@ std::size_t TimeTextLayer::hash_value(const State& theState) const
     Fmi::hash_combine(hash, Fmi::hash_value(y));
     Fmi::hash_combine(hash, Fmi::hash_value(day));
     Fmi::hash_combine(hash, Fmi::hash_value(hour));
+    if (has_second)
+    {
+      Fmi::hash_combine(hash, Fmi::hash_value(second_day));
+      Fmi::hash_combine(hash, Fmi::hash_value(second_hour));
+    }
     Fmi::hash_combine(hash, Fmi::hash_value(format));
     Fmi::hash_combine(hash, Fmi::hash_value(longitude));
     Fmi::hash_combine(hash, Fmi::hash_value(latitude));

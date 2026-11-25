@@ -551,6 +551,7 @@ Replaces `#TimeText`, `#ComputerTime` and `#SunTime`: one localised text. Emits
 | `day` | int | `0` | Day offset from the product day (`valid`, `sunrise`, `sunset`). |
 | `hour` | int | `12` | 0-23 else throws. Wall clock hour in `hour_tz` (`valid` only). |
 | `hour_tz` | string | `""` (the zone of the text) | Time zone name, unknown throws at init. The zone in which `hour` is given (`valid` only, ignored by the other kinds): `hour: 12, hour_tz: "UTC"` with the text in `Europe/Helsinki` and format `klo %-H` prints `klo 14` in winter and `klo 15` in summer. |
+| `second` | object | none | A second time for the kind `valid` (qdpress `#SubTimeText` with its own Day and Hour: `16.11.-21.11.`), else throws. Keys `day` (int, default the layer `day`) and `hour` (0-23, default the layer `hour`), unknown keys throw; the hour is in `hour_tz` as the first time's. The tokens of `format` with the flag `2` (`%2-d`, `%2-m`, `%2Y`, `%2{MMMd}`, 9.4) show it, the other tokens the first time. A format with the flag `2` and no `second` throws at init. `second: {}` is the first time. |
 | `format` | string | `"%A %-d.%-m."` | Time format (9.4). Checked at init. |
 | `longitude`, `latitude` | number | `24.94`, `60.17` | Location of the sun times. Not range checked. |
 | `polar` | string | `"-"` | Text when the sun does not rise or set on that local date. |
@@ -974,7 +975,9 @@ the ICU version. For every other language the names come from ICU.
 | `%y` | year, 2 digits | same |
 | `%%` | a percent sign | same |
 
-Flags (before the letter): `-` no zero padding (`d`, `m`, `H` only, ignored for others); `^` upper
+Flags (before the letter): `2` the token shows the second time of a `timetext` with `second` (section 5;
+elsewhere it throws): `%-d.%-m.–%2-d.%2-m.` on 16 November and 21 December gives `16.11.–21.12.`, the
+second time may be in another month or year (`%Y–%2Y`); `-` no zero padding (`d`, `m`, `H` only, ignored for others); `^` upper
 case (names and `%{...}` only; throws for other tokens); `~` capitalised first letter (names and
 `%{...}` only; throws for other tokens; `^` wins when both are given); `#` partitive (`%#B` only,
 ignored on other tokens). In `fi`, `sv` and `en`: `^` upper-cases ASCII letters and `ä ö å é`

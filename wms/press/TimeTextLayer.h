@@ -86,6 +86,11 @@ class TimeTextLayer : public Layer
   int hour = 12;          // hour of the day of the valid time
   std::string hour_tz;    // zone of the hour, empty = the zone of the text
   bool layer_tz = false;  // "tz" given in the layer itself, otherwise press.tz
+  // A second time (kind valid): the tokens of the format with the flag 2 show it. Same zone of the
+  // hour (hour_tz) as the first time.
+  bool has_second = false;
+  int second_day = 0;
+  int second_hour = 12;
   std::string format = "%A %-d.%-m.";
   double longitude = 24.94;  // sun times
   double latitude = 60.17;
