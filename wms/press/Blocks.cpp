@@ -100,6 +100,9 @@ Json::Value substitute(const Json::Value& theJson,
   if (theJson.isString())
   {
     const std::string s = theJson.asString();
+    // "$$..." is the escape of a text that starts with a dollar: one dollar is removed, no more
+    if (s.rfind("$$", 0) == 0)
+      return Json::Value(s.substr(1));
     const auto name = wholeReference(s);
     if (!name.empty())
       return parameterValue(theValues, name, theName);

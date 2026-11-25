@@ -147,7 +147,8 @@ void resolveLayerTimes(Json::Value& theLayers,
   {
     if (!layer.isObject())
       continue;
-    if (layer.get("layer_type", "").asString() == "weathermap" && layer["contours"].isArray())
+    if (layer.get("layer_type", "").asString() == "weathermap" && layer.isMember("contours") &&
+        layer["contours"].isArray())
     {
       for (auto& entry : layer["contours"])
       {

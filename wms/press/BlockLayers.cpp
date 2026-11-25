@@ -370,10 +370,12 @@ void defaultContourCss(Json::Value& theJson,
   }
   else if (theJson.isObject())
   {
-    if (theJson.get("layer_type", "").asString() == "weathermap" && theJson["contours"].isArray())
+    if (theJson.get("layer_type", "").asString() == "weathermap" && theJson.isMember("contours") &&
+        theJson["contours"].isArray())
       for (auto& entry : theJson["contours"])
       {
-        if (!entry.isObject() || entry.isMember("css") || !entry["isobands"].isString())
+        if (!entry.isObject() || entry.isMember("css") || !entry.isMember("isobands") ||
+            !entry["isobands"].isString())
           continue;
         const std::string value = entry["isobands"].asString();
         const std::string prefix = "json:isobands/";

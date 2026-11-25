@@ -1032,7 +1032,7 @@ The definition `superblocks/<name>.json` (test `mappanel.json`, `mappair.json`, 
   value of the parameter (also inside arrays and nested objects), `${name}` inside a longer string
   is textual (numbers and booleans as text, an `object` parameter cannot be used in a text). A
   string that is not of these forms (`"$5"`, `"$"`) stays as it is; an unknown `$name` throws.
-  There are no expressions.
+  A text that starts with `$$` is a literal: one dollar is removed (`"$$EUR"` is `$EUR`); the converter writes it so. There are no expressions.
 - Part qids become `<qid>.<part>` (every qid of the parts and of their `layers` arrays gets the
   prefix); two instances of one definition on a page therefore have unique qids. A superblock
   nested in a superblock continues the chain (`pair.left.map.t1`). An instance without a `qid`

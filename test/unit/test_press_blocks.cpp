@@ -218,6 +218,8 @@ BOOST_AUTO_TEST_CASE(superblock_substitution)
 
   // not parameters: left as they are
   BOOST_CHECK_EQUAL(substituteParameters(parse(R"(["$5","a$b c","$","${ok"])")[0], v, "x").asString(), "$5");
+  // the escape: a literal text with a dollar
+  BOOST_CHECK_EQUAL(substituteParameters(parse(R"("$$EUR")"), v, "x").asString(), "$EUR");
   BOOST_CHECK(failsWith([&] { substituteParameters(parse(R"("$nope")"), v, "mappanel"); },
                         "unknown parameter 'nope'"));
   BOOST_CHECK(failsWith([&] { substituteParameters(parse(R"("x ${nope} y")"), v, "mappanel"); },
