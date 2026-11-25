@@ -9,6 +9,7 @@ PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation 
         test_press_textmeasure test_press_page test_press_condition test_press_customersettings \
         test_press_extreme test_press_localextrema test_press_chart test_press_multisymbol \
         test_press_unicodelayout test_press_pangomeasure test_press_hyphenation \
+        test_press_paragraph \
         test_colormap
 ifeq ($(WMS_PRESS_CMYK),1)
 PROGS += press_cmyk_tool test_press_pdfcmyk
@@ -244,6 +245,11 @@ test_press_textwrap: test_press_textwrap.cpp ../../obj/press/TextWrap.o
 test_press_hyphenation: test_press_hyphenation.cpp ../../obj/press/Hyphenation.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/Hyphenation.o -lsmartmet-macgyver -lfmt $(LIBS)
 
+# Press polygon spans and the paragraph fitter need press/ShapeSpans.o, press/ParagraphFitter.o,
+# press/Hyphenation.o and press/TextWrap.o
+test_press_paragraph: test_press_paragraph.cpp ../../obj/press/ShapeSpans.o ../../obj/press/ParagraphFitter.o ../../obj/press/Hyphenation.o ../../obj/press/TextWrap.o
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/ShapeSpans.o ../../obj/press/ParagraphFitter.o ../../obj/press/Hyphenation.o ../../obj/press/TextWrap.o -lsmartmet-macgyver -lfmt $(LIBS)
+
 # Press time windows only need press/TimeWindow.o, built by the top-level Makefile
 test_press_timewindow: test_press_timewindow.cpp ../../obj/press/TimeWindow.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TimeWindow.o -lsmartmet-macgyver -lfmt $(LIBS)
@@ -306,6 +312,7 @@ test: $(PROGS)
 	./test_press_timetext --log_level=message
 	./test_press_textwrap --log_level=message
 	./test_press_hyphenation --log_level=message
+	./test_press_paragraph --log_level=message
 	./test_press_unicodelayout --log_level=message
 	./test_press_pangomeasure --log_level=message
 	./test_press_image --log_level=message

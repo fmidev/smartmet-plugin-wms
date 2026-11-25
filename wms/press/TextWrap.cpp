@@ -85,6 +85,15 @@ std::vector<std::string> wrapText(const std::string& theText,
   return lines;
 }
 
+std::vector<std::string> paragraphTexts(const std::string& theText)
+{
+  std::vector<std::string> ret;
+  for (const auto& paragraph : split_paragraphs(theText))
+    if (paragraph.find_first_not_of(" \t") != std::string::npos)
+      ret.push_back(paragraph);
+  return ret;
+}
+
 std::vector<std::string> splitWords(const std::string& theLine)
 {
   std::vector<std::string> words;
