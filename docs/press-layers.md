@@ -105,7 +105,7 @@ optional; an empty object `{}` is valid. An unknown key throws `Press does not h
 | `decimal_separator` | string | `"."` | any string | Default of the number format `decimal_separator`. |
 | `page` | object | none | See 3.1; unknown keys throw | Print page: trim size, bleed and optional crop marks. |
 | `settings` | string | none | Path relative to the customer directory, same path rules as `palette` (checked for every output type) | The customer switches file read by layer and view conditions, see 9.6. A missing file means empty settings. |
-| `names` | object or string | none | An object `{ "<language tag>": { ... } }`, or a path relative to the customer directory (same path rules as `palette`, checked for every output type) of a JSON file holding that object. Per language tag the optional keys `weekdays`, `weekdays_abbr` (7 strings, Monday first), `months`, `months_abbr`, `months_in_date` (12 strings); an unknown key, a non-array, a wrong length or a non-string throws, as does an invalid language tag, an empty path or any other type. | House-style names that replace the built-in or ICU names of the time tokens `%A`, `%a`, `%B`, `%b` and `%#B` (9.4) for that language, one list at a time (a list that is not given keeps the built-in or ICU names). The tag is looked up with the fallback of 9.4 (`sv-FI` finds `sv`). Not used by `%{...}`. A file is read once per request and its path, modification time and size are part of the product hash (a missing file throws). Nothing ships with it: converted products have no `names`. |
+| `names` | object or string | none | An object `{ "<language tag>": { ... } }`, or a path relative to the customer directory (same path rules as `palette`, checked for every output type) of a JSON file holding that object. Per language tag the optional keys `weekdays`, `weekdays_abbr` (7 strings, Monday first), `months`, `months_abbr`, `months_in_date` (12 strings); an unknown key, a non-array, a wrong length or a non-string throws, as does an invalid language tag, an empty path or any other type. | House-style names that replace the built-in or ICU names of the time tokens `%A`, `%a`, `%B`, `%b` and `%#B` (9.4) for that language, one list at a time (a list that is not given keeps the built-in or ICU names). The tag is looked up with the fallback of 9.4 (`sv-FI` finds `sv`). Not used by `%{...}`. A file is read once per request and its path, modification time and size are part of the product hash (a missing file throws). Nothing ships with it; the converter writes `en.weekdays_abbr` (`Mo` ... `Su`, the qdpress two letter English weekdays) in the products that use them. |
 | `number_locale` | bool | `false` | `true` or `false`, else throws | Default of the number format `locale` (9.3): numbers of all cells use the decimal separator, minus sign and digits of the layer language. |
 
 Which keys reach the layers: `zero_sign`, `decimal_separator` and `number_locale` only as defaults of the number
@@ -1086,7 +1086,7 @@ arrived yet): put the same `condition` on the layers that depend on that data.
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `producer` | string | required | Querydata producer. An unknown producer (no data for it) throws; it is a configuration error, not a false condition. |
-| `parameter` | string | required | Parameter name as in `table` cells, for example `Temperature`. An unknown name or a parameter the data does not have throws. |
+| `parameter` | string | required, except with `require: "time"` | Parameter name as in `table` cells, for example `Temperature`. An unknown name or a parameter the data does not have throws. With `require: "time"` the key is optional: a time check does not need a parameter, and without it the condition cannot fail because the newest data lacks a parameter (the converter omits it); a given parameter is still checked. |
 | `day` | int | required | Days from the product day (9.1, including `dayshift`), negative for earlier days. |
 | `hour` | int | required | 0-23 else throws. Wall clock hour in `hour_tz` (default `press.tz`) on that day; a nonexistent local hour (spring forward) moves one hour forward, as in `table`. |
 | `hour_tz` | string | `press.tz` | A time zone name (unknown or empty throws): the zone of `hour`, as in `timetext`. `"UTC"` gives a fixed UTC hour that does not move with daylight saving time (the converter uses it: a segment qdpress places at 12 UTC is found at 12 UTC in summer and winter). The day offset is counted from the product day in that zone as the date of the hour. |
@@ -1095,8 +1095,7 @@ arrived yet): put the same `condition` on the layers that depend on that data.
 
 Holds when the data has exactly that time (never interpolated in time, also with `location`) and,
 with `require: "value"`, a non-missing value. A time not in the data, or only missing values with
-`require: "value"`, gives false (the layer is dropped); `"not": true` inverts that. All four of
-`producer`, `parameter`, `day` and `hour` are required and unknown keys throw. The newest data
+`require: "value"`, gives false (the layer is dropped); `"not": true` inverts that. `producer`, `day` and `hour` are required, `parameter` too unless `require` is `"time"`, and unknown keys throw. The newest data
 of the producer is used. The layer hash includes the hash of the producer's model and the
 evaluated result, so a cached image changes when the data arrives.
 

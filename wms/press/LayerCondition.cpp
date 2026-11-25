@@ -68,10 +68,14 @@ bool dataAvailable(const State& theState,
 
     // A per request copy
     const auto info = q->info();
-    const auto param = static_cast<FmiParameterName>(
-        TS::ParameterFactory::instance().parse(theCondition.parameter).number());
-    if (!info->Param(param))
-      throw Fmi::Exception(BCP, "Parameter not available in the data");
+    // A time check (require time) without a parameter does not depend on the parameters of the data
+    if (!theCondition.parameter.empty())
+    {
+      const auto param = static_cast<FmiParameterName>(
+          TS::ParameterFactory::instance().parse(theCondition.parameter).number());
+      if (!info->Param(param))
+        throw Fmi::Exception(BCP, "Parameter not available in the data");
+    }
 
     const auto zone =
         Fmi::TimeZoneFactory::instance().time_zone_from_string(pressSettings(theState).tz);

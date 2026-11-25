@@ -91,9 +91,13 @@ DataCondition DataCondition::parse(const Json::Value& theJson)
       else
         throw Fmi::Exception(BCP, "Condition data does not have a setting named '" + name + "'");
     }
-    if (!has_producer || !has_parameter || !has_day || !has_hour)
+    // The time of the data needs no parameter
+    if (!has_producer || (!has_parameter && ret.require != DataRequire::Time) || !has_day ||
+        !has_hour)
       throw Fmi::Exception(
-          BCP, "Condition data requires the settings 'producer', 'parameter', 'day' and 'hour'");
+          BCP,
+          "Condition data requires the settings 'producer', 'parameter' (not with require "
+          "'time'), 'day' and 'hour'");
     return ret;
   }
   catch (...)
