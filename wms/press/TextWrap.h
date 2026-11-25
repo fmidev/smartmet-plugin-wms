@@ -25,6 +25,10 @@ std::vector<std::string> wrapText(const std::string& theText,
                                   double theWidth,
                                   const std::function<double(const std::string&)>& theMeasure);
 
+// The paragraphs of a text as wrapText sees them: separated by blank lines, a single newline is a
+// space, runs of blanks collapse into one space, blank paragraphs are dropped
+std::vector<std::string> splitParagraphs(const std::string& theText);
+
 // The words of a line (a wrapText line split at spaces)
 std::vector<std::string> splitWords(const std::string& theLine);
 

@@ -230,11 +230,12 @@ test_press_chart: test_press_chart.cpp ../../obj/press/ChartModel.o ../../obj/pr
 test_press_unicodelayout: test_press_unicodelayout.cpp ../../obj/press/UnicodeLayout.o ../../obj/press/TimeFormat.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/UnicodeLayout.o ../../obj/press/TimeFormat.o -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
 
-# Press pango measuring needs press/PangoMeasure.o
+# Press pango measuring (and the layout widths checked with it) needs press/PangoMeasure.o,
+# press/UnicodeLayout.o and press/TimeFormat.o
 PANGO_CFLAGS := $(shell pkg-config --cflags pangocairo)
 PANGO_LIBS := $(shell pkg-config --libs pangocairo)
-test_press_pangomeasure: test_press_pangomeasure.cpp ../../obj/press/PangoMeasure.o
-	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/PangoMeasure.o $(PANGO_LIBS) -lsmartmet-macgyver -lfmt -lpthread $(LIBS)
+test_press_pangomeasure: test_press_pangomeasure.cpp ../../obj/press/PangoMeasure.o ../../obj/press/UnicodeLayout.o ../../obj/press/TimeFormat.o
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/PangoMeasure.o ../../obj/press/UnicodeLayout.o ../../obj/press/TimeFormat.o $(PANGO_LIBS) -lsmartmet-macgyver -lfmt -lpthread $(LIBS)
 
 test_press_textwrap: test_press_textwrap.cpp ../../obj/press/TextWrap.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TextWrap.o $(LIBS)

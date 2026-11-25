@@ -79,3 +79,10 @@ BOOST_AUTO_TEST_CASE(justify_single_word_and_overflow)
   BOOST_CHECK_CLOSE(wide[1], 5, 1e-9);
   BOOST_CHECK(justifyWords({}, 5, fixed).empty());
 }
+
+BOOST_AUTO_TEST_CASE(split_paragraphs_basic)
+{
+  BOOST_CHECK(splitParagraphs("\n\naa  bb\ncc\n\n\n\tdd\t ee \n\n") == (Lines{"aa bb cc", "dd ee"}));
+  BOOST_CHECK(splitParagraphs("").empty());
+  BOOST_CHECK(splitParagraphs(" \n \n").empty());
+}

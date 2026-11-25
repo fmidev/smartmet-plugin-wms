@@ -41,12 +41,27 @@ class TextBlockLayer : public Layer
   double width = 100;
   std::optional<double> line_height;  // default is derived from the font
   bool justify = false;               // align "justify": lines but the paragraph last fill width
+  std::string align;                  // as given: left, start, right or justify; empty if not given
+  std::string layout;                 // as given: classic or unicode; empty = by language
+  std::string direction;              // as given: auto, ltr or rtl; empty if not given
   std::string source;                 // name of a text in the plugin configuration (press.texts)
   Text text{"text"};                  // inline text, per language
 
  private:
   // The text of the source file converted to UTF-8, empty if not available
   std::string readSource(const Config& theConfig) const;
+
+  // True if the text of the language is laid out by the unicode path (see press-layers.md 6)
+  bool useUnicodeLayout(const std::string& theLanguage) const;
+
+  // Right alignment and a direction only exist in the unicode layout
+  void checkClassic() const;
+
+  void generateUnicode(const std::string& theContent,
+                       const std::string& theLanguage,
+                       CTPP::CDT& theGlobals,
+                       CTPP::CDT& theLayersCdt,
+                       State& theState) const;
 
 };  // class TextBlockLayer
 

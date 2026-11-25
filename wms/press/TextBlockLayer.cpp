@@ -5,8 +5,11 @@
 #include "State.h"
 #include "TextUtility.h"
 #include "press/Settings.h"
+#include "press/PangoMeasure.h"
 #include "press/TextMeasure.h"
 #include "press/TextWrap.h"
+#include "press/TimeFormat.h"
+#include "press/UnicodeLayout.h"
 #include <ctpp2/CDT.hpp>
 #include <fmt/format.h>
 #include <macgyver/Exception.h>
@@ -17,6 +20,8 @@
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <algorithm>
+#include <cctype>
 
 namespace SmartMet
 {
@@ -99,13 +104,26 @@ void TextBlockLayer::init(Json::Value& theJson,
       line_height = lh;
     }
 
-    std::string align = "left";
     JsonTools::remove_string(align, theJson, "align", align);
     if (align == "justify")
       justify = true;
-    else if (align != "left")
-      throw Fmi::Exception(BCP, "Textblock layer: align must be 'left' or 'justify'")
+    else if (!align.empty() && align != "left" && align != "start" && align != "right")
+      throw Fmi::Exception(
+                BCP, "Textblock layer: align must be 'start', 'left', 'right' or 'justify'")
           .addParameter("align", align);
+
+    JsonTools::remove_string(layout, theJson, "layout", layout);
+    if (!layout.empty() && layout != "classic" && layout != "unicode")
+      throw Fmi::Exception(BCP, "Textblock layer: layout must be 'classic' or 'unicode'")
+          .addParameter("layout", layout);
+
+    JsonTools::remove_string(direction, theJson, "direction", direction);
+    if (!direction.empty() && direction != "auto" && direction != "ltr" && direction != "rtl")
+      throw Fmi::Exception(BCP, "Textblock layer: direction must be 'auto', 'ltr' or 'rtl'")
+          .addParameter("direction", direction);
+
+    if (layout == "classic")
+      checkClassic();
 
     auto json = JsonTools::remove(theJson, "text");
     if (!json.isNull())
@@ -159,6 +177,52 @@ std::string TextBlockLayer::readSource(const Config& theConfig) const
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief The classic layout has no right alignment and no direction
+ */
+// ----------------------------------------------------------------------
+
+void TextBlockLayer::checkClassic() const
+{
+  if (align == "right")
+    throw Fmi::Exception(BCP, "Textblock layer: align 'right' needs the unicode layout");
+  if (!direction.empty())
+    throw Fmi::Exception(BCP, "Textblock layer: direction needs the unicode layout");
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Which layout path lays out the text of the language
+ *
+ * Without the layout key the classic path (toy font measuring, space wrapping) serves fi, sv and
+ * en, everything else goes to the unicode path.
+ */
+// ----------------------------------------------------------------------
+
+bool TextBlockLayer::useUnicodeLayout(const std::string& theLanguage) const
+{
+  if (layout == "unicode")
+    return true;
+  if (layout == "classic")
+    return false;
+
+  std::string primary;
+  try
+  {
+    primary = tagFallbacks(theLanguage).back();
+  }
+  catch (...)
+  {
+    primary = theLanguage.substr(0, theLanguage.find_first_of("-_"));
+  }
+  std::transform(primary.begin(),
+                 primary.end(),
+                 primary.begin(),
+                 [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+  return !(primary == "fi" || primary == "sv" || primary == "en");
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Generate the layer details into the template hash
  */
 // ----------------------------------------------------------------------
@@ -189,6 +253,13 @@ void TextBlockLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
     // An unavailable text is dropped
     if (content.empty())
       return;
+
+    if (useUnicodeLayout(lang))
+    {
+      generateUnicode(content, lang, theGlobals, theLayersCdt, theState);
+      return;
+    }
+    checkClassic();
 
     // The text is measured with the font of the attributes. The size may be fractional px or pt;
     // without one the default size is measured, and emitted below so that the rendering matches.
@@ -258,6 +329,84 @@ void TextBlockLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
   }
 }
 
+// ----------------------------------------------------------------------
+/*!
+ * \brief The unicode layout: ICU line breaks and bidi, pango widths, positioned pieces
+ *
+ * Each line is a <text y> with one <tspan x direction unicode-bidi="bidi-override"> per piece, so
+ * no renderer needs to reorder or justify anything.
+ */
+// ----------------------------------------------------------------------
+
+void TextBlockLayer::generateUnicode(const std::string& theContent,
+                                     const std::string& theLanguage,
+                                     CTPP::CDT& theGlobals,
+                                     CTPP::CDT& theLayersCdt,
+                                     State& theState) const
+{
+  const auto style = getTextStyle(attributes, text_style_t());
+  const bool has_size = !attributes.value("font-size").empty();
+  const double size = has_size ? parseFontSize(attributes.value("font-size")) : default_font_size;
+  const Measure measure = [&](const std::string& s)
+  { return pangoWidth(s, style.fontfamily, size, style.fontstyle, style.fontweight, theLanguage); };
+
+  const auto dir = (direction == "ltr" ? Direction::Ltr
+                                       : (direction == "rtl" ? Direction::Rtl : Direction::Auto));
+  const std::string alignment = align.empty() ? "start" : align;
+  const double x0 = x;
+  const double x1 = x + width;
+  const LineSpan span = [x0, x1](std::size_t) { return std::make_pair(x0, x1); };
+
+  // Paragraphs are separated by one empty line, as in the classic layout
+  std::vector<LaidLine> lines;
+  bool first = true;
+  for (const auto& paragraph : splitParagraphs(theContent))
+  {
+    if (!first)
+      lines.emplace_back();
+    first = false;
+    auto laid = layoutParagraph(paragraph, theLanguage, dir, alignment, span, measure, lines.size());
+    lines.insert(lines.end(), laid.begin(), laid.end());
+  }
+  if (lines.empty())
+    return;
+
+  const double step =
+      line_height ? *line_height
+                  : pangoLineHeight(
+                        style.fontfamily, size, style.fontstyle, style.fontweight, theLanguage);
+
+  Attributes attrs = attributes;
+  if (!qid.empty() && attrs.value("id").empty())
+    attrs.add("id", qid);
+  if (!has_size)
+    attrs.add("font-size", fmt::format("{}px", default_font_size));
+
+  CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+  group_cdt["start"] = "<g";
+  group_cdt["end"] = "</g>";
+  group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+  theState.addAttributes(theGlobals, group_cdt, attrs);
+
+  for (std::size_t i = 0; i < lines.size(); ++i)
+  {
+    if (lines[i].pieces.empty())
+      continue;
+    std::string spans;
+    for (const auto& piece : lines[i].pieces)
+      spans += "<tspan x=\"" + coord(piece.x) + "\" direction=\"" + (piece.rtl ? "rtl" : "ltr") +
+               "\" unicode-bidi=\"bidi-override\">" + Fmi::safexmlescape(piece.text) +
+               "</tspan>";
+    CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+    text_cdt["start"] = "<text";
+    text_cdt["end"] = ">" + spans + "</text>";
+    text_cdt["attributes"]["y"] = coord(y + static_cast<double>(i) * step);
+    text_cdt["attributes"]["text-anchor"] = "start";
+    group_cdt["tags"].PushBack(text_cdt);
+  }
+  theLayersCdt.PushBack(group_cdt);
+}
+
 void TextBlockLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
@@ -288,6 +437,14 @@ std::size_t TextBlockLayer::hash_value(const State& theState) const
     const auto& config = theState.getConfig();
     const auto lang = language ? *language : config.defaultLanguage();
     Fmi::hash_combine(hash, Fmi::hash_value(lang));
+
+    // The classic path ignores these (and its hash is what it always was)
+    if (useUnicodeLayout(lang))
+    {
+      Fmi::hash_combine(hash, Fmi::hash_value(std::string("unicode")));
+      Fmi::hash_combine(hash, Fmi::hash_value(direction.empty() ? std::string("auto") : direction));
+      Fmi::hash_combine(hash, Fmi::hash_value(align.empty() ? std::string("start") : align));
+    }
 
     // The source file changes between renders, the cached output must follow
     if (!source.empty())

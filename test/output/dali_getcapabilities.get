@@ -6831,6 +6831,62 @@
         {
           "image" : 
           {
+            "height" : 300,
+            "width" : 220
+          },
+          "name" : "press_textblock_arabic",
+          "path" : 
+          [
+            "test",
+            "press_textblock_arabic"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 300
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press textblock Arabic",
+          "url_template" : "/dali?customer=test&product=press_textblock_arabic&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 300,
+            "width" : 220
+          },
+          "name" : "press_textblock_chinese",
+          "path" : 
+          [
+            "test",
+            "press_textblock_chinese"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 300
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press textblock Chinese",
+          "url_template" : "/dali?customer=test&product=press_textblock_chinese&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 200,
             "width" : 220
           },
@@ -6859,6 +6915,34 @@
         {
           "image" : 
           {
+            "height" : 300,
+            "width" : 220
+          },
+          "name" : "press_textblock_mixed",
+          "path" : 
+          [
+            "test",
+            "press_textblock_mixed"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 300
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press textblock mixed directions",
+          "url_template" : "/dali?customer=test&product=press_textblock_mixed&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 60,
             "width" : 220
           },
@@ -6883,6 +6967,34 @@
           },
           "title" : "Press textblock regional language tag",
           "url_template" : "/dali?customer=test&product=press_textblock_region&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 300,
+            "width" : 220
+          },
+          "name" : "press_textblock_thai",
+          "path" : 
+          [
+            "test",
+            "press_textblock_thai"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 300
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press textblock Thai",
+          "url_template" : "/dali?customer=test&product=press_textblock_thai&time={time}"
         },
         {
           "image" : 

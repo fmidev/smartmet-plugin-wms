@@ -588,7 +588,9 @@ side text. Emits `<g>` with one `<text>` per line.
 | `line_height` | number | derived: `1.2 *` the height of "Ag" in the layer font | Must be > 0 when given. Distance between baselines. |
 | `text` | string or object | none | Inline text. A string, or `{ "fi": "...", "sv": "...", "default": "..." }` per language (string values; an `attributes` key is also accepted and ignored here). Language choice, in order: the layer language (with the tag fallback of 9.4: `sv-FI` finds `sv`), the plugin's default language, then `default`; if none exists the render throws. |
 | `source` | string | `""` | Name in the plugin's `press.texts`. Unknown name throws at init. |
-| `align` | string | `"left"` | `"left"` or `"justify"`, else throws. See below. |
+| `align` | string | `"start"` | `"start"`, `"left"`, `"right"` or `"justify"`, else throws. `start` is left for left-to-right and right for right-to-left paragraphs; on the classic layout it equals `left` and `right` throws. See below. |
+| `layout` | string | by language | `"classic"` or `"unicode"`, else throws. Default: `classic` when the language subtag of the layer language is `fi`, `sv` or `en`, otherwise `unicode`. See "Unicode layout". |
+| `direction` | string | `"auto"` | `"auto"` (per paragraph from the first strong character), `"ltr"` or `"rtl"`, else throws. Unicode layout only: with `layout` `classic` (given, or by language) it throws. |
 
 Exactly one of `text` and `source` is required; both or neither throws. Font family and size come
 from the layer `attributes` (`font-family`, `font-size`, `font-style`, `font-weight`), as the wrap
@@ -597,8 +599,9 @@ or `<n>pt` (converted to pixels, 1pt = 4/3 px); other units (`em`, `%`, keywords
 > 0 throw at init. Without `font-size` the text is measured at the default 10px and
 `font-size="10px"` is written on the `<g>`, so the rendered size matches the wrapping (a CSS rule
 setting another size would break the wrapping; set the size in `attributes`). Missing
-`font-family` is measured as Roboto. The measurement uses the cairo toy font API: `bold`,
-`bolder` and numeric weights >= 600 are measured bold, all others regular (e.g. light).
+`font-family` is measured as Roboto. The classic layout measures with the cairo toy font API
+(the unicode layout with pango, see below): `bold`, `bolder` and numeric weights >= 600 are
+measured bold, all others regular (e.g. light).
 
 Wrapping: words are packed greedily; a word wider than the box gets its own line; a blank line
 separates paragraphs (empty line kept as a gap, runs of blank lines collapse, leading and trailing
@@ -612,6 +615,54 @@ of a single word) to `width`: the line is
 `x + natural start of word i + i * (width - natural line width) / (words - 1)`, measured with the
 same font as the wrapping. Each word is positioned explicitly because librsvg ignores
 `textLength`/`lengthAdjust`. The last line of a paragraph is a plain left aligned `<text>`.
+
+### Unicode layout
+
+For Arabic, Hebrew, Persian, Urdu (right-to-left), Thai, Lao, Khmer, Myanmar (no spaces between
+words), Chinese, Japanese, Korean, Devanagari and every other script the classic layout cannot
+handle. It is chosen by `layout: "unicode"` or, without `layout`, by every layer language other
+than `fi`, `sv` and `en` (so existing products are not affected). `direction`, `align: "start"`
+and `align: "right"` exist only here.
+
+- Paragraphs are split as in the classic layout (blank line = paragraph break, a single newline is
+  a space, runs of blanks collapse, leading and trailing blank lines dropped; one empty line is
+  kept between paragraphs).
+- Direction: per paragraph, `auto` from the first strong character (ICU, default left-to-right
+  when there is none), or forced by `direction`.
+- Line break opportunities are those of ICU for the layer language (UAX #14 with ICU dictionaries
+  for Thai, Lao, Khmer, Myanmar, CJK); the text between two opportunities is a segment, trailing
+  spaces belong to the segment before them. Wrapping is greedy over segments; a segment wider
+  than the box gets a line of its own (no character level splitting, an over-long word overflows
+  the box as in the classic layout).
+- Widths come from pango with fontconfig (the shaping and font fallback librsvg draws with),
+  with the layer `font-family`, `font-size`, `font-style` and `font-weight`, unhinted and
+  unrounded, in the language of the layer. `font-family` may be a comma separated list; quotes
+  are ignored. The default `line_height` is `1.2 *` (ascent + descent) of the pango font metrics
+  for the language (not the height of "Ag").
+- Each visual line is a `<text y text-anchor="start">` holding one
+  `<tspan x direction="ltr|rtl" unicode-bidi="bidi-override">piece</tspan>` per piece. A piece is a
+  segment (or the part of one inside a bidi run) in logical order; `direction` is the direction of
+  its bidi run (digits and Latin words inside Arabic are `ltr` pieces, numbers are not reversed).
+  `x` is the piece's anchor edge: its left edge for `ltr`, its right edge for `rtl`. The pieces
+  are ordered visually and `bidi-override` stops the renderer from reordering again, so librsvg,
+  browsers and the PDF converter give the same result. The box spans `x .. x + width` in both
+  directions; there is no `x` on the `<text>`.
+- `align`: `start` (default), `left` and `right` place the line at the box edge; `justify` fills
+  every line but the last of a paragraph to `width`: the missing width is divided evenly over the
+  spaces of the line, or over the gaps between its pieces when the line has no spaces (Thai,
+  Chinese); the last line of a paragraph is aligned as `start`. Arabic kashida is not used.
+- Fonts are a deployment requirement: the server resolves them with fontconfig for measuring
+  and the renderer for drawing, both must see the same fonts for the scripts in use. The tests use
+  Droid Arabic Kufi, Droid Sans Thai and Noto Sans CJK SC.
+
+Examples: `press_textblock_arabic.json`, `press_textblock_thai.json`, `press_textblock_chinese.json`
+and `press_textblock_mixed.json` (`direction: "auto"`: an Arabic and an English paragraph).
+
+```json
+{ "qid": "a1", "layer_type": "textblock", "x": 10, "y": 18, "width": 200, "line_height": 20,
+  "align": "justify", "text": "غدا يكون الطقس ... 25 درجة ...\n\n...",
+  "attributes": { "font-family": "Droid Arabic Kufi", "font-size": "12px" } }
+```
 
 Example (`press_textblock.json`):
 

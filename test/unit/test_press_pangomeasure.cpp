@@ -9,6 +9,7 @@
 #include <boost/test/unit_test.hpp>
 
 #include "press/PangoMeasure.h"
+#include "press/UnicodeLayout.h"
 #include <cmath>
 #include <thread>
 #include <vector>
@@ -91,4 +92,63 @@ BOOST_AUTO_TEST_CASE(pango_measure_threads)
     th.join();
   for (double b : bad)
     BOOST_CHECK_EQUAL(b, 0);
+}
+
+namespace
+{
+// Every piece of every line inside the box, measured with the measurer the layout used
+void checkWithin(const std::vector<LaidLine>& lines, const Measure& measure, double x0, double x1)
+{
+  for (const auto& line : lines)
+    for (const auto& p : line.pieces)
+    {
+      const double w = measure(p.text);
+      const double left = p.rtl ? p.x - w : p.x;
+      BOOST_CHECK_GE(left, x0 - 1e-6);
+      BOOST_CHECK_LE(left + w, x1 + 1e-6);
+    }
+}
+}  // namespace
+
+BOOST_AUTO_TEST_CASE(thai_wraps_within_width_pango)
+{
+  const Measure measure = [](const std::string& s)
+  { return pangoWidth(s, "Droid Sans Thai", 12, "normal", "normal", "th"); };
+  const std::string text =
+      "พรุ่งนี้อากาศแจ่มใสเป็นส่วนใหญ่มีเมฆบางส่วนและอาจมีฝนตกเล็กน้อยในช่วงเย็นอุณหภูมิสูงสุดประมาณ 25 องศา";
+  for (const char* align : {"start", "justify"})
+  {
+    const auto lines = layoutParagraph(
+        text, "th", Direction::Auto, align,
+        [](std::size_t) { return std::make_pair(10.0, 210.0); }, measure, 0);
+    BOOST_CHECK(lines.size() > 1);
+    checkWithin(lines, measure, 10, 210);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(arabic_and_chinese_within_width_pango)
+{
+  const Measure arabic = [](const std::string& s)
+  { return pangoWidth(s, "Droid Arabic Kufi", 12, "normal", "normal", "ar"); };
+  const auto lines = layoutParagraph(
+      "غدا يكون الطقس غائما جزئيا مع أمطار متفرقة في المساء، وتنخفض درجة الحرارة إلى 25 درجة",
+      "ar", Direction::Auto, "justify",
+      [](std::size_t) { return std::make_pair(10.0, 210.0); }, arabic, 0);
+  BOOST_CHECK(lines.size() > 1);
+  checkWithin(lines, arabic, 10, 210);
+  // A justified Arabic line fills the box: its rightmost piece ends at 210 and its leftmost at 10
+  BOOST_CHECK_CLOSE(lines[0].pieces.back().x, 210, 1e-6);
+  const auto& first = lines[0].pieces.front();
+  BOOST_CHECK_CLOSE(first.x - arabic(first.text), 10, 1e-6);
+
+  const Measure chinese = [](const std::string& s)
+  { return pangoWidth(s, "Noto Sans CJK SC", 12, "normal", "normal", "zh-Hans"); };
+  const auto cn = layoutParagraph(
+      "明天大部分地区多云，傍晚有零星小雨，最高气温约25度，西南风轻微到中等，夜间气温下降。",
+      "zh-Hans", Direction::Auto, "justify",
+      [](std::size_t) { return std::make_pair(10.0, 210.0); }, chinese, 0);
+  BOOST_CHECK(cn.size() > 1);
+  checkWithin(cn, chinese, 10, 210);
+  const auto& cl = cn[0].pieces.back();
+  BOOST_CHECK_CLOSE(cl.x + chinese(cl.text), 210, 1e-6);
 }
