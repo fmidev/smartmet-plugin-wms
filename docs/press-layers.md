@@ -1189,6 +1189,46 @@ A partial that shows a sum over time (the qdpress 3 day precipitation forecast, 
 
 Test products: `press_view_at` (all modes, `runtime` and `dayshift=1`), `press_view_at_bad`.
 
+### 9.8 Contour smoothing equivalent to shape2ps / qdcontour2
+
+The press partial maps used to be drawn by shape2ps and qdcontour2, which smooth the data grid with
+newbase `NFmiSmoother` `PseudoGaussian <factor f> <radius a>` before contouring and then fit Bezier
+curves to the contours (`bezier tight|approximate <maxerror>`). The converted Dali views
+(`dali/customers/press/layers/partials/*.json` in wms-conf) reproduce this with existing Dali
+settings only; no PseudoGaussian port is needed (experiment of 2026-11-25, 1549 runs).
+
+**Grid smoothing.** The PseudoGaussian weight of a point at distance `d <= a` is
+`a² / (a² + (f·d)²)` (a truncated Lorentzian; `d` and `a` in output pixels for shape2ps, in metres
+of the area for qdcontour2, converted to pixels with the view's metres per pixel). Its per-axis
+variance is
+
+    var = ½ · ∫₀ᵃ r³ w dr / ∫₀ᵃ r w dr        (18.57 px² for f = 2, a = 10)
+
+Dali's isoband/isoline grid smoother `"smoother": {"method": "box", "radius": R, "passes": P}`
+(Trax, in grid index space, window `2R+1` cells, `P` passes) has the per-axis variance
+`P · ((2R+1)² − 1) / 12` cells². Match the two with the grid cell size in output pixels
+(`cell px = grid cell metres / view metres per pixel`):
+
+    target = var / (cell px)²
+    choose the smallest P in 2..4 with an integer R whose variance is within 15 % of target,
+    else the closest (R, P) with P in 2..4; no smoother when target < 0.5 cells²
+
+A `PseudoGaussian` without numbers (shape2ps radius 0; qdcontour2 default radius 1 m) means no
+smoother. Grid cell sizes used: `pal_skandinavia` 7490 m, `ecmwf_eurooppa_pinta_xh` 12760 m.
+Results: Europe temperature maps (`PseudoGaussian 2 10`) box R = 6, P = 2, mean distance to the
+shape2ps contours 2.6 → 0.3 px; Europe pressure (qdcontour2 radius 100 km, factor 2) box R = 3,
+P = 3, 0.8 → 0.3 px. The contour `filter` smoothers (gaussian, tukey, taubin, …) and Bezier
+fitting alone cannot reproduce the effect (best ≥ 2.1 px).
+
+**Bezier fitting.** All converted contour layers use `"filter": {"bezier": {"accuracy": 2,
+"maxdepth": 8}}` (Dali's minimum accuracy is 2 px; shape2ps used maxerror 1–5). It makes the
+curves smooth without moving them (+0.03–0.1 px). With no smoothing filter configured Dali skips
+the validity backoff, so `"validate": false` is not needed.
+
+**Precipitation sums.** Dali's `time_aggregate` over 72 hourly steps (`interval_start` 4320) is the
+correct 3-day sum. The qdscript `SUMT(-72,0)` of the old map adds 73 hourly values, i.e. a 73-hour
+sum (an off-by-one of the old production), so the maps differ slightly by design.
+
 ## 10. Not yet supported
 
 - Per-location time headers in `station` mode (all headers are in the product zone), weighted
