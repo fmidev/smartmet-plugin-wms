@@ -227,16 +227,17 @@ test_press_localextrema: test_press_localextrema.cpp ../../obj/press/LocalExtrem
 test_press_chart: test_press_chart.cpp ../../obj/press/ChartModel.o ../../obj/press/ChartObservations.o ../../obj/press/TimeFormat.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/ChartModel.o ../../obj/press/ChartObservations.o ../../obj/press/TimeFormat.o -lsmartmet-timeseries -lsmartmet-spine -lsmartmet-macgyver -lfmt $(LIBS)
 
-# Press unicode text layout (ICU breaks, bidi) needs press/UnicodeLayout.o and press/TimeFormat.o
-test_press_unicodelayout: test_press_unicodelayout.cpp ../../obj/press/UnicodeLayout.o ../../obj/press/TimeFormat.o
-	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/UnicodeLayout.o ../../obj/press/TimeFormat.o -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
+# Press unicode text layout (ICU breaks, bidi) needs press/UnicodeLayout.o, press/TimeFormat.o,
+# press/ParagraphFitter.o and press/Hyphenation.o
+test_press_unicodelayout: test_press_unicodelayout.cpp ../../obj/press/UnicodeLayout.o ../../obj/press/TimeFormat.o ../../obj/press/ParagraphFitter.o ../../obj/press/Hyphenation.o
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/UnicodeLayout.o ../../obj/press/TimeFormat.o ../../obj/press/ParagraphFitter.o ../../obj/press/Hyphenation.o -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
 
 # Press pango measuring (and the layout widths checked with it) needs press/PangoMeasure.o,
 # press/UnicodeLayout.o and press/TimeFormat.o
 PANGO_CFLAGS := $(shell pkg-config --cflags pangocairo)
 PANGO_LIBS := $(shell pkg-config --libs pangocairo)
-test_press_pangomeasure: test_press_pangomeasure.cpp ../../obj/press/PangoMeasure.o ../../obj/press/UnicodeLayout.o ../../obj/press/TimeFormat.o
-	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/PangoMeasure.o ../../obj/press/UnicodeLayout.o ../../obj/press/TimeFormat.o $(PANGO_LIBS) -lsmartmet-macgyver -lfmt -lpthread $(LIBS)
+test_press_pangomeasure: test_press_pangomeasure.cpp ../../obj/press/PangoMeasure.o ../../obj/press/UnicodeLayout.o ../../obj/press/TimeFormat.o ../../obj/press/ParagraphFitter.o ../../obj/press/Hyphenation.o
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/PangoMeasure.o ../../obj/press/UnicodeLayout.o ../../obj/press/TimeFormat.o ../../obj/press/ParagraphFitter.o ../../obj/press/Hyphenation.o $(PANGO_LIBS) -lsmartmet-macgyver -lfmt -lpthread $(LIBS)
 
 test_press_textwrap: test_press_textwrap.cpp ../../obj/press/TextWrap.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TextWrap.o $(LIBS)

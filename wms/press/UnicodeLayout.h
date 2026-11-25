@@ -28,6 +28,8 @@ namespace Dali
 {
 namespace Press
 {
+struct FitOptions;  // ParagraphFitter.h
+
 struct Segment
 {
   std::string text;             // the segment without its trailing spaces
@@ -93,7 +95,8 @@ std::vector<LaidLine> layoutParagraph(const std::string& theParagraph,
                                       const std::string& theAlign,
                                       const LineSpan& theSpan,
                                       const Measure& theMeasure,
-                                      std::size_t theFirstLine);
+                                      std::size_t theFirstLine,
+                                      const FitOptions* theFit = nullptr);
 
 }  // namespace Press
 }  // namespace Dali

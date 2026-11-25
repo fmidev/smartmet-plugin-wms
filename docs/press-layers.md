@@ -591,6 +591,11 @@ side text. Emits `<g>` with one `<text>` per line.
 | `align` | string | `"start"` | `"start"`, `"left"`, `"right"` or `"justify"`, else throws. `start` is left for left-to-right and right for right-to-left paragraphs; on the classic layout it equals `left` and `right` throws. See below. |
 | `layout` | string | by script | `"classic"` or `"unicode"`, else throws. Default: `unicode` when the text contains a character whose script is not Latin, Greek, Cyrillic, Common or Inherited, or a strong right-to-left character; otherwise `classic`. See "Unicode layout". |
 | `direction` | string | `"auto"` | `"auto"` (per paragraph from the first strong character), `"ltr"` or `"rtl"`, else throws. Unicode layout only: with `layout` `classic` (given, or by language) it throws. |
+| `shape` | array of `[x, y]` | none | At least 3 numeric points, else throws. A polygon in layer coordinates: every line spans the polygon at its baseline instead of `x .. x + width`. With `shape`, `y` and `width` are ignored (`x` too); the first baseline is `line_height / 2` below the top (smallest y) of the polygon. See "qdpress paragraphs". |
+| `hyphenate` | string | `"none"` | `"none"` or `"qdpress"`, else throws. `qdpress` breaks words that do not fit at the hyphenation points of qdpress and prints a hyphen. |
+| `avoid_orphans` | bool | `false` | qdpress `AvoidOrphanSyllables`: drops the points that leave one to three letters next to a word end or punctuation. Needs `hyphenate: "qdpress"`, else throws. |
+| `tolerance` | number | `0` | Must be >= 0. A line that misses at most this much width is output as it is; the next word is not hyphenated (qdpress `Tolerance`, 20 units in its base EPS). |
+| `indent` | number | `0` | The first line of each paragraph starts this much later and is this much shorter (qdpress `Indent`). |
 
 Exactly one of `text` and `source` is required; both or neither throws. Font family and size come
 from the layer `attributes` (`font-family`, `font-size`, `font-style`, `font-weight`), as the wrap
@@ -603,7 +608,7 @@ setting another size would break the wrapping; set the size in `attributes`). Mi
 (the unicode layout with pango, see below): `bold`, `bolder` and numeric weights >= 600 are
 measured bold, all others regular (e.g. light).
 
-Wrapping: words are packed greedily; a word wider than the box gets its own line; a blank line
+Wrapping: words are packed greedily (the qdpress rules of "qdpress paragraphs" below add hyphenation, tolerance, indent and polygons); a word wider than the box gets its own line; a blank line
 separates paragraphs (empty line kept as a gap, runs of blank lines collapse, leading and trailing
 blank lines dropped) and a single newline is a space. An empty or unreadable text emits nothing.
 
@@ -615,6 +620,55 @@ of a single word) to `width`: the line is
 `x + natural start of word i + i * (width - natural line width) / (words - 1)`, measured with the
 same font as the wrapping. Each word is positioned explicitly because librsvg ignores
 `textLength`/`lengthAdjust`. The last line of a paragraph is a plain left aligned `<text>`.
+
+### qdpress paragraphs
+
+The keys `shape`, `hyphenate`, `avoid_orphans`, `tolerance` and `indent` make a block print as
+qdpress prints a paragraph or area text (`Paragraph` and `SetNewMargins` of `startEpsTavu3.ps`); the
+converter writes them for `#Text` objects with `AreaPath`/`AreaBorders` and for paragraph texts.
+With the default values the output (and the cache hash) is what it was without them. Both layouts
+(classic and unicode) use the same rules.
+
+- Line spans: without `shape` every line spans `x .. x + width`. With `shape` the span of line *i*
+  (baseline `top + line_height / 2 + i * line_height`) is the smallest and largest x of the
+  polygon inside the strip `baseline - 1 .. baseline + 1` (the crossings of the edges with the strip
+  and the vertices in it; for a polygon that splits a line in two parts the outer extent, as in
+  qdpress). A line the strip misses (below the polygon, a gap) has the span of the previous line, so
+  the text goes on downwards; qdpress areas usually end in such a "pit".
+- Fitting: words are added while the line (words joined by one space) fits. When the next word
+  does not fit: a line that misses at most `tolerance` of its span is output as it is; otherwise
+  with `hyphenate` the word is broken at the last hyphenation point whose prefix and a hyphen
+  (`-`, U+002D) still fit, the line is output with the hyphen and the rest of the word starts the
+  next line (and can be broken again); a hyphen of the text itself (`lumi-tai`) is a point too,
+  without a second hyphen, but not before a digit (`-5`). A word without a fitting point moves to
+  the next line; a word wider than an empty line gets the line to itself. `indent` shortens the
+  first line of each paragraph and moves its start (from the right edge for a right-to-left
+  paragraph). Justified lines (`align: "justify"`) fill their own span (the span less the indent),
+  hyphenated lines too; the last line of a paragraph is not justified. The unicode layout does the
+  same over its segments (only the segments of a word are broken).
+- `hyphenate: "qdpress"`: the rule of qdpress `NFmiHyphenationString::CreateHyphens`, used for
+  every language of the newspaper texts (Finnish rules also for Swedish): a point before every
+  consonant that is followed by a vowel (`aeiouyäöå`), except at a word start, after the first
+  letter of a word, within two letters of an irregular point, after two consonants at a word start,
+  after a `-`, and in a column wider than 12 font sizes within 8 characters of the end of the
+  text. The irregular points (`pohjois-osa`, `lämpö-aste`, `sade-alue`, ... and a few Swedish and
+  Latvian words) are found first. A rectangle narrower than 12 font sizes (`width / font-size < 12`)
+  is a narrow column; a `shape` never is. The rule looks at the whole paragraph (its start and end).
+  The set of points is a property of this rule only: a `patterns` (libhyphen) value can be added
+  later. Not supported: continuing one column across several blocks (`InParagraph`) and
+  `CharSpaceJustification` of qdpress.
+
+Examples: `press_textblock_shape.json` (the three area paths of the qdpress `regressiotesti`
+product, scaled by 4), `press_textblock_hyphen.json` (rectangles, narrow column, orphan syllables,
+indent, tolerance, unicode layout).
+
+```json
+{ "qid": "s1", "layer_type": "textblock", "line_height": 8, "align": "justify",
+  "hyphenate": "qdpress", "tolerance": 6, "indent": 8,
+  "shape": [[20, 20], [110, 20], [60, 100], [110, 180], [60, 260], [110, 340], [20, 340]],
+  "text": "Aamupäivästä alkaen kovaa lumi- tai vesisadetta, illalla poutaa.",
+  "attributes": { "font-family": "Roboto", "font-size": "6px" } }
+```
 
 ### Unicode layout
 

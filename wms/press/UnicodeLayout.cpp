@@ -1,4 +1,5 @@
 #include "press/UnicodeLayout.h"
+#include "press/ParagraphFitter.h"
 #include "press/TimeFormat.h"
 #include <macgyver/Exception.h>
 #include <unicode/brkiter.h>
@@ -73,6 +74,7 @@ struct Seg
   int32_t start = 0;
   int32_t end = 0;
   int32_t space_end = 0;
+  bool hyphen = false;  // a hyphen is drawn after the segment (a word broken at a hyphenation point)
 };
 
 std::vector<Seg> segmentsOf(const icu::UnicodeString& theText, const std::string& theTag)
@@ -165,10 +167,12 @@ std::vector<LaidLine> layoutPart(const icu::UnicodeString& theText,
                                  const std::string& theAlign,
                                  const LineSpan& theSpan,
                                  CachedMeasure& theMeasure,
-                                 std::size_t theFirstLine)
+                                 std::size_t theFirstLine,
+                                 const FitOptions* theFit,
+                                 bool theFirstPart)
 {
   std::vector<LaidLine> lines;
-  const auto segs = segmentsOf(theText, theTag);
+  auto segs = segmentsOf(theText, theTag);
   if (segs.empty())
     return lines;
 
@@ -179,7 +183,7 @@ std::vector<LaidLine> layoutPart(const icu::UnicodeString& theText,
     throw Fmi::Exception(BCP, "ICU bidi analysis failed").addParameter("tag", theTag);
   const bool para_rtl = (ubidi_getParaLevel(para.get()) & 1) != 0;
 
-  const auto count = segs.size();
+  auto count = segs.size();
   std::vector<double> widths(count);
   std::vector<double> space_widths(count, 0.0);
   for (std::size_t i = 0; i < count; ++i)
@@ -187,6 +191,29 @@ std::vector<LaidLine> layoutPart(const icu::UnicodeString& theText,
     widths[i] = theMeasure(utf8(theText, segs[i].start, segs[i].end));
     if (segs[i].space_end > segs[i].end)
       space_widths[i] = theMeasure(utf8(theText, segs[i].end, segs[i].space_end));
+  }
+
+  // The hyphenation points of the text as UTF-16 indexes
+  std::vector<int32_t> hyphen_points;
+  if (theFit != nullptr && theFit->hyphenator != nullptr)
+  {
+    const auto text8 = utf8(theText, 0, theText.length());
+    std::unordered_map<std::size_t, int32_t> index_of;
+    std::size_t offset = 0;
+    for (int32_t i = 0; i < theText.length(); ++i)
+    {
+      const char16_t c = theText[i];
+      if (isBidiControl(c) || U16_IS_TRAIL(c))
+        continue;
+      index_of[offset] = i;
+      offset += utf8(theText, i, i + (U16_IS_LEAD(c) ? 2 : 1)).size();
+    }
+    for (auto p : theFit->hyphenator->points(text8, theFit->hyphen))
+    {
+      const auto it = index_of.find(p);
+      if (it != index_of.end())
+        hyphen_points.push_back(it->second);
+    }
   }
 
   // The items of the line made of the segments [first, next) in visual order. The trailing spaces
@@ -219,6 +246,8 @@ std::vector<LaidLine> layoutPart(const icu::UnicodeString& theText,
           Item item;
           item.text = utf8(theText, from, to);
           item.rtl = rtl;
+          if (segs[s].hyphen && to == segs[s].end)
+            item.text += '-';
           if (!item.text.empty())
             run.push_back(item);
         }
@@ -250,26 +279,119 @@ std::vector<LaidLine> layoutPart(const icu::UnicodeString& theText,
     return total;
   };
 
+  const bool fitting = (theFit != nullptr && (theFit->tolerance != 0 || theFit->hyphenator != nullptr));
+
   std::size_t first = 0;
   while (first < count)
   {
-    const auto span = theSpan(theFirstLine + lines.size());
+    auto span = theSpan(theFirstLine + lines.size());
+    if (theFit != nullptr && theFirstPart && lines.empty() && theFit->indent != 0)
+    {
+      // The first line of the paragraph starts the indent later, from the right in an RTL paragraph
+      if (para_rtl)
+        span.second -= theFit->indent;
+      else
+        span.first += theFit->indent;
+    }
     const double avail = span.second - span.first;
 
     // Greedy wrapping over the segments, then checked with the widths that are drawn
-    double natural = widths[first];
     std::size_t next = first + 1;
-    while (next < count)
+    bool split_done = false;
+    std::size_t split_index = 0;
+    Seg orig_seg;
+    double orig_width = 0;
+    double orig_space = 0;
+
+    if (!fitting)
     {
-      const double add = space_widths[next - 1] + widths[next];
-      if (natural + add > avail + 1e-9)
-        break;
-      natural += add;
-      ++next;
+      double natural = widths[first];
+      while (next < count)
+      {
+        const double add = space_widths[next - 1] + widths[next];
+        if (natural + add > avail + 1e-9)
+          break;
+        natural += add;
+        ++next;
+      }
+    }
+    else
+    {
+      FitItems fit_items;
+      fit_items.count = count;
+      fit_items.text = [&](std::size_t i) { return utf8(theText, segs[i].start, segs[i].end); };
+      if (!hyphen_points.empty())
+        fit_items.points = [&](std::size_t i)
+        {
+          std::vector<std::size_t> ret;
+          for (auto pt : hyphen_points)
+            if (pt > segs[i].start && pt < segs[i].end)
+              ret.push_back(utf8(theText, segs[i].start, pt).size());
+          return ret;
+        };
+      fit_items.width = [&](std::size_t f, std::size_t n, const std::string& tail)
+      {
+        if (n <= f)
+          return theMeasure(tail);
+        double t = widths[f];
+        for (std::size_t i = f + 1; i < n; ++i)
+          t += space_widths[i - 1] + widths[i];
+        if (!tail.empty())
+          t += space_widths[n - 1] + theMeasure(tail);
+        return t;
+      };
+
+      const auto fit = fitLine(fit_items, first, avail + 1e-9, theFit->tolerance);
+      next = fit.next;
+      if (fit.split)
+      {
+        // Split the segment: the part before the point with a hyphen, then the rest
+        const auto n = fit.next;
+        orig_seg = segs[n];
+        orig_width = widths[n];
+        orig_space = space_widths[n];
+        int32_t mid = orig_seg.start;
+        for (auto pt : hyphen_points)
+          if (pt > orig_seg.start && pt < orig_seg.end &&
+              utf8(theText, orig_seg.start, pt).size() == fit.offset)
+            mid = pt;
+
+        Seg a = orig_seg;
+        a.end = a.space_end = mid;
+        a.hyphen = fit.hyphen;
+        Seg b = orig_seg;
+        b.start = mid;
+        const double wa =
+            theMeasure(utf8(theText, a.start, a.end) + (fit.hyphen ? std::string("-") : ""));
+        const double wb = theMeasure(utf8(theText, b.start, b.end));
+        segs[n] = a;
+        segs.insert(segs.begin() + static_cast<std::ptrdiff_t>(n) + 1, b);
+        widths[n] = wa;
+        widths.insert(widths.begin() + static_cast<std::ptrdiff_t>(n) + 1, wb);
+        space_widths[n] = 0;
+        space_widths.insert(space_widths.begin() + static_cast<std::ptrdiff_t>(n) + 1, orig_space);
+        count = segs.size();
+        split_done = true;
+        split_index = n;
+        next = n + 1;
+      }
     }
 
     std::vector<Item> items;
     double total = build(first, next, items);
+    if (split_done && total > avail + 1e-9)
+    {
+      // The drawn widths disagree with the estimate: do not break the segment
+      segs[split_index] = orig_seg;
+      segs.erase(segs.begin() + static_cast<std::ptrdiff_t>(split_index) + 1);
+      widths[split_index] = orig_width;
+      widths.erase(widths.begin() + static_cast<std::ptrdiff_t>(split_index) + 1);
+      space_widths[split_index] = orig_space;
+      space_widths.erase(space_widths.begin() + static_cast<std::ptrdiff_t>(split_index) + 1);
+      count = segs.size();
+      next = std::max(split_index, first + 1);
+      total = build(first, next, items);
+    }
     while (total > avail + 1e-9 && next - first > 1)
     {
       --next;
@@ -435,7 +557,8 @@ std::vector<LaidLine> layoutParagraph(const std::string& theParagraph,
                                       const std::string& theAlign,
                                       const LineSpan& theSpan,
                                       const Measure& theMeasure,
-                                      std::size_t theFirstLine)
+                                      std::size_t theFirstLine,
+                                      const FitOptions* theFit)
 {
   if (theAlign != "start" && theAlign != "left" && theAlign != "right" && theAlign != "justify")
     throw Fmi::Exception(BCP, "Unknown text alignment").addParameter("align", theAlign);
@@ -472,7 +595,15 @@ std::vector<LaidLine> layoutParagraph(const std::string& theParagraph,
     if (end < 0)
       end = text.length();
     const auto part = text.tempSubStringBetween(pos, end);
-    auto laid = layoutPart(part, theTag, level, theAlign, theSpan, measure, theFirstLine + lines.size());
+    auto laid = layoutPart(part,
+                           theTag,
+                           level,
+                           theAlign,
+                           theSpan,
+                           measure,
+                           theFirstLine + lines.size(),
+                           theFit,
+                           pos == 0);
     if (laid.empty())
     {
       if (end < text.length() || pos > 0)

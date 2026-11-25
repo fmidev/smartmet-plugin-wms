@@ -11,6 +11,10 @@
 
 #include "Layer.h"
 #include "Text.h"
+#include "press/Hyphenation.h"
+#include "press/ParagraphFitter.h"
+#include "press/ShapeSpans.h"
+#include <memory>
 #include <string>
 
 namespace SmartMet
@@ -44,10 +48,29 @@ class TextBlockLayer : public Layer
   std::string align;                  // as given: left, start, right or justify; empty if not given
   std::string layout;                 // as given: classic or unicode; empty = by language
   std::string direction;              // as given: auto, ltr or rtl; empty if not given
+  Polygon shape;                      // lines are laid out inside this polygon; empty = the box
+  std::string hyphenate = "none";     // hyphenation of broken words: none or qdpress
+  bool avoid_orphans = false;         // qdpress AvoidOrphanSyllables (hyphenate qdpress only)
+  double tolerance = 0;               // a line missing at most this much is output as it is
+  double indent = 0;                  // the first line of a paragraph starts this much later
   std::string source;                 // name of a text in the plugin configuration (press.texts)
   Text text{"text"};                  // inline text, per language
 
  private:
+  // The paragraph fitter options of the layer; keeps the hyphenator they point to
+  struct FitSetup
+  {
+    std::unique_ptr<Hyphenator> hyphenator;
+    FitOptions options;
+  };
+  FitSetup fitOptions(double theFontSize) const;
+
+  // The span of every line: the box, or the polygon at the baseline of the line
+  LineSpan lineSpans(double theStep) const;
+
+  // The baseline of the first line: y, or half a line below the top of the polygon
+  double firstBaseline(double theStep) const;
+
   // The text of the source file converted to UTF-8, empty if not available
   std::string readSource(const Config& theConfig) const;
 

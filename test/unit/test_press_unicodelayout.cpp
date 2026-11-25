@@ -8,6 +8,8 @@
 #define BOOST_TEST_MODULE PressUnicodeLayoutTest
 #include <boost/test/unit_test.hpp>
 
+#include "press/Hyphenation.h"
+#include "press/ParagraphFitter.h"
 #include "press/UnicodeLayout.h"
 #include <numeric>
 
@@ -321,4 +323,69 @@ BOOST_AUTO_TEST_CASE(needs_unicode_layout_by_script)
   BOOST_CHECK(needsUnicodeLayout("שלום"));
   BOOST_CHECK(needsUnicodeLayout("hello مرحبا"));
   BOOST_CHECK(needsUnicodeLayout("नमस्ते"));
+}
+
+// ----------------------------------------------------------------------
+// qdpress paragraph rules (ParagraphFitter.h) in the unicode layout
+// ----------------------------------------------------------------------
+
+namespace
+{
+std::vector<std::string> lineTexts(const std::vector<LaidLine>& lines)
+{
+  std::vector<std::string> ret;
+  for (const auto& line : lines)
+  {
+    std::string s;
+    for (const auto& piece : line.pieces)
+      s += (s.empty() ? "" : " ") + piece.text;
+    ret.push_back(s);
+  }
+  return ret;
+}
+}  // namespace
+
+BOOST_AUTO_TEST_CASE(fit_defaults_are_the_greedy_wrap)
+{
+  const std::string text = "aa bb cc dd ee ff gg hh";
+  const auto plain = layoutParagraph(text, "en", Direction::Ltr, "start", span(0, 100), fake, 0);
+  FitOptions options;
+  const auto fitted =
+      layoutParagraph(text, "en", Direction::Ltr, "start", span(0, 100), fake, 0, &options);
+  BOOST_CHECK(lineTexts(plain) == lineTexts(fitted));
+  for (std::size_t i = 0; i < plain.size(); ++i)
+    for (std::size_t k = 0; k < plain[i].pieces.size(); ++k)
+      BOOST_CHECK_EQUAL(plain[i].pieces[k].x, fitted[i].pieces[k].x);
+}
+
+BOOST_AUTO_TEST_CASE(fit_hyphenates_a_segment_and_indents)
+{
+  const auto hyphenator = makeHyphenator("qdpress");
+  FitOptions options;
+  options.hyphenator = hyphenator.get();
+  options.hyphen.narrow_column = true;
+  options.indent = 20;
+  // 10 units per character, 110 wide: the first line has 90 (indent 20). "Sataa " is 60, then
+  // "lumisadetta" breaks at the last fitting point: "lumi-" (50) is too wide, "lu-" (30) fits
+  const auto lines = layoutParagraph(
+      "Sataa lumisadetta kovasti", "fi", Direction::Ltr, "start", span(0, 110), fake, 0, &options);
+  const auto t = lineTexts(lines);
+  BOOST_REQUIRE(t.size() >= 2);
+  BOOST_CHECK_EQUAL(t[0], "Sataa lu-");
+  BOOST_CHECK_EQUAL(lines[0].pieces[0].x, 20);
+  BOOST_CHECK(t[1].substr(0, 2) == "mi");
+  BOOST_CHECK_EQUAL(lines[1].pieces[0].x, 0);
+}
+
+BOOST_AUTO_TEST_CASE(fit_tolerance_keeps_the_word_whole)
+{
+  const auto hyphenator = makeHyphenator("qdpress");
+  FitOptions options;
+  options.hyphenator = hyphenator.get();
+  options.hyphen.narrow_column = true;
+  options.tolerance = 30;
+  // "aaa bbb" is 70 of 100: it misses 30 <= tolerance, the next word is not hyphenated
+  const auto lines = layoutParagraph(
+      "aaa bbb vesisadetta", "fi", Direction::Ltr, "start", span(0, 100), fake, 0, &options);
+  BOOST_CHECK_EQUAL(lineTexts(lines)[0], "aaa bbb");
 }

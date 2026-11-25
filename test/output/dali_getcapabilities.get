@@ -6888,6 +6888,34 @@
           "image" : 
           {
             "height" : 200,
+            "width" : 400
+          },
+          "name" : "press_textblock_hyphen",
+          "path" : 
+          [
+            "test",
+            "press_textblock_hyphen"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 400,
+            "ysize" : 200
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press textblock hyphen",
+          "url_template" : "/dali?customer=test&product=press_textblock_hyphen&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 200,
             "width" : 220
           },
           "name" : "press_textblock_justify",
@@ -6967,6 +6995,34 @@
           },
           "title" : "Press textblock regional language tag",
           "url_template" : "/dali?customer=test&product=press_textblock_region&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 400,
+            "width" : 400
+          },
+          "name" : "press_textblock_shape",
+          "path" : 
+          [
+            "test",
+            "press_textblock_shape"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 400,
+            "ysize" : 400
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press textblock shape",
+          "url_template" : "/dali?customer=test&product=press_textblock_shape&time={time}"
         },
         {
           "image" : 
