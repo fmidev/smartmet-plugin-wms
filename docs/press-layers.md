@@ -370,13 +370,13 @@ time) renders as `<text class="<class> <missing.class>">` with the format's miss
 
 `multisymbol` cells choose a symbol from several parameters by a decision table (qdpress
 `MultiMapping`/`MoniMuunnos` with `MultiParams`/`MoniParametrit`). They have their own key set
-(unknown keys throw; `parameter`, `symbols`, `classes`, `missing`, `format` and `aggregate` are
-not accepted):
+(unknown keys throw; `parameter`, `symbols`, `classes`, `missing` and `format` are not accepted):
 
 | Key | Type | Default | Validation |
 |---|---|---|---|
 | `type` | string | required | `"multisymbol"`. |
-| `parameters` | array of string | required | Non-empty array of querydata parameter names, else throws; malformed names throw at init, a parameter not in the data throws at render. The values are momentary at the cell time (aggregate blocks per parameter are not supported). |
+| `parameters` | array of string | required | Non-empty array of querydata parameter names, else throws; malformed names throw at init, a parameter not in the data throws at render. The values are momentary at the cell time unless `aggregate` is given. |
+| `aggregate` | object or array | none | The time aggregation (9.2) of the parameter values, as qdpress integrates every parameter of a `MultiParams` symbol over the period of the cell (`Mean = -1 +1`, `Max = ...`). An object applies to every parameter; an array has one entry per parameter (count mismatch throws), each an aggregate object or `null` (that parameter momentary). The window, `allow_missing`, `temp_not_mean` and the wind rule of 9.2 apply to each parameter separately; the symbol is chosen by the aggregated values. A missing FogIntensity or ProbabilityThunderstorm is still replaced by 0 after the aggregation, `SolarElevation` is momentary, and the night variant uses the sun elevation at the cell time. |
 | `rules` | array | none | The decision table inline, see `rules[]`. Exactly one of `rules` and `table` must be given, else throws. |
 | `table` | string | none | Name of a shared rules file `mappings/<table>.json` in the customer directory (subdirectories allowed; empty, absolute or `..` names throw at init). The file is read at render (cached by path, modification time and size); a missing or invalid file throws naming the path. |
 | `class` | string | `""` | CSS class of the `<use>`. |

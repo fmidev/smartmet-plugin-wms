@@ -416,6 +416,33 @@ void parseMultiSymbol(TableLayer::Cell& theCell, const Json::Value& theJson)
         TS::ParameterFactory::instance().parse(p.asString()).number()));
   }
 
+  // One aggregate block for every parameter, or an array with one entry (block or null) each
+  if (theJson.isMember("aggregate"))
+  {
+    const auto& j = theJson["aggregate"];
+    if (j.isArray())
+    {
+      if (j.size() != theCell.parameters.size())
+        throw Fmi::Exception(BCP,
+                             "Table layer: multisymbol 'aggregate' array must have one entry per "
+                             "parameter");
+      for (const auto& a : j)
+      {
+        if (a.isNull())
+          theCell.aggregates.emplace_back();
+        else
+          theCell.aggregates.emplace_back(parseAggregate(a));
+      }
+    }
+    else
+      theCell.aggregates.assign(theCell.parameters.size(), parseAggregate(j));
+    bool any = false;
+    for (const auto& a : theCell.aggregates)
+      any = any || a.has_value();
+    if (!any)
+      theCell.aggregates.clear();
+  }
+
   const bool has_rules = theJson.isMember("rules");
   const bool has_table = theJson.isMember("table");
   if (has_rules == has_table)
@@ -491,7 +518,14 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
   else if (cell.type == "multisymbol")
   {
     checkKeys(theJson,
-              keys({"parameters", "rules", "table", "scale", "rotate", "missing_symbol", "night"}),
+              keys({"parameters",
+                    "aggregate",
+                    "rules",
+                    "table",
+                    "scale",
+                    "rotate",
+                    "missing_symbol",
+                    "night"}),
               "multisymbol cell");
     parseMultiSymbol(cell, theJson);
   }

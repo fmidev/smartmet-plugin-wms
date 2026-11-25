@@ -96,6 +96,9 @@ struct Cell
   // multisymbol cells: the parameters and either inline rules or a shared rules file name
   std::vector<std::string> parameters;
   std::vector<FmiParameterName> params;
+  // The time aggregation of each parameter (qdpress integrates every parameter of the multisymbol
+  // over the period of the cell); empty: all momentary, else one entry per parameter
+  std::vector<std::optional<CellAggregate>> aggregates;
   MultiRules rules;
   std::string table;
   std::optional<std::string> missing_symbol;  // symbol: missing value; multisymbol: no rule

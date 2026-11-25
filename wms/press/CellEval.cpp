@@ -387,8 +387,18 @@ std::vector<float> cellValues(const Cell& theCell,
       throw Fmi::Exception(BCP, theContext.layer + ": parameter not available in the data")
           .addParameter("parameter", theCell.parameters[i]);
     }
-    auto value =
-        aggregateTime(info, lonlat, Modifier::None, TimeRange{theTime, theTime}, theTime, {}).value;
+    float value = kFloatMissing;
+    if (i < theCell.aggregates.size() && theCell.aggregates[i])
+    {
+      // qdpress integrates every parameter of the multisymbol over the period of the cell
+      const auto& agg = *theCell.aggregates[i];
+      const auto range = cellWindow(agg, theLocation, theTime, theContext);
+      value = aggregateTime(info, lonlat, agg.function, range, theTime, agg.rules).value;
+    }
+    else
+      value = aggregateTime(
+                  info, lonlat, Modifier::None, TimeRange{theTime, theTime}, theTime, {})
+                  .value;
     if (value == kFloatMissing &&
         (param == kFmiFogIntensity || param == kFmiProbabilityThunderstorm))
       value = 0;
@@ -692,6 +702,14 @@ void hash_combine_cells(std::size_t& hash, const std::vector<Cell>& theCells, co
     {
       for (const auto& p : cell.parameters)
         Fmi::hash_combine(hash, Fmi::hash_value(p));
+      // Set only with "aggregate", other hashes stay the same
+      for (std::size_t i = 0; i < cell.aggregates.size(); i++)
+      {
+        Fmi::hash_combine(hash, Fmi::hash_value(i));
+        Fmi::hash_combine(hash, Fmi::hash_value(cell.aggregates[i].has_value()));
+        if (cell.aggregates[i])
+          Fmi::hash_combine(hash, cell.aggregates[i]->hash_value());
+      }
       Fmi::hash_combine(hash, Fmi::hash_value(cell.table));
       // The resolved rules include the table contents and the variable values used
       const auto rules = cellMultiRules(cell, theState, "Multisymbol cell", &hash);
