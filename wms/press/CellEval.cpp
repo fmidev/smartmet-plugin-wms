@@ -222,6 +222,15 @@ CellData cellData(const Cell& theCell,
   if (theCell.type == "name")
   {
     data.name = theLocation.displayName(theContext.language);
+    if (theCell.name_time)
+      data.name += timeCellText(theTime,
+                                theCell.tz ? *theCell.tz : theContext.time_tz,
+                                theCell.time_format,
+                                TimeLocale(theCell.language ? *theCell.language
+                                                            : theContext.language,
+                                           theContext.names),
+                                theLocation,
+                                theContext.product_day);
     return data;
   }
   if (theCell.type == "time")
@@ -671,8 +680,8 @@ void hash_combine_cells(std::size_t& hash, const std::vector<Cell>& theCells, co
     for (const auto& rule : cell.texts)
       Fmi::hash_combine(hash, rule.hash_value());
     Fmi::hash_combine(hash, Fmi::hash_value(cell.circular));
-    // Set in time cells only, other hashes stay the same
-    if (cell.type == "time")
+    // Set in time cells and name cells with a time suffix only, other hashes stay the same
+    if (cell.type == "time" || cell.name_time)
     {
       Fmi::hash_combine(hash, Fmi::hash_value(cell.time_format));
       Fmi::hash_combine(hash, Fmi::hash_value(cell.language));

@@ -461,10 +461,13 @@ else `name`), for example station names on a map (`pointgrid`) or a name column 
 | `type` | string | none | `"name"`. |
 | `class` | string | `""` | CSS class of the `<text>`. |
 | `dx`, `dy` | number | `0` | Offset of the text from the cell's top-left (table) or the point (pointgrid). |
+| `time_suffix` | object | none | The time of the cell is appended to the name (qdpress `#StationName` with a `#SubTimeText`: `Kokkola 21.11. klo 14`). Keys `format` (required, time format tokens 9.4, include a leading space yourself), `language` and `tz` as in a `time` cell (below); unknown keys, a missing `format`, a bad format, language or zone throw at init. |
 | `active_rows` | array of int | none | As for every cell. |
 | `active_columns` | array of int | none | As for every cell. |
 
-Output: `<text class="<class>" x y>name</text>` (XML-escaped). They read no data: a layer whose
+Output: `<text class="<class>" x y>name</text>` (XML-escaped), with `time_suffix` the name followed by
+the formatted time of the cell (the column time of a normal table, the row time of a transposed
+one, the `at` time of a `pointgrid` location). They read no data: a layer whose
 cells are all `name` (or `time`) cells needs no querydata.
 
 ```json

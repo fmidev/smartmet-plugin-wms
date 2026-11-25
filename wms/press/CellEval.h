@@ -110,6 +110,9 @@ struct Cell
   std::string time_format = "%H:%M";
   std::optional<std::string> language;
   std::optional<std::string> tz;
+  // name cells: the time of the cell is appended to the name (time_format, language, tz as in a
+  // time cell)
+  bool name_time = false;
 
   // Drawn only in these rows / columns (0-based); empty: all
   std::vector<int> active_rows;

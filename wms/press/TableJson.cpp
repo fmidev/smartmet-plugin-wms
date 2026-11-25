@@ -530,7 +530,7 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
     parseMultiSymbol(cell, theJson);
   }
   else if (cell.type == "name")
-    checkKeys(theJson, common, "name cell");
+    checkKeys(theJson, keys({"time_suffix"}), "name cell");
   else if (cell.type == "time")
     checkKeys(theJson, keys({"format", "language", "tz"}), "time cell");
   else
@@ -545,6 +545,30 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
     cell.dx = getDouble(theJson, "dx", 0);
     cell.dy = getDouble(theJson, "dy", 0);
     cell.format.init(cell.format_json, nullptr);
+    if (theJson.isMember("time_suffix"))
+    {
+      // The time of the cell after the name, formatted as in a time cell
+      const auto& suffix = theJson["time_suffix"];
+      checkKeys(suffix, {"format", "language", "tz"}, "name cell time_suffix");
+      if (!suffix.isMember("format"))
+        throw Fmi::Exception(BCP, "Table layer: name cell time_suffix needs a format");
+      cell.name_time = true;
+      cell.time_format = getString(suffix, "format");
+      checkTimeFormat(cell.time_format);
+      if (suffix.isMember("language"))
+      {
+        cell.language = getString(suffix, "language");
+        checkLanguage(*cell.language);
+      }
+      if (suffix.isMember("tz"))
+      {
+        cell.tz = getString(suffix, "tz");
+        if (cell.tz->empty())
+          throw Fmi::Exception(BCP, "Table layer: name cell time_suffix tz must not be empty");
+        if (*cell.tz != legacy_tz)
+          Fmi::TimeZoneFactory::instance().time_zone_from_string(*cell.tz);  // throws if unknown
+      }
+    }
     return cell;
   }
 
