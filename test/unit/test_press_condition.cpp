@@ -250,3 +250,16 @@ BOOST_AUTO_TEST_CASE(condition_data_require)
   BOOST_CHECK_NE(cond("{\"data\": {" + base + "}}").hash_value(),
                  cond("{\"data\": {" + base + R"(, "require": "time"}})").hash_value());
 }
+
+BOOST_AUTO_TEST_CASE(condition_data_hour_tz)
+{
+  const std::string base = R"("producer": "p", "parameter": "Temperature", "day": 0, "hour": 12)";
+  BOOST_CHECK(cond("{\"data\": {" + base + "}}").data->hour_tz.empty());
+  BOOST_CHECK_EQUAL(cond("{\"data\": {" + base + R"(, "hour_tz": "UTC"}})").data->hour_tz, "UTC");
+  BOOST_CHECK_THROW(cond("{\"data\": {" + base + R"(, "hour_tz": ""}})"), Fmi::Exception);
+  BOOST_CHECK_THROW(cond("{\"data\": {" + base + R"(, "hour_tz": 3}})"), Fmi::Exception);
+  BOOST_CHECK_THROW(cond("{\"data\": {" + base + R"(, "hour_tz": "Nowhere/Nothing"}})"),
+                    Fmi::Exception);
+  BOOST_CHECK_NE(cond("{\"data\": {" + base + "}}").hash_value(),
+                 cond("{\"data\": {" + base + R"(, "hour_tz": "UTC"}})").hash_value());
+}
