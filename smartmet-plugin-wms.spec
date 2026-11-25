@@ -81,7 +81,6 @@ BuildRequires: librsvg2-devel
 %endif
 Requires: cairo
 Requires: pango
-Requires: fontconfig
 Requires: %{smartmet_fmt}
 Requires: jsoncpp
 Requires: lcms2
