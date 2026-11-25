@@ -1,0 +1,3 @@
+GET /dali?customer=test&product=crs_bbox&defs.css.x=data:,.Temperature%7Bfill:red%7D&time=200808050300 HTTP/1.0
+GET /dali?customer=test&product=crs_bbox&defs.css.x=data:,.Temperature%7Bfill:blue%7D&time=200808050300 HTTP/1.0
+GET /dali?customer=test&product=crs_bbox&defs.css.y=data:,.Temperature%7Bfill:red%7D&time=200808050300 HTTP/1.0

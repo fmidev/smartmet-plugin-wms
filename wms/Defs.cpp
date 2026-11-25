@@ -137,6 +137,11 @@ std::size_t Defs::hash_value(const State& theState) const
     Fmi::hash_combine(hash, Fmi::hash_value(qid));
     Fmi::hash_combine(hash, Dali::hash_value(styles, theState));
     Fmi::hash_combine(hash, Dali::hash_value(layers, theState));
+    for (const auto& name_css : csss.csss)
+    {
+      Fmi::hash_combine(hash, Fmi::hash_value(name_css.first));
+      Fmi::hash_combine(hash, Fmi::hash_value(name_css.second));
+    }
     return hash;
   }
   catch (...)
