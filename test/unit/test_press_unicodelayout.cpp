@@ -389,3 +389,21 @@ BOOST_AUTO_TEST_CASE(fit_tolerance_keeps_the_word_whole)
       "aaa bbb vesisadetta", "fi", Direction::Ltr, "start", span(0, 100), fake, 0, &options);
   BOOST_CHECK_EQUAL(lineTexts(lines)[0], "aaa bbb");
 }
+
+BOOST_AUTO_TEST_CASE(fit_with_hyphenation_breaks_at_spaces_only)
+{
+  const auto hyphenator = makeHyphenator("qdpress");
+  FitOptions options;
+  options.hyphenator = hyphenator.get();
+  options.hyphen.narrow_column = true;
+  // ICU would break "m/s" after the slash; "ab m/s" is 60 wide, the line 55: m/s moves down whole
+  const auto lines =
+      layoutParagraph("ab m/s", "sv", Direction::Ltr, "start", span(0, 55), fake, 0, &options);
+  const auto t = lineTexts(lines);
+  BOOST_REQUIRE(t.size() == 2);
+  BOOST_CHECK_EQUAL(t[0], "ab");
+  BOOST_CHECK_EQUAL(t[1], "m/s");
+  // Without the hyphenator the ICU opportunity is used
+  const auto plain = layoutParagraph("ab m/s", "sv", Direction::Ltr, "start", span(0, 55), fake, 0);
+  BOOST_CHECK(lineTexts(plain)[0] != "ab");
+}

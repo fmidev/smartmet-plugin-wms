@@ -176,6 +176,25 @@ std::vector<LaidLine> layoutPart(const icu::UnicodeString& theText,
   if (segs.empty())
     return lines;
 
+  // With the qdpress hyphenation a line breaks at spaces and at hyphenation points only, not at
+  // the other ICU opportunities (after "/", an en dash, ...): the segments without a space after
+  // them are joined to the next one
+  if (theFit != nullptr && theFit->hyphenator != nullptr)
+  {
+    std::vector<Seg> joined;
+    for (const auto& seg : segs)
+    {
+      if (!joined.empty() && joined.back().end == joined.back().space_end)
+      {
+        joined.back().end = seg.end;
+        joined.back().space_end = seg.space_end;
+      }
+      else
+        joined.push_back(seg);
+    }
+    segs = std::move(joined);
+  }
+
   BidiPtr para(ubidi_open());
   UErrorCode status = U_ZERO_ERROR;
   ubidi_setPara(para.get(), theText.getBuffer(), theText.length(), theLevel, nullptr, &status);

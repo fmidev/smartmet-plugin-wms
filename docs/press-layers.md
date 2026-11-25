@@ -645,7 +645,9 @@ With the default values the output (and the cache hash) is what it was without t
   first line of each paragraph and moves its start (from the right edge for a right-to-left
   paragraph). Justified lines (`align: "justify"`) fill their own span (the span less the indent),
   hyphenated lines too; the last line of a paragraph is not justified. The unicode layout does the
-  same over its segments (only the segments of a word are broken).
+  same over its segments; with `hyphenate` its only break opportunities are the spaces and the
+  hyphenation points (as in qdpress, `m/s` or `1991–2020` are not broken at the `/` or the dash,
+  as ICU would allow).
 - `hyphenate: "qdpress"`: the rule of qdpress `NFmiHyphenationString::CreateHyphens`, used for
   every language of the newspaper texts (Finnish rules also for Swedish): a point before every
   consonant that is followed by a vowel (`aeiouyäöå`), except at a word start, after the first
