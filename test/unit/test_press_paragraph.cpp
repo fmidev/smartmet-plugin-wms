@@ -121,6 +121,16 @@ BOOST_AUTO_TEST_CASE(spans_line_below_the_polygon_reuses_the_last_span)
   BOOST_CHECK_EQUAL(spans(50).second, 110);
 }
 
+BOOST_AUTO_TEST_CASE(spans_pointed_pit_reuses_the_last_wide_span)
+{
+  // The polygon ends in a point: the strips below the last wide one have a zero width span
+  const Polygon pit{{0, 0}, {100, 0}, {100, 20}, {50, 40}, {0, 20}};
+  const auto spans = shapeLineSpans(pit, 6, 12);  // baselines 6, 18, 30, 42, 54
+  BOOST_CHECK_EQUAL(spans(0).second, 100);
+  BOOST_CHECK(spans(4).second - spans(4).first > 0);
+  BOOST_CHECK_EQUAL(spans(4).second, spans(2).second > spans(2).first ? spans(4).second : 0);
+}
+
 BOOST_AUTO_TEST_CASE(spans_pit_polygon_widens_downward)
 {
   // Narrow at the top, wide at the bottom: the last span goes on
@@ -254,4 +264,31 @@ BOOST_AUTO_TEST_CASE(fit_spans_per_line)
 BOOST_AUTO_TEST_CASE(fit_empty)
 {
   BOOST_CHECK(fit("", 10).empty());
+}
+
+BOOST_AUTO_TEST_CASE(fitter_width_is_the_width)
+{
+  // The line width is the span width itself (decimal widths, as the layer gives them)
+  for (double width : {37.3, 41.1, 55.55, 0.1 + 0.2})
+  {
+    const LineSpan span = [width](std::size_t) { return std::make_pair(0.0, width); };
+    const auto lines = fitParagraph("aa bb cc dd ee ff gg hh", fixed, span, 0, FitOptions());
+    for (const auto& line : lines)
+      BOOST_CHECK(line.avail == width);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(fit_remainder_drops_the_point_that_did_not_fit)
+{
+  const auto hyphenator = makeHyphenator("qdpress");
+  FitOptions options;
+  options.hyphenator = hyphenator.get();
+  options.hyphen.narrow_column = true;
+  // ve~si~sa~det~ta in width 5: "vesi-" fits, "vesisa-" does not. qdpress does not put the failing
+  // point (before sa) back: the rest "sadetta" can only be broken at det~ta ("sadet-" is 6), so it
+  // is not broken at all (it would be "sa-" with the point kept)
+  const auto lines = fit("vesisadetta", 5, options);
+  BOOST_REQUIRE(lines.size() == 2);
+  BOOST_CHECK_EQUAL(lines[0], "vesi-");
+  BOOST_CHECK_EQUAL(lines[1], "sadetta");
 }

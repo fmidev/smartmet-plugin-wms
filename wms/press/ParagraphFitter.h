@@ -62,6 +62,11 @@ struct LineFit
   bool split = false;    // and ends with the part of item `next` before `offset`
   std::size_t offset = 0;
   bool hyphen = false;  // a hyphen is printed after the part (not when the text has one there)
+
+  // The first hyphenation point of the item that did not fit (byte offset, 0 = none): qdpress
+  // does not put it back, so the rest of the word (or the word moved down) has no point there.
+  // Only for a point where a hyphen is printed (a hyphen of the text stays a point).
+  std::size_t dropped = 0;
 };
 
 // The items of the line that starts with item `first`, which has theAvail width

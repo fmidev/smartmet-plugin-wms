@@ -33,6 +33,7 @@ LineFit fitLine(const FitItems& theItems, std::size_t first, double theAvail, do
       bool found = false;
       std::size_t best = 0;
       bool best_hyphen = false;
+      std::size_t failed = 0;
       for (auto p : theItems.points(n))
       {
         if (p == 0 || p >= text.size())
@@ -40,7 +41,11 @@ LineFit fitLine(const FitItems& theItems, std::size_t first, double theAvail, do
         const bool dash = (text[p - 1] == '-');
         const auto tail = text.substr(0, p) + (dash ? "" : "-");
         if (theItems.width(first, n, tail) > theAvail)
+        {
+          if (!dash)
+            failed = p;
           break;
+        }
         found = true;
         best = p;
         best_hyphen = !dash;
@@ -51,8 +56,11 @@ LineFit fitLine(const FitItems& theItems, std::size_t first, double theAvail, do
         ret.split = true;
         ret.offset = best;
         ret.hyphen = best_hyphen;
+        ret.dropped = failed;
         return ret;
       }
+      if (n > first)
+        ret.dropped = failed;
     }
 
     // No point: the item moves to the next line, a first item wider than the line is accepted
@@ -149,14 +157,22 @@ std::vector<FittedLine> fitParagraph(const std::string& theParagraph,
       // The rest of the word is the next item
       std::vector<std::size_t> rest;
       for (auto p : points[fit.next])
-        if (p > fit.offset)
+        if (p > fit.offset && p != fit.dropped)
           rest.push_back(p - fit.offset);
       words[fit.next] = word.substr(fit.offset);
       points[fit.next] = rest;
       first = fit.next;
     }
     else
+    {
+      // A word that moved down loses the point that did not fit
+      if (fit.dropped != 0 && fit.next < words.size())
+      {
+        auto& pts = points[fit.next];
+        pts.erase(std::remove(pts.begin(), pts.end(), fit.dropped), pts.end());
+      }
       first = fit.next;
+    }
     lines.push_back(std::move(line));
   }
   return lines;

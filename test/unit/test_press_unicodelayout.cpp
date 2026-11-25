@@ -407,3 +407,19 @@ BOOST_AUTO_TEST_CASE(fit_with_hyphenation_breaks_at_spaces_only)
   const auto plain = layoutParagraph("ab m/s", "sv", Direction::Ltr, "start", span(0, 55), fake, 0);
   BOOST_CHECK(lineTexts(plain)[0] != "ab");
 }
+
+BOOST_AUTO_TEST_CASE(fit_with_hyphenation_keeps_icu_breaks_in_spaceless_scripts)
+{
+  const auto hyphenator = makeHyphenator("qdpress");
+  FitOptions options;
+  options.hyphenator = hyphenator.get();
+  // The Thai and the CJK text (10 units a code point) wrap in a narrow span as without it
+  for (const char* text : {thai, cjk})
+  {
+    const auto plain = layoutParagraph(text, "th", Direction::Ltr, "start", span(0, 100), fake, 0);
+    const auto fitted =
+        layoutParagraph(text, "th", Direction::Ltr, "start", span(0, 100), fake, 0, &options);
+    BOOST_CHECK(fitted.size() > 1);
+    BOOST_CHECK(lineTexts(plain) == lineTexts(fitted));
+  }
+}

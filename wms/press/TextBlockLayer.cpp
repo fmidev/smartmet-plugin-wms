@@ -24,6 +24,7 @@
 #include <iterator>
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 
 namespace SmartMet
 {
@@ -137,6 +138,8 @@ void TextBlockLayer::init(Json::Value& theJson,
       {
         if (!point.isArray() || point.size() != 2 || !point[0].isNumeric() || !point[1].isNumeric())
           throw Fmi::Exception(BCP, "Textblock layer: a shape point must be an array [x, y] of numbers");
+        if (!std::isfinite(point[0].asDouble()) || !std::isfinite(point[1].asDouble()))
+          throw Fmi::Exception(BCP, "Textblock layer: a shape point must be finite");
         shape.emplace_back(point[0].asDouble(), point[1].asDouble());
       }
     }
@@ -153,11 +156,15 @@ void TextBlockLayer::init(Json::Value& theJson,
     if (theJson.isMember("tolerance"))
     {
       JsonTools::remove_double(tolerance, theJson, "tolerance");
-      if (tolerance < 0)
+      if (!std::isfinite(tolerance) || tolerance < 0)
         throw Fmi::Exception(BCP, "Textblock layer: tolerance must not be negative");
     }
     if (theJson.isMember("indent"))
+    {
       JsonTools::remove_double(indent, theJson, "indent");
+      if (!std::isfinite(indent))
+        throw Fmi::Exception(BCP, "Textblock layer: indent must be finite");
+    }
 
     auto json = JsonTools::remove(theJson, "text");
     if (!json.isNull())
@@ -343,8 +350,13 @@ void TextBlockLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
                         .height;
 
     const auto fit = fitOptions(size);
-    const auto spans = lineSpans(step);
     const double y0 = firstBaseline(step);
+
+    // Without a shape the lines are 0..width from x, so that the width is the width itself
+    const double origin = shape.empty() ? x : 0.0;
+    const LineSpan spans =
+        shape.empty() ? LineSpan([w = width](std::size_t) { return std::make_pair(0.0, w); })
+                      : lineSpans(step);
 
     // The lines of the paragraphs, an empty line between the paragraphs
     struct Line
@@ -367,7 +379,7 @@ void TextBlockLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
         {
           Line line;
           line.words = fitted[k].words;
-          line.x = spans(lines.size()).first + fitted[k].offset;
+          line.x = origin + spans(lines.size()).first + fitted[k].offset;
           line.avail = fitted[k].avail;
           line.last = (k + 1 == fitted.size());
           lines.push_back(std::move(line));

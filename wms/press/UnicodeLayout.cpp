@@ -10,6 +10,7 @@
 #include <unicode/unistr.h>
 #include <algorithm>
 #include <memory>
+#include <set>
 #include <unordered_map>
 
 namespace SmartMet
@@ -184,7 +185,10 @@ std::vector<LaidLine> layoutPart(const icu::UnicodeString& theText,
     std::vector<Seg> joined;
     for (const auto& seg : segs)
     {
-      if (!joined.empty() && joined.back().end == joined.back().space_end)
+      // (not in the scripts written without spaces, where the ICU breaks are the only ones)
+      if (!joined.empty() && joined.back().end == joined.back().space_end &&
+          !isSpacelessChar(theText.char32At(theText.getChar32Start(joined.back().end - 1))) &&
+          !isSpacelessChar(theText.char32At(seg.start)))
       {
         joined.back().end = seg.end;
         joined.back().space_end = seg.space_end;
@@ -212,8 +216,9 @@ std::vector<LaidLine> layoutPart(const icu::UnicodeString& theText,
       space_widths[i] = theMeasure(utf8(theText, segs[i].end, segs[i].space_end));
   }
 
-  // The hyphenation points of the text as UTF-16 indexes
+  // The hyphenation points of the text as UTF-16 indexes; those that did not fit are dropped
   std::vector<int32_t> hyphen_points;
+  std::set<int32_t> dropped_points;
   if (theFit != nullptr && theFit->hyphenator != nullptr)
   {
     const auto text8 = utf8(theText, 0, theText.length());
@@ -344,7 +349,7 @@ std::vector<LaidLine> layoutPart(const icu::UnicodeString& theText,
         {
           std::vector<std::size_t> ret;
           for (auto pt : hyphen_points)
-            if (pt > segs[i].start && pt < segs[i].end)
+            if (pt > segs[i].start && pt < segs[i].end && dropped_points.count(pt) == 0)
               ret.push_back(utf8(theText, segs[i].start, pt).size());
           return ret;
         };
@@ -362,6 +367,13 @@ std::vector<LaidLine> layoutPart(const icu::UnicodeString& theText,
 
       const auto fit = fitLine(fit_items, first, avail + 1e-9, theFit->tolerance);
       next = fit.next;
+      if (fit.dropped != 0)
+      {
+        for (auto pt : hyphen_points)
+          if (pt > segs[fit.next].start && pt < segs[fit.next].end &&
+              utf8(theText, segs[fit.next].start, pt).size() == fit.dropped)
+            dropped_points.insert(pt);
+      }
       if (fit.split)
       {
         // Split the segment: the part before the point with a hyphen, then the rest

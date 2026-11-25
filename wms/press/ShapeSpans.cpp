@@ -95,6 +95,7 @@ LineSpan shapeLineSpans(const Polygon& thePolygon, double theFirstBaseline, doub
   {
     Polygon polygon;
     std::vector<std::pair<double, double>> spans;
+    std::optional<std::pair<double, double>> wide;  // the last span with a width
   };
   auto state = std::make_shared<State>();
   state->polygon = thePolygon;
@@ -107,7 +108,13 @@ LineSpan shapeLineSpans(const Polygon& thePolygon, double theFirstBaseline, doub
           theFirstBaseline + static_cast<double>(state->spans.size()) * theLineHeight;
       const auto span = stripSpan(state->polygon, baseline);
       if (span)
+      {
         state->spans.push_back(*span);
+        if (span->second > span->first)
+          state->wide = *span;
+      }
+      else if (state->wide)
+        state->spans.push_back(*state->wide);
       else if (!state->spans.empty())
         state->spans.push_back(state->spans.back());
       else
