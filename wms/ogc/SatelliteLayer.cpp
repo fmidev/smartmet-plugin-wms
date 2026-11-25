@@ -76,14 +76,19 @@ bool SatelliteLayer::updateLayerMetaData()
 
     if (!times.empty())
     {
-      apply_timestep(times, timestep);
+      // The newest image of the engine, which is what mustUpdateLayerMetaData compares to
+      itsModificationTime = times.back();
 
+      apply_timestep(times, timestep);
+    }
+
+    // The timestep may have dropped all the images
+    if (!times.empty())
+    {
       std::shared_ptr<TimeDimension> timeDimension = make_time_dimension(times);
 
       // Satellite images have no reference time
       newTimeDimensions.insert({Fmi::DateTime::NOT_A_DATE_TIME, timeDimension});
-
-      itsModificationTime = times.back();
     }
 
     timeDimensions =

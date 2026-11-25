@@ -1,0 +1,1 @@
+GET /wms?service=WMS&version=1.3.0&request=GetCapabilities&namespace=test:satellite_timestep&show_hidden=1 HTTP/1.0
