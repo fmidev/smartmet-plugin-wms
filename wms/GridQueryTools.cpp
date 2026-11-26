@@ -524,14 +524,14 @@ std::shared_ptr<QueryServer::ParameterValues> first_value_vector(
 
 // ----------------------------------------------------------------------
 /*!
- * \brief Detect row order: if first-row Y < row-10 Y, data is south-up
+ * \brief Detect row order: if first-row Y < second-row Y, data is south-up
  */
 // ----------------------------------------------------------------------
 
 bool is_south_up(const T::Coordinate_vec* coordinates, int width)
 {
-  return (coordinates && static_cast<int>(coordinates->size()) > 10 * width &&
-          (*coordinates)[0].y() < (*coordinates)[10 * width].y());
+  return (coordinates && width > 0 && static_cast<int>(coordinates->size()) > width &&
+          (*coordinates)[0].y() < (*coordinates)[width].y());
 }
 
 // ----------------------------------------------------------------------
