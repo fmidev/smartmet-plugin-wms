@@ -151,6 +151,8 @@ void TableLayer::init(Json::Value& theJson,
         if (cells.back().hasMask())
           throw Fmi::Exception(
               BCP, "Table layer: cells cannot have 'inside', 'outside' or 'intersect' (pointgrid only)");
+        if (cells.back().isoline_label)
+          throw Fmi::Exception(BCP, "Table layer: cells cannot have 'isoline_label' (pointgrid only)");
         // A table has no map whose north the direction could be corrected to
         if (cells.back().rotate && cells.back().rotate->true_north)
           throw Fmi::Exception(BCP, "Table layer: rotate 'north' 'true' needs a map (pointgrid)");

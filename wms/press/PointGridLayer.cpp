@@ -3,6 +3,7 @@
 #include "JsonTools.h"
 #include "LonLatToXYTransformation.h"
 #include "State.h"
+#include "press/IsolineLabel.h"
 #include "press/Settings.h"
 #include "press/TableJson.h"
 #include <ctpp2/CDT.hpp>
@@ -275,6 +276,16 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
     std::optional<PointThinner> thinner;
     if (thin)
       thinner.emplace(*thin);
+
+    // Isoline labels sample the data around the placement point: the pixel to longitude/latitude
+    bool isolines = false;
+    for (const auto& cell : cells)
+      isolines = isolines || cell.isoline_label.has_value();
+    std::unique_ptr<Fmi::CoordinateTransformation> inverse_transformation;
+    if (isolines)
+      inverse_transformation =
+          std::make_unique<Fmi::CoordinateTransformation>(projection.getCRS(), "WGS84");
+    const auto& view_box = projection.getBox();
     for (const auto& loc : locations)
     {
       double x = 0;
@@ -294,13 +305,60 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
               .addParameter("latitude", std::to_string(lonlat.Y()));
       }
 
-      // Thinning: the drawn position is compared with the accepted points
+      const auto t = cellTime(
+          ctx.product_day, point_time.day, point_time.hour, loc, ctx.localtime, ctx.product_tz);
+      const auto row = static_cast<std::size_t>(&loc - locations.data());
+
+      // Isoline label of a cell at this location: the value at the data point, the data sampled
+      // at the radius around the placement point (before place and cell offsets), once per cell
+      std::vector<std::optional<IsolineResult>> isoline_results(cells.size());
+      const double anchor_x = x;
+      const double anchor_y = y;
+      auto isoline = [&](std::size_t k) -> const IsolineResult&
+      {
+        auto& result = isoline_results[k];
+        if (result)
+          return *result;
+        const auto& spec = *cells[k].isoline_label;
+        const float value = cellValue(all_cells[k], loc, t, ctx);
+        auto sample = [&](int theDirection) -> float
+        {
+          static const double ux[4] = {0, 1, 0, -1};
+          static const double uy[4] = {-1, 0, 1, 0};
+          double px = anchor_x + spec.radius * ux[theDirection];
+          double py = anchor_y + spec.radius * uy[theDirection];
+          view_box.itransform(px, py);
+          if (!inverse_transformation->transform(px, py))
+            return kFloatMissing;
+          TableLocation sampled = loc;
+          sampled.longitude = px;
+          sampled.latitude = py;
+          return cellValue(all_cells[k], sampled, t, ctx);
+        };
+        result = isolineLabel(spec, value, sample);
+        return *result;
+      };
+
+      // Thinning: the drawn position is compared with the accepted points. An isoline label
+      // key cell is thinned by its rounded value at its shifted position, and when it is not
+      // drawn the point is neither dropped nor remembered.
       if (thinner)
       {
-        const auto tt = cellTime(
-            ctx.product_day, point_time.day, point_time.hour, loc, ctx.localtime, ctx.product_tz);
-        const float key = cellValue(all_cells[thin->cell], loc, tt, ctx);
-        if (!thinner->accept(x + loc.place_dx, y + loc.place_dy, key))
+        double tx = x + loc.place_dx;
+        double ty = y + loc.place_dy;
+        float key = kFloatMissing;
+        bool check = true;
+        if (cells[thin->cell].isoline_label)
+        {
+          const auto& r = isoline(thin->cell);
+          check = r.drawn;
+          key = r.value;
+          tx += r.dx;
+          ty += r.dy;
+        }
+        else
+          key = cellValue(all_cells[thin->cell], loc, t, ctx);
+        if (check && !thinner->accept(tx, ty, key))
           continue;
       }
 
@@ -319,9 +377,6 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
       x += loc.place_dx;
       y += loc.place_dy;
 
-      const auto t = cellTime(
-          ctx.product_day, point_time.day, point_time.hour, loc, ctx.localtime, ctx.product_tz);
-      const auto row = static_cast<std::size_t>(&loc - locations.data());
       for (std::size_t k = 0; k < cells.size(); k++)
       {
         if (!isActive(cells[k].active_rows, row))
@@ -362,10 +417,21 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
             continue;
         }
         auto data = cellData(cells[k], k, loc, t, ctx);
+        double cell_x = x;
+        double cell_y = y;
+        if (cells[k].isoline_label)
+        {
+          const auto& r = isoline(k);
+          if (!r.drawn)
+            continue;
+          data.value = r.value;
+          cell_x += r.dx;
+          cell_y += r.dy;
+        }
         if (north_transformation && cells[k].rotate && cells[k].rotate->true_north &&
             data.direction != kFloatMissing)
           data.direction = trueNorthDirection(*north_transformation, loc, data.direction);
-        addCell(theGlobals, group_cdt, theState, cells[k], ctx.formats[k], ctx, x, y, data);
+        addCell(theGlobals, group_cdt, theState, cells[k], ctx.formats[k], ctx, cell_x, cell_y, data);
       }
 
       if (mark)

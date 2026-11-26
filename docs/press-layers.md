@@ -1556,7 +1556,7 @@ with the same `Table layer: unknown setting '<key>' in <context>` messages as th
 | `locations` | array of object | required | Non-empty array, else throws. See 12.2. |
 | `at` | object | none | The one time of all locations, see 12.4. Omitted: all defaults (day 0, hour 12). The generic `time` key keeps its usual meaning, the valid time (1). |
 | `thin` | object | none | Thinning of repeated values close to each other, see 12.7. |
-| `cells` | array of object | `[]` | Cell definitions exactly as in the table (4.8, including `texts[]`, `classes[]`, `missing`, `aggregate` and `name` cells), evaluated for every location. `dx`,`dy` are offsets from the location's place. `active_rows` lists location indexes (0-based), `active_columns` throws. Not an array throws. |
+| `cells` | array of object | `[]` | Cell definitions exactly as in the table (4.8, including `texts[]`, `classes[]`, `missing`, `aggregate` and `name` cells), evaluated for every location. `dx`,`dy` are offsets from the location's place. `active_rows` lists location indexes (0-based), `active_columns` throws. A number, symbol or text cell may have `isoline_label` (12.8). Not an array throws. |
 
 A pointgrid without `cells` draws nothing and needs no data, unless the projection is
 `crs: "data"` (the querydata of the layer producer then defines the view). Neither does a pointgrid
@@ -1675,6 +1675,49 @@ includes `thin` only when present). Not an object, an unknown key or a missing `
 - The converter writes `thin: {dx, dy, by: "value", cell}` for a segment with `DistanceCheck`, the
   key cell being the first number or letter cell of order <= 1 and the box scaled like the other
   page offsets. Test product `press_pointgrid_thin.json` (`checks/press_pointgrid_thin.sh`).
+
+### 12.8 Isoline value labels: cell `isoline_label`
+
+Opt-in key of a pointgrid `number`, `symbol` or `text` cell that draws the value as a label of an
+isoline, the qdpress `EquidistanceMarking step half` and `EquidistanceAndAdjusting step radius`
+(`NFmiParamRect::JustifyConturPlace`). The cell shows the value rounded to a multiple of `step`,
+only where the field is near that multiple, so that the labels of a pressure field stand on the
+isobars. Without the key the output and the hash are unchanged (the hash includes it only when
+present). A table cell with `isoline_label` throws; a non-object, an unknown key, a missing or
+non-positive number throws.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `step` | number > 0 | required | Isoline interval. The value is rounded to the nearest multiple: `trunc((v + step/2) / step) * step` (qdpress casts to `long`, so -step/2 .. step/2 (excl.) all give 0 and the rounding is not symmetric for negatives). |
+| `mode` | string | `"adjust"` | `"adjust"`: the label moves to the nearest crossing within `radius`, else nothing is drawn. `"snap"`: no move; drawn only when `|rounded - v| < tolerance`. Other values throw. |
+| `radius` | number > 0 | required for adjust | Search distance in layer pixels. |
+| `tolerance` | number > 0 | required for snap | Largest distance of the value from the multiple. |
+
+- The value `v` is the cell value at the data point of the location after `aggregate` and `factor`;
+  the value drawn (and mapped by `symbols`, `texts`, `classes`) is the rounded multiple. A missing
+  value draws nothing (no missing text or symbol).
+- `adjust`: the same cell value is read at `radius` pixels up, right, down and left of the
+  placement point of the location (its place on the view, before the place and cell `dx`/`dy`,
+  as qdpress searches around the station point), through the projection of the layer and the data
+  of the layer (the cell value at that longitude/latitude, so bilinear as at the data point). For
+  each direction where the multiple lies strictly between `v` and the sampled value the crossing
+  distance is `|v - multiple| / |v - sampled| * radius`; the nearest one wins (the first of up,
+  right, down, left on a tie) and the cell is drawn that far from its normal position in that
+  direction. No crossing, or `v` exactly on the multiple: not drawn. A direction whose sample is
+  missing or outside the projection is skipped (qdpress counts a missing sample as a very large
+  value, which gives a false crossing at the data edge).
+- **All four directions are used.** qdpress searches all four but its code only sets the shift for
+  up and right (a copy-paste error, `else if (dirInd == 1)` three times); a label whose nearest
+  crossing is down or left is dropped there. Dali moves it, so it draws more labels than qdpress.
+- The shift is per cell and per location. Cells of one point with the same `isoline_label` and
+  parameter (a value and its background symbol) get the same shift.
+- With `thin` (12.7): a point whose key cell has `isoline_label` and is not drawn is neither
+  dropped nor remembered; otherwise the key value is the rounded multiple and the position is the
+  shifted one (qdpress order: the value, then `DistanceCheck`).
+- The converter writes `isoline_label` for the cells with `EquidistanceAndAdjusting` (`mode`
+  `"adjust"`, `radius` in page units = layer pixels) and `EquidistanceMarking` (`mode` `"snap"`,
+  `tolerance` = half). Test product `press_pointgrid_isoline_label.json`
+  (`checks/press_pointgrid_isoline_label.sh`).
 
 ## 13. Layer `extreme`
 

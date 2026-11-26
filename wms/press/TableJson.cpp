@@ -502,7 +502,8 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
 
   if (cell.type == "number")
     checkKeys(
-        theJson, keys({"parameter", "format", "classes", "missing", "aggregate", "factor"}), "number cell");
+        theJson, keys({"parameter", "format", "classes", "missing", "aggregate", "factor", "isoline_label"}),
+        "number cell");
   else if (cell.type == "symbol")
     checkKeys(theJson,
               keys({"parameter",
@@ -513,11 +514,19 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
                     "missing",
                     "missing_symbol",
                     "aggregate",
-                    "factor"}),
+                    "factor",
+                    "isoline_label"}),
               "symbol cell");
   else if (cell.type == "text")
     checkKeys(theJson,
-              keys({"parameter", "texts", "circular", "classes", "missing", "aggregate", "factor"}),
+              keys({"parameter",
+                    "texts",
+                    "circular",
+                    "classes",
+                    "missing",
+                    "aggregate",
+                    "factor",
+                    "isoline_label"}),
               "text cell");
   else if (cell.type == "multisymbol")
   {
@@ -550,6 +559,8 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
       throw Fmi::Exception(BCP, "Table layer: cell 'factor' must be a finite non-zero number");
     cell.factor = j.asDouble();
   }
+  if (theJson.isMember("isoline_label"))
+    cell.isoline_label = IsolineLabelSpec::parse(theJson["isoline_label"]);
   cell.active_rows = parseIndexes(theJson, "active_rows");
   cell.active_columns = parseIndexes(theJson, "active_columns");
   for (const auto& [name, target] : {std::make_pair("inside", &cell.mask_inside),

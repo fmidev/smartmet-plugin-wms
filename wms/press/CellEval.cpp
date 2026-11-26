@@ -700,6 +700,9 @@ void hash_combine_cells(std::size_t& hash, const std::vector<Cell>& theCells, co
     // Set only with "factor", other hashes stay the same
     if (cell.factor != 1)
       Fmi::hash_combine(hash, Fmi::hash_value(cell.factor));
+    // Set only with "isoline_label", other hashes stay the same
+    if (cell.isoline_label)
+      Fmi::hash_combine(hash, cell.isoline_label->hash_value());
     Fmi::hash_combine(hash, Fmi::hash_value(cell.scale));
     for (const auto& rule : cell.texts)
       Fmi::hash_combine(hash, rule.hash_value());

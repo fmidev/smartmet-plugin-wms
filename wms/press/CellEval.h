@@ -12,6 +12,7 @@
 
 #include "AttributeSelection.h"
 #include "press/Aggregation.h"
+#include "press/IsolineLabel.h"
 #include "press/MultiSymbol.h"
 #include "press/NumberFormat.h"
 #include "press/TimeFormat.h"
@@ -88,6 +89,8 @@ struct Cell
   std::string missing_class;
   std::optional<CellAggregate> aggregate;
   double factor = 1;  // qdpress ValueFactor: multiplies the non-missing value (not the rotation)
+  // Pointgrid number, symbol and text cells: qdpress EquidistanceMarking/AndAdjusting
+  std::optional<IsolineLabelSpec> isoline_label;
   std::optional<double> scale;              // symbol cells
   std::vector<AttributeSelection> symbols;  // symbol cells
   std::optional<CellRotate> rotate;         // symbol cells
