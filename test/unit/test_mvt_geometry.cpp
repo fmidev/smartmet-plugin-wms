@@ -301,3 +301,46 @@ BOOST_AUTO_TEST_CASE(multipoint_is_one_moveto_with_count)
   BOOST_CHECK(points[1] == std::make_pair(30, 4096 - 40));
   BOOST_CHECK(points[2] == std::make_pair(50, 4096 - 60));
 }
+
+// MVT 2.1 4.3.4.4: a ring is a MoveTo, a LineTo with a count above 1 and a ClosePath, so a
+// polygon whose exterior ring has fewer than three distinct vertices cannot be encoded
+BOOST_AUTO_TEST_CASE(degenerate_polygon_rings_are_skipped)
+{
+  OGRMultiPolygon mp;
+  {
+    auto* poly = new OGRPolygon;
+    auto* ring = new OGRLinearRing;
+    ring->addPoint(0, 0);
+    ring->addPoint(50, 0);
+    ring->addPoint(50, 50);
+    ring->addPoint(0, 50);
+    ring->addPoint(0, 0);
+    poly->addRingDirectly(ring);
+    mp.addGeometryDirectly(poly);
+  }
+  {
+    auto* poly = new OGRPolygon;
+    auto* ring = new OGRLinearRing;
+    ring->addPoint(200, 0);
+    ring->addPoint(250, 0);
+    ring->addPoint(200, 0);
+    poly->addRingDirectly(ring);
+    mp.addGeometryDirectly(poly);
+  }
+
+  const auto g = encodeOne(mp);
+  for (int i = 0; i < g.size();)
+  {
+    const uint32_t id = g.Get(i) & 0x7;
+    const uint32_t count = g.Get(i) >> 3;
+    if (id == CMD_LINETO)
+      BOOST_CHECK_GT(count, 1u);
+    i += 1 + (id == CMD_CLOSEPATH ? 0 : 2 * count);
+  }
+
+  std::vector<Part> parts;
+  BOOST_REQUIRE_NO_THROW(parts = decodeGeometry(g));
+  BOOST_REQUIRE_EQUAL(parts.size(), 1u);
+  BOOST_CHECK(parts[0].closed);
+  BOOST_CHECK_EQUAL(parts[0].points.size(), 4u);
+}

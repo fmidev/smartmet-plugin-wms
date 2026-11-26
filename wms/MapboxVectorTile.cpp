@@ -110,18 +110,19 @@ uint32_t MVTLayerBuilder::appendValue(const MVTValue& val)
 
 // ----------------------------------------------------------------------
 
-void MVTLayerBuilder::encodeRing(const OGRLinearRing* ring,
+bool MVTLayerBuilder::encodeRing(const OGRLinearRing* ring,
                                  bool exterior,
                                  int32_t& cx,
                                  int32_t& cy,
                                  std::vector<uint32_t>& out) const
 {
   if (!ring)
-    return;
+    return false;
   const int n = ring->getNumPoints();
-  // Skip degenerate rings (need at least 2 points for a line, 4 for a polygon ring)
-  if (n < 2)
-    return;
+  // Skip degenerate rings: a ring needs a MoveTo and a LineTo with a count above 1, that is
+  // three vertices besides the closing duplicate (MVT 2.1 4.3.4.4)
+  if (n < 4)
+    return false;
 
   // The vertices in tile coordinates without the closing duplicate
   std::vector<std::pair<int32_t, int32_t>> pts;
@@ -163,6 +164,7 @@ void MVTLayerBuilder::encodeRing(const OGRLinearRing* ring,
   }
 
   out.push_back(makeCmd(CMD_CLOSEPATH, 1));
+  return true;
 }
 
 // ----------------------------------------------------------------------
@@ -246,7 +248,9 @@ void MVTLayerBuilder::encodeMultiPolygon(const OGRMultiPolygon& mp,
     const auto* poly = mp.getGeometryRef(i);
     if (!poly || poly->IsEmpty())
       continue;
-    encodeRing(poly->getExteriorRing(), true, cx, cy, out);
+    // The holes of a polygon without an exterior ring would be read as part of the previous one
+    if (!encodeRing(poly->getExteriorRing(), true, cx, cy, out))
+      continue;
     for (int j = 0; j < poly->getNumInteriorRings(); ++j)
       encodeRing(poly->getInteriorRing(j), false, cx, cy, out);
   }
@@ -303,7 +307,8 @@ std::vector<uint32_t> MVTLayerBuilder::encodeGeometry(const OGRGeometry& geom) c
     case wkbPolygon:
     {
       const auto& poly = static_cast<const OGRPolygon&>(geom);
-      encodeRing(poly.getExteriorRing(), true, cx, cy, out);
+      if (!encodeRing(poly.getExteriorRing(), true, cx, cy, out))
+        break;
       for (int i = 0; i < poly.getNumInteriorRings(); ++i)
         encodeRing(poly.getInteriorRing(i), false, cx, cy, out);
       break;
