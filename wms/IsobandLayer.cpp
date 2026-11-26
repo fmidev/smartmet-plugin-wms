@@ -913,7 +913,7 @@ Engine::Contour::Options IsobandLayer::contourOptions(const Spine::Parameter& pa
   if (minarea)
   {
     if (areaunit == "px^2")
-      options.minarea = box.areaFactor() * *minarea;
+      options.minarea = pixel_area(box, projection.getCRS()) * *minarea;
   }
 
   options.filter_size = smoother.size;

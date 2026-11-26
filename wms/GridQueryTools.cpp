@@ -17,6 +17,7 @@
 #include <macgyver/StringConversion.h>
 #include <newbase/NFmiPoint.h>
 #include <trax/SmoothOptions.h>
+#include <cmath>
 #include <cstring>
 #include <ogr_geometry.h>
 #include <vector>
@@ -456,6 +457,35 @@ std::vector<OGRGeometryPtr> contour_geometries(const QueryServer::Query& query,
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief The area of one pixel in km^2 as despeckling measures areas
+ *
+ * Fmi::OGR::despeckle measures areas in the units of a metric CRS, but for a geographic CRS
+ * as true areas on a sphere. The pixel at the centre of the box is used for a geographic CRS,
+ * since the pixels there have no single area.
+ */
+// ----------------------------------------------------------------------
+
+double pixel_area(const Fmi::Box& box, const Fmi::SpatialReference& crs)
+{
+  if (!crs.isGeographic())
+    return box.areaFactor();
+
+  double x1 = 0.5 * box.width();
+  double y1 = 0.5 * box.height();
+  double x2 = x1 + 1;
+  double y2 = y1 + 1;
+  box.itransform(x1, y1);
+  box.itransform(x2, y2);
+
+  // The same spherical area formula and radius as in Fmi::OGR::despeckle
+  const double radius = 6378137.0;
+  const double rad = M_PI / 180;
+  const double area = radius * radius * (x2 - x1) * rad * (std::sin(y2 * rad) - std::sin(y1 * rad));
+  return std::abs(area) / 1000 / 1000;
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Remove small areas from a contour if a minimum area is set
  */
 // ----------------------------------------------------------------------
@@ -470,7 +500,7 @@ OGRGeometryPtr despeckle_contour(const OGRGeometryPtr& geomPtr,
   {
     auto area = *minarea;
     if (areaunit == "px^2")
-      area = box.areaFactor() * area;
+      area = pixel_area(box, crs) * area;
 
     OGRGeometryPtr tmp(geomPtr);
     tmp->assignSpatialReference(crs.get());

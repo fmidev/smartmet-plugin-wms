@@ -135,6 +135,10 @@ std::vector<OGRGeometryPtr> contour_geometries(const QueryServer::Query& query,
                                                const Fmi::Box& box,
                                                const Fmi::SpatialReference& crs);
 
+// The area of one pixel in km^2 as despeckling measures areas: in the units of a metric CRS,
+// and as a true area at the centre of the box for a geographic CRS
+double pixel_area(const Fmi::Box& box, const Fmi::SpatialReference& crs);
+
 // Remove small areas from a contour if a minimum area is set
 OGRGeometryPtr despeckle_contour(const OGRGeometryPtr& geomPtr,
                                  const std::optional<double>& minarea,
