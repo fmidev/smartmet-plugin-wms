@@ -715,6 +715,7 @@ std::size_t CircleLayer::hash_value(const State& theState) const
     Fmi::hash_combine(hash, Fmi::hash_value(keyword));
     Fmi::hash_combine(hash, Fmi::hash_value(places));
     Fmi::hash_combine(hash, Fmi::hash_value(geoids));
+    Fmi::hash_combine(hash, Fmi::hash_value(lines));
     for (const auto& circle : circles)
       Fmi::hash_combine(hash, circle.hash_value(theState));
     Fmi::hash_combine(hash, labels.hash_value(theState));

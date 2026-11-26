@@ -1,0 +1,2 @@
+GET /dali?customer=test&product=circles HTTP/1.0
+GET /dali?customer=test&product=circles&c.lines=0 HTTP/1.0
