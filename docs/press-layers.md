@@ -1006,7 +1006,7 @@ or `map`) -> the contour groups -> `<qid>.overlay1`, ... (`map`) -> the town ite
 (one time) or `<qid>.towns1`, `<qid>.towns2`, ... (`pointgrid`; symbols are drawn before numbers
 by the order of `items`). With an `area` the contours, the maps and the pointgrids get its
 projection with `xsize` = `width`, `ysize` = `height`; without one the pointgrids use the
-projection of the view (hand-placed towns need none). A block without any part throws.
+projection of the view. Hand-placed towns need no projection at all: when every town has `place: {x, y}` and the block has no `area`, the product needs no `projection` either (a press product with only `press.page`); the data is read at the longitude and latitude of the town and the position is `place` (test `press_weathermap_placed`; internally the pointgrid gets a geographic placeholder projection unless the product has one). A block without any part throws.
 
 ### 8.6 `superblock`
 

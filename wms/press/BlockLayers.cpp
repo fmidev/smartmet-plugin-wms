@@ -848,6 +848,22 @@ void WeatherMapLayer::init(Json::Value& theJson,
           layer["at"] = t.at;
         if (area)
           layer["projection"] = projection;
+        else if (!theProperties.projection.crs)
+        {
+          // Hand-placed towns need no projection of the product (a press product has only
+          // press.page): the positions come from place and the data is read at the longitude and
+          // latitude of the town. A geographic placeholder satisfies the pointgrid.
+          Json::Value placeholder(Json::objectValue);
+          placeholder["crs"] = "EPSG:4326";
+          placeholder["bboxcrs"] = "EPSG:4326";
+          placeholder["x1"] = -180;
+          placeholder["y1"] = -90;
+          placeholder["x2"] = 180;
+          placeholder["y2"] = 90;
+          placeholder["xsize"] = 360;
+          placeholder["ysize"] = 180;
+          layer["projection"] = placeholder;
+        }
 
         Json::Value locations(Json::arrayValue);
         for (const auto& town : towns)
