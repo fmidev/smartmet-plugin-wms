@@ -178,6 +178,12 @@ void parseStyle(WeatherFrontsLayer::FrontStyle& style, Json::Value json)
   JsonTools::remove_string(style.glyph2, json, "glyph2");
   JsonTools::remove_double(style.font_size, json, "font_size");
   JsonTools::remove_double(style.spacing, json, "spacing");
+
+  // Zero and negative spacings disable the glyphs. The number of glyphs is the length of the
+  // front in pixels divided by the spacing, so a tiny spacing must not be accepted.
+  if (style.spacing > 0 && style.spacing < 1)
+    throw Fmi::Exception(BCP, "WeatherFrontsLayer: glyph spacing must be at least one pixel")
+        .addParameter("spacing", fmt::format("{}", style.spacing));
 }
 
 }  // namespace
