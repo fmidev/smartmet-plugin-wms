@@ -215,7 +215,7 @@
               "stroke": "#999",
               "stroke-width": "0.4"
             },
-              "arcs": [[24]]
+              "arcs": [24]
           },
           {         
             "type": "MultiLineString",

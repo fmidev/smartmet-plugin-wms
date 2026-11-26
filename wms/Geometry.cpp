@@ -445,6 +445,11 @@ std::string toTopoJSON(const OGRGeometry& theGeom,
     info.arcNumbers << "]";
     arcCoordinates = info.arcCoordinates.str();
     arcNumbers = info.arcNumbers.str();
+
+    // The arcs of a LineString are a plain list of arc indexes: [n], not [[n]]
+    if (wkbFlatten(theGeom.getGeometryType()) == wkbLineString && arcNumbers.size() >= 4 &&
+        arcNumbers.compare(0, 2, "[[") == 0)
+      arcNumbers = arcNumbers.substr(1, arcNumbers.size() - 2);
     return info.pointCoordinates.str();
   }
   catch (...)
