@@ -340,12 +340,13 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
       };
 
       // Thinning: the drawn position is compared with the accepted points. An isoline label
-      // key cell is thinned by its rounded value at its shifted position, and when it is not
-      // drawn the point is neither dropped nor remembered.
+      // key cell is thinned by its rounded value at the unshifted position (qdpress: the place
+      // of the symbol group), and when it is not drawn the point is neither dropped nor
+      // remembered.
       if (thinner)
       {
-        double tx = x + loc.place_dx;
-        double ty = y + loc.place_dy;
+        const double tx = x + loc.place_dx;
+        const double ty = y + loc.place_dy;
         float key = kFloatMissing;
         bool check = true;
         if (cells[thin->cell].isoline_label)
@@ -353,8 +354,6 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
           const auto& r = isoline(thin->cell);
           check = r.drawn;
           key = r.value;
-          tx += r.dx;
-          ty += r.dy;
         }
         else
           key = cellValue(all_cells[thin->cell], loc, t, ctx);

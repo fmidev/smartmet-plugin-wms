@@ -1713,7 +1713,8 @@ non-positive number throws.
   parameter (a value and its background symbol) get the same shift.
 - With `thin` (12.7): a point whose key cell has `isoline_label` and is not drawn is neither
   dropped nor remembered; otherwise the key value is the rounded multiple and the position is the
-  shifted one (qdpress order: the value, then `DistanceCheck`).
+  unshifted position of the point (qdpress order: the value, then `DistanceCheck` at the place of
+  the symbol group, which the shift of a cell does not move).
 - The converter writes `isoline_label` for the cells with `EquidistanceAndAdjusting` (`mode`
   `"adjust"`, `radius` in page units = layer pixels) and `EquidistanceMarking` (`mode` `"snap"`,
   `tolerance` = half). Test product `press_pointgrid_isoline_label.json`
