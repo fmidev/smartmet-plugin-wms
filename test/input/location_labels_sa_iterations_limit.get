@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=location_labels_sa&type=svg&cities.label.simulated_annealing.iterations=1000001 HTTP/1.0

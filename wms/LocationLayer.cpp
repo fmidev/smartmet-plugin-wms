@@ -88,6 +88,10 @@ void parseAnnealingConfig(Json::Value& sa_json, LabelConfig& cfg)
     if (!sa_json.isObject())
       throw Fmi::Exception(BCP, "LocationLayer 'label.simulated_annealing' must be an object");
     JsonTools::remove_int(cfg.sa_iterations, sa_json, "iterations");
+    // The iterations can be set in the query string, each one moves a label and rescores it
+    if (cfg.sa_iterations > 1000000)
+      throw Fmi::Exception(
+          BCP, "LocationLayer 'label.simulated_annealing.iterations' must be <= 1000000");
     JsonTools::remove_double(cfg.sa_initial_temp, sa_json, "initial_temperature");
     JsonTools::remove_double(cfg.sa_cooling_rate, sa_json, "cooling_rate");
     JsonTools::remove_double(cfg.sa_overlap_weight, sa_json, "overlap_weight");
