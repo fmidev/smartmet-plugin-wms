@@ -274,3 +274,30 @@ BOOST_AUTO_TEST_CASE(multipolygon_two_parts_each_closed)
   BOOST_CHECK(parts[0].closed);
   BOOST_CHECK(parts[1].closed);
 }
+
+// MVT 2.1 4.3.4.2: a MultiPoint is a single MoveTo command whose count is the number of points
+BOOST_AUTO_TEST_CASE(multipoint_is_one_moveto_with_count)
+{
+  OGRMultiPoint mp;
+  mp.addGeometryDirectly(new OGRPoint(10, 20));
+  mp.addGeometryDirectly(new OGRPoint(30, 40));
+  mp.addGeometryDirectly(new OGRPoint(50, 60));
+
+  const auto g = encodeOne(mp);
+  BOOST_REQUIRE_EQUAL(g.size(), 7);
+  BOOST_CHECK_EQUAL(g.Get(0) & 0x7, CMD_MOVETO);
+  BOOST_CHECK_EQUAL(g.Get(0) >> 3, 3u);
+
+  // The parameters are deltas from the previous point
+  int32_t x = 0, y = 0;
+  std::vector<std::pair<int32_t, int32_t>> points;
+  for (int i = 1; i < 7; i += 2)
+  {
+    x += unzigzag(g.Get(i));
+    y += unzigzag(g.Get(i + 1));
+    points.emplace_back(x, y);
+  }
+  BOOST_CHECK(points[0] == std::make_pair(10, 4096 - 20));
+  BOOST_CHECK(points[1] == std::make_pair(30, 4096 - 40));
+  BOOST_CHECK(points[2] == std::make_pair(50, 4096 - 60));
+}

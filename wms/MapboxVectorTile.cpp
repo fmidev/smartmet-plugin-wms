@@ -205,25 +205,32 @@ void MVTLayerBuilder::encodeLineString(const OGRLineString* ls,
 }
 
 // ----------------------------------------------------------------------
-// All points in one MoveTo command sequence (separate MoveTo per point)
+// All points in one MoveTo command whose count is the number of points (MVT 2.1 4.3.4.2)
 
 void MVTLayerBuilder::encodeMultiPoint(const OGRMultiPoint& mp,
                                        int32_t& cx,
                                        int32_t& cy,
                                        std::vector<uint32_t>& out) const
 {
+  const std::size_t cmd_pos = out.size();
+  uint32_t count = 0;
+  out.push_back(0);  // the MoveTo command, set below
   for (int i = 0; i < mp.getNumGeometries(); ++i)
   {
     const auto* pt = mp.getGeometryRef(i);
     if (!pt || pt->IsEmpty())
       continue;
     auto [tx, ty] = project(pt->getX(), pt->getY());
-    out.push_back(makeCmd(CMD_MOVETO, 1));
     out.push_back(zigzag(tx - cx));
     out.push_back(zigzag(ty - cy));
     cx = tx;
     cy = ty;
+    ++count;
   }
+  if (count == 0)
+    out.pop_back();
+  else
+    out[cmd_pos] = makeCmd(CMD_MOVETO, count);
 }
 
 // ----------------------------------------------------------------------
