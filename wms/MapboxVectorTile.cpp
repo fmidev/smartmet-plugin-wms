@@ -2,7 +2,9 @@
 
 #include "MapboxVectorTile.h"
 #include <macgyver/Exception.h>
+#include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <ogr_geometry.h>
 #include <type_traits>
 
@@ -109,7 +111,7 @@ uint32_t MVTLayerBuilder::appendValue(const MVTValue& val)
 // ----------------------------------------------------------------------
 
 void MVTLayerBuilder::encodeRing(const OGRLinearRing* ring,
-                                 bool close,
+                                 bool exterior,
                                  int32_t& cx,
                                  int32_t& cy,
                                  std::vector<uint32_t>& out) const
@@ -121,31 +123,46 @@ void MVTLayerBuilder::encodeRing(const OGRLinearRing* ring,
   if (n < 2)
     return;
 
-  // MoveTo first vertex
-  auto [x0, y0] = project(ring->getX(0), ring->getY(0));
-  out.push_back(makeCmd(CMD_MOVETO, 1));
-  out.push_back(zigzag(x0 - cx));
-  out.push_back(zigzag(y0 - cy));
-  cx = x0;
-  cy = y0;
+  // The vertices in tile coordinates without the closing duplicate
+  std::vector<std::pair<int32_t, int32_t>> pts;
+  pts.reserve(n - 1);
+  for (int i = 0; i < n - 1; ++i)
+    pts.push_back(project(ring->getX(i), ring->getY(i)));
 
-  // LineTo remaining vertices (exclude the closing duplicate if ring is closed)
-  const int lineTo = close ? (n - 1) : n;
-  if (lineTo > 1)
+  // MVT 2.1 4.3.4.4: the surveyor's formula in tile coordinates gives a positive area for
+  // an exterior ring and a negative one for an interior ring. The winding of the input
+  // depends on its source (contours are clockwise, OGC geometries counter-clockwise).
+  int64_t area = 0;
+  for (std::size_t i = 0; i < pts.size(); ++i)
   {
-    out.push_back(makeCmd(CMD_LINETO, lineTo - 1));
-    for (int i = 1; i < lineTo; ++i)
+    const auto& p1 = pts[i];
+    const auto& p2 = pts[(i + 1) % pts.size()];
+    area += static_cast<int64_t>(p1.first) * p2.second - static_cast<int64_t>(p2.first) * p1.second;
+  }
+  if ((exterior && area < 0) || (!exterior && area > 0))
+    std::reverse(pts.begin() + 1, pts.end());  // keeps the first vertex
+
+  // MoveTo first vertex
+  out.push_back(makeCmd(CMD_MOVETO, 1));
+  out.push_back(zigzag(pts[0].first - cx));
+  out.push_back(zigzag(pts[0].second - cy));
+  cx = pts[0].first;
+  cy = pts[0].second;
+
+  // LineTo remaining vertices
+  if (pts.size() > 1)
+  {
+    out.push_back(makeCmd(CMD_LINETO, pts.size() - 1));
+    for (std::size_t i = 1; i < pts.size(); ++i)
     {
-      auto [xi, yi] = project(ring->getX(i), ring->getY(i));
-      out.push_back(zigzag(xi - cx));
-      out.push_back(zigzag(yi - cy));
-      cx = xi;
-      cy = yi;
+      out.push_back(zigzag(pts[i].first - cx));
+      out.push_back(zigzag(pts[i].second - cy));
+      cx = pts[i].first;
+      cy = pts[i].second;
     }
   }
 
-  if (close)
-    out.push_back(makeCmd(CMD_CLOSEPATH, 1));
+  out.push_back(makeCmd(CMD_CLOSEPATH, 1));
 }
 
 // ----------------------------------------------------------------------
@@ -224,7 +241,7 @@ void MVTLayerBuilder::encodeMultiPolygon(const OGRMultiPolygon& mp,
       continue;
     encodeRing(poly->getExteriorRing(), true, cx, cy, out);
     for (int j = 0; j < poly->getNumInteriorRings(); ++j)
-      encodeRing(poly->getInteriorRing(j), true, cx, cy, out);
+      encodeRing(poly->getInteriorRing(j), false, cx, cy, out);
   }
 }
 
@@ -281,7 +298,7 @@ std::vector<uint32_t> MVTLayerBuilder::encodeGeometry(const OGRGeometry& geom) c
       const auto& poly = static_cast<const OGRPolygon&>(geom);
       encodeRing(poly.getExteriorRing(), true, cx, cy, out);
       for (int i = 0; i < poly.getNumInteriorRings(); ++i)
-        encodeRing(poly.getInteriorRing(i), true, cx, cy, out);
+        encodeRing(poly.getInteriorRing(i), false, cx, cy, out);
       break;
     }
 

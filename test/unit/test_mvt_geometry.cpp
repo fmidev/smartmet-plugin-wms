@@ -16,6 +16,7 @@
 #define BOOST_TEST_MODULE MvtGeometry
 #include "MapboxVectorTile.h"
 #include <boost/test/unit_test.hpp>
+#include <algorithm>
 #include <cstdint>
 #include <ogr_geometry.h>
 #include <stdexcept>
@@ -133,10 +134,12 @@ BOOST_AUTO_TEST_CASE(square_polygon_exact_command_stream)
 
   auto g = encodeOne(poly);
   // bbox identity, extent 4096 -> project(x,y) = (x, 4096 - y)
+  // The counter-clockwise input is reversed, since an MVT exterior ring is clockwise
+  // on the screen (positive area in tile coordinates). The first vertex is kept.
   //   MoveTo(1)        = (1<<3)|1 = 9 ; dx=zz(0)=0, dy=zz(4096)=8192
-  //   LineTo(3)        = (3<<3)|2 = 26; (10,4096)(10,4086)(0,4086) deltas
+  //   LineTo(3)        = (3<<3)|2 = 26; (0,4086)(10,4086)(10,4096) deltas
   //   ClosePath(1)     = (1<<3)|7 = 15
-  const std::vector<uint32_t> expected = {9, 0, 8192, 26, 20, 0, 0, 19, 19, 0, 15};
+  const std::vector<uint32_t> expected = {9, 0, 8192, 26, 0, 19, 20, 0, 0, 20, 15};
   std::vector<uint32_t> actual(g.begin(), g.end());
   BOOST_TEST(actual == expected, boost::test_tools::per_element());
 }
@@ -166,6 +169,57 @@ BOOST_AUTO_TEST_CASE(polygon_with_hole_decodes_to_two_closed_rings)
   {
     BOOST_CHECK(p.closed);                // both rings ClosePath-terminated
     BOOST_CHECK_GE(p.points.size(), 4u);  // a polygon ring needs >= 4 corners
+  }
+}
+
+// MVT 2.1 4.3.4.4: the surveyor's formula in tile coordinates gives a positive area for an
+// exterior ring and a negative area for an interior ring, whatever the winding of the input.
+// Contours come with clockwise exterior rings, OGC geometries with counter-clockwise ones.
+BOOST_AUTO_TEST_CASE(polygon_rings_are_wound_as_the_specification_requires)
+{
+  auto area = [](const Part& part)
+  {
+    long sum = 0;
+    for (std::size_t i = 0; i < part.points.size(); i++)
+    {
+      const auto& p1 = part.points[i];
+      const auto& p2 = part.points[(i + 1) % part.points.size()];
+      sum += static_cast<long>(p1.first) * p2.second - static_cast<long>(p2.first) * p1.second;
+    }
+    return sum;
+  };
+
+  for (bool clockwise_exterior : {false, true})
+  {
+    std::vector<std::pair<double, double>> outer_pts = {{0, 0}, {100, 0}, {100, 100}, {0, 100}};
+    std::vector<std::pair<double, double>> hole_pts = {{25, 25}, {25, 75}, {75, 75}, {75, 25}};
+    if (clockwise_exterior)
+    {
+      std::reverse(outer_pts.begin(), outer_pts.end());
+      std::reverse(hole_pts.begin(), hole_pts.end());
+    }
+
+    OGRPolygon poly;
+    auto* outer = new OGRLinearRing;
+    for (const auto& p : outer_pts)
+      outer->addPoint(p.first, p.second);
+    outer->closeRings();
+    poly.addRingDirectly(outer);
+    auto* hole = new OGRLinearRing;
+    for (const auto& p : hole_pts)
+      hole->addPoint(p.first, p.second);
+    hole->closeRings();
+    poly.addRingDirectly(hole);
+
+    std::vector<Part> parts;
+    BOOST_REQUIRE_NO_THROW(parts = decodeGeometry(encodeOne(poly)));
+    BOOST_REQUIRE_EQUAL(parts.size(), 2u);
+    BOOST_CHECK_MESSAGE(area(parts[0]) > 0,
+                        "exterior ring area " << area(parts[0]) << " must be positive");
+    BOOST_CHECK_MESSAGE(area(parts[1]) < 0,
+                        "interior ring area " << area(parts[1]) << " must be negative");
+    BOOST_CHECK_EQUAL(parts[0].points.size(), 4u);
+    BOOST_CHECK_EQUAL(parts[1].points.size(), 4u);
   }
 }
 

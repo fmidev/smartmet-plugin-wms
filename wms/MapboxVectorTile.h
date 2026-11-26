@@ -89,7 +89,7 @@ class MVTLayerBuilder
 
   std::vector<uint32_t> encodeGeometry(const OGRGeometry& geom) const;
   void encodeRing(const OGRLinearRing* ring,
-                  bool close,
+                  bool exterior,
                   int32_t& cx,
                   int32_t& cy,
                   std::vector<uint32_t>& out) const;
