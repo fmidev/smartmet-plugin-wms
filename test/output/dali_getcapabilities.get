@@ -3785,6 +3785,34 @@
         {
           "image" : 
           {
+            "height" : 100,
+            "width" : 200
+          },
+          "name" : "legend_symbol_translation",
+          "path" : 
+          [
+            "test",
+            "legend_symbol_translation"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 200,
+            "ysize" : 100
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Legend with translated symbol texts",
+          "url_template" : "/dali?customer=test&product=legend_symbol_translation&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 850,
             "width" : 750
           },
