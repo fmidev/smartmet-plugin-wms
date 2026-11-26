@@ -1,0 +1,1 @@
+GET /wms?service=wms&request=GetMap&version=1.3.0&layers=grid:temperature_1&styles=&crs=EPSG:3067&bbox=0,6500000,1000000,7800000&width=300&height=400&format=application/topo%2Bjson&time=200808050800&precision=0 HTTP/1.0

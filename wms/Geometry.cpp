@@ -433,8 +433,8 @@ std::string toTopoJSON(const OGRGeometry& theGeom,
     GInfo info;
     info.arcHashMap = &arcHashMap;
     info.precision = (int)(thePrecision);
-    if (thePrecision >= 1.0)
-      info.mp = pow(10.0, info.precision);
+    // Without decimals the coordinates are integers of the coordinate unit (scale 1)
+    info.mp = (thePrecision >= 1.0 ? pow(10.0, info.precision) : 1.0);
 
     info.arcCounter = 0;
     info.coordinateCounter = 0;
