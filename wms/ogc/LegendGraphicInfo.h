@@ -36,10 +36,15 @@ struct LegendGraphicInfoItem
   bool exists(const std::string& name) const { return (info.find(name) != info.end()); }
   bool empty() const { return info.empty(); }
   void add(const std::string& name, const Json::Value& val) { info.insert(make_pair(name, val)); }
-  unsigned int labelWidth(const std::string& language) const
+  // The same fallbacks as in Dali::Text::translate, which selects the label to be drawn
+  unsigned int labelWidth(const std::string& language, const std::string& defaultLanguage) const
   {
-    if (text_lengths.find(language) != text_lengths.end())
-      return text_lengths.at(language);
+    for (const auto& lang : {language, defaultLanguage, std::string("default")})
+    {
+      auto pos = text_lengths.find(lang);
+      if (pos != text_lengths.end())
+        return pos->second;
+    }
     return 0;
   }
 

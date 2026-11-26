@@ -1410,7 +1410,8 @@ void add_layer_legend(LegendGraphicResult& result,
 
     labelHeight = isoband_legend_height(legendJson);
     isobandWidth = isoband_legend_width(legendJson, *(actualSettings.layout.legend_width));
-    unsigned int localizedWidth = lgi.labelWidth(language);
+    unsigned int localizedWidth =
+        lgi.labelWidth(language, config.getDaliConfig().defaultLanguage());
     if (actualSettings.layout.legend_xoffset)
       localizedWidth += *(actualSettings.layout.legend_xoffset);
 

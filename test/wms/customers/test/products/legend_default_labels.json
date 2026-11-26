@@ -1,0 +1,41 @@
+{
+    "title": "Isoband labels with a default text only",
+    "abstract": "The automatic legend must be wide enough for the labels",
+    "producer": "pal_skandinavia",
+    "hidden": true,
+    "projection": {},
+    "views": [
+        {
+            "layers": [
+                {
+                    "qid": "l1",
+                    "layer_type": "isoband",
+                    "parameter": "Temperature",
+                    "attributes": {
+                        "id": "temperature_isobands"
+                    },
+                    "isobands": [
+                        {
+                            "hilimit": 10,
+                            "attributes": {
+                                "fill": "blue"
+                            },
+                            "label": {
+                                "default": "Colder than ten degrees Celsius in the forecast of the two metre temperature for Scandinavia and the Baltic countries"
+                            }
+                        },
+                        {
+                            "lolimit": 10,
+                            "attributes": {
+                                "fill": "red"
+                            },
+                            "label": {
+                                "default": "Ten degrees Celsius or warmer in the forecast of the two metre temperature for Scandinavia and the Baltic countries"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
