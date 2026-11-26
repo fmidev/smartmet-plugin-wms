@@ -150,6 +150,7 @@ std::size_t PostGISLayerBase::hash_value(const State& theState) const
     Fmi::hash_combine(hash, Fmi::hash_value(schema));
     Fmi::hash_combine(hash, Fmi::hash_value(table));
     Fmi::hash_combine(hash, Fmi::hash_value(precision));
+    Fmi::hash_combine(hash, Fmi::hash_value(lines));
     Fmi::hash_combine(hash, Fmi::hash_value(time_column));
     Fmi::hash_combine(hash, Fmi::hash_value(time_condition));
     Fmi::hash_combine(hash, Dali::hash_value(filters, theState));
