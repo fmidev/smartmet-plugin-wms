@@ -1,0 +1,1 @@
+GET /dali?customer=grid&type=geotiff&product=datatile_temperature&time=200808050800&projection.crs=%2Bproj%3Dstere%20%2Blat_0%3D90%20%2Blon_0%3D20%20%2Blat_ts%3D60%20%2BR%3D6371000%20%2Bunits%3Dm&projection.bboxcrs=EPSG:4326 HTTP/1.0

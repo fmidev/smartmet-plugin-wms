@@ -99,8 +99,9 @@ std::string writeGeoTiffBands(const Projection& projection,
 
     memDs->SetGeoTransform(gt);
 
+    // The CRS may also be a PROJ string, which importFromWkt does not understand
     OGRSpatialReference oSRS;
-    oSRS.importFromWkt(wkt.c_str());
+    oSRS.SetFromUserInput(wkt.c_str());
     memDs->SetSpatialRef(&oSRS);
 
     const auto nodata = static_cast<double>(ParamValueMissing);
