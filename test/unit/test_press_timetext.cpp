@@ -128,3 +128,40 @@ BOOST_AUTO_TEST_CASE(polar_state_both_hemispheres)
   BOOST_REQUIRE(h);
   BOOST_CHECK(h->local_time().date() == Fmi::Date(2026, 11, 26));
 }
+
+// An event that exists but falls on another local date is returned (printed), not a polar text
+BOOST_AUTO_TEST_CASE(sun_event_on_other_local_date)
+{
+  const auto hki = Fmi::TimeZoneFactory::instance().time_zone_from_string("Europe/Helsinki");
+  const Fmi::Date midsummer(2026, 6, 21);
+  // Oulu: the sun sets after midnight, on the next local date
+  const auto set = sunEvent("sunset", midsummer, 25.47, 65.01, hki);
+  BOOST_REQUIRE(set.has_value());
+  BOOST_CHECK(set->local_time().date() == Fmi::Date(2026, 6, 22));
+  BOOST_CHECK_EQUAL(set->local_time().time_of_day().hours(), 0);
+  const auto rise = sunEvent("sunrise", midsummer, 25.47, 65.01, hki);
+  BOOST_REQUIRE(rise.has_value());
+  BOOST_CHECK(rise->local_time().date() == midsummer);
+  // The sun truly does not set in Utsjoki: still no event, polar day
+  BOOST_CHECK(!sunEvent("sunset", midsummer, 27.0, 69.9, hki));
+  BOOST_CHECK(polarState(midsummer, 27.0, 69.9, hki) == PolarState::Day);
+  // Helsinki unchanged: both on the date
+  const auto hs = sunEvent("sunset", midsummer, 24.94, 60.17, hki);
+  BOOST_REQUIRE(hs);
+  BOOST_CHECK(hs->local_time().date() == midsummer);
+
+  // Southern hemisphere: Ushuaia at the December solstice, sunset late the same date
+  const auto ush = Fmi::TimeZoneFactory::instance().time_zone_from_string("America/Argentina/Ushuaia");
+  const auto us = sunEvent("sunset", Fmi::Date(2026, 12, 21), -68.3, -54.8, ush);
+  BOOST_REQUIRE(us);
+  BOOST_CHECK(us->local_time().date() == Fmi::Date(2026, 12, 21));
+  // Rothera (67.6 S) in November: both events exist; in late December the sun does not set
+  const auto sr = sunEvent("sunrise", Fmi::Date(2026, 11, 5), -68.1, -67.6, ush);
+  const auto ss = sunEvent("sunset", Fmi::Date(2026, 11, 5), -68.1, -67.6, ush);
+  BOOST_CHECK(sr && ss);
+  BOOST_CHECK(!sunEvent("sunset", Fmi::Date(2026, 12, 21), -68.1, -67.6, ush));
+  BOOST_CHECK(polarState(Fmi::Date(2026, 12, 21), -68.1, -67.6, ush) == PolarState::Day);
+  // Kemi: the sun just stays above the horizon at midsummer (next sunset days away)
+  BOOST_CHECK(!sunEvent("sunset", midsummer, 24.56, 65.74, hki));
+  BOOST_CHECK(polarState(midsummer, 24.56, 65.74, hki) == PolarState::Day);
+}

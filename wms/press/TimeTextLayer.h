@@ -32,7 +32,9 @@ class State;
 namespace Press
 {
 // Sunrise or sunset ("sunrise" or "sunset") of the given local date in the given time zone.
-// No value if the sun does not rise or set on that date (polar day or night).
+// No value only if the sun does not rise or set (polar day or night). An event that exists
+// but falls on another local date (Oulu at midsummer: sunset 00:20 the next date) is returned
+// with its own local date, the caller prints its time.
 inline std::optional<Fmi::LocalDateTime> sunEvent(const std::string& theKind,
                                                   const Fmi::Date& theDate,
                                                   double theLongitude,
@@ -45,14 +47,22 @@ inline std::optional<Fmi::LocalDateTime> sunEvent(const std::string& theKind,
 
   const auto st = Fmi::Astronomy::solar_time(
       Fmi::LocalDateTime(theDate, Fmi::Hours(12), theZone), theLongitude, theLatitude);
-  if (st.polar_day() || st.polar_night())
+
+  // The polar flags of Fmi::Astronomy are set whenever the event is not on the local date, e.g.
+  // at Oulu at midsummer, although the sun sets (at 00:20 the next date). So the event is taken as
+  // real when it is within half a day of the solar noon of the date: the sunrise before and
+  // the sunset after the noon. Otherwise the nearest event is days or months away (a true polar
+  // day or night, or the sun just grazes the horizon) and there is no time.
+  const auto event = rise ? st.sunrise.utc_time() : st.sunset.utc_time();
+  const auto noon = st.noon.utc_time();
+  if (event.is_not_a_date_time())
+    return std::nullopt;
+  const auto dt = rise ? noon - event : event - noon;
+  if (dt < Fmi::Seconds(0) || dt > Fmi::Hours(12))
     return std::nullopt;
 
-  // The result is in the time zone of the date, whatever zone solar_time uses internally
-  const Fmi::LocalDateTime t(rise ? st.sunrise.utc_time() : st.sunset.utc_time(), theZone);
-  if (t.local_time().date() != theDate)
-    return std::nullopt;
-  return t;
+  // The result is in the time zone of the date, with its own local date
+  return Fmi::LocalDateTime(event, theZone);
 }
 
 // The time zone of a location, the name given by theLookup(longitude, latitude) (the geonames
