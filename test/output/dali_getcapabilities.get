@@ -6742,6 +6742,202 @@
         {
           "image" : 
           {
+            "height" : 80,
+            "width" : 460
+          },
+          "name" : "press_sun_times",
+          "path" : 
+          [
+            "test",
+            "press_sun_times"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 460,
+            "ysize" : 80
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press sun times press_sun_times",
+          "url_template" : "/dali?customer=test&product=press_sun_times&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 80,
+            "width" : 460
+          },
+          "name" : "press_sun_times_empty",
+          "path" : 
+          [
+            "test",
+            "press_sun_times_empty"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 460,
+            "ysize" : 80
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press sun times press_sun_times_empty",
+          "url_template" : "/dali?customer=test&product=press_sun_times_empty&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 80,
+            "width" : 460
+          },
+          "name" : "press_sun_times_finland",
+          "path" : 
+          [
+            "test",
+            "press_sun_times_finland"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 460,
+            "ysize" : 80
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press sun times finland",
+          "url_template" : "/dali?customer=test&product=press_sun_times_finland&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 80,
+            "width" : 460
+          },
+          "name" : "press_sun_times_member_bad",
+          "path" : 
+          [
+            "test",
+            "press_sun_times_member_bad"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 460,
+            "ysize" : 80
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press sun times press_sun_times_member_bad",
+          "url_template" : "/dali?customer=test&product=press_sun_times_member_bad&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 80,
+            "width" : 460
+          },
+          "name" : "press_sun_times_south",
+          "path" : 
+          [
+            "test",
+            "press_sun_times_south"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 460,
+            "ysize" : 80
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press sun times press_sun_times_south",
+          "url_template" : "/dali?customer=test&product=press_sun_times_south&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 80,
+            "width" : 460
+          },
+          "name" : "press_sun_times_southwinter",
+          "path" : 
+          [
+            "test",
+            "press_sun_times_southwinter"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 460,
+            "ysize" : 80
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press sun times press_sun_times_southwinter",
+          "url_template" : "/dali?customer=test&product=press_sun_times_southwinter&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 80,
+            "width" : 460
+          },
+          "name" : "press_sun_times_summer",
+          "path" : 
+          [
+            "test",
+            "press_sun_times_summer"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 460,
+            "ysize" : 80
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press sun times press_sun_times_summer",
+          "url_template" : "/dali?customer=test&product=press_sun_times_summer&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 600,
             "width" : 460
           },
@@ -7862,6 +8058,62 @@
         {
           "image" : 
           {
+            "height" : 100,
+            "width" : 220
+          },
+          "name" : "press_timetext_location",
+          "path" : 
+          [
+            "test",
+            "press_timetext_location"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 100
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press timetext tz location and polar texts",
+          "url_template" : "/dali?customer=test&product=press_timetext_location&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 100,
+            "width" : 220
+          },
+          "name" : "press_timetext_location_bad",
+          "path" : 
+          [
+            "test",
+            "press_timetext_location_bad"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 100
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press timetext tz location and polar texts",
+          "url_template" : "/dali?customer=test&product=press_timetext_location_bad&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 120,
             "width" : 260
           },
@@ -8306,6 +8558,23 @@
           },
           "title" : "Press weathermap without area",
           "url_template" : "/dali?customer=test&product=press_weathermap_noarea_bad&time={time}"
+        },
+        {
+          "name" : "press_weathermap_placed",
+          "path" : 
+          [
+            "test",
+            "press_weathermap_placed"
+          ],
+          "producer" : "pal_skandinavia",
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press weathermap with hand-placed towns and no projection",
+          "url_template" : "/dali?customer=test&product=press_weathermap_placed&time={time}"
         },
         {
           "image" : 

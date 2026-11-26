@@ -139,6 +139,14 @@ Json::Value resolveSettings(const SuperBlockDefinition& theDefinition,
 // A copy of the template where a string value exactly "$name" is replaced by the typed value of
 // the parameter and "${name}" inside a longer string by its text. Object keys are never touched.
 // An unknown parameter name throws.
+//
+// A template that is an array is a list of parts (and so is every "layers" array in it): a part
+// with "repeat": {"over": "$array", "as": "town", "dx": 10, "dy": 0} is instantiated once per
+// element of the array parameter. In the copy "$town.<member>" / "${town.<member>}" are the members
+// of the element (an unknown member throws), "$town" the element and "$town_index" its 0-based
+// index; every qid of the copy gets ".<i>" and the copy is moved by (i*dx, i*dy) by a group around
+// it (none if both are 0). dx and dy are numbers or "$name" of number parameters, default 0. An
+// empty array gives no copies. Repeats do not nest: a repeat inside a repeated part throws.
 Json::Value substituteParameters(const Json::Value& theTemplate,
                                  const Json::Value& theValues,
                                  const std::string& theName);

@@ -8,6 +8,7 @@
 #include "press/Names.h"
 #include "press/TimeFormat.h"
 #include <ctpp2/CDT.hpp>
+#include <engines/geonames/Engine.h>
 #include <engines/querydata/Engine.h>
 #include <fmt/format.h>
 #include <macgyver/Exception.h>
@@ -63,6 +64,13 @@ void TimeTextLayer::init(Json::Value& theJson,
 
     if (!theJson.isObject())
       throw Fmi::Exception(BCP, "Timetext-layer JSON is not a JSON object");
+
+    // tz "location" is not a zone name: the zone is looked up from longitude and latitude
+    if (theJson.isMember("tz") && theJson["tz"].isString() && theJson["tz"].asString() == "location")
+    {
+      theJson.removeMember("tz");
+      tz_location = true;
+    }
 
     // Only a tz of the layer itself overrides press.tz, the inherited one defaults to UTC
     layer_tz = theJson.isMember("tz");
@@ -121,6 +129,15 @@ void TimeTextLayer::init(Json::Value& theJson,
     JsonTools::remove_double(longitude, theJson, "longitude");
     JsonTools::remove_double(latitude, theJson, "latitude");
     JsonTools::remove_string(polar, theJson, "polar", polar);
+    for (auto* t : {&polar_day, &polar_night})
+    {
+      const char* key = (t == &polar_day ? "polar_day" : "polar_night");
+      auto json = JsonTools::remove(theJson, key);
+      if (!json.isNull())
+        t->init(json, theConfig);
+    }
+    if (tz_location && kind != "sunrise" && kind != "sunset")
+      throw Fmi::Exception(BCP, "Timetext layer: tz 'location' is for the kinds sunrise and sunset");
   }
   catch (...)
   {
@@ -164,7 +181,12 @@ void TimeTextLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Sta
                           nameOverrides(theState));
     // The time zone of the layer ("tz" is parsed by Properties), by default the press time zone
     const auto product_zone = Fmi::TimeZoneFactory::instance().time_zone_from_string(page->tz);
-    const Fmi::TimeZonePtr zone = (layer_tz ? tz : product_zone);
+    const Fmi::TimeZonePtr zone =
+        tz_location ? locationZone([&theState](double lon, double lat)
+                                   { return theState.getGeoEngine().getTimeZoneName(lon, lat); },
+                                   longitude,
+                                   latitude)
+                    : (layer_tz ? tz : product_zone);
 
     std::string content;
 
@@ -202,7 +224,24 @@ void TimeTextLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Sta
       {
         const auto date = (product_day + Fmi::Hours(24 * day)).date();
         const auto t = sunEvent(kind, date, longitude, latitude, zone);
-        content = t ? formatTime(*t, format, lang) : polar;
+        if (t)
+          content = formatTime(*t, format, lang);
+        else
+        {
+          const auto& config = theState.getConfig();
+          const auto& texts = (polarState(date, longitude, latitude, zone) == PolarState::Day)
+                                  ? polar_day
+                                  : polar_night;
+          // The language tags of the text as in the textblock layer, no text: polar
+          const std::string* found = nullptr;
+          for (const auto& tag : languageCandidates(language ? *language : config.defaultLanguage(),
+                                            config.defaultLanguage()))
+            if ((found = texts.find(tag)) != nullptr)
+              break;
+          if (!found)
+            found = texts.find("default");
+          content = found ? *found : polar;
+        }
       }
     }
 
@@ -258,6 +297,16 @@ std::size_t TimeTextLayer::hash_value(const State& theState) const
     Fmi::hash_combine(hash, Fmi::hash_value(longitude));
     Fmi::hash_combine(hash, Fmi::hash_value(latitude));
     Fmi::hash_combine(hash, Fmi::hash_value(polar));
+    // Set only with the new keys, other hashes stay the same
+    if (tz_location)
+      Fmi::hash_combine(hash, Fmi::hash_value(std::string("tz_location")));
+    if (!polar_day.empty() || !polar_night.empty())
+    {
+      Fmi::hash_combine(hash, polar_day.hash_value(theState));
+      Fmi::hash_combine(hash, polar_night.hash_value(theState));
+      Fmi::hash_combine(hash,
+                        Fmi::hash_value(language ? *language : theState.getConfig().defaultLanguage()));
+    }
     return hash;
   }
   catch (...)

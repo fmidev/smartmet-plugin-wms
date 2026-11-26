@@ -589,7 +589,8 @@ Replaces `#TimeText`, `#ComputerTime` and `#SunTime`: one localised text. Emits
 | `second` | object | none | A second time for the kind `valid` (qdpress `#SubTimeText` with its own Day and Hour: `16.11.-21.11.`), else throws. Keys `day` (int, default the layer `day`) and `hour` (0-23, default the layer `hour`), unknown keys throw; the hour is in `hour_tz` as the first time's. The tokens of `format` with the flag `2` (`%2-d`, `%2-m`, `%2Y`, `%2{MMMd}`, 9.4) show it, the other tokens the first time. A format with the flag `2` and no `second` throws at init. `second: {}` is the first time. |
 | `format` | string | `"%A %-d.%-m."` | Time format (9.4). Checked at init. |
 | `longitude`, `latitude` | number | `24.94`, `60.17` | Location of the sun times. Not range checked. |
-| `polar` | string | `"-"` | Text when the sun does not rise or set on that local date. |
+| `polar` | string | `"-"` | Text when the sun does not rise or set on that local date (the fallback of `polar_day` and `polar_night`). |
+| `polar_day`, `polar_night` | string or object | none (then `polar`) | The text when the sun stays above (`polar_day`, midnight sun) or below (`polar_night`) the horizon: a string, or `{ "fi": "...", "sv": "...", "default": "..." }` per language (the layer language with the tag fallback of 9.4, the plugin default language, then `default`; no match gives `polar`). Which one applies is decided by the sun at the solar noon of the date by Fmi::Astronomy (the elevation against the sunrise horizon, -0.833 degrees), so it is right in both hemispheres: Longyearbyen is `polar_night` in November and `polar_day` in June, McMurdo (78 S) the other way round. A sun event that exists but falls on another local date (Oulu at midsummer: sunset 00.20 the next day) has no time on this date and gets the text of the sun at noon, here `polar_day`. |
 
 Other keys used: layer `language` (a BCP 47 tag, 9.4; a bad tag or a language without ICU data throws at init), layer `tz`
 (time zone of the text; only a `tz` key in the timetext layer itself counts, otherwise the text
@@ -597,12 +598,14 @@ is in `press.tz`; a `tz` inherited from the product or a view is ignored, as Dal
 UTC), layer `producer` (`origintime`), `time`. The cache key includes the zone of the text and
 `hour_tz`.
 
+`tz: "location"` (kinds `sunrise` and `sunset` only, other kinds throw at init) is not a zone name: the zone is the time zone of `longitude`/`latitude`, looked up from the geonames time zone polygons (the lookup of the table `localtime: "station"`, so it works for any place on Earth; a place the lookup gives no zone for throws). The date of the sun times is the calendar date of the product day plus `day` at that location, and the time is shown in that zone: Tokyo on the product day 26.11. prints Tokyo's sunrise of 26.11. in JST whatever the press zone is. Without it nothing changes; the cache key has the flag and the coordinates.
+
 | `kind` | Text |
 |---|---|
 | `valid` | The time `day` days after the product day at `hour` wall clock time in `hour_tz` (default `tz`), shown in `tz`. |
 | `now` | The wall clock time of the request in `tz`. `day`, `hour` ignored. Fixed when the layer is initialised, and part of the cache key. |
 | `origintime` | Origin time of the producer's newest (or requested `origintime`) querydata in `tz`. Throws when there is no data. |
-| `sunrise`, `sunset` | The sun event of the local date (product day + `day`) in `tz`, at `longitude`/`latitude`. `polar` text when none exists. |
+| `sunrise`, `sunset` | The sun event of the local date (product day + `day`) in `tz` (`"location"`: the zone of the place), at `longitude`/`latitude`. `polar_day` or `polar_night`, else `polar`, when none exists. |
 
 Example (`press_timetext.json`):
 
@@ -1049,8 +1052,13 @@ The definition `superblocks/<name>.json` (test `mappanel.json`, `mappair.json`, 
   prefix); two instances of one definition on a page therefore have unique qids. A superblock
   nested in a superblock continues the chain (`pair.left.map.t1`). An instance without a `qid`
   leaves the part qids as they are. Nesting is limited to 8 levels.
+- **`repeat`** on a part (an element of any `layers` array of the definition): `{"repeat": {"over": "$towns", "as": "town", "dx": "$step", "dy": 0}, ...the part...}` makes one copy of the part for every element of the `array` parameter `towns`. `over` is `"$name"` of an array parameter (anything else, an unknown or non-array parameter throws); `as` is the name of the loop variable (letters, digits, `_`; it must not be a parameter name); `dx`, `dy` are numbers or `"$name"` of number parameters, default 0. Inside the copy `"$town.<field>"` is the typed member of the element and `"${town.<field>}"` its text, `"$town"` the whole element and `"$town_index"` / `"${town_index}"` the 0-based index (an int); an unknown member or a member of an element that is not an object throws (`unknown member 'zip' of 'town'`). Outside a repeat `$town.x` stays a literal. Copy *i* is put in a `group` translated by `(i*dx, i*dy)` (no group if both are 0), and every qid of the copy (the part and the `layers` arrays inside it) gets `.<i>`: a part `qid: "town"` in the instance `sun` is `sun.town.0`, `sun.town.1`, ..., its inner `sunrise` is `sun.sunrise.0` ... An empty array draws nothing (a superblock may be empty). **Repeats do not nest**: a repeat inside a repeated part throws `repeat inside a repeat is not supported`; a part that needs a table of rows and columns uses two array levels as one flat array of objects. There are no other expressions: any arithmetic (a rule length from step and count) is a parameter the caller gives. Unknown keys of `repeat` throw. Tests `press_sun_times*`, `test_press_blocks`.
 - The definition goes through the include expansion of the products before the substitution: `json:` includes (`"isobands": "json:isobands/<name>.json"`, `"inside": "json:shapes/finland.json"`) and `ref:` paths work in it; a substituted value is never expanded. The files of areas, mappings and definitions are read through the plugin's JSON cache (checked by modification time).
 - The cache hash has the definition (it is expanded into the layers) and the settings.
+
+#### Sun times superblock (`superblocks/sun_times.json`, press customer; contract for Slayer)
+
+Sunrise and sunset columns of any number of towns anywhere on Earth under a title and a rule. Settings (all optional): `title`; `day` (-1..9 from the product day); `format` (default `"%{Hm}"`, the time style of the language; `"%-H:%M"`, `"%H.%M"` etc. allowed); `font`, `title_size`, `size`; `step` (distance of the town columns, default 64.33) and `width` (rule length, default 219: the caller gives about `step` x the number of towns, there is no arithmetic); `polar_day`, `polar_night` (texts when the sun does not set or rise, default `"-"`); `towns`, an array of `{name, longitude, latitude}` of any length (default Varkaus, Helsinki, Oulu, Utsjoki; every member is required, a missing one throws). Replaces the earlier draft with the fixed four towns and `town1`, `lon1`, `lat1`, `x2` ... settings: use `towns` and `step` instead. The times are shown in the local time zone of each town (`tz: "location"`), so the format is the only time zone dependent thing.
 
 ### 8.7 Area presets: `areas/<name>.json`
 

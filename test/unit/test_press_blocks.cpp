@@ -237,3 +237,100 @@ BOOST_AUTO_TEST_CASE(superblock_qid_prefix)
   BOOST_CHECK_EQUAL(compact(layers),
                     R"([{"layers":[{"qid":"day2.b"},{"x":1}],"qid":"day2.a"},{"y":2},{"qid":""}])");
 }
+
+// ----------------------------------------------------------------------
+// repeat
+// ----------------------------------------------------------------------
+
+BOOST_AUTO_TEST_CASE(superblock_repeat)
+{
+  const auto values = parse(R"({"towns":[{"name":"A","lon":1.5},{"name":"B","lon":-2},{"name":"C","lon":3}],
+                                "step":60,"none":[],"title":"T"})");
+  const auto layers = parse(R"([
+    {"qid":"head","text":"$title"},
+    {"repeat":{"over":"$towns","as":"town","dx":"$step","dy":2},
+     "qid":"sun","cdata":"${town.name}-${town_index}","lon":"$town.lon",
+     "layers":[{"qid":"in","text":"n${town_index}"}]}
+  ])");
+  const auto out = substituteParameters(layers, values, "sb");
+  BOOST_REQUIRE_EQUAL(out.size(), 4u);
+  BOOST_CHECK_EQUAL(out[0]["qid"].asString(), "head");
+
+  // copy i is in a group moved by (i*dx, i*dy), the qids get .<i>, also the nested ones
+  for (int i = 0; i < 3; i++)
+  {
+    const auto& g = out[i + 1];
+    BOOST_CHECK_EQUAL(g["layer_type"].asString(), "group");
+    BOOST_CHECK(!g.isMember("qid"));
+    BOOST_CHECK_EQUAL(g["x"].asDouble(), 60.0 * i);
+    BOOST_CHECK_EQUAL(g["y"].asDouble(), 2.0 * i);
+    BOOST_REQUIRE_EQUAL(g["layers"].size(), 1u);
+    const auto& p = g["layers"][0];
+    BOOST_CHECK(!p.isMember("repeat"));
+    BOOST_CHECK_EQUAL(p["qid"].asString(), "sun." + std::to_string(i));
+    BOOST_CHECK_EQUAL(p["layers"][0]["qid"].asString(), "in." + std::to_string(i));
+    BOOST_CHECK_EQUAL(p["layers"][0]["text"].asString(), "n" + std::to_string(i));
+  }
+  BOOST_CHECK_EQUAL(out[1]["layers"][0]["cdata"].asString(), "A-0");
+  BOOST_CHECK_EQUAL(out[2]["layers"][0]["cdata"].asString(), "B-1");
+  BOOST_CHECK(out[1]["layers"][0]["lon"].isDouble());
+  BOOST_CHECK_EQUAL(out[2]["layers"][0]["lon"].asInt(), -2);
+
+  // with the instance prefix the qids are <instance>.<part>.<i>
+  Json::Value copy = out;
+  prefixQids(copy, "sun");
+  BOOST_CHECK_EQUAL(copy[3]["layers"][0]["qid"].asString(), "sun.sun.2");
+
+  // no offset: no group
+  const auto flat = substituteParameters(
+      parse(R"([{"repeat":{"over":"$towns","as":"t"},"qid":"q","n":"$t.name"}])"), values, "sb");
+  BOOST_REQUIRE_EQUAL(flat.size(), 3u);
+  BOOST_CHECK_EQUAL(flat[2]["qid"].asString(), "q.2");
+  BOOST_CHECK_EQUAL(flat[2]["n"].asString(), "C");
+
+  // an empty array draws nothing
+  BOOST_CHECK_EQUAL(
+      substituteParameters(parse(R"([{"repeat":{"over":"$none","as":"t"},"qid":"q"},{"a":1}])"),
+                           values, "sb")
+          .size(),
+      1u);
+
+  // a repeat in the layers of a group
+  const auto nested = substituteParameters(
+      parse(R"([{"layer_type":"group","layers":[{"repeat":{"over":"$towns","as":"t"},"n":"$t.name"}]}])"),
+      values, "sb");
+  BOOST_CHECK_EQUAL(nested[0]["layers"].size(), 3u);
+
+  // $x.y outside a repeat stays a literal
+  BOOST_CHECK_EQUAL(substituteParameters(parse(R"("$town.name")"), values, "sb").asString(), "$town.name");
+}
+
+BOOST_AUTO_TEST_CASE(superblock_repeat_errors)
+{
+  const auto values = parse(R"({"towns":[{"name":"A"}],"n":3,"s":"x"})");
+  auto fails = [&](const char* layers, const char* text)
+  { return failsWith([&] { substituteParameters(parse(layers), values, "sb"); }, text); };
+
+  BOOST_CHECK(fails(R"([{"repeat":{"over":"$towns","as":"t"},"n":"$t.zip"}])", "unknown member 'zip'"));
+  BOOST_CHECK(fails(R"([{"repeat":{"over":"$towns","as":"t"},"n":"${t.zip}"}])", "unknown member 'zip'"));
+  BOOST_CHECK(fails(R"([{"repeat":{"over":"$nope","as":"t"}}])", "unknown parameter 'nope'"));
+  BOOST_CHECK(fails(R"([{"repeat":{"over":"$n","as":"t"}}])", "is not an array"));
+  BOOST_CHECK(fails(R"([{"repeat":{"over":"towns","as":"t"}}])", "'over' must be"));
+  BOOST_CHECK(fails(R"([{"repeat":{"as":"t"}}])", "'over' must be"));
+  BOOST_CHECK(fails(R"([{"repeat":{"over":"$towns"}}])", "'as' must be"));
+  BOOST_CHECK(fails(R"([{"repeat":{"over":"$towns","as":"n"}}])", "is a parameter name"));
+  BOOST_CHECK(fails(R"([{"repeat":{"over":"$towns","as":"t","dz":1}}])", "unknown setting 'dz'"));
+  BOOST_CHECK(fails(R"([{"repeat":{"over":"$towns","as":"t","dx":"$s"}}])", "'dx' must be a number"));
+  BOOST_CHECK(fails(R"([{"repeat":5}])", "must be an object"));
+  // an element is no object
+  BOOST_CHECK(failsWith(
+      [&] {
+        substituteParameters(parse(R"([{"repeat":{"over":"$l","as":"t"},"a":"$t.x"}])"),
+                             parse(R"({"l":[1,2]})"), "sb");
+      },
+      "unknown member 'x'"));
+  // repeats do not nest
+  BOOST_CHECK(fails(
+      R"([{"repeat":{"over":"$towns","as":"t"},"layers":[{"repeat":{"over":"$towns","as":"u"}}]}])",
+      "not supported"));
+}

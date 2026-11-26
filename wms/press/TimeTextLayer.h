@@ -10,12 +10,14 @@
 #pragma once
 
 #include "Layer.h"
+#include "Text.h"
 #include "press/TableModel.h"
 #include <macgyver/Astronomy.h>
 #include <macgyver/DateTime.h>
 #include <macgyver/Exception.h>
 #include <macgyver/LocalDateTime.h>
 #include <macgyver/TimeZoneFactory.h>
+#include <functional>
 #include <optional>
 #include <string>
 
@@ -53,6 +55,46 @@ inline std::optional<Fmi::LocalDateTime> sunEvent(const std::string& theKind,
   return t;
 }
 
+// The time zone of a location, the name given by theLookup(longitude, latitude) (the geonames
+// time zone polygons). Throws if the lookup gives no name or an unknown zone.
+inline Fmi::TimeZonePtr locationZone(
+    const std::function<std::string(double, double)>& theLookup, double theLongitude, double theLatitude)
+{
+  const auto name = theLookup(theLongitude, theLatitude);
+  if (name.empty())
+    throw Fmi::Exception(BCP, "Timetext layer: no time zone found for the location")
+        .addParameter("longitude", std::to_string(theLongitude))
+        .addParameter("latitude", std::to_string(theLatitude));
+  return Fmi::TimeZoneFactory::instance().time_zone_from_string(name);
+}
+
+// What the sun does on a date when it neither rises nor sets
+enum class PolarState
+{
+  Day,   // the sun stays above the horizon
+  Night  // the sun stays below the horizon
+};
+
+// Decided by the sun at the local (solar) noon of the date: the polar day and night flags of
+// Fmi::Astronomy, which are the same elevation test as its sunrise and sunset (the apparent
+// elevation of the noon against the horizon of the sunrise definition); in the remaining case, an
+// event that falls on another local date, the elevation of the noon is above or below the horizon
+// (-0.833 degrees). Works in both hemispheres: the elevation has no notion of north or south.
+inline PolarState polarState(const Fmi::Date& theDate,
+                             double theLongitude,
+                             double theLatitude,
+                             const Fmi::TimeZonePtr& theZone)
+{
+  const auto st = Fmi::Astronomy::solar_time(
+      Fmi::LocalDateTime(theDate, Fmi::Hours(12), theZone), theLongitude, theLatitude);
+  if (st.polar_night())
+    return PolarState::Night;
+  if (st.polar_day())
+    return PolarState::Day;
+  const auto pos = Fmi::Astronomy::solar_position(st.noon, theLongitude, theLatitude);
+  return pos.dark() ? PolarState::Night : PolarState::Day;
+}
+
 // The UTC time of a "valid" text: hour theHour wall clock time in theHourZone on the date
 // theDay days after the product day
 inline Fmi::DateTime validTextTime(const Fmi::DateTime& theProductDay,
@@ -86,6 +128,7 @@ class TimeTextLayer : public Layer
   int hour = 12;          // hour of the day of the valid time
   std::string hour_tz;    // zone of the hour, empty = the zone of the text
   bool layer_tz = false;  // "tz" given in the layer itself, otherwise press.tz
+  bool tz_location = false;  // tz "location": the zone of longitude/latitude
   // A second time (kind valid): the tokens of the format with the flag 2 show it. Same zone of the
   // hour (hour_tz) as the first time.
   bool has_second = false;
@@ -96,6 +139,8 @@ class TimeTextLayer : public Layer
   double latitude = 60.17;
   Fmi::DateTime now;        // run time of the request (runtime or wall clock), set in init
   std::string polar = "-";  // text if the sun does not rise or set
+  Text polar_day{"polar_day"};      // sun above the horizon all day, empty: polar
+  Text polar_night{"polar_night"};  // sun below the horizon all day, empty: polar
 
 };  // class TimeTextLayer
 

@@ -72,3 +72,59 @@ BOOST_AUTO_TEST_CASE(valid_text_time_hour_zone)
   t = validTextTime(winter_day, 0, 12, helsinki);
   BOOST_CHECK_EQUAL(t, Fmi::DateTime(Fmi::Date(2026, 11, 23), Fmi::Hours(10)));
 }
+
+// tz "location": the zone of the longitude and latitude from the lookup
+BOOST_AUTO_TEST_CASE(location_zone)
+{
+  auto lookup = [](double lon, double lat) -> std::string
+  {
+    if (lon > 100)
+      return "Asia/Tokyo";
+    if (lat < -50)
+      return "America/Argentina/Ushuaia";
+    if (lon < -150)
+      return "Pacific/Honolulu";
+    return lon == 0 ? "" : "No/Such_Zone";
+  };
+  BOOST_CHECK_EQUAL(locationZone(lookup, 139.7, 35.7)->name(), "Asia/Tokyo");
+  BOOST_CHECK_EQUAL(locationZone(lookup, -68.3, -54.8)->name(), "America/Argentina/Ushuaia");
+  BOOST_CHECK_EQUAL(locationZone(lookup, -157.9, 21.3)->name(), "Pacific/Honolulu");
+  BOOST_CHECK_THROW(locationZone(lookup, 0, 0), Fmi::Exception);   // no name
+  BOOST_CHECK_THROW(locationZone(lookup, 1, 1), std::exception);   // unknown zone
+}
+
+// Polar day and night by the elevation at local noon, both hemispheres, all seasons
+BOOST_AUTO_TEST_CASE(polar_state_both_hemispheres)
+{
+  const auto utc = Fmi::TimeZoneFactory::instance().time_zone_from_string("UTC");
+  const Fmi::Date june(2026, 6, 21);
+  const Fmi::Date december(2026, 12, 21);
+
+  // Utsjoki: sun does not set in June, does not rise in December
+  BOOST_CHECK(polarState(june, 27.0, 69.9, utc) == PolarState::Day);
+  BOOST_CHECK(polarState(december, 27.0, 69.9, utc) == PolarState::Night);
+  // Longyearbyen
+  BOOST_CHECK(polarState(june, 15.6, 78.2, utc) == PolarState::Day);
+  BOOST_CHECK(polarState(december, 15.6, 78.2, utc) == PolarState::Night);
+  // South hemisphere is the other way round (McMurdo, the South Pole region)
+  BOOST_CHECK(polarState(june, 166.7, -77.85, utc) == PolarState::Night);
+  BOOST_CHECK(polarState(december, 166.7, -77.85, utc) == PolarState::Day);
+  BOOST_CHECK(polarState(june, 0, -85, utc) == PolarState::Night);
+  BOOST_CHECK(polarState(december, 0, -85, utc) == PolarState::Day);
+  // The same through sunEvent: no event on those dates
+  BOOST_CHECK(!sunEvent("sunrise", june, 166.7, -77.85, utc));
+  BOOST_CHECK(!sunEvent("sunset", december, 166.7, -77.85, utc));
+
+  // Ushuaia (54.8 S) never has polar day, the sun times exist at the summer solstice
+  const auto ushuaia = Fmi::TimeZoneFactory::instance().time_zone_from_string("America/Argentina/Ushuaia");
+  const auto rise = sunEvent("sunrise", december, -68.3, -54.8, ushuaia);
+  const auto set = sunEvent("sunset", december, -68.3, -54.8, ushuaia);
+  BOOST_REQUIRE(rise && set);
+  BOOST_CHECK(*set - *rise > Fmi::Hours(17));
+
+  // The date of the event is the local date in the zone of the location
+  const auto honolulu = Fmi::TimeZoneFactory::instance().time_zone_from_string("Pacific/Honolulu");
+  const auto h = sunEvent("sunset", Fmi::Date(2026, 11, 26), -157.86, 21.31, honolulu);
+  BOOST_REQUIRE(h);
+  BOOST_CHECK(h->local_time().date() == Fmi::Date(2026, 11, 26));
+}

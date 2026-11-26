@@ -84,18 +84,58 @@ std::string wholeReference(const std::string& s)
   return s.substr(1);
 }
 
+// The names of the repeat variables in scope ("as" of the enclosing repeat)
+using LoopVars = std::set<std::string>;
+
+// "$name" or, for a repeat variable, "$var.member" as a whole: the name with the optional member
+// ("var.member"), else empty
+std::string wholeReference(const std::string& s, const LoopVars& theLoopVars)
+{
+  const auto name = wholeReference(s);
+  if (!name.empty() || theLoopVars.empty() || s.size() < 4 || s[0] != '$')
+    return name;
+  const auto dot = s.find('.');
+  if (dot == std::string::npos || dot < 2 || dot + 1 >= s.size())
+    return {};
+  const auto var = s.substr(1, dot - 1);
+  const auto member = s.substr(dot + 1);
+  if (theLoopVars.find(var) == theLoopVars.end() || wholeReference("$" + var).empty() ||
+      wholeReference("$" + member).empty())
+    return {};
+  return s.substr(1);
+}
+
 const Json::Value& parameterValue(const Json::Value& theValues,
                                   const std::string& theParameter,
                                   const std::string& theName)
 {
+  const auto dot = theParameter.find('.');
+  if (dot != std::string::npos)
+  {
+    // The member of a repeat element
+    const auto var = theParameter.substr(0, dot);
+    const auto member = theParameter.substr(dot + 1);
+    const auto& element = parameterValue(theValues, var, theName);
+    if (!element.isObject() || !element.isMember(member))
+      throw Fmi::Exception(BCP,
+                           "Superblock '" + theName + "': unknown member '" + member + "' of '" +
+                               var + "' in '$" + theParameter + "'");
+    return element[member];
+  }
   if (!theValues.isMember(theParameter))
     throw Fmi::Exception(BCP, "Superblock '" + theName + "': unknown parameter '" + theParameter + "'");
   return theValues[theParameter];
 }
 
+Json::Value substituteLayers(const Json::Value& theLayers,
+                             const Json::Value& theValues,
+                             const std::string& theName,
+                             const LoopVars& theLoopVars);
+
 Json::Value substitute(const Json::Value& theJson,
                        const Json::Value& theValues,
-                       const std::string& theName)
+                       const std::string& theName,
+                       const LoopVars& theLoopVars = {})
 {
   if (theJson.isString())
   {
@@ -103,7 +143,7 @@ Json::Value substitute(const Json::Value& theJson,
     // "$$..." is the escape of a text that starts with a dollar: one dollar is removed, no more
     if (s.rfind("$$", 0) == 0)
       return Json::Value(s.substr(1));
-    const auto name = wholeReference(s);
+    const auto name = wholeReference(s, theLoopVars);
     if (!name.empty())
       return parameterValue(theValues, name, theName);
 
@@ -125,7 +165,7 @@ Json::Value substitute(const Json::Value& theJson,
         throw Fmi::Exception(BCP, "Superblock '" + theName + "': unterminated '${' in '" + s + "'");
       out += s.substr(pos, start - pos);
       const auto param = s.substr(start + 2, end - start - 2);
-      if (wholeReference("$" + param).empty())
+      if (wholeReference("$" + param, theLoopVars).empty())
         throw Fmi::Exception(BCP, "Superblock '" + theName + "': bad parameter name '" + param + "'");
       out += textOf(parameterValue(theValues, param, theName),
                     "Superblock '" + theName + "' parameter '" + param + "'");
@@ -138,7 +178,7 @@ Json::Value substitute(const Json::Value& theJson,
   {
     Json::Value out(Json::arrayValue);
     for (const auto& item : theJson)
-      out.append(substitute(item, theValues, theName));
+      out.append(substitute(item, theValues, theName, theLoopVars));
     return out;
   }
 
@@ -146,11 +186,127 @@ Json::Value substitute(const Json::Value& theJson,
   {
     Json::Value out(Json::objectValue);
     for (const auto& key : theJson.getMemberNames())
-      out[key] = substitute(theJson[key], theValues, theName);  // the key is never substituted
+    {
+      // The "layers" arrays are lists of parts: a part may be repeated
+      if (key == "layers" && theJson[key].isArray())
+        out[key] = substituteLayers(theJson[key], theValues, theName, theLoopVars);
+      else
+        out[key] = substitute(theJson[key], theValues, theName, theLoopVars);  // never the key
+    }
     return out;
   }
 
   return theJson;
+}
+
+// A number or a "$name" of a number parameter (or repeat member)
+double repeatStep(const Json::Value& theRepeat,
+                  const char* theKey,
+                  const Json::Value& theValues,
+                  const std::string& theName,
+                  const LoopVars& theLoopVars)
+{
+  if (!theRepeat.isMember(theKey))
+    return 0;
+  const auto v = substitute(theRepeat[theKey], theValues, theName, theLoopVars);
+  if (!v.isNumeric())
+    throw Fmi::Exception(BCP,
+                         "Superblock '" + theName + "': repeat '" + theKey + "' must be a number");
+  return v.asDouble();
+}
+
+// Append ".<i>" to every qid of the part and of the arrays nested in its "layers"
+void suffixQids(Json::Value& theLayer, const std::string& theSuffix)
+{
+  if (!theLayer.isObject())
+    return;
+  if (theLayer.isMember("qid") && theLayer["qid"].isString() && !theLayer["qid"].asString().empty())
+    theLayer["qid"] = theLayer["qid"].asString() + "." + theSuffix;
+  if (theLayer.isMember("layers") && theLayer["layers"].isArray())
+    for (auto& item : theLayer["layers"])
+      suffixQids(item, theSuffix);
+}
+
+// One part with "repeat": the copies for the elements of the array parameter
+void repeatPart(const Json::Value& thePart,
+                const Json::Value& theValues,
+                const std::string& theName,
+                const LoopVars& theLoopVars,
+                Json::Value& theOut)
+{
+  const std::string context = "Superblock '" + theName + "': repeat";
+  if (!theLoopVars.empty())
+    throw Fmi::Exception(BCP, context + " inside a repeat is not supported (repeats do not nest)");
+
+  const auto& repeat = thePart["repeat"];
+  if (!repeat.isObject())
+    throw Fmi::Exception(BCP, context + " must be an object");
+  rejectUnknown(repeat, {"over", "as", "dx", "dy"}, context);
+
+  if (!repeat.isMember("over") || !repeat["over"].isString())
+    throw Fmi::Exception(BCP, context + ": 'over' must be a \"$name\" of an array parameter");
+  const auto over = wholeReference(repeat["over"].asString());
+  if (over.empty())
+    throw Fmi::Exception(BCP, context + ": 'over' must be a \"$name\" of an array parameter");
+  const auto& array = parameterValue(theValues, over, theName);
+  if (!array.isArray())
+    throw Fmi::Exception(BCP, context + ": the parameter '" + over + "' is not an array");
+
+  if (!repeat.isMember("as") || !repeat["as"].isString() ||
+      wholeReference("$" + repeat["as"].asString()).empty())
+    throw Fmi::Exception(BCP, context + ": 'as' must be a name of letters, digits and _");
+  const auto var = repeat["as"].asString();
+  if (theValues.isMember(var) || theValues.isMember(var + "_index"))
+    throw Fmi::Exception(BCP, context + ": 'as' name '" + var + "' is a parameter name");
+
+  const double dx = repeatStep(repeat, "dx", theValues, theName, theLoopVars);
+  const double dy = repeatStep(repeat, "dy", theValues, theName, theLoopVars);
+
+  Json::Value part = thePart;
+  part.removeMember("repeat");
+  const LoopVars vars = {var};
+
+  Json::ArrayIndex i = 0;
+  for (const auto& element : array)
+  {
+    Json::Value values = theValues;
+    values[var] = element;
+    values[var + "_index"] = static_cast<Json::Int64>(i);
+
+    Json::Value copy = substitute(part, values, theName, vars);
+    suffixQids(copy, Fmi::to_string(i));
+
+    if (dx == 0 && dy == 0)
+      theOut.append(copy);
+    else
+    {
+      // Moved as one unit by the group around the copy
+      Json::Value group(Json::objectValue);
+      group["layer_type"] = "group";
+      group["x"] = i * dx;
+      group["y"] = i * dy;
+      group["layers"] = Json::Value(Json::arrayValue);
+      group["layers"].append(copy);
+      theOut.append(group);
+    }
+    ++i;
+  }
+}
+
+Json::Value substituteLayers(const Json::Value& theLayers,
+                             const Json::Value& theValues,
+                             const std::string& theName,
+                             const LoopVars& theLoopVars)
+{
+  Json::Value out(Json::arrayValue);
+  for (const auto& part : theLayers)
+  {
+    if (part.isObject() && part.isMember("repeat"))
+      repeatPart(part, theValues, theName, theLoopVars, out);
+    else
+      out.append(substitute(part, theValues, theName, theLoopVars));
+  }
+  return out;
 }
 }  // namespace
 
@@ -591,6 +747,9 @@ Json::Value substituteParameters(const Json::Value& theTemplate,
 {
   try
   {
+    // The layers array of a definition: the parts may have a repeat
+    if (theTemplate.isArray())
+      return substituteLayers(theTemplate, theValues, theName, {});
     return substitute(theTemplate, theValues, theName);
   }
   catch (...)
