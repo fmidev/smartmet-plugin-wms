@@ -48,6 +48,5 @@ Upper Right (  571451.491,-1570050.068) ( 40d 0' 0.00"E, 74d 0' 0.00"N)
 Lower Right (  571451.491,-5360681.497) ( 26d 5' 5.21"E, 41d12'51.38"N)
 Center      (-1389137.041,-3465365.782) (  1d50'38.49"W, 55d 7'53.24"N)
 Band 1 Block=64x32 Type=Float32, ColorInterp=Gray
-  Min=5.221 Max=20.760 
   Minimum=5.221, Maximum=20.760, Mean=13.602, StdDev=3.353
   NoData Value=-16777216
