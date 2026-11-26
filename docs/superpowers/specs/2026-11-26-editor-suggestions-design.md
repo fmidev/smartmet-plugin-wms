@@ -11,12 +11,19 @@ rendered SVG analysable (`data-qid` on every layer, block and part; `qidattribut
 
 ## Principles
 
-- Suggestions are **dismissible notes** with a ready edit shown through the existing
-  "Preview…" refactoring dialog; never applied automatically (as Slayer's §8.2 suggestions).
+- **Nothing pops up.** A **"Suggestions" button** in one fixed place (the right end of the product
+  view toolbar, beside the preview controls) appears only when there are suggestions; its slot
+  stays reserved so nothing shifts. Noticeable but calm: a soft accent colour and a small count
+  badge, no animation, no sound. Clicking it opens a panel listing the suggestions grouped by
+  layer/block; each has a ready edit shown through the existing "Preview…" refactoring dialog and
+  can be dismissed (for the browser session). Never applied automatically.
 - Every suggestion states its **basis**: `printed style` (measured against qdpress/shape2ps
   output), `convention` (common practice in the products), `computed` (derived from the data or
   the rendering), `heuristic` (a rule of thumb). No suggestion claims statistical accuracy.
-- Analyses run on request ("Check for suggestions"), not on every edit.
+- **When checks run**: C (rules) and A (analysis of the already rendered preview) are cheap and
+  need no extra server requests; they run quietly after each preview render (debounced, idle
+  time) and only decide whether the button appears. B (probe renders) costs extra Dali requests and
+  runs only from inside the panel ("Check data coverage…", "Check for lost extremes…").
 
 ## C — knowledge and rules (no measurements)
 
@@ -76,7 +83,7 @@ Slayer already shows the rendered SVG with `data-qid`. Analyses on the DOM:
    Suggestion: a smaller radius or Savitzky-Golay.
 3. **Other sizes**: jaggedness checked on a probe at another output size or scale.
 
-Probes are never saved; at most two extra renders per check.
+Probes are never saved; at most two extra renders per check, started only from the panel.
 
 ## Not in scope
 
