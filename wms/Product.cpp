@@ -176,10 +176,24 @@ void Product::generate(CTPP::CDT& theGlobals, State& theState)
 
     if (svg_tmpl)
       theGlobals["svg_tmpl"] = *svg_tmpl;
-    if (width)
-      theGlobals["width"] = *width;
-    if (height)
-      theGlobals["height"] = *height;
+    // A projection with only one of xsize and ysize derives the other one from the aspect of
+    // the bounding box, the SVG gets the derived size too
+    auto svg_width = width;
+    auto svg_height = height;
+    if ((!svg_width || !svg_height) && (projection.xsize || projection.ysize) &&
+        !(projection.xsize && projection.ysize))
+    {
+      const auto& box = projection.getBox();
+      if (!svg_width)
+        svg_width = static_cast<int>(box.width());
+      if (!svg_height)
+        svg_height = static_cast<int>(box.height());
+    }
+
+    if (svg_width)
+      theGlobals["width"] = *svg_width;
+    if (svg_height)
+      theGlobals["height"] = *svg_height;
     if (title)
       theGlobals["title"] =
           Fmi::safexmlescape(title->translate(language, theState.getConfig().defaultLanguage()));
