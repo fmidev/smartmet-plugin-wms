@@ -120,7 +120,7 @@ void PostGISLayerBase::init(Json::Value& theJson,
         }
 
         time_condition = fmt::format(
-            "DATE_TRUNC('{}',{}) = DATE_TRUNC('{}',date {})", trunc, *time_column, trunc, timestr);
+            "DATE_TRUNC('{}',{}) = DATE_TRUNC('{}',timestamp {})", trunc, *time_column, trunc, timestr);
       }
       else
       {

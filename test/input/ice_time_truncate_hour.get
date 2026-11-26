@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=ice&l1.time_truncate=hour&time=201202271400&type=svg HTTP/1.0
