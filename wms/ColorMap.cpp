@@ -74,6 +74,13 @@ ColorMap::ColorMap(const std::string& colorMap)
       p++;
     }
 
+    // The last line may be without a newline
+    if (*p == '\0'  &&  c > 5  &&  c < 1000  &&  ok)
+    {
+      buf[c] = '\0';
+      lines.emplace_back(buf);
+    }
+
     for (const auto& line : lines)
     {
       strcpy(buf,line.c_str());

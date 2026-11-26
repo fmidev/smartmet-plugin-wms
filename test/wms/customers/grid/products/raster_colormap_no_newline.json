@@ -1,0 +1,22 @@
+{
+    "title": "Temperature raster",
+    "abstract": "The colormap file does not end with a newline",
+    "source": "grid",
+    "producer": "pal",
+    "hidden": true,
+    "projection": {},
+    "views": [
+        {
+            "layers": [
+                {
+                    "qid": "l1",
+                    "layer_type": "raster",
+                    "compression": 1,
+                    "parameter": "T-K",
+                    "data_painter": "default",
+                    "colormap": "no_final_newline"
+                }
+            ]
+        }
+    ]
+}
