@@ -6992,6 +6992,34 @@
         {
           "image" : 
           {
+            "height" : 100,
+            "width" : 220
+          },
+          "name" : "press_table_decor_defaults",
+          "path" : 
+          [
+            "test",
+            "press_table_decor_defaults"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 220,
+            "ysize" : 100
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press table: default stripe and grid styles",
+          "url_template" : "/dali?customer=test&product=press_table_decor_defaults&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 80,
             "width" : 250
           },

@@ -225,6 +225,9 @@ void TableLayer::addDecorations(CTPP::CDT& theGroup) const
     if (!geometry.transpose)
       rect = offsetRect(rect, locations[r].dx, locations[r].dy);
     auto cdt = element("rect", stripes.css_class);
+    // Without a class CSS cannot style the stripe, and SVG would fill it black over the cells
+    if (stripes.css_class.empty())
+      cdt["attributes"]["fill"] = "#e6eef5";
     cdt["attributes"]["x"] = coord(rect.x);
     cdt["attributes"]["y"] = coord(rect.y);
     cdt["attributes"]["width"] = coord(width);
@@ -235,6 +238,13 @@ void TableLayer::addDecorations(CTPP::CDT& theGroup) const
   auto line = [&](double x1, double y1, double x2, double y2)
   {
     auto cdt = element("line", grid.css_class);
+    // Without a class CSS cannot style the line, and SVG draws no stroke by default
+    if (grid.css_class.empty())
+    {
+      cdt["attributes"]["stroke"] = "#808080";
+      cdt["attributes"]["stroke-width"] = "0.5";
+      cdt["attributes"]["fill"] = "none";
+    }
     cdt["attributes"]["x1"] = coord(x1);
     cdt["attributes"]["y1"] = coord(y1);
     cdt["attributes"]["x2"] = coord(x2);

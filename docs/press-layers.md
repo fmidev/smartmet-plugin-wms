@@ -260,7 +260,7 @@ for a header row; `tz_location` selects another.
 |---|---|---|---|
 | `every` | number (int) | `0` | Row index `r` is striped when `every > 0`, `r >= offset` and `(r - offset) % every == 0`. 0 or negative: no stripes. |
 | `offset` | number (int) | `0` | First striped row. |
-| `class` | string | `""` | CSS class of the `<rect>`s (full table width, row height, header row excluded). Fill and colour come from CSS. Moved by the location `dx`,`dy` of the row when not transposed. |
+| `class` | string | `""` | CSS class of the `<rect>`s (full table width, row height, header row excluded). Fill and colour come from CSS. Without a class the stripes get `fill="#e6eef5"` (SVG would otherwise fill them black). Moved by the location `dx`,`dy` of the row when not transposed. |
 
 ### 4.7 `grid`
 
@@ -268,7 +268,7 @@ for a header row; `tz_location` selects another.
 |---|---|---|---|
 | `vertical` | bool | `false` | `<line>` between adjacent columns, and at the header edge when `header_column_width > 0`. Spans the table height. |
 | `horizontal` | bool | `false` | Lines between rows, and under the column header when `header_row_height > 0`. |
-| `class` | string | `""` | CSS class of the lines. |
+| `class` | string | `""` | CSS class of the lines. Without a class the lines get `stroke="#808080" stroke-width="0.5" fill="none"` (SVG would otherwise draw nothing). |
 
 ### 4.8 `cells[]`
 
