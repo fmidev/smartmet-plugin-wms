@@ -283,6 +283,7 @@ Every cell definition is evaluated for every location and time. Common keys:
 | `classes` | array | `[]` | Value dependent classes, see below. |
 | `missing` | object | none | `{ "text": string, "class": string }`, both optional, unknown keys throw. |
 | `aggregate` | object | none | See 9.2. Absent: the value at the cell time (momentary). |
+| `factor` | number | `1` | Allowed in `number`, `symbol`, `text` and `multisymbol` cells (not in `name`, `time`, `constant`). Replaces qdpress `ValueFactor`: the value is multiplied by it right after it is read (and aggregated), before the number format, `classes[]`, the symbol selection and the text rules. A missing value stays missing. Must be a finite non-zero number, else throws. See below. |
 | `active_rows` | array of int | none | The cell is drawn only in these table rows (0-based, rows as drawn: the locations, or the times with `transpose`). Non-empty array of integers >= 0, else throws. Absent: every row. In a `pointgrid` the location indexes. Replaces qdpress `StationTableActive`/`TimeTableActive`; the converter enumerates their start/step/stop. |
 | `active_columns` | array of int | none | As `active_rows` for the columns (the times, or the locations with `transpose`). Not allowed in a `pointgrid` (throws). A cell must be active in both its row and its column. |
 
@@ -294,6 +295,17 @@ computed when the data does not have it, as qdpress always does (`NFmiParamRect:
 the sun elevation in degrees (`NFmiLocation::ElevationAngle`) at the data point of the location
 and the cell time. It is a momentary value: an `aggregate` block is ignored for it, as qdpress
 ignores the integration. Data that has the parameter is read as usual.
+
+`factor` (qdpress `ValueFactor`, e.g. `1.944` for m/s to knots) is applied in the cell evaluation after
+the time `aggregate` (qdpress ReadCurrentValue: `value = value * ValueFactor` after the integration)
+and only to a non-missing value. The `rotate` direction of a symbol cell is a separate parameter and
+is never multiplied. In a `multisymbol` cell it multiplies every parameter value (as qdpress, where
+every `MultiParams` value goes through the same reading), so `rules[]` ranges and `table` rules see the
+scaled values; a missing FogIntensity or ProbabilityThunderstorm is replaced by 0 after the scaling
+(a missing value is not scaled). `SolarElevation` is also multiplied: qdpress computes it in the same
+reading step, which the factor follows. The night variant of a multisymbol cell uses the real sun
+elevation, not the scaled value. The factor is part of the product hash only when it is not 1, so
+products without it keep their hashes. Test product `press_table_factor`.
 
 `number` cells additionally: `format` (object, see 9.3; default is the page defaults, precision
 0). `symbol` cells additionally:

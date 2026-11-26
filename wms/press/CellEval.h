@@ -87,6 +87,7 @@ struct Cell
   std::optional<std::string> missing_text;
   std::string missing_class;
   std::optional<CellAggregate> aggregate;
+  double factor = 1;  // qdpress ValueFactor: multiplies the non-missing value (not the rotation)
   std::optional<double> scale;              // symbol cells
   std::vector<AttributeSelection> symbols;  // symbol cells
   std::optional<CellRotate> rotate;         // symbol cells

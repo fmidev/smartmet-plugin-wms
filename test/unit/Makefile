@@ -9,7 +9,7 @@ PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation 
         test_press_textmeasure test_press_page test_press_condition test_press_customersettings \
         test_press_extreme test_press_localextrema test_press_chart test_press_multisymbol \
         test_press_unicodelayout test_press_pangomeasure test_press_hyphenation \
-        test_press_paragraph test_press_blocks \
+        test_press_paragraph test_press_blocks test_press_cellfactor \
         test_colormap
 ifeq ($(WMS_PRESS_CMYK),1)
 PROGS += press_cmyk_tool test_press_pdfcmyk
@@ -151,6 +151,22 @@ test_press_numberformat: test_press_numberformat.cpp ../../obj/press/NumberForma
 # Press time formatting needs press/TimeFormat.o, built by the top-level Makefile
 test_press_timeformat: test_press_timeformat.cpp ../../obj/press/TimeFormat.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/TimeFormat.o -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
+
+# The cell factor needs press/CellEval.o and its helpers. The hashing and settings parts of the
+# object are not exercised: their unresolved symbols (and the engines) are ignored.
+CELLFACTOR_OBJS = ../../obj/press/CellEval.o ../../obj/press/Aggregation.o \
+                  ../../obj/press/TableModel.o ../../obj/press/TimeWindow.o \
+                  ../../obj/press/TimeFormat.o ../../obj/press/MultiSymbol.o \
+                  ../../obj/press/NumberFormat.o
+
+test_press_cellfactor: test_press_cellfactor.cpp $(CELLFACTOR_OBJS)
+	$(CXX) $(CXXFLAGS) $(GDAL_CFLAGS) $(if $(LIBCONFIG_INC),-I$(LIBCONFIG_INC)) -o $@ $< \
+	  -Wl$(comma)--unresolved-symbols=ignore-all $(CELLFACTOR_OBJS) \
+	  -lsmartmet-spine -lsmartmet-newbase -lsmartmet-gis -lsmartmet-giza \
+	  -lsmartmet-trax -lsmartmet-timeseries -lsmartmet-macgyver -lsmartmet-grid-content \
+	  -lsmartmet-grid-files -lctpp2 $(if $(LIBCONFIG_LIB),-L$(LIBCONFIG_LIB)) -lconfig++ \
+	  -lfmt -lpqxx $(GDAL_LIBS) -Wl,-rpath,$(GDAL_PREFIX)/lib \
+	  $(if $(LIBCONFIG_LIB),-Wl$(comma)-rpath$(comma)$(LIBCONFIG_LIB)) $(LIBS)
 
 # Press multisymbol rules need press/MultiSymbol.o, built by the top-level Makefile
 # Press block helpers need press/Blocks.o, built by the top-level Makefile
@@ -330,6 +346,7 @@ test: $(PROGS)
 	./test_press_chart --log_level=message
 	./test_press_multisymbol --log_level=message
 	./test_press_blocks --log_level=message
+	./test_press_cellfactor --log_level=message
 ifeq ($(WMS_PRESS_CMYK),1)
 	./test_press_pdfcmyk --log_level=message
 else

@@ -337,6 +337,14 @@ ResolvedMultiRules cellMultiRules(const Cell& theCell,
  */
 // ----------------------------------------------------------------------
 
+// qdpress ValueFactor: applied after the reading and aggregation, only to a non-missing value
+static float applyFactor(const Cell& theCell, float theValue)
+{
+  if (theValue == kFloatMissing || theCell.factor == 1)
+    return theValue;
+  return static_cast<float>(theValue * theCell.factor);
+}
+
 float cellValue(const Cell& theCell,
                 const TableLocation& theLocation,
                 const Fmi::DateTime& theTime,
@@ -353,20 +361,25 @@ float cellValue(const Cell& theCell,
   {
     // qdpress computes the sun elevation (momentary, no aggregation) instead of reading it
     if (theCell.param == kFmiSolarElevation)
-      return solarElevation(theLocation.longitude, theLocation.latitude, theTime);
+      return applyFactor(theCell,
+                         solarElevation(theLocation.longitude, theLocation.latitude, theTime));
     throw Fmi::Exception(BCP, theContext.layer + ": parameter not available in the data")
         .addParameter("parameter", theCell.parameter);
   }
 
   const NFmiPoint lonlat(theLocation.longitude, theLocation.latitude);
 
+  float value = kFloatMissing;
   if (!theCell.aggregate)
-    return aggregateTime(info, lonlat, Modifier::None, TimeRange{theTime, theTime}, theTime, {})
-        .value;
-
-  const auto& agg = *theCell.aggregate;
-  const auto range = cellWindow(agg, theLocation, theTime, theContext);
-  return aggregateTime(info, lonlat, agg.function, range, theTime, agg.rules).value;
+    value = aggregateTime(info, lonlat, Modifier::None, TimeRange{theTime, theTime}, theTime, {})
+                .value;
+  else
+  {
+    const auto& agg = *theCell.aggregate;
+    const auto range = cellWindow(agg, theLocation, theTime, theContext);
+    value = aggregateTime(info, lonlat, agg.function, range, theTime, agg.rules).value;
+  }
+  return applyFactor(theCell, value);
 }
 
 // ----------------------------------------------------------------------
@@ -396,7 +409,8 @@ std::vector<float> cellValues(const Cell& theCell,
     {
       if (param == kFmiSolarElevation)
       {
-        values.push_back(solarElevation(theLocation.longitude, theLocation.latitude, theTime));
+        values.push_back(applyFactor(
+            theCell, solarElevation(theLocation.longitude, theLocation.latitude, theTime)));
         continue;
       }
       throw Fmi::Exception(BCP, theContext.layer + ": parameter not available in the data")
@@ -414,6 +428,7 @@ std::vector<float> cellValues(const Cell& theCell,
       value = aggregateTime(
                   info, lonlat, Modifier::None, TimeRange{theTime, theTime}, theTime, {})
                   .value;
+    value = applyFactor(theCell, value);
     if (value == kFloatMissing &&
         (param == kFmiFogIntensity || param == kFmiProbabilityThunderstorm))
       value = 0;
@@ -682,6 +697,9 @@ void hash_combine_cells(std::size_t& hash, const std::vector<Cell>& theCells, co
     Fmi::hash_combine(hash, Fmi::hash_value(cell.aggregate.has_value()));
     if (cell.aggregate)
       Fmi::hash_combine(hash, cell.aggregate->hash_value());
+    // Set only with "factor", other hashes stay the same
+    if (cell.factor != 1)
+      Fmi::hash_combine(hash, Fmi::hash_value(cell.factor));
     Fmi::hash_combine(hash, Fmi::hash_value(cell.scale));
     for (const auto& rule : cell.texts)
       Fmi::hash_combine(hash, rule.hash_value());

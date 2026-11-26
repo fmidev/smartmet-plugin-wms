@@ -3,6 +3,7 @@
 #include "Config.h"
 #include "JsonTools.h"
 #include <macgyver/Exception.h>
+#include <cmath>
 #include <macgyver/TimeZoneFactory.h>
 #include <timeseries/ParameterFactory.h>
 
@@ -501,7 +502,7 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
 
   if (cell.type == "number")
     checkKeys(
-        theJson, keys({"parameter", "format", "classes", "missing", "aggregate"}), "number cell");
+        theJson, keys({"parameter", "format", "classes", "missing", "aggregate", "factor"}), "number cell");
   else if (cell.type == "symbol")
     checkKeys(theJson,
               keys({"parameter",
@@ -511,11 +512,12 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
                     "classes",
                     "missing",
                     "missing_symbol",
-                    "aggregate"}),
+                    "aggregate",
+                    "factor"}),
               "symbol cell");
   else if (cell.type == "text")
     checkKeys(theJson,
-              keys({"parameter", "texts", "circular", "classes", "missing", "aggregate"}),
+              keys({"parameter", "texts", "circular", "classes", "missing", "aggregate", "factor"}),
               "text cell");
   else if (cell.type == "multisymbol")
   {
@@ -527,7 +529,8 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
                     "scale",
                     "rotate",
                     "missing_symbol",
-                    "night"}),
+                    "night",
+                    "factor"}),
               "multisymbol cell");
     parseMultiSymbol(cell, theJson);
   }
@@ -540,6 +543,13 @@ TableLayer::Cell parseCell(Json::Value& theJson, const Config& theConfig)
   else
     throw Fmi::Exception(BCP, "Table layer: unknown cell type '" + cell.type + "'");
 
+  if (theJson.isMember("factor"))
+  {
+    const auto& j = theJson["factor"];
+    if (!j.isNumeric() || !std::isfinite(j.asDouble()) || j.asDouble() == 0)
+      throw Fmi::Exception(BCP, "Table layer: cell 'factor' must be a finite non-zero number");
+    cell.factor = j.asDouble();
+  }
   cell.active_rows = parseIndexes(theJson, "active_rows");
   cell.active_columns = parseIndexes(theJson, "active_columns");
   for (const auto& [name, target] : {std::make_pair("inside", &cell.mask_inside),
