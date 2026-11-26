@@ -27,8 +27,14 @@ sub ReadXmlFile {
 
 sub ReadJsonFile {
     my ($file) = @_;
-    open my $fh, "jq --raw-output . $file |" or die "Could not open '$file' $!";
+    open my $fh, "jq --raw-output . $file 2>/dev/null |" or die "Could not open '$file' $!";
     my @lines = <$fh>;
+    close $fh;
+    return @lines if $? == 0;
+
+    # Not JSON (for example the text/plain results of the etag_* tests): compare the text
+    open $fh, '<', $file or die "Could not open '$file' $!";
+    @lines = <$fh>;
     close $fh;
     return @lines;
 }
