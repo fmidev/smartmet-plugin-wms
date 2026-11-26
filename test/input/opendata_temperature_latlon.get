@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=opendata_temperature_latlon&time=20130805T1500&type=svg HTTP/1.0

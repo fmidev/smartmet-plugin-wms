@@ -4947,6 +4947,31 @@
             "height" : 500,
             "width" : 500
           },
+          "name" : "opendata_temperature_latlon",
+          "path" : 
+          [
+            "test",
+            "opendata_temperature_latlon"
+          ],
+          "producer" : "opendata",
+          "projection" : 
+          {
+            "crs" : "EPSG:4326",
+            "cx" : 25,
+            "cy" : 65,
+            "resolution" : 3,
+            "xsize" : 500,
+            "ysize" : 500
+          },
+          "title" : "Temperature at a station given by coordinates",
+          "url_template" : "/dali?customer=test&product=opendata_temperature_latlon&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 500,
+            "width" : 500
+          },
           "name" : "opendata_temperature_symbols",
           "path" : 
           [

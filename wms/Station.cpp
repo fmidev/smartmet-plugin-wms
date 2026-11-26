@@ -38,7 +38,7 @@ void Station::validate() const
   if (geoid)
     ++count;
 
-  if (count == 0)
+  if (count == 0 && !(longitude && latitude))
     throw Fmi::Exception(
         BCP, "Station does not specify any of fmisid, lpnn, wmo, geoid or latlon coordinates");
   if (count > 1)
