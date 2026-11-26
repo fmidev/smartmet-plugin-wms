@@ -1,0 +1,69 @@
+{
+    "title": "Legend with translated symbol texts",
+    "producer": "pal_skandinavia",
+    "language": "fi",
+    "projection": {
+        "crs": "data",
+        "xsize": 200,
+        "ysize": 100
+    },
+    "defs": {
+        "layers": [
+            {
+                "tag": "symbol",
+                "attributes": {
+                    "id": "rect"
+                },
+                "layers": [
+                    {
+                        "tag": "rect",
+                        "attributes": {
+                            "width": "14",
+                            "height": "9"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "views": [
+        {
+            "qid": "v1",
+            "layers": [
+                {
+                    "qid": "legend",
+                    "layer_type": "legend",
+                    "x": 10,
+                    "y": 10,
+                    "dx": 0,
+                    "dy": 12,
+                    "symbols": [
+                        {
+                            "value": 1,
+                            "symbol": "rect",
+                            "translation": {
+                                "fi": "sade",
+                                "en": "rain"
+                            }
+                        },
+                        {
+                            "value": 2,
+                            "symbol": "rect",
+                            "translation": {
+                                "fi": "lumi",
+                                "en": "snow"
+                            }
+                        }
+                    ],
+                    "labels": {
+                        "dx": 18,
+                        "dy": 9
+                    },
+                    "attributes": {
+                        "id": "legend"
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,2 @@
+GET /dali?customer=test&product=legend_symbol_translation HTTP/1.0
+GET /dali?customer=test&product=legend_symbol_translation&legend.symbols=%5B%7B%22value%22:1,%22symbol%22:%22rect%22,%22translation%22:%7B%22fi%22:%22vesi%22,%22en%22:%22rain%22%7D%7D,%7B%22value%22:2,%22symbol%22:%22rect%22,%22translation%22:%7B%22fi%22:%22lumi%22,%22en%22:%22snow%22%7D%7D%5D HTTP/1.0

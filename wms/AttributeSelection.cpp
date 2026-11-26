@@ -131,6 +131,7 @@ std::size_t AttributeSelection::hash_value(const State& theState) const
     Fmi::hash_combine(hash, Fmi::hash_value(hilimit));
     Fmi::hash_combine(hash, Dali::hash_symbol(symbol, theState));
     Fmi::hash_combine(hash, Dali::hash_value(attributes, theState));
+    Fmi::hash_combine(hash, Fmi::hash_value(translations));
     return hash;
   }
   catch (...)
