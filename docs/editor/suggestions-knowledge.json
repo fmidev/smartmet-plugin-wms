@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "comment": "Knowledge base of the editor suggestions (design: docs/superpowers/specs/2026-11-26-editor-suggestions-design.md). Basis labels: 'printed style' = reproduces the qdpress/shape2ps look (measured as mean/p95/max pixel distance between contour boundaries), NOT accuracy against the true field; 'convention' = what the existing products use; 'heuristic' = rule of thumb.",
+  "parameter_classes": {
+    "temperature": {
+      "parameters": ["Temperature", "MaximumTemperature", "MinimumTemperature", "DewPoint", "MinimumGroundTemperature06", "FeelsLike"],
+      "smoothing": [
+        {
+          "when": "model grid with a coarse cell (e.g. ECMWF Europe 12.76 km)",
+          "value": { "smoother": { "method": "box", "radius": "rule:9.8", "passes": "rule:9.8" }, "filter": { "bezier": { "accuracy": 2, "maxdepth": 8 } } },
+          "basis": "printed style",
+          "evidence": "ECMWF Europe temperature maps: mean distance to shape2ps 2.6 px unsmoothed -> 0.3 px (box R6 P2 on 0.8 px cells); experiment 2026-11-25, 1549 runs"
+        },
+        {
+          "when": "Finnish maps on the pal grid (shape2ps used no grid smoother)",
+          "value": { "filter": { "bezier": { "accuracy": 2, "maxdepth": 8 } } },
+          "basis": "printed style",
+          "evidence": "SuomiLammot maps: 1.06 px unsmoothed, 1.08 px with Bezier (the curves become smooth without moving)"
+        }
+      ],
+      "isolines": { "interval": [2, 5], "basis": "convention" },
+      "isobands": { "band_width": 5, "edge_at": 0, "basis": "convention", "evidence": "all converted temperature scales: 5 degree bands with an edge at 0" }
+    },
+    "pressure": {
+      "parameters": ["Pressure", "PressureAtStationLevel"],
+      "smoothing": [
+        {
+          "when": "model grid",
+          "value": { "smoother": { "method": "box", "radius": "rule:9.8", "passes": "rule:9.8" }, "filter": { "bezier": { "accuracy": 2, "maxdepth": 8 } } },
+          "basis": "printed style",
+          "evidence": "Europe pressure: 0.8 px -> 0.3 px (box R3 P3; qdcontour2 radius 100 km, factor 2)"
+        }
+      ],
+      "isolines": { "interval": [5, 4], "basis": "convention", "evidence": "converted pressure maps use 5 hPa; 4 hPa is also common" }
+    },
+    "precipitation_sum": {
+      "parameters": ["Precipitation1h", "Precipitation3h", "Precipitation6h", "Precipitation12h", "Precipitation24h", "Precipitation5d", "Precipitation30Days"],
+      "smoothing": [
+        {
+          "when": "always",
+          "value": { "filter": { "bezier": { "accuracy": 2, "maxdepth": 8 } } },
+          "basis": "printed style",
+          "evidence": "3-day precipitation: grid smoothing moved the contours away from the printed style; Bezier costs about +0.1 px; no grid smoother"
+        }
+      ],
+      "notes": ["A sum over N hourly steps is an N-hour sum (qdpress SUMT(-72,0) sums 73 values)."]
+    },
+    "default": {
+      "parameters": [],
+      "smoothing": [ { "when": "no specific advice", "value": null, "basis": "heuristic", "evidence": "use the generic presets" } ]
+    }
+  },
+  "rules": {
+    "rule:9.8": {
+      "description": "Box grid smoother matching shape2ps PseudoGaussian(factor f, radius a): target per-axis variance var = 1/2 * int_0^a r^3 w dr / int_0^a r w dr with w = a^2/(a^2+(f r)^2), in cells^2 = var / (cell px)^2; box variance P*((2R+1)^2-1)/12; smallest P in 2..4 with an integer R within 15 %, else the closest; none when below 0.5 cells^2.",
+      "default_pseudogaussian": { "factor": 2, "radius_px": 10 },
+      "reference": "docs/press-layers.md 9.8"
+    }
+  },
+  "thresholds": {
+    "colour_difference_min_ciede2000": 5,
+    "speckle_area_px2": 20,
+    "jaggedness": "to be calibrated by Slayer on the converted partials (unsmoothed vs printed-style settings)"
+  }
+}
