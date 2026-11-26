@@ -388,6 +388,25 @@ LonLatPrefilter wgs84_prefilter(const Fmi::SpatialReference& crs,
   // the four-corner inverse projects to a wrap-crossing rectangle.
   // Disable longitude prefilter in that case.
   filter.lon_wraps = (filter.lon_max - filter.lon_min) > 180.0;
+
+  // A pole inside the image is not on its edges: the latitudes then reach the pole and all
+  // longitudes are possible.
+  Fmi::CoordinateTransformation transformation("WGS84", crs);
+  for (const double pole : {90.0, -90.0})
+  {
+    double x = 0;
+    double y = pole;
+    if (!transformation.transform(x, y))
+      continue;
+    box.transform(x, y);
+    if (x < bx1 || x > bx2 || y < by1 || y > by2)
+      continue;
+    if (pole > 0)
+      filter.lat_max = pole;
+    else
+      filter.lat_min = pole;
+    filter.lon_wraps = true;
+  }
   filter.active = true;
   return filter;
 }

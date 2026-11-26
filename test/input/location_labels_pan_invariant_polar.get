@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=location_labels_pan_invariant&type=svg&projection.crs=EPSG:3995&projection.cx=0&projection.cy=90&projection.resolution=10 HTTP/1.0
