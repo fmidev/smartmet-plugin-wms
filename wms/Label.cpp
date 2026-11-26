@@ -106,9 +106,10 @@ std::string Label::print(double theValue) const
         *formatter << std::fixed << std::setprecision(precision) << value;
         std::fesetround(old_rounding);
 
+        // No sign for a number rounded to zero: -0, -0.0, -0.00 ...
         std::string ret = formatter->str();
-        if (ret == "-0")
-          ret = "0";
+        if (ret[0] == '-' && ret.find_first_not_of("-0.,") == std::string::npos)
+          ret.erase(0, 1);
 
         ret = (prefix + ret + suffix);
         if (ret.length() < padding_length && padding_char != 0)
@@ -124,8 +125,9 @@ std::string Label::print(double theValue) const
       *formatter << std::fixed << std::setprecision(precision) << std::abs(value);
       std::fesetround(old_rounding);
 
+      // A negative number rounded to zero is not negative any more
       std::string ret = formatter->str();
-      if (value < 0)
+      if (value < 0 && ret.find_first_not_of("0.,") != std::string::npos)
         return prefix + minusprefix + ret + suffix;
       return prefix + plusprefix + ret + suffix;
     }
