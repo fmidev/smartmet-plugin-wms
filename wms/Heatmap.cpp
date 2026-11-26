@@ -131,9 +131,10 @@ std::unique_ptr<heatmap_stamp_t, void (*)(heatmap_stamp_t*)> Heatmap::getStamp(u
         {
           const auto dist =
               static_cast<float>(sqrt(((x - r) * (x - r) + (y - r) * (y - r))) / (r + 1));
-          const float ds = expKernel(dist, *deviation);
-          const float clamped_ds = std::clamp(ds, 0.0F, 1.0F);
-          *line = 1.0F - clamped_ds;
+          // Unlike the distance shapes above the kernel itself is the stamp value: 1 at the
+          // centre, decaying outwards, and zero outside the radius as with the other kernels
+          if (dist < 1)
+            *line = std::clamp(expKernel(dist, *deviation), 0.0F, 1.0F);
         }
       }
 
