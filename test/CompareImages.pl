@@ -27,7 +27,9 @@ sub ReadXmlFile {
 
 sub ReadJsonFile {
     my ($file) = @_;
-    open my $fh, "jq --raw-output . $file 2>/dev/null |" or die "Could not open '$file' $!";
+    # jq accepts a bare NaN and prints it as null, so NaN is refused here: it is not valid JSON
+    open my $fh, "jq --raw-output 'if any(.. | numbers; isnan) then error(\"NaN\") else . end' $file 2>/dev/null |"
+      or die "Could not open '$file' $!";
     my @lines = <$fh>;
     close $fh;
     return @lines if $? == 0;

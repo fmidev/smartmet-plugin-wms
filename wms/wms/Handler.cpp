@@ -52,6 +52,7 @@
 #include <spine/Location.h>
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -83,6 +84,36 @@ using Dali::mimeType;
 using OGC::useStyle;
 namespace
 {
+// ----------------------------------------------------------------------
+/*!
+ * \brief Replace NaN numbers with null for the JSON feature info template
+ *
+ * The template prints the values as such, and a bare NAN is not valid JSON.
+ */
+// ----------------------------------------------------------------------
+
+void replace_nan_with_null(CTPP::CDT &theData)
+{
+  switch (theData.GetType())
+  {
+    case CTPP::CDT::REAL_VAL:
+    case CTPP::CDT::STRING_REAL_VAL:
+      if (std::isnan(theData.GetFloat()))
+        theData = "null";
+      break;
+    case CTPP::CDT::HASH_VAL:
+      for (auto it = theData.Begin(); it != theData.End(); ++it)
+        replace_nan_with_null(it->second);
+      break;
+    case CTPP::CDT::ARRAY_VAL:
+      for (unsigned int i = 0; i < theData.Size(); i++)
+        replace_nan_with_null(theData.At(i));
+      break;
+    default:
+      break;
+  }
+}
+
 // ----------------------------------------------------------------------
 // GetCapabilities response cache configuration
 // ----------------------------------------------------------------------
@@ -1598,6 +1629,9 @@ QueryStatus Handler::wmsGenerateFeatureInfo(Dali::State& theState,
         // best effort only
       }
     }
+
+    if (theState.getType() == "json")
+      replace_nan_with_null(info);
 
     auto tmpl_name = "wms_get_feature_info_" + theState.getType();
     auto tmpl = theState.getPlugin().getTemplate(tmpl_name);
