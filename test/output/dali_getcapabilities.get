@@ -1231,6 +1231,38 @@
         {
           "image" : 
           {
+            "height" : 400,
+            "width" : 500
+          },
+          "name" : "arrow_no_direction",
+          "path" : 
+          [
+            "test",
+            "arrow_no_direction"
+          ],
+          "producer" : "hirwind",
+          "projection" : 
+          {
+            "bboxcrs" : "EPSG:4326",
+            "crs" : "+proj=laea +lat_0=60 +lon_0=20 +units=m +ellps=WGS84",
+            "cx" : 5,
+            "cy" : 53,
+            "resolution" : 12,
+            "xsize" : 500,
+            "ysize" : 400
+          },
+          "time" : 
+          {
+            "default" : "20180406T060000",
+            "origintime" : "20180406T000000",
+            "values" : "20180406T060000"
+          },
+          "title" : "Arrows without a direction parameter",
+          "url_template" : "/dali?customer=test&product=arrow_no_direction&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 500,
             "width" : 500
           },
@@ -3671,6 +3703,34 @@
         {
           "image" : 
           {
+            "height" : 100,
+            "width" : 200
+          },
+          "name" : "legend_symbol_translation",
+          "path" : 
+          [
+            "test",
+            "legend_symbol_translation"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 200,
+            "ysize" : 100
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Legend with translated symbol texts",
+          "url_template" : "/dali?customer=test&product=legend_symbol_translation&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 850,
             "width" : 750
           },
@@ -5169,6 +5229,31 @@
           },
           "title" : "Helsinki region with populated places, no mindistance",
           "url_template" : "/dali?customer=test&product=osm_vantaa_region_features&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 400,
+            "width" : 400
+          },
+          "name" : "postgis_filter_where",
+          "path" : 
+          [
+            "test",
+            "postgis_filter_where"
+          ],
+          "projection" : 
+          {
+            "bboxcrs" : "EPSG:4326",
+            "crs" : "EPSG:4326",
+            "cx" : 20,
+            "cy" : 62,
+            "resolution" : 8,
+            "xsize" : 400,
+            "ysize" : 400
+          },
+          "title" : "PostGIS filters: only the first one has a where clause",
+          "url_template" : "/dali?customer=test&product=postgis_filter_where&time={time}"
         },
         {
           "image" : 
