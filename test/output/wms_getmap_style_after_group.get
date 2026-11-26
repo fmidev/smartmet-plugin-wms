@@ -1,0 +1,24 @@
+<svg width="300" height="500" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<title>A style for a layer after a group without a layer type</title>
+<defs>
+<style type="text/css"><![CDATA[
+
+
+ ]]>
+</style>
+
+<path id="b.isoband1" d="M-10 510.2 310.2 510.2 310.2 -10 -10 -10Z"/>
+
+</defs>
+
+<g>
+ <g>
+   <g id="group"/>
+  
+  <g id="temperature_isobands">
+   <use style="fill:blue" xlink:href="#b.isoband1"/>
+  </g>
+ </g>
+</g>
+
+</svg>

@@ -69,11 +69,11 @@ void handleStyles(const std::map<std::string, Json::Value*>& viewLayers,
       continue;
 
     if (!viewLayerJson.isMember("layer_type"))
-      return;
+      continue;
 
     auto layerType = viewLayerJson.get("layer_type", nulljson);
     if (layerType.isNull())
-      return;
+      continue;
 
     // If the layer type changes, we remove all old settings first since the
     // settings are most likely not compatible, and a complete layer change is wanted.

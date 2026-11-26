@@ -1,0 +1,68 @@
+{
+    "title": "A style for a layer after a group without a layer type",
+    "abstract": "The style of the isoband layer must be applied",
+    "producer": "pal_skandinavia",
+    "hidden": true,
+    "projection": {},
+    "styles": [
+        {
+            "name": "blue_style",
+            "title": {
+                "en": "Blue",
+                "fi": "Sininen"
+            },
+            "abstract": {
+                "en": "Blue isobands",
+                "fi": "Siniset alueet"
+            },
+            "layers": [
+                {
+                    "qid": "a",
+                    "attributes": {
+                        "id": "styled_group"
+                    }
+                },
+                {
+                    "qid": "b",
+                    "isobands": [
+                        {
+                            "lolimit": -100,
+                            "attributes": {
+                                "fill": "blue"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "views": [
+        {
+            "layers": [
+                {
+                    "qid": "a",
+                    "tag": "g",
+                    "attributes": {
+                        "id": "group"
+                    }
+                },
+                {
+                    "qid": "b",
+                    "layer_type": "isoband",
+                    "parameter": "Temperature",
+                    "isobands": [
+                        {
+                            "lolimit": -100,
+                            "attributes": {
+                                "fill": "red"
+                            }
+                        }
+                    ],
+                    "attributes": {
+                        "id": "temperature_isobands"
+                    }
+                }
+            ]
+        }
+    ]
+}
