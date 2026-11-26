@@ -1715,6 +1715,10 @@ non-positive number throws.
   dropped nor remembered; otherwise the key value is the rounded multiple and the position is the
   unshifted position of the point (qdpress order: the value, then `DistanceCheck` at the place of
   the symbol group, which the shift of a cell does not move).
+- The layer `projection` must map the view pixels of the places to the map: for points placed by
+  `place` `x`/`y` (the qdpress page points) it is the projection of the qdpress `#Map`, which the
+  converter writes (polar stereographic `crs`, `bbox` in metres over the group's pixel frame);
+  with the default (data) projection the samples would be read at the wrong places.
 - The converter writes `isoline_label` for the cells with `EquidistanceAndAdjusting` (`mode`
   `"adjust"`, `radius` in page units = layer pixels) and `EquidistanceMarking` (`mode` `"snap"`,
   `tolerance` = half). Test product `press_pointgrid_isoline_label.json`
