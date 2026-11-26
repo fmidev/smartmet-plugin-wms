@@ -125,6 +125,10 @@ void HovmoellerLayer::init(Json::Value& theJson,
     if (nx < 2)
       throw Fmi::Exception(BCP, "HovmoellerLayer: nx must be >= 2");
 
+    // One cell is drawn for each time and position, more positions than pixels are of no use
+    if (nx > 10000)
+      throw Fmi::Exception(BCP, "HovmoellerLayer: nx must be <= 10000");
+
     auto json = JsonTools::remove(theJson, "isobands");
     if (!json.isNull())
       JsonTools::extract_array("isobands", isobands, json, theConfig);

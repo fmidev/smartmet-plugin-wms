@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=hovmoeller_geoph500&l1.nx=10001 HTTP/1.0
