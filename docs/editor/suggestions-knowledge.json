@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "comment": "Knowledge base of the editor suggestions (design: docs/superpowers/specs/2026-11-26-editor-suggestions-design.md). Basis labels: 'printed style' = reproduces the qdpress/shape2ps look (measured as mean/p95/max pixel distance between contour boundaries), NOT accuracy against the true field; 'convention' = what the existing products use; 'heuristic' = rule of thumb.",
   "parameter_classes": {
     "temperature": {
@@ -145,8 +145,12 @@
   },
   "thresholds": {
     "colour_difference_min_ciede2000": 5,
+    "jagged_ratio": 1.07,
+    "jagged_evidence": "contour length / length after a 5-point moving average: 1.036-1.06 with grid smoothing, 1.08-1.20 unsmoothed (Slayer calibration 2026-11-26 on EuroLammotEcm, PressureEurope, SkandiPaineetEcm, SuomiLammot1-2, finland_3_days_precipitation_forecast)",
     "speckle_area_px2": 20,
-    "jaggedness": "to be calibrated by Slayer on the converted partials (unsmoothed vs printed-style settings)"
+    "speckle_count": 30,
+    "speckle_evidence": "rings < 20 px2: 133 in unsmoothed Europe temperature, 0 after its box smoother; the printed pal-grid and precipitation maps keep 86-159 (as shape2ps) - suggest only where the printed style smooths the grid or there is no parameter advice",
+    "overlap_share": 0.25
   },
   "producer_cells": {
     "comment": "Grid cell size (m) per Dali producer, from qdinfo dx of the local data (2026-11-26). Lat-lon grids: dx varies with latitude, the value is approximate. Used by rule:9.8 for WMS isoband/isoline layers.",
