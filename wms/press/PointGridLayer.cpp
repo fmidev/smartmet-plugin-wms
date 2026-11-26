@@ -85,6 +85,10 @@ void PointGridLayer::init(Json::Value& theJson,
         if (!loc.tz)
           loc.tz = theState.getGeoEngine().getTimeZoneName(loc.longitude, loc.latitude);
 
+    json = JsonTools::remove(theJson, "thin");
+    if (!json.isNull())
+      thin = PointThinSpec::parse(json);
+
     json = JsonTools::remove(theJson, "cells");
     if (!json.isNull())
     {
@@ -99,6 +103,8 @@ void PointGridLayer::init(Json::Value& theJson,
       }
       initMasks(theConfig);
     }
+    if (thin && thin->cell >= cells.size())
+      throw Fmi::Exception(BCP, "Pointgrid layer: thin.cell is not a cell index");
   }
   catch (...)
   {
@@ -266,6 +272,9 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
     if (trueNorth())
       north_transformation =
           std::make_unique<Fmi::CoordinateTransformation>("WGS84", projection.getCRS());
+    std::optional<PointThinner> thinner;
+    if (thin)
+      thinner.emplace(*thin);
     for (const auto& loc : locations)
     {
       double x = 0;
@@ -283,6 +292,16 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
               .addParameter("location", loc.name)
               .addParameter("longitude", std::to_string(lonlat.X()))
               .addParameter("latitude", std::to_string(lonlat.Y()));
+      }
+
+      // Thinning: the drawn position is compared with the accepted points
+      if (thinner)
+      {
+        const auto tt = cellTime(
+            ctx.product_day, point_time.day, point_time.hour, loc, ctx.localtime, ctx.product_tz);
+        const float key = cellValue(all_cells[thin->cell], loc, tt, ctx);
+        if (!thinner->accept(x + loc.place_dx, y + loc.place_dy, key))
+          continue;
       }
 
       // Editor: the location as a group with the anchor before the place offset
@@ -425,6 +444,10 @@ std::size_t PointGridLayer::hash_value(const State& theState) const
         hash, Fmi::hash_value(point_time.localtime ? static_cast<int>(*point_time.localtime) : -1));
 
     hash_combine_cells(hash, cells, theState);
+
+    // Only when present: the hash of the layers without thinning stays the same
+    if (thin)
+      Fmi::hash_combine(hash, thin->hash_value());
 
     // The masks only when there are some: the hash of the layers without them stays the same
     for (std::size_t k = 0; k < masks.size(); k++)

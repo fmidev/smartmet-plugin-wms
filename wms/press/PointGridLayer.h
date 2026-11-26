@@ -16,6 +16,7 @@
 #include "Layer.h"
 #include "Map.h"
 #include "press/CellEval.h"
+#include "press/PointThinning.h"
 #include "press/TableModel.h"
 #include <json/value.h>
 #include <cstddef>
@@ -51,6 +52,7 @@ class PointGridLayer : public Layer
   std::vector<TableLocation> locations;
   Time point_time;
   std::vector<Cell> cells;
+  std::optional<PointThinSpec> thin;  // JSON key 'thin' (qdpress DistanceCheck)
 
  private:
   // The parsed masks of a cell, and the cells that read the data of its intersections

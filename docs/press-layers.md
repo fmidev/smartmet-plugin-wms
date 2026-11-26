@@ -1555,6 +1555,7 @@ with the same `Table layer: unknown setting '<key>' in <context>` messages as th
 |---|---|---|---|
 | `locations` | array of object | required | Non-empty array, else throws. See 12.2. |
 | `at` | object | none | The one time of all locations, see 12.4. Omitted: all defaults (day 0, hour 12). The generic `time` key keeps its usual meaning, the valid time (1). |
+| `thin` | object | none | Thinning of repeated values close to each other, see 12.7. |
 | `cells` | array of object | `[]` | Cell definitions exactly as in the table (4.8, including `texts[]`, `classes[]`, `missing`, `aggregate` and `name` cells), evaluated for every location. `dx`,`dy` are offsets from the location's place. `active_rows` lists location indexes (0-based), `active_columns` throws. Not an array throws. |
 
 A pointgrid without `cells` draws nothing and needs no data, unless the projection is
@@ -1648,6 +1649,32 @@ unchanged. The `weathermap` items (8.5) pass them through.
 
 Not an object or a non-empty array throws. The shapes are in the CRS of the view; the data point is
 transformed to it. Test products `press_weathermap_masks.json` (`checks/press_weathermap_masks.sh`).
+
+### 12.7 Thinning of the points: `thin`
+
+Opt-in layer key that drops repeated labels close to each other, the qdpress `DistanceCheck x y`
+(`NFmiPressParam::CheckAndSetDistance`): a point is dropped when an already accepted point with the
+same key value lies within a box. Without `thin` the output and the hash are unchanged (the hash
+includes `thin` only when present). Not an object, an unknown key or a missing `dx`/`dy` throws.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `thin.dx`, `thin.dy` | number | required | Box half-sizes in layer pixels, positive. A point is compared with the accepted points within `|Δx| < dx` and `|Δy| < dy` of its drawn position. |
+| `thin.by` | string | `"value"` | `"value"`: drop only when the accepted point has the same key value (qdpress); `"any"`: drop any point within the box (plain distance thinning). Other values throw. |
+| `thin.cell` | int | `0` | Index in `cells` of the key cell (>= 0, must be a cell of the layer, else throws). Its value is read at the location and time as the cell is drawn: after `aggregate` and `factor`. |
+| `thin.round` | number | `1` | The key value is rounded (half away from zero) to a multiple of this before comparing (qdpress: the integer `round`). Positive. |
+
+- The points are tested in `locations` order; a point that is accepted is remembered, a dropped one
+  is not. A dropped point draws none of its cells (the whole symbol group: a value and its
+  background symbol) and no editor group (`data-qid`).
+- The position of a point is its drawn position: after `place` and the place `dx`/`dy`, before the
+  cell `dx`/`dy`.
+- A point whose key value is missing is never dropped by `"value"` and never remembered; with
+  `"any"` the key is not used (a missing value is thinned like any other point).
+- The key cell is evaluated for every location, whatever its `active_rows` or masks.
+- The converter writes `thin: {dx, dy, by: "value", cell}` for a segment with `DistanceCheck`, the
+  key cell being the first number or letter cell of order <= 1 and the box scaled like the other
+  page offsets. Test product `press_pointgrid_thin.json` (`checks/press_pointgrid_thin.sh`).
 
 ## 13. Layer `extreme`
 
