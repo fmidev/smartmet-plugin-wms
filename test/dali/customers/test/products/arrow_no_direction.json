@@ -1,0 +1,36 @@
+{
+    "title": "Arrows without a direction parameter",
+    "producer": "hirwind",
+    "projection": {
+        "xsize": 500,
+        "ysize": 400,
+        "crs": "+proj=laea +lat_0=60 +lon_0=20 +units=m +ellps=WGS84",
+        "bboxcrs": "EPSG:4326",
+        "cy": 53,
+        "cx": 5,
+        "resolution": 12
+    },
+    "views": [
+        {
+            "layers": [
+                {
+                    "qid": "wind",
+                    "layer_type": "arrow",
+                    "symbol": "windarrow",
+                    "css": "arrows/windarrow.css",
+                    "speed": "WindSpeedMS",
+                    "fixeddirection": 90,
+                    "attributes": {
+                        "id": "wind_arrows"
+                    },
+                    "positions": {
+                        "x": 5,
+                        "y": 5,
+                        "dx": 50,
+                        "dy": 50
+                    }
+                }
+            ]
+        }
+    ]
+}

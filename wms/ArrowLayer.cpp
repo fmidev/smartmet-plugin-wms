@@ -1279,6 +1279,9 @@ void ArrowLayer::generate_qEngine(CTPP::CDT& theGlobals,
           BCP, "ArrowLayer cannot define direction, speed and u/v-components simultaneously");
     if ((u && !v) || (v && !u))
       throw Fmi::Exception(BCP, "ArrowLayer must define both U- and V-components");
+    // The readers below dereference the direction when there are no components
+    if (!direction && !u)
+      throw Fmi::Exception(BCP, "ArrowLayer must define direction or U- and V-components");
 
     if (css)
     {
