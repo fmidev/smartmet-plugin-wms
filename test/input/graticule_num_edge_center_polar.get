@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=graticule_num_edge_center&projection.crs=EPSG:3995&projection.bboxcrs=EPSG:3995&projection.bbox=-3000000,-3000000,3000000,3000000&projection.xsize=500&projection.ysize=500 HTTP/1.0

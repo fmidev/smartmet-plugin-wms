@@ -184,6 +184,51 @@ bool is_labeled(int value, const Graticule& graticule)
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test if the meridians -180 and 180 are the same line in the image
+ *
+ * In cylindrical views they are the left and right edges, but for example in polar views they
+ * are drawn at the same place. The meridians are compared in pixels at a few latitudes.
+ */
+// ----------------------------------------------------------------------
+
+bool antimeridians_coincide(const Fmi::SpatialReference& crs, const Fmi::Box& box)
+{
+  Fmi::CoordinateTransformation transformation("WGS84", crs);
+
+  bool coincide = false;
+  for (double lat : {-60.0, -30.0, 0.0, 30.0, 60.0})
+  {
+    double x1 = -180;
+    double y1 = lat;
+    double x2 = 180;
+    double y2 = lat;
+    if (!transformation.transform(x1, y1) || !transformation.transform(x2, y2))
+      continue;
+    box.transform(x1, y1);
+    box.transform(x2, y2);
+    if (!std::isfinite(x1) || !std::isfinite(y1) || !std::isfinite(x2) || !std::isfinite(y2))
+      continue;
+    if (std::hypot(x2 - x1, y2 - y1) > 0.5)
+      return false;
+    coincide = true;
+  }
+  return coincide;
+}
+
+// The meridian 180 is not drawn if it is the same line as -180
+bool skip_meridian(int lon, bool antimeridian_once)
+{
+  return antimeridian_once && lon == 180;
+}
+
+// Neither -180 nor 180 is labeled if they are the same line, the label would be ambiguous
+bool skip_meridian_label(int lon, bool antimeridian_once)
+{
+  return antimeridian_once && std::abs(lon) == 180;
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Generate longitude label
  */
 // ----------------------------------------------------------------------
@@ -266,7 +311,8 @@ double get_angle(double lon, double lat, const Fmi::CoordinateTransformation& wg
 
 Labels generate_labels_center(const Graticule& g,
                               const Fmi::SpatialReference& crs,
-                              const Fmi::Box& box)
+                              const Fmi::Box& box,
+                              bool antimeridian_once)
 {
   try
   {
@@ -283,17 +329,23 @@ Labels generate_labels_center(const Graticule& g,
 
     // Centers of vertical lines
     for (int lon = -180; lon <= 180; lon += label.step)
+    {
+      if (skip_meridian_label(lon, antimeridian_once))
+        continue;
       for (int lat = -90; lat < 90; lat += label.step)
       {
         lons.push_back(lon);
         lats.push_back(lat + label.step / 2.0);
         txt.push_back(get_lon_label(label, lon));
       }
+    }
 
-    // Centers of horizontal lines
+    // Centers of horizontal lines. The center after 180 is the one after -180 if they coincide.
     for (int lat = -90 + label.step; lat < 90; lat += label.step)
       for (int lon = -180; lon <= 180; lon += label.step)
       {
+        if (skip_meridian(lon, antimeridian_once))
+          continue;
         lons.push_back(lon + label.step / 2.0);
         lats.push_back(lat);
         txt.emplace_back(get_lat_label(label, lat));
@@ -384,7 +436,8 @@ void add_edge_labels(Labels& labels,
 
 Labels generate_labels_edge_center(const Graticule& g,
                                    const Fmi::SpatialReference& crs,
-                                   const Fmi::Box& box)
+                                   const Fmi::Box& box,
+                                   bool antimeridian_once)
 {
   try
   {
@@ -401,6 +454,9 @@ Labels generate_labels_edge_center(const Graticule& g,
     // Centers of vertical lines
     for (int lon = -180; lon <= 180; lon += label.step)
     {
+      if (skip_meridian_label(lon, antimeridian_once))
+        continue;
+
       // latlon coordinates
       for (int lat = -90; lat < 90; lat += label.step)
       {
@@ -494,7 +550,8 @@ LabelCandidates visible_label_candidates(const std::vector<double>& lons,
 
 Labels generate_labels_cross(const Graticule& g,
                              const Fmi::SpatialReference& crs,
-                             const Fmi::Box& box)
+                             const Fmi::Box& box,
+                             bool antimeridian_once)
 {
   try
   {
@@ -550,6 +607,8 @@ Labels generate_labels_cross(const Graticule& g,
 
       for (int lon = -180; lon < 180; lon += label.step)
       {
+        if (skip_meridian_label(lon, antimeridian_once))
+          continue;
         lons.push_back(lon);
         lats.push_back(lat);
         x.push_back(lon);
@@ -710,7 +769,8 @@ void add_parallel_tick_labels(Labels& labels,
 
 Labels generate_labels_ticks(const Graticule& g,
                              const Fmi::SpatialReference& crs,
-                             const Fmi::Box& box)
+                             const Fmi::Box& box,
+                             bool antimeridian_once)
 {
   try
   {
@@ -730,6 +790,8 @@ Labels generate_labels_ticks(const Graticule& g,
       if (skip_value(lon, g.except))
         continue;
       if (!is_labeled(lon, g))
+        continue;
+      if (skip_meridian_label(lon, antimeridian_once))
         continue;
 
       add_meridian_tick_labels(labels, g, lon, linestep, transformation, box);
@@ -767,14 +829,16 @@ Labels generate_labels(const Graticule& g, const Fmi::SpatialReference& crs, con
     const auto& name = g.labels.layout;
     if (name == "none")
       return {};
+
+    const bool antimeridian_once = antimeridians_coincide(crs, box);
     if (name == "center")
-      return generate_labels_center(g, crs, box);
+      return generate_labels_center(g, crs, box, antimeridian_once);
     if (name == "cross")
-      return generate_labels_cross(g, crs, box);
+      return generate_labels_cross(g, crs, box, antimeridian_once);
     if (name == "edge_center")
-      return generate_labels_edge_center(g, crs, box);
+      return generate_labels_edge_center(g, crs, box, antimeridian_once);
     if (name == "ticks")
-      return generate_labels_ticks(g, crs, box);
+      return generate_labels_ticks(g, crs, box, antimeridian_once);
 
     throw Fmi::Exception(BCP, "Unknown graticule label layout").addParameter("Name", name);
   }
@@ -790,7 +854,7 @@ Labels generate_labels(const Graticule& g, const Fmi::SpatialReference& crs, con
  */
 // ----------------------------------------------------------------------
 
-GraticuleLines generate_geographic_lines(const Graticule& g)
+GraticuleLines generate_geographic_lines(const Graticule& g, bool antimeridian_once)
 {
   try
   {
@@ -804,7 +868,7 @@ GraticuleLines generate_geographic_lines(const Graticule& g)
     // Add vertical lines
     for (int lon = -180; lon <= 180; lon += g.step)
     {
-      if (skip_value(lon, g.except))
+      if (skip_value(lon, g.except) || skip_meridian(lon, antimeridian_once))
         continue;
 
       auto* line = new OGRLineString();
@@ -871,7 +935,7 @@ GraticuleLines generate_grid(const Graticule& g,
   {
     // Global geographic grid
 
-    auto glines = generate_geographic_lines(g);
+    auto glines = generate_geographic_lines(g, antimeridians_coincide(crs, box));
 
     // Projected grid with possible interrupt cuts done
 
@@ -1030,9 +1094,10 @@ GraticuleLines generate_ticks(const Graticule& g,
     const double linestep = 1.0;
 
     // Add vertical ticks only at top and bottom edges
+    const bool antimeridian_once = antimeridians_coincide(crs, box);
     for (int lon = -180; lon <= 180; lon += g.step)
     {
-      if (skip_value(lon, g.except))
+      if (skip_value(lon, g.except) || skip_meridian(lon, antimeridian_once))
         continue;
 
       add_meridian_ticks(*labeled, *unlabeled, g, lon, linestep, transformation, box);
