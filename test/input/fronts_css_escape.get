@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=fronts&type=svg&time=201503131200&wf.cold.glyph_css=a%22b&wf.cold.line_css=c%22d HTTP/1.0

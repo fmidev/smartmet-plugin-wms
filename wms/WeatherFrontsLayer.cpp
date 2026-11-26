@@ -17,6 +17,7 @@
 #include <gis/SpatialReference.h>
 #include <json/value.h>
 #include <macgyver/Exception.h>
+#include <macgyver/StringConversion.h>
 #include <algorithm>
 #include <cmath>
 #include <optional>
@@ -150,7 +151,7 @@ std::string buildGlyphGroup(const std::vector<std::pair<double, double>>& screen
   const double h = fontSize * 0.6;
 
   std::ostringstream out;
-  out << fmt::format("\n<g class=\"{}\">", glyphClass);
+  out << fmt::format("\n<g class=\"{}\">", Fmi::safexmlescape(glyphClass));
   for (std::size_t j = 0; j < positions.size(); ++j)
   {
     const auto& [x, y, angle] = positions[j];
@@ -324,12 +325,12 @@ void WeatherFrontsLayer::renderFrontLine(const std::vector<std::pair<double, dou
 
   CTPP::CDT frontCdt(CTPP::CDT::HASH_VAL);
   frontCdt["start"] = "<g";
-  frontCdt["attributes"]["class"] = "front-" + style.line_css;
+  frontCdt["attributes"]["class"] = Fmi::safexmlescape("front-" + style.line_css);
 
   CTPP::CDT useCdt(CTPP::CDT::HASH_VAL);
   useCdt["start"] = "<use";
   useCdt["end"] = "/>";
-  useCdt["attributes"]["class"] = style.line_css;
+  useCdt["attributes"]["class"] = Fmi::safexmlescape(style.line_css);
   useCdt["attributes"]["xlink:href"] = "#" + iri;
   frontCdt["tags"].PushBack(useCdt);
 
