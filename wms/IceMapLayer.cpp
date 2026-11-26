@@ -535,6 +535,8 @@ void IceMapLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State
         mapOptions.where = time_condition;
       else if (filter.where)
         mapOptions.where = filter.where;
+      else
+        mapOptions.where.reset();  // do not use the clause of the previous filter
 
       std::vector<std::string> attribute_column_names = getAttributeColumns();
 

@@ -89,6 +89,8 @@ void PostGISLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
         mapOptions.where = time_condition;
       else if (filter.where)
         mapOptions.where = filter.where;
+      else
+        mapOptions.where.reset();  // do not use the clause of the previous filter
 
       OGRGeometryPtr geom = getShape(theState, crs, mapOptions);
 

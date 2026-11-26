@@ -1,0 +1,43 @@
+{
+    "title": "PostGIS filters: only the first one has a where clause",
+    "projection": {
+        "crs": "EPSG:4326",
+        "xsize": 400,
+        "ysize": 400,
+        "bboxcrs": "EPSG:4326",
+        "cx": 20,
+        "cy": 62,
+        "resolution": 8
+    },
+    "views": [
+        {
+            "layers": [
+                {
+                    "qid": "l1",
+                    "layer_type": "postgis",
+                    "pgname": "gis",
+                    "schema": "natural_earth",
+                    "table": "admin_0_countries",
+                    "geometry_column": "geom",
+                    "filters": [
+                        {
+                            "where": "iso_a2 IN ('FI','AX')",
+                            "attributes": {
+                                "fill": "red"
+                            }
+                        },
+                        {
+                            "attributes": {
+                                "fill": "none",
+                                "stroke": "black"
+                            }
+                        }
+                    ],
+                    "attributes": {
+                        "id": "countries"
+                    }
+                }
+            ]
+        }
+    ]
+}
