@@ -45,6 +45,7 @@
 #include <cstdint>
 #include <initializer_list>
 #include <iostream>
+#include <limits>
 #include <optional>
 #include <set>
 #include <utility>
@@ -62,6 +63,15 @@ using OGC::useStyle;
 
 namespace
 {
+// Fmi::stoul returns an unsigned long, a larger number must not be truncated to 32 bits
+unsigned int to_unsigned(const std::string& str)
+{
+  const auto value = Fmi::stoul(str);
+  if (value > std::numeric_limits<unsigned int>::max())
+    throw Fmi::Exception(BCP, "Number is too large").addParameter("Value", str);
+  return static_cast<unsigned int>(value);
+}
+
 
 // WMTS REST URL structure after /wmts/:
 //   1.0.0/WMTSCapabilities.xml
@@ -94,7 +104,7 @@ bool parseColAndFormat(const std::string& s, unsigned& col, std::string& ext)
   ext = s.substr(dot + 1);
   try
   {
-    col = Fmi::stoul(s.substr(0, dot));
+    col = to_unsigned(s.substr(0, dot));
     return true;
   }
   catch (...)
@@ -514,9 +524,9 @@ QueryStatus Handler::routeGetFeatureInfo(const Spine::Reactor& theReactor,
 
   try
   {
-    tile_row = Fmi::stoul(row_str);
-    tile_col = Fmi::stoul(col_str);
-    pixel_j = Fmi::stoul(j_str);
+    tile_row = to_unsigned(row_str);
+    tile_col = to_unsigned(col_str);
+    pixel_j = to_unsigned(j_str);
   }
   catch (...)
   {
@@ -596,7 +606,7 @@ QueryStatus Handler::routeGetTile(Dali::State& theState,
 
   try
   {
-    tile_row = Fmi::stoul(row_str);
+    tile_row = to_unsigned(row_str);
   }
   catch (...)
   {

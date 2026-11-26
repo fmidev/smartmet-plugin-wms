@@ -46,6 +46,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <limits>
 #include <optional>
 #include <set>
 #include <utility>
@@ -63,6 +64,14 @@ using OGC::useStyle;
 
 namespace
 {
+// Fmi::stoul returns an unsigned long, a larger number must not be truncated to 32 bits
+unsigned int to_unsigned(const std::string& str)
+{
+  const auto value = Fmi::stoul(str);
+  if (value > std::numeric_limits<unsigned int>::max())
+    throw Fmi::Exception(BCP, "Number is too large").addParameter("Value", str);
+  return static_cast<unsigned int>(value);
+}
 
 // -----------------------------------------------------------------------
 // Path utilities
@@ -591,8 +600,8 @@ QueryStatus Handler::routeGetTile(Dali::State& theState,
   unsigned col = 0;
   try
   {
-    row = Fmi::stoul(parts[5]);
-    col = Fmi::stoul(parts[6]);
+    row = to_unsigned(parts[5]);
+    col = to_unsigned(parts[6]);
   }
   catch (...)
   {
@@ -634,10 +643,10 @@ QueryStatus Handler::routeGetFeatureInfo(const Spine::Reactor& theReactor,
   unsigned pixel_i = 0;
   try
   {
-    row = Fmi::stoul(parts[5]);
-    col = Fmi::stoul(parts[6]);
-    pixel_j = Fmi::stoul(parts[7]);
-    pixel_i = Fmi::stoul(parts[8]);
+    row = to_unsigned(parts[5]);
+    col = to_unsigned(parts[6]);
+    pixel_j = to_unsigned(parts[7]);
+    pixel_i = to_unsigned(parts[8]);
   }
   catch (...)
   {

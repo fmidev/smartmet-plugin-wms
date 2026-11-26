@@ -16,6 +16,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
+#include <limits>
 #include <map>
 #include <ogr_spatialref.h>
 
@@ -34,6 +35,15 @@ using OGC::resolution_in_minutes;
 
 namespace
 {
+// Fmi::stoul returns an unsigned long, a larger number must not be truncated to 32 bits
+unsigned int to_unsigned(const std::string& str)
+{
+  const auto value = Fmi::stoul(str);
+  if (value > std::numeric_limits<unsigned int>::max())
+    throw Fmi::Exception(BCP, "Number is too large").addParameter("Value", str);
+  return static_cast<unsigned int>(value);
+}
+
 bool is_number(const std::string& str)
 {
   auto it = str.begin();
@@ -485,8 +495,8 @@ void GetMap::parseImageSize(const Spine::HTTP::Request& theRequest)
 {
   try
   {
-    itsParameters.width = Fmi::stoul(*theRequest.getParameter("width"));
-    itsParameters.height = Fmi::stoul(*theRequest.getParameter("height"));
+    itsParameters.width = to_unsigned(*theRequest.getParameter("width"));
+    itsParameters.height = to_unsigned(*theRequest.getParameter("height"));
   }
   catch (...)
   {
