@@ -137,6 +137,7 @@ const std::vector<std::string> persistence_keys = {"interval",
                                                    "terrain",
                                                    "speed",
                                                    "cluster",
+                                                   "merge",
                                                    "min_life",
                                                    "plateau",
                                                    "seed",
@@ -207,6 +208,7 @@ PersistenceSettings parsePersistence(Json::Value& theJson)
   }
   p.speed = numberSetting(theJson, "speed", p.speed, 0, true);
   p.cluster = numberSetting(theJson, "cluster", p.cluster, 0);
+  p.merge = numberSetting(theJson, "merge", p.merge, 0);
   p.min_life = numberSetting(theJson, "min_life", p.min_life, 0);
   p.plateau = numberSetting(theJson, "plateau", p.plateau, 0);
   p.seed = numberSetting(theJson, "seed", p.seed, 0);

@@ -63,10 +63,11 @@ struct PersistenceSettings
   std::optional<double> max_height = 1000;  // terrain cut-off in metres, none = no mask
   double speed = 100;                       // tracking speed limit, km/h
   double cluster = 300;                     // cluster link distance, km
-  double min_life = 12;                     // minimum lifetime, hours (and always 2 steps)
-  double plateau = 1;                       // plateau depth of the letter position
-  double seed = 0.5;  // the previous position is kept within this of the extremum
-  int smooth = 0;     // smoothing window in steps, 0 = 5 (3 for >= 3 h steps)
+  double merge = 600;    // a shallow second top within this of a deeper centre is not drawn, km
+  double min_life = 12;  // minimum lifetime, hours (and always 2 steps)
+  double plateau = 1;    // plateau depth of the letter position
+  double seed = 0.5;     // the previous position is kept within this of the extremum
+  int smooth = 0;        // smoothing window in steps, 0 = 5 (3 for >= 3 h steps)
 
   double keepDepth() const { return keep_depth ? *keep_depth : 0.6 * min_depth; }
   std::size_t hash_value() const;
@@ -89,6 +90,7 @@ struct CentresStatistics
   std::size_t cells_read = 0;  // distinct grid cells read
   std::size_t candidates = 0;  // centre candidates of all times
   std::size_t terrain_dropped = 0;
+  std::size_t merged_dropped = 0;  // second tops of one system
   std::size_t tracks = 0;
   bool wrap = false;  // global grid, columns wrap around
 };

@@ -230,6 +230,7 @@ class Analyser
   const HeightFunction& height;
   std::map<std::size_t, double> elevations;  // cell -> terrain height
   std::size_t terrain_dropped = 0;
+  std::size_t merged_dropped = 0;
 
   double signedValue(int t, int s, int i, int j)
   {
@@ -510,6 +511,7 @@ void Analyser::candidates(int t, std::vector<Candidate>& out)
     uf.birth[V] = -std::numeric_limits<double>::infinity();
     std::vector<double> pers(n, -1);
     std::vector<double> sad(n, kNaN);
+    std::vector<int> killer(n, -1);  // the birth cell of the elder basin, -1 = the edge
 
     auto unite = [&](int a, int c, double level)
     {
@@ -525,6 +527,7 @@ void Analyser::candidates(int t, std::vector<Candidate>& out)
       {
         pers[m] = level - uf.birth[rc];
         sad[m] = level;
+        killer[m] = uf.birth_cell[ra];
       }
       uf.parent[rc] = ra;
     };
@@ -592,6 +595,21 @@ void Analyser::candidates(int t, std::vector<Candidate>& out)
         continue;
       if (sad[k] - gm < keep)
         continue;
+      // One system: a basin that merged with a deeper one of the same kind within the merge
+      // distance through a col shallower than min_depth is a second top of that centre, not a
+      // centre of its own, also for a tracked centre (no hysteresis for it)
+      if (killer[k] >= 0 && sad[k] - gm < p.min_depth)
+      {
+        const int kx = killer[k] % cnx;
+        const int ky = killer[k] / cnx;
+        const int ki = std::min(W - 1, kx * b + b / 2);
+        const int kj = std::min(ny - 1, ky * b + b / 2);
+        if (grid.distance(bi, bj, ki, kj) <= p.merge)
+        {
+          merged_dropped++;
+          continue;
+        }
+      }
       if (p.max_height && height)
       {
         const double h = elevation(bi, bj);
@@ -959,6 +977,7 @@ CentresAnalysis Analyser::run()
 
   result.statistics.tracks = static_cast<std::size_t>(ntracks);
   result.statistics.terrain_dropped = terrain_dropped;
+  result.statistics.merged_dropped = merged_dropped;
   result.statistics.cells_read = grid.cellsRead();
   result.statistics.seconds =
       std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
@@ -980,6 +999,7 @@ std::size_t PersistenceSettings::hash_value() const
   Fmi::hash_combine(hash, Fmi::hash_value(max_height ? *max_height : 0.0));
   Fmi::hash_combine(hash, Fmi::hash_value(speed));
   Fmi::hash_combine(hash, Fmi::hash_value(cluster));
+  Fmi::hash_combine(hash, Fmi::hash_value(merge));
   Fmi::hash_combine(hash, Fmi::hash_value(min_life));
   Fmi::hash_combine(hash, Fmi::hash_value(plateau));
   Fmi::hash_combine(hash, Fmi::hash_value(seed));

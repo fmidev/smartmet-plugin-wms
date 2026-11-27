@@ -198,6 +198,44 @@ BOOST_AUTO_TEST_CASE(flat_high_letter_steady)
   BOOST_CHECK_EQUAL(a.statistics.tracks, 1u);
 }
 
+BOOST_AUTO_TEST_CASE(one_system_one_letter)
+{
+  // One flat high with two tops 20 cells (240 km) apart through a col 2.4 hPa below them (less
+  // than min_depth, more than keep_depth); the higher top swaps at hour 12 (as in a
+  // production chart of a Norwegian high). Each top is a strong centre half of the time, so hysteresis used to keep the
+  // weaker top as a second letter.
+  Field f = [](int t, int i, int j)
+  {
+    const double a = (t < 12 ? 0.2 : -0.2);
+    return 1028 + (4.75 + a) * gauss(i, j, 25, 30, 6) + (4.75 - a) * gauss(i, j, 45, 30, 6);
+  };
+  Synthetic data(70, 60, 24, f);
+  const auto a = analysePressureCentres(data, PersistenceSettings{});
+  for (int t = 0; t < 24; t++)
+    BOOST_CHECK_EQUAL(countKind(a, t, true), 1);
+  BOOST_CHECK_GT(a.statistics.merged_dropped, 0u);
+
+  // Without the merge rule the second top is drawn as well
+  PersistenceSettings nomerge;
+  nomerge.merge = 0;
+  const auto b = analysePressureCentres(data, nomerge);
+  int two = 0;
+  for (int t = 0; t < 24; t++)
+    two += (countKind(b, t, true) == 2);
+  BOOST_CHECK_GT(two, 0);
+
+  // Two highs 22 cells (260 km) apart with a col 8 hPa deep are two systems
+  Synthetic separate(70,
+                     60,
+                     24,
+                     [](int, int i, int j)
+                     { return 1010 + 10 * gauss(i, j, 24, 30, 5) + 10 * gauss(i, j, 46, 30, 5); });
+  const auto c = analysePressureCentres(separate, PersistenceSettings{});
+  for (int t = 0; t < 24; t++)
+    BOOST_CHECK_EQUAL(countKind(c, t, true), 2);
+  BOOST_CHECK_EQUAL(c.statistics.merged_dropped, 0u);
+}
+
 BOOST_AUTO_TEST_CASE(track_hysteresis)
 {
   // Depth 8 hPa, every third hour only 2 hPa (above keep_depth 1.8, the 1010 isobar still

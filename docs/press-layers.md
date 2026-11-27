@@ -2010,7 +2010,9 @@ Algorithm (Wernli & Schwierz 2006 closed contours, measured with merge-tree pers
 2. Each basin at least `keep_depth` deep is refined at full resolution (the block and one block
    around it, then the steepest climb) to the grid extremum. It is a candidate if a multiple of
    `interval` lies within 2.5 hPa (or `slack`, if larger) of the range between the extremum and the
-   saddle, and the mean terrain height of its grid cell is at most `terrain.max_height`.
+   saddle, and the mean terrain height of its grid cell is at most `terrain.max_height`. A basin
+   less than `min_depth` deep that merged with a deeper basin of the same kind within `merge` km
+   is a second top of that centre (one system), not a candidate.
 3. The candidates are linked from one time to the next: the nearest one of the same kind within
    `speed` x the time step, then within `cluster` km if the old extremum, climbed to the new
    field, lies within `min_depth` of the new one (the top of a flat high moved to another bump).
@@ -2043,6 +2045,7 @@ either. Sea is 0 m.
 | `terrain` | object / `false` | `{"max_height": 1000}` | Terrain mask: candidates on a grid cell higher than `max_height` metres (mean) are dropped (orographic pressure artefacts). `false`: no mask. Unknown keys throw. |
 | `speed` | number | `100` | Tracking speed limit in km/h. Greater than 0. |
 | `cluster` | number | `300` | Cluster link distance and plateau search radius in km. |
+| `merge` | number | `600` | One system, one letter: a candidate less than `min_depth` deep whose basin merged with a deeper centre of the same kind within `merge` km (the col between them is shallower than `min_depth`) is a second top of that centre and is never drawn, not even by hysteresis. 0 turns this off. |
 | `min_life` | number | `12` | Minimum lifetime in hours (and always 2 times). |
 | `plateau` | number | `1` | Plateau depth of the letter position. |
 | `seed` | number | `0.5` | The previous letter position is kept while within this of the extremum. |
