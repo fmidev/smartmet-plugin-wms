@@ -7,7 +7,7 @@ PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation 
         test_press_aggregation press_aggregate_tool test_press_colour test_press_paths \
         test_press_numberformat test_press_timeformat test_press_table test_press_timetext test_press_textwrap test_press_image \
         test_press_textmeasure test_press_page test_press_condition test_press_customersettings \
-        test_press_extreme test_press_localextrema test_press_chart test_press_multisymbol \
+        test_press_extreme test_press_localextrema test_press_centres test_press_chart test_press_multisymbol \
         test_press_unicodelayout test_press_pangomeasure test_press_hyphenation \
         test_press_paragraph test_press_blocks test_press_cellfactor test_press_thinning test_press_isolinelabel \
         test_press_minstroke \
@@ -253,6 +253,10 @@ test_press_localextrema: test_press_localextrema.cpp ../../obj/press/LocalExtrem
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/LocalExtrema.o \
 	  -lsmartmet-newbase -lsmartmet-macgyver -lfmt $(LIBS)
 
+test_press_centres: test_press_centres.cpp ../../obj/press/PressureCentres.o
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/PressureCentres.o \
+	  -lsmartmet-macgyver -lfmt $(LIBS)
+
 # Press chart axes, polylines, period and observation days need press/ChartModel.o and
 # press/ChartObservations.o (and the title formats press/TimeFormat.o), built by the top-level
 # Makefile
@@ -355,6 +359,7 @@ test: $(PROGS)
 	./test_press_customersettings --log_level=message
 	./test_press_extreme --log_level=message
 	./test_press_localextrema --log_level=message
+	./test_press_centres --log_level=message
 	./test_press_chart --log_level=message
 	./test_press_multisymbol --log_level=message
 	./test_press_blocks --log_level=message

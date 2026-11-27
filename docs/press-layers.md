@@ -1918,7 +1918,11 @@ the value. Requires gridded querydata (`producer`) with the `parameter`: point d
 missing in the data throws. No data at the `at` time is not an error: the layer draws nothing and
 outputs its empty `<g>` (with the `id`).
 
-Extrema: a grid point is a maximum (minimum) if its value is the strict maximum (minimum) of the
+Two methods find the centres (`method`): `"window"` (the default) takes the local extrema of the
+grid at the `at` time alone, `"persistence"` analyses all times of the data set together so that
+the letters of an animation do not flicker or jump (14.3). The output and the marks are the same.
+
+Extrema (method `"window"`): a grid point is a maximum (minimum) if its value is the strict maximum (minimum) of the
 square window of `radius` grid cells around it and the range (maximum - minimum) of the window is
 at least `min_prominence`. Of equal values (a plateau) the first point in row-major order (rows
 first) is kept; a plateau wider than `radius` can give several points, one per window. Missing
@@ -1938,12 +1942,17 @@ settings give the number format defaults (9.3).
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `parameter` | string | required | The grid parameter (generic layer key), e.g. `Pressure`. |
-| `radius` | int | `8` | Half width of the window in grid cells, at least 1, else throws. |
-| `min_prominence` | number | `0` | Minimum range of the window, in the unit of the parameter. Negative throws. |
+| `method` | string | `"window"` | `"window"` or `"persistence"` (14.3), else throws. |
+| `radius` | int | `8` | Method `"window"`: half width of the window in grid cells, at least 1, else throws. |
+| `min_prominence` | number | `0` | Method `"window"`: minimum range of the window, in the unit of the parameter. Negative throws. |
 | `at` | object | none | The time, as in the pointgrid (12.4): `day`, `hour`, `localtime`. `localtime: "station"` throws (there are no locations). The generic `time` key keeps its usual meaning, the valid time (1). |
 | `high` | object | none | The mark of the maxima, see `high` / `low`. |
 | `low` | object | none | The mark of the minima. At least one of `high` and `low` is required, else throws; the kind that is not given is not drawn. |
 | `value` | object | none | Draw the value at each centre, see `value`. Omitted: no values. |
+| `interval`, `min_depth`, ... | | | The settings of method `"persistence"`, see 14.3. |
+
+The keys of the other method throw (`'radius' is a setting of method "window", not
+"persistence"` and vice versa).
 
 ### `high` / `low`
 
@@ -1978,6 +1987,84 @@ centres: two lows 984 and 997 hPa, one high 1017 hPa):
   "value": { "format": { "precision": 0 }, "dy": 14, "class": "centrevalue" },
   "attributes": { "font-family": "Roboto", "font-size": "16px", "text-anchor": "middle" } }
 ```
+
+### 14.3 Method `persistence`
+
+For isobar maps, especially animations and series of maps of one model run. A centre is a low
+(high) that is **deep enough** and has a **closed drawn isobar** around it, and the letter stays
+steady from one time to the next. All times of the data set are analysed together on the first
+request that needs them; the result is cached in memory (LRU, 32 analyses; concurrent first
+requests compute it once), so every map of the series uses the same tracks and a request only
+looks up its time. The cache key is the data (querydata hash, modification and origin time), the
+parameter, the level (the first one), the settings below and whether a DEM is available.
+
+Algorithm (Wernli & Schwierz 2006 closed contours, measured with merge-tree persistence):
+
+1. Per time, a coarse grid of one sample per `coarse` x `coarse` block (or the block minimum and
+   maximum, `sampling: "minmax"`) is swept with a union-find in increasing (lows) or decreasing
+   (highs) order. When two basins meet, the shallower one dies; its **depth** is the difference of
+   the meeting level (the saddle) and its extremum. Touching the edge of the data or a missing
+   value also ends a basin, so a centre at the edge or next to missing data has no depth. On a
+   global grid the columns wrap around and the pole rows are not edges. Only about 7-9 % of the
+   grid values of a data set are read.
+2. Each basin at least `keep_depth` deep is refined at full resolution (the block and one block
+   around it, then the steepest climb) to the grid extremum. It is a candidate if a multiple of
+   `interval` lies within 2.5 hPa (or `slack`, if larger) of the range between the extremum and the
+   saddle, and the mean terrain height of its grid cell is at most `terrain.max_height`.
+3. The candidates are linked from one time to the next: the nearest one of the same kind within
+   `speed` x the time step, then within `cluster` km if the old extremum, climbed to the new
+   field, lies within `min_depth` of the new one (the top of a flat high moved to another bump).
+4. A linked chain is drawn at the times where a drawn isobar closes around the centre to within
+   `slack` (a multiple of `interval` strictly between extremum - `slack` and saddle + `slack`);
+   up to `hold` hidden times inside a chain are drawn too. A drawn stretch needs at least one time
+   with depth >= `min_depth` and a strictly closed isobar, two times, and `min_life` hours unless
+   it touches the first or the last time of the data. Other times only need `keep_depth`
+   (hysteresis).
+5. The letter: the cells within `plateau` of the extremum (and inside its innermost drawn isobar)
+   from the extremum, or from the previous letter position when that is within `seed` of the
+   extremum in the same system; their weighted centroid is averaged over `smooth` times centred on
+   this one (fewer at the ends of the track) and the letter goes to the plateau cell nearest to it.
+   The drawn value is the value at that cell, at most `plateau` from the extremum.
+
+Terrain: the heights come from the DEM of the geonames engine (`demdir` in geonames.conf), the
+mean of the cell centre and the 8 half-way points to the neighbouring cells. Without a DEM the
+mask is not applied (a warning is logged once); where the DEM has no data (NaN) it is not applied
+either. Sea is 0 m.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `interval` | number | `5` | The drawn isobar interval, the unit of the parameter. Greater than 0. |
+| `min_depth` | number | `3` | Depth of a new centre. At least 0. |
+| `keep_depth` | number | `0.6 * min_depth` | Depth a tracked centre keeps being drawn with. 0 to `min_depth`. |
+| `coarse` | int | `4` | The coarse block in grid cells. At least 1. |
+| `sampling` | string | `"sample"` | `"sample"`: one value per block; `"minmax"`: the block minimum / maximum (reads every value once; a closed coarse basin then is also closed at full resolution). |
+| `slack` | number | `1` | Closed-isobar slack. 0 = strict (every drawn letter has a closed drawn isobar, more on/off flicker). |
+| `hold` | int | `1` | Hidden times bridged inside a track. At least 0. |
+| `terrain` | object / `false` | `{"max_height": 1000}` | Terrain mask: candidates on a grid cell higher than `max_height` metres (mean) are dropped (orographic pressure artefacts). `false`: no mask. Unknown keys throw. |
+| `speed` | number | `100` | Tracking speed limit in km/h. Greater than 0. |
+| `cluster` | number | `300` | Cluster link distance and plateau search radius in km. |
+| `min_life` | number | `12` | Minimum lifetime in hours (and always 2 times). |
+| `plateau` | number | `1` | Plateau depth of the letter position. |
+| `seed` | number | `0.5` | The previous letter position is kept while within this of the extremum. |
+| `smooth` | int | `0` | Smoothing window in times; 0 = 5, or 3 when the median time step is 3 h or more. |
+
+Values below the given minimum, and wrong types, throw. All keys affect the output and are part
+of the layer hash; the `window` method hashes as before the method existed.
+
+Example (test product `press_centres_persistence`: pal_skandinavia from 5.8.2008 03 UTC, one
+layer per hour 03-08 UTC; one low, 984-987 hPa, moving steadily; the 997 hPa low and the
+1017 hPa high of the window example are too shallow or not closed):
+
+```json
+{ "qid": "h03", "layer_type": "centres", "method": "persistence", "parameter": "Pressure",
+  "at": { "day": 0, "hour": 3, "localtime": "utc" },
+  "high": { "text": "K", "class": "high" }, "low": { "text": "M", "class": "low" },
+  "value": { "format": { "precision": 0 }, "dy": 14, "class": "centrevalue" } }
+```
+
+Performance (one analysis of all times, one thread): pal_skandinavia test data 135x150, 100 times
+0.02 s; ECMWF Europe test data 255x195, 61 times 0.04-0.09 s; production pal 270x300, 233 times
+0.2-0.26 s; production ECMWF Europe 615x480, 64 times 0.45-0.8 s. 7-9 % of the values read.
 
 ## 15. Layer `chart`
 

@@ -13,6 +13,7 @@
 #include "Layer.h"
 #include "press/CellEval.h"
 #include "press/NumberFormat.h"
+#include "press/PressureCentres.h"
 #include "press/TableModel.h"
 #include <json/value.h>
 #include <newbase/NFmiParameterName.h>
@@ -62,7 +63,15 @@ class CentresLayer : public Layer
     std::string css_class;
   };
 
+  enum class Method
+  {
+    Window,      // local extrema of a window at the requested time
+    Persistence  // merge-tree persistence over all times of the data set
+  };
+
   FmiParameterName param = kFmiBadParameter;  // paraminfo.parameter
+  Method method = Method::Window;
+  PersistenceSettings persistence;  // method "persistence"
   int radius = 8;
   double min_prominence = 0;
   AtTime at;
