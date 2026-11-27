@@ -30,6 +30,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <ogr_geometry.h>
@@ -61,7 +62,7 @@ std::string getAttribute(const Fmi::Feature& feature, const std::string& key)
         using T = std::decay_t<decltype(v)>;
         if constexpr (std::is_same_v<T, std::string>)
           return v;
-        else if constexpr (std::is_same_v<T, int>)
+        else if constexpr (std::is_same_v<T, int> || std::is_same_v<T, std::int64_t>)
           return Fmi::to_string(v);
         else if constexpr (std::is_same_v<T, double>)
           return Fmi::to_string(v);
@@ -176,7 +177,7 @@ MVTValue toMVTValue(const Fmi::Attribute& attr)
       [](const auto& v) -> MVTValue
       {
         using T = std::decay_t<decltype(v)>;
-        if constexpr (std::is_same_v<T, int>)
+        if constexpr (std::is_same_v<T, int> || std::is_same_v<T, std::int64_t>)
           return static_cast<int64_t>(v);
         else if constexpr (std::is_same_v<T, double>)
           return v;

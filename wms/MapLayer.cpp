@@ -332,6 +332,8 @@ MVTValue mvt_value(const Fmi::Attribute& fval)
     attrVal = std::get<double>(fval);
   else if (fval.index() == 2)
     attrVal = std::get<std::string>(fval);
+  else if (const auto* i64 = std::get_if<std::int64_t>(&fval))
+    attrVal = *i64;
   else
     attrVal = std::string{};  // time or unknown: skip or empty
   return attrVal;
@@ -339,7 +341,7 @@ MVTValue mvt_value(const Fmi::Attribute& fval)
 
 // Establish the station to pick from querydata for the feature. Returns false if the
 // feature is not mapped to a station.
-bool feature_station(const Fmi::Attribute& feature_value,  // <int,double,string,time>
+bool feature_station(const Fmi::Attribute& feature_value,  // <int,double,string,time,int64>
                      const MapStyles& styles,
                      std::optional<std::string>& station_name,
                      int& station_number)
@@ -349,6 +351,8 @@ bool feature_station(const Fmi::Attribute& feature_value,  // <int,double,string
     // Assume feature value matches station number
     if (feature_value.index() == 0)
       station_number = std::get<int>(feature_value);
+    else if (const auto* i64 = std::get_if<std::int64_t>(&feature_value))
+      station_number = static_cast<int>(*i64);
     else
       throw Fmi::Exception(BCP, "Feature type for a styled MapLayer must be int or string");
     return true;
@@ -360,6 +364,8 @@ bool feature_station(const Fmi::Attribute& feature_value,  // <int,double,string
     station_pos = styles.features.find(std::get<std::string>(feature_value));
   else if (feature_value.index() == 0)
     station_pos = styles.features.find(Fmi::to_string(std::get<int>(feature_value)));
+  else if (const auto* i64 = std::get_if<std::int64_t>(&feature_value))
+    station_pos = styles.features.find(Fmi::to_string(*i64));
   else
     throw Fmi::Exception(BCP, "Feature type for a styled MapLayer must be int or string");
 

@@ -31,6 +31,7 @@
 #include <array>
 #include <cctype>
 #include <cmath>
+#include <cstdint>
 #include <list>
 #include <memory>
 #include <ogr_geometry.h>
@@ -92,6 +93,7 @@ class PostGISAttributeToString : public boost::static_visitor<std::string>
 {
  public:
   std::string operator()(int i) const { return Fmi::to_string(i); }
+  std::string operator()(std::int64_t i) const { return Fmi::to_string(i); }
   std::string operator()(double d) const { return Fmi::to_string(d); }
   std::string operator()(const Fmi::DateTime& t) const { return Fmi::to_iso_string(t); }
   std::string operator()(const std::string& str) const
