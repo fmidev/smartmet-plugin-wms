@@ -165,7 +165,7 @@ BOOST_AUTO_TEST_CASE(shift_relative_keys)
   BOOST_CHECK_EQUAL(
       compact(shifted(R"({"layer_type": "table", "times": {"days": [0, 1], "hour": 15}})",
                       24)["times"]),
-      R"({"days":[1,2],"hour":15})");
+      R"({"days":[1,2],"hours":[15,15]})");
   BOOST_CHECK_EQUAL(
       compact(
           shifted(R"({"layer_type": "table", "times": {"days": [0, 1], "hour": 18}})", 8)["times"]),
@@ -351,6 +351,12 @@ BOOST_AUTO_TEST_CASE(review_fixes)
             24);
       },
       "give the weathermap an 'at'"));
+  // table and chart keys are written also without a shift
+  BOOST_CHECK_EQUAL(
+      compact(shifted(R"({"layer_type": "table", "times": {"days": [0, 1]}})", 0)["times"]),
+      R"({"days":[0,1],"hours":[12,12]})");
+  BOOST_CHECK_EQUAL(compact(shifted(R"({"layer_type": "chart"})", 0)["period"]),
+                    R"({"from":"month_start","to":{"day":0}})");
   // extreme and centres defaults
   BOOST_CHECK_EQUAL(compact(shifted(R"({"layer_type":"extreme"})", 6)["at"]),
                     R"({"day":0,"hour":18})");

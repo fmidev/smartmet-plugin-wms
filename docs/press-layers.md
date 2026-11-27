@@ -1223,6 +1223,21 @@ clock hour. Layers without a time are copied unchanged; the inner layers of a `s
 instance are not visible to the repeat, so its `settings` (a `day` parameter, say) are not
 shifted: use `set`. With `count` the copies are position-only.
 
+**Keys written into every copy.** The normalisation writes exactly these keys (copy 0 included);
+they are the time paths a `set` can name (`<inner qid>.<path>`), the editor offers them:
+
+| Layer | Keys written |
+|---|---|
+| any layer with `condition.data` that has `day` and `hour` | `condition.data.day`, `condition.data.hour` |
+| any layer with an absolute `time` | `time` only (nothing else in that layer or inside it) |
+| `timetext` | `day`, `hour`; with `second`: `second.day`, `second.hour` |
+| `pointgrid`, `extreme`, `centres` | `at.day`, `at.hour` (`at` is created when missing; an existing `at.localtime` is kept, none is written; `at.latest: true` is left as is) |
+| `weathermap` | `at.day`, `at.hour` (created for towns without a time, see above); `times[i].at.day`, `times[i].at.hour` (or `times[i].day`, `times[i].hour` for an entry that is the `at` itself; entries with only `dx`/`dy` untouched); `contours[i].at.day`, `contours[i].at.hour` where the entry has an `at` |
+| `table` | `times.days[i]` and `times.hours[i]` (one hour per column; `times.hour` is removed) |
+| `chart` | `period.to.day` (`period` and `to` are created when missing, `from` defaults to `"month_start"`); `period.from.day` when `from` is an object |
+
+Other keys of a copy keep the form they have in `layers`.
+
 **`set`.** `"<inner qid>.<key path>": value`, the path dotted with array indices as numbers
 (`"map.contours.0.isobands"`, `"day.format"`, `"dot.attributes.fill"`). The qid is that of an
 inner layer of the copy as written in `layers` (also nested in a group); the path must exist in

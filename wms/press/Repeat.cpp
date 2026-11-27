@@ -196,14 +196,9 @@ void shiftTableTimes(Json::Value& theTimes, int theHours, const std::string& the
 {
   if (!has(theTimes, "days", Json::arrayValue))
     return;  // the layer throws
+  // Always written as days and hours (one per column), so that the set paths are the same in
+  // every copy
   auto& days = theTimes["days"];
-  if (theHours % 24 == 0 && !theTimes.isMember("hours"))
-  {
-    for (auto& d : days)
-      if (d.isInt())
-        d = d.asInt() + theHours / 24;
-    return;
-  }
   const int hour = intKey(theTimes, "hour", 12, theContext + " times");
   const auto& hours = theTimes["hours"];
   Json::Value new_days(Json::arrayValue);
@@ -231,7 +226,7 @@ void shiftTableTimes(Json::Value& theTimes, int theHours, const std::string& the
 // The chart 'period': from.day and to.day are whole days
 void shiftPeriod(Json::Value& thePeriod, int theDays, const std::string& theContext)
 {
-  if (!thePeriod.isObject() || theDays == 0)
+  if (!thePeriod.isObject())
     return;
   for (const char* key : {"from", "to"})
   {
@@ -345,7 +340,7 @@ void shiftLayer(Json::Value& theLayer,
   {
     if (theLayer.isMember("period"))
       shiftPeriod(theLayer["period"], theDays, ctx);
-    else if (theDays != 0)
+    else
     {
       Json::Value period(Json::objectValue);
       period["from"] = "month_start";
