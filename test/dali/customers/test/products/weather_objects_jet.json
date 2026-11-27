@@ -1,0 +1,28 @@
+{
+    "title": "Jet axes of the WAFS wind",
+    "producer": "wafs",
+    "projection": {
+        "crs": "EPSG:4326",
+        "xsize": 720,
+        "ysize": 360,
+        "x1": -180,
+        "y1": -90,
+        "x2": 180,
+        "y2": 90
+    },
+    "views": [
+        {
+            "layers": [
+                {
+                    "qid": "jets",
+                    "layer_type": "weather_objects",
+                    "objects": [ { "type": "jet_axes", "producer": "wafs" } ],
+                    "attributes": {
+                        "fill": "none",
+                        "stroke": "red"
+                    }
+                }
+            ]
+        }
+    ]
+}

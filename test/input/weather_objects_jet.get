@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=weather_objects_jet&time=201601191800 HTTP/1.0

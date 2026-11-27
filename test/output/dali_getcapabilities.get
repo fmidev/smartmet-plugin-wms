@@ -6990,6 +6990,38 @@
         {
           "image" : 
           {
+            "height" : 360,
+            "width" : 720
+          },
+          "name" : "weather_objects_jet",
+          "path" : 
+          [
+            "test",
+            "weather_objects_jet"
+          ],
+          "producer" : "wafs",
+          "projection" : 
+          {
+            "crs" : "EPSG:4326",
+            "x1" : -180,
+            "x2" : 180,
+            "xsize" : 720,
+            "y1" : -90,
+            "y2" : 90,
+            "ysize" : 360
+          },
+          "time" : 
+          {
+            "default" : "20160120T060000",
+            "origintime" : "20160119T060000",
+            "values" : "20160119T180000/20160120T060000/PT6H"
+          },
+          "title" : "Jet axes of the WAFS wind",
+          "url_template" : "/dali?customer=test&product=weather_objects_jet&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 500,
             "width" : 500
           },

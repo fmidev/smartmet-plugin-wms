@@ -24,6 +24,7 @@
 #include <macgyver/Matrix.h>
 #include <newbase/NFmiDataMatrix.h>
 #include <newbase/NFmiGlobals.h>
+#include <newbase/NFmiMetTime.h>
 #include <timeseries/ParameterFactory.h>
 #include <timeseries/TimeSeriesInclude.h>
 #include <algorithm>
@@ -238,13 +239,17 @@ struct DetectedLine
   std::vector<std::pair<double, double>> lonlat;  // WGS84
 };
 
-// Resolve Q for a given object's producer at the layer's valid time.
+// Resolve Q for a given object's producer: the requested origin time, or else the
+// data covering the layer's valid time, as Layer::getModel does.
 Engine::Querydata::Q resolveQ(const State& s,
                               const std::string& producer,
-                              const Fmi::DateTime& validTime)
+                              const std::optional<Fmi::DateTime>& originTime,
+                              const Fmi::TimePeriod& validTimePeriod)
 {
   const std::string model = producer.empty() ? s.getConfig().defaultModel() : producer;
-  return s.getModel(model, validTime);
+  if (originTime)
+    return s.getModel(model, *originTime);
+  return s.getModel(model, validTimePeriod);
 }
 
 // Fetch a Q's WGS84 coordinates.
@@ -260,23 +265,28 @@ Fmi::CoordinateMatrix fetchWgs84Coords(const State& s, const Engine::Querydata::
 std::vector<DetectedLine> runLineDetector(
     const State& s,
     const WeatherObjectsLayer::ObjectSpec& spec,
+    const std::optional<Fmi::DateTime>& originTime,
+    const Fmi::TimePeriod& validTimePeriod,
     const Fmi::DateTime& validTime,
     WeatherObjectsLayer::ObjectKind kind)
 {
-  auto q = resolveQ(s, spec.producer, validTime);
+  auto q = resolveQ(s, spec.producer, originTime, validTimePeriod);
   if (!q)
     return {};
 
-  const auto& qe = s.getQEngine();
-  std::size_t vhash = Engine::Querydata::hash_value(q);
-  auto u_m = qe.getValues(q, TS::ParameterFactory::instance().parse(spec.u), vhash, validTime);
-  auto v_m = qe.getValues(q, TS::ParameterFactory::instance().parse(spec.v), vhash, validTime);
-  if (!u_m || !v_m)
-    return {};
+  // The detectors work in the grid, so the components are read as stored. The engine
+  // serves WindUMS and WindVMS as derived parameters, which it refuses as value matrices.
+  auto readValues = [&q, &validTime](const std::string& name)
+  {
+    const auto param = TS::ParameterFactory::instance().parse(name);
+    if (!q->param(param.number()))
+      throw Fmi::Exception(BCP, "Parameter " + name + " is not available in the data");
+    return q->values(NFmiMetTime(validTime));
+  };
 
   auto coords = fetchWgs84Coords(s, q);
-  auto u = toFmiMatrix(*u_m);
-  auto v = toFmiMatrix(*v_m);
+  auto u = toFmiMatrix(readValues(spec.u));
+  auto v = toFmiMatrix(readValues(spec.v));
   auto [dx, dy] = buildGridSpacing(coords);
 
   using K = WeatherObjectsLayer::ObjectKind;
@@ -342,7 +352,8 @@ void WeatherObjectsLayer::generate(CTPP::CDT& theGlobals,
             theState.getStyle(spec.css_file);
 
       std::vector<DetectedLine> lines =
-          runLineDetector(theState, spec, getValidTime(), spec.kind);
+          runLineDetector(
+              theState, spec, origintime, getValidTimePeriod(), getValidTime(), spec.kind);
 
       for (auto& dl : lines)
       {
