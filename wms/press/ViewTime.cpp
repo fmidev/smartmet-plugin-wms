@@ -202,25 +202,65 @@ void checkDottedQids(const Json::Value& theJson)
 
 namespace
 {
-// Two repeats with one qid would make the same copy qids
-void checkRepeatQids(const Json::Value& theJson, std::set<std::string>& theQids)
+// Two repeats with one qid would make the same copy qids. A repeat inside a repeat is named by
+// the chain of the enclosing repeats (its copies are <outer>.<inner>.<i>), so the chains must be
+// unique: the qids after the expansion.
+void checkRepeatQids(const Json::Value& theJson,
+                     const std::string& theChain,
+                     std::set<std::string>& theQids)
 {
   if (theJson.isArray())
   {
     for (const auto& item : theJson)
-      checkRepeatQids(item, theQids);
+      checkRepeatQids(item, theChain, theQids);
   }
   else if (theJson.isObject())
   {
+    std::string chain = theChain;
     if (theJson.isMember("layer_type") && theJson["layer_type"].isString() &&
         theJson["layer_type"].asString() == "repeat" && theJson.isMember("qid") &&
-        theJson["qid"].isString() && !theQids.insert(theJson["qid"].asString()).second)
-      throw Fmi::Exception(BCP, "Two repeat layers have the qid '" + theJson["qid"].asString() + "'");
+        theJson["qid"].isString())
+    {
+      chain += "/" + theJson["qid"].asString();
+      if (!theQids.insert(chain).second)
+        throw Fmi::Exception(BCP,
+                             "Two repeat layers have the qid '" + theJson["qid"].asString() + "'");
+    }
     for (const auto& name : theJson.getMemberNames())
-      checkRepeatQids(theJson[name], theQids);
+      checkRepeatQids(theJson[name], chain, theQids);
   }
 }
 }  // namespace
+
+namespace
+{
+void collectIds(const Json::Value& theJson, Json::Value& theIds)
+{
+  if (theJson.isArray())
+  {
+    for (const auto& item : theJson)
+      collectIds(item, theIds);
+  }
+  else if (theJson.isObject())
+  {
+    if (theJson.isMember("attributes") && theJson["attributes"].isObject() &&
+        theJson["attributes"].isMember("id") && theJson["attributes"]["id"].isString())
+      theIds.append(theJson["attributes"]["id"]);
+    for (const auto& name : theJson.getMemberNames())
+      collectIds(theJson[name], theIds);
+  }
+}
+}  // namespace
+
+std::set<std::string> pressProductIds(const State& theState)
+{
+  std::set<std::string> ids;
+  const auto& context = theState.pressTimeContext();
+  if (context && (*context)["ids"].isArray())
+    for (const auto& id : (*context)["ids"])
+      ids.insert(id.asString());
+  return ids;
+}
 
 void resolveRepeatTimes(Json::Value& theLayers, const State& theState)
 {
@@ -255,7 +295,7 @@ void resolveViewTimes(Json::Value& theProduct, const State& theState)
     checkDottedQids(theProduct["views"]);
     {
       std::set<std::string> repeat_qids;
-      checkRepeatQids(theProduct["views"], repeat_qids);
+      checkRepeatQids(theProduct["views"], "", repeat_qids);
     }
     auto& views = theProduct["views"];
     if (!views.isArray())
@@ -275,6 +315,10 @@ void resolveViewTimes(Json::Value& theProduct, const State& theState)
         if (theProduct.isMember(key))
           product[key] = theProduct[key];
       (*context)["press_tz"] = press_tz;
+      // the ids the product defines (repeat copies do not rename references to them)
+      Json::Value ids(Json::arrayValue);
+      collectIds(theProduct, ids);
+      (*context)["ids"] = ids;
       theState.pressTimeContext(context);
     }
 

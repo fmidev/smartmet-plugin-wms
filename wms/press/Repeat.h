@@ -13,6 +13,7 @@
 
 #include <json/json.h>
 #include <functional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -79,10 +80,28 @@ void applyRepeatSet(Json::Value& theLayers,
 
 // The inner layers of every copy, in drawing order: shifted, overridden, renamed
 // (<qid>.<inner qid>.<i>) and placed (a group translated by the copy offset when it is not 0,0)
+// theIds: the ids the product defines itself (defs, attributes): references to them are never
+// renamed, also when they look like an inner qid with a suffix ("url(#map_clip)")
 Json::Value expandRepeat(const Json::Value& theLayers,
                          const RepeatPlan& thePlan,
                          const std::string& theQid,
-                         const AbsoluteShift& theShift);
+                         const AbsoluteShift& theShift,
+                         const std::set<std::string>& theIds = {});
+
+// Nested repeats: at most 1000 copies in all (the product of the counts of the repeats being
+// initialised). The guard multiplies the count of a repeat in for the time of its init; it throws
+// if the product exceeds the limit.
+class RepeatNestingGuard
+{
+ public:
+  RepeatNestingGuard(std::size_t theCount, const std::string& theQid);
+  ~RepeatNestingGuard();
+  RepeatNestingGuard(const RepeatNestingGuard&) = delete;
+  RepeatNestingGuard& operator=(const RepeatNestingGuard&) = delete;
+
+ private:
+  std::size_t itsSaved;
+};
 
 }  // namespace Press
 }  // namespace Dali

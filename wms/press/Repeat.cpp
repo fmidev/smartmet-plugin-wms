@@ -1,6 +1,7 @@
 #include "press/Repeat.h"
 #include <macgyver/Exception.h>
 #include <macgyver/StringConversion.h>
+#include <algorithm>
 #include <map>
 #include <set>
 
@@ -164,6 +165,30 @@ void shiftAt(Json::Value& theAt, int theHours, const std::string& theContext)
   shiftDayHour(theAt, theHours, theContext + " at");
 }
 
+// One times entry of an inner repeat: from {day, hour}, {days, hour} or {day, hour}
+void shiftRepeatEntry(Json::Value& theEntry, int theHours, const std::string& theContext)
+{
+  if (!theEntry.isObject())
+    return;  // the inner repeat throws
+  if (has(theEntry, "from", Json::objectValue))
+  {
+    shiftDayHour(theEntry["from"], theHours, theContext + " from");
+    return;
+  }
+  if (has(theEntry, "days", Json::arrayValue))
+  {
+    // one hour for all the days: the days move by the same carry
+    const int hour = intKey(theEntry, "hour", 12, theContext);
+    const auto t = normalised(static_cast<long long>(hour) + theHours, theContext);
+    for (auto& d : theEntry["days"])
+      if (d.isInt())
+        d = d.asInt() + t.day;
+    theEntry["hour"] = t.hour;
+    return;
+  }
+  shiftDayHour(theEntry, theHours, theContext);
+}
+
 // A weathermap times entry with a time of its own (else it has only dx/dy: the block's at)
 bool timeEntry(const Json::Value& theEntry)
 {
@@ -257,8 +282,11 @@ void shiftLayer(Json::Value& theLayer,
   const std::string type = theLayer.get("layer_type", "").asString();
   const std::string ctx = context(theName) + " layer '" + theLayer.get("qid", "").asString() + "'";
 
-  if (type == "repeat")
-    throw Fmi::Exception(BCP, context(theName) + ": a repeat inside a repeat is not supported");
+  // An inner repeat: its times entries move in their own convention (its layers below too, so
+  // its copy j of outer copy i is at inner time j moved by the outer step)
+  if (type == "repeat" && !theLayer.isMember("time") && has(theLayer, "times", Json::arrayValue))
+    for (auto& entry : theLayer["times"])
+      shiftRepeatEntry(entry, theHours, ctx + " times");
 
   // A layer with an absolute time: everything inside it follows that valid time (9.1)
   if (theLayer.isMember("time"))
@@ -436,7 +464,8 @@ void renameQids(Json::Value& theLayers,
       theNames[layer["qid"].asString()] = name;
       layer["qid"] = name;
     }
-    if (layer.isMember("layers"))
+    // the layers of an inner repeat are named by it: <outer>.<inner>.<i>.<q>.<j>
+    if (layer.isMember("layers") && layer.get("layer_type", "").asString() != "repeat")
       renameQids(layer["layers"], thePrefix, theSuffix, theNames);
   }
 }
@@ -448,12 +477,14 @@ bool nameEnd(char theChar)
 
 // References to the ids the inner layers make from their qids ("url(#map_clip)", "#map.contour1")
 // follow the renamed qids of the copy
-void renameReferences(Json::Value& theJson, const std::map<std::string, std::string>& theNames)
+void renameReferences(Json::Value& theJson,
+                      const std::map<std::string, std::string>& theNames,
+                      const std::set<std::string>& theIds)
 {
   if (theJson.isArray() || theJson.isObject())
   {
     for (auto it = theJson.begin(); it != theJson.end(); ++it)
-      renameReferences(*it, theNames);
+      renameReferences(*it, theNames, theIds);
     return;
   }
   if (!theJson.isString())
@@ -464,6 +495,10 @@ void renameReferences(Json::Value& theJson, const std::map<std::string, std::str
   while ((pos = s.find('#', pos)) != std::string::npos)
   {
     ++pos;
+    // an id the product defines itself is not a generated one
+    const auto end = s.find_first_of(")\" ", pos);
+    if (theIds.count(s.substr(pos, end == std::string::npos ? std::string::npos : end - pos)) > 0)
+      continue;
     // the longest inner qid that starts here and ends at a name boundary
     std::string best;
     for (const auto& kv : theNames)
@@ -710,7 +745,8 @@ void applyRepeatSet(Json::Value& theLayers,
 Json::Value expandRepeat(const Json::Value& theLayers,
                          const RepeatPlan& thePlan,
                          const std::string& theQid,
-                         const AbsoluteShift& theShift)
+                         const AbsoluteShift& theShift,
+                         const std::set<std::string>& theIds)
 {
   if (!theLayers.isArray())
     throw Fmi::Exception(BCP, context(theQid) + ": 'layers' must be an array");
@@ -722,7 +758,7 @@ Json::Value expandRepeat(const Json::Value& theLayers,
   {
     Json::Value copy = theLayers;
     // Every copy is normalised, also copy 0 (a shift by 0 writes the time keys), so that the set
-    // paths exist alike in every copy; a repeat inside a repeat throws here
+    // paths exist alike in every copy
     int hours = 0;
     int days = 0;
     if (!thePlan.times.empty())
@@ -741,7 +777,7 @@ Json::Value expandRepeat(const Json::Value& theLayers,
 
     std::map<std::string, std::string> names;
     renameQids(copy, theQid, Fmi::to_string(i), names);
-    renameReferences(copy, names);
+    renameReferences(copy, names, theIds);
 
     if (thePlan.x[i] == 0 && thePlan.y[i] == 0)
     {
@@ -759,6 +795,27 @@ Json::Value expandRepeat(const Json::Value& theLayers,
     }
   }
   return out;
+}
+
+namespace
+{
+thread_local std::size_t repeat_copies = 1;
+}
+
+RepeatNestingGuard::RepeatNestingGuard(std::size_t theCount, const std::string& theQid)
+    : itsSaved(repeat_copies)
+{
+  const std::size_t count = std::max<std::size_t>(theCount, 1);
+  if (repeat_copies * count > MaxCopies)
+    throw Fmi::Exception(BCP,
+                         context(theQid) + ": more than " + Fmi::to_string(MaxCopies) +
+                             " copies in all with the enclosing repeats");
+  repeat_copies *= count;
+}
+
+RepeatNestingGuard::~RepeatNestingGuard()
+{
+  repeat_copies = itsSaved;
 }
 
 }  // namespace Press

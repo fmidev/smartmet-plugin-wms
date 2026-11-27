@@ -199,10 +199,17 @@ BOOST_AUTO_TEST_CASE(shift_relative_keys)
   // layers without a time are unchanged
   BOOST_CHECK_EQUAL(compact(shifted(R"({"layer_type": "image", "symbol": "s", "x": 1})", 24)),
                     R"({"layer_type":"image","symbol":"s","x":1})");
-  // nested repeats
-  BOOST_CHECK(failsWith(
-      [] { shifted(R"({"layer_type": "group", "layers": [{"layer_type": "repeat"}]})", 0); },
-      "repeat inside a repeat"));
+  // an inner repeat: its times entries move in their own convention, its layers too
+  const auto inner = shifted(R"({"layer_type": "group", "layers": [{"layer_type": "repeat",
+      "times": [{"from": {"day": 1, "hour": 20}, "every": 6, "count": 2}, {"days": [1, 2], "hour": 22},
+                {"day": 3}],
+      "layers": [{"layer_type": "timetext", "day": 1, "hour": 20}]}]})",
+                             8)["layers"][0];
+  BOOST_CHECK_EQUAL(
+      compact(inner["times"]),
+      R"([{"count":2,"every":6,"from":{"day":2,"hour":4}},{"days":[2,3],"hour":6},{"day":3,"hour":20}])");
+  BOOST_CHECK_EQUAL(inner["layers"][0]["day"].asInt(), 2);
+  BOOST_CHECK_EQUAL(inner["layers"][0]["hour"].asInt(), 4);
 }
 
 BOOST_AUTO_TEST_CASE(plan_and_placement)
@@ -307,10 +314,14 @@ BOOST_AUTO_TEST_CASE(expand_copies)
   BOOST_CHECK_EQUAL(out[3]["layers"][1]["layers"][0]["qid"].asString(), "strip.dot.2");
 
   // A nested repeat throws also without times
-  const auto nested = parse(R"([{"qid": "x", "layer_type": "repeat", "count": 2, "layers": []}])");
+  // A nested repeat: the inner repeat and its own layers are named by the inner repeat
+  const auto nested = parse(R"([{"qid": "col", "layer_type": "repeat", "count": 2,
+                                 "layers": [{"qid": "dot", "tag": "circle"}]}])");
   const auto p2 = parseRepeat(Json::Value(), Json::Value(2), Json::Value(), Json::Value(), "r");
-  BOOST_CHECK(
-      failsWith([&] { expandRepeat(nested, p2, "r", test_shift); }, "repeat inside a repeat"));
+  const auto nout = expandRepeat(nested, p2, "row", test_shift);
+  BOOST_REQUIRE_EQUAL(nout.size(), 2U);
+  BOOST_CHECK_EQUAL(nout[1]["qid"].asString(), "row.col.1");
+  BOOST_CHECK_EQUAL(nout[1]["layers"][0]["qid"].asString(), "dot");
 }
 
 BOOST_AUTO_TEST_CASE(review_fixes)
@@ -387,4 +398,53 @@ BOOST_AUTO_TEST_CASE(bounds_and_names)
                                 test_shift);
   BOOST_CHECK_EQUAL(out[3]["attributes"]["clip-path"].asString(), "url(#r.map.1_clip)");
   BOOST_CHECK_EQUAL(out[3]["attributes"]["fill"].asString(), "#ffffff");
+  // a reference to an id the product defines itself stays
+  const auto kept = expandRepeat(
+      parse(
+          R"x([{"qid":"map","layer_type":"group","attributes":{"clip-path":"url(#map_clip)"}}])x"),
+      plan,
+      "r",
+      test_shift,
+      {"map_clip"});
+  BOOST_CHECK_EQUAL(kept[1]["attributes"]["clip-path"].asString(), "url(#map_clip)");
+}
+
+BOOST_AUTO_TEST_CASE(nesting)
+{
+  // Shift composition: outer copy i at day 1 + i, the inner copies at hours 6 and 18 of it
+  const auto layers = parse(R"([{"qid": "day", "layer_type": "repeat",
+      "times": [{"days": [1, 1], "hour": 6, "localtime": "utc"}],
+      "layers": [{"qid": "t", "layer_type": "timetext", "day": 1, "hour": 6}]}])");
+  auto inner_layers = layers;
+  inner_layers[0]["times"] = parse(R"([{"from": {"day": 1, "hour": 6}, "every": 12, "count": 2}])");
+  const auto outer = parseRepeat(parse(R"([{"days": [1, 2, 3], "hour": 6}])"),
+                                 Json::Value(),
+                                 Json::Value(),
+                                 Json::Value(),
+                                 "o");
+  const auto out = expandRepeat(inner_layers, outer, "o", test_shift);
+  BOOST_REQUIRE_EQUAL(out.size(), 3U);
+  // copy 2 of the outer: the inner repeat starts on day 3
+  const auto& r2 = out[2];
+  BOOST_CHECK_EQUAL(r2["qid"].asString(), "o.day.2");
+  BOOST_CHECK_EQUAL(compact(r2["times"]), R"([{"count":2,"every":12,"from":{"day":3,"hour":6}}])");
+  // the inner expansion of that copy: (2, 1) is day 3 hour 18
+  const auto iplan = parseRepeat(r2["times"], Json::Value(), Json::Value(), Json::Value(), "x");
+  const auto copies = expandRepeat(r2["layers"], iplan, r2["qid"].asString(), test_shift);
+  BOOST_CHECK_EQUAL(copies[1]["qid"].asString(), "o.day.2.t.1");
+  BOOST_CHECK_EQUAL(copies[1]["day"].asInt(), 3);
+  BOOST_CHECK_EQUAL(copies[1]["hour"].asInt(), 18);
+
+  // An outer set reaches into the inner repeat
+  auto set_layers = layers;
+  applyRepeatSet(set_layers, "day.times.0.hour", Json::Value(9), "o");
+  BOOST_CHECK_EQUAL(set_layers[0]["times"][0]["hour"].asInt(), 9);
+
+  // The total limit over nesting
+  {
+    RepeatNestingGuard a(40, "a");
+    RepeatNestingGuard b(25, "b");  // 1000
+    BOOST_CHECK(failsWith([] { RepeatNestingGuard c(2, "c"); }, "more than 1000 copies in all"));
+  }
+  RepeatNestingGuard d(1000, "d");  // the guards above are gone
 }

@@ -6904,11 +6904,11 @@
           "url_template" : "/dali?customer=test&product=press_repeat_grid&time={time}"
         },
         {
-          "name" : "press_repeat_nested_bad",
+          "name" : "press_repeat_nested",
           "path" : 
           [
             "test",
-            "press_repeat_nested_bad"
+            "press_repeat_nested"
           ],
           "producer" : "pal_skandinavia",
           "time" : 
@@ -6917,8 +6917,8 @@
             "origintime" : "20080805T063100",
             "values" : "20080805T030000/20080809T060000/PT1H"
           },
-          "title" : "press_repeat_nested_bad",
-          "url_template" : "/dali?customer=test&product=press_repeat_nested_bad&time={time}"
+          "title" : "Press repeat nested",
+          "url_template" : "/dali?customer=test&product=press_repeat_nested&time={time}"
         },
         {
           "name" : "press_repeat_noqid_bad",

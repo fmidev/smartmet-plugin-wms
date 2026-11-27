@@ -1171,7 +1171,7 @@ copies next to it, `checks/press_repeat_*.sh`).
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `qid` | string | required | Throws without one: it names the copies. |
-| `layers` | array | required | The layers of one copy, written for the first copy (its time and position). Any layers except another `repeat` (a repeat inside a repeat throws, also deeper inside groups). |
+| `layers` | array | required | The layers of one copy, written for the first copy (its time and position). Any layers, also another `repeat` (nesting, below). |
 | `times` | array | none | Time generator entries, below. Expanded in order and concatenated: the order of the list is the order of the copies. |
 | `count` | int | none | Without `times`: the number of position-only copies, 1-1000. `times` and `count` together throw; one of them is required. |
 | `grid` | object | none | `{columns, dx, dy}`: copy *i* is at column `i % columns`, row `i / columns` (integer division), translated by `column * dx`, `row * dy`. `columns` (int >= 1) defaults to the number of copies (one row), `dx`, `dy` (numbers) to 0. Unknown keys throw. Without a grid every copy is at the origin of the repeat. |
@@ -1258,6 +1258,27 @@ An inner `weathermap` needs a qid (`repeat '<qid>': inner weathermap needs a qid
 layers of a product with the same qid throw. A copy at an offset other than 0,0 is wrapped in a `group`
 (a `<g transform="translate(x,y)">` without qid); a copy at the origin is not wrapped. Output:
 `<g data-qid="<qid>" ...>` -> copy 0, copy 1, ... in order.
+
+**Nesting.** A `repeat` may contain repeats, to any depth (a row of columns, a grid of days of
+hours). The total number of copies is at most 1000 over the nesting (the product of the counts),
+else it throws `more than 1000 copies in all with the enclosing repeats`.
+
+- The outer copy *i* moves the inner repeat like any inner layer: its `times` entries move by Δ*i*
+  as relative times in their own convention (`from` and `{day, hour}` normalised, `{days, hour}`
+  keeps one hour and moves all the days by the same carry), and so do the layers inside it. The
+  inner copy *j* of outer copy *i* is therefore at inner time *j* moved by Δ*i*. An inner repeat
+  with an absolute `time` moves by that only.
+- Names: the inner repeat is renamed like any inner layer (`<outer>.<inner>.<i>`); the layers
+  inside it are named by the inner repeat: `<outer>.<inner>.<i>.<q>.<j>` (and so on deeper), all
+  unique. Repeat qids must be unique per product after the expansion: two repeats with the same
+  qid under the same chain of enclosing repeats throw.
+- The normalisation of the outer copies reaches the inner repeat's layers, and an outer `set`
+  may name any existing path inside the inner repeat, e.g. `"hours.times.0.hour"`,
+  `"hours.copies.1.set.<key>"` (the path must exist) or an inner layer's key by its qid (it is
+  found also inside the inner repeat and applies to all its copies).
+- The superblock part `repeat` (8.6) is a different feature and still does not nest.
+
+Test product `press_repeat_nested` (a row of two days, each a column of three hours).
 
 **Hash.** The copies are the inner layers, so the layer hash covers `times`, `grid`, `copies`,
 `count` and the inner layers. Products without `repeat` layers are unchanged.
@@ -2596,4 +2617,18 @@ Position-only copies (three dots in a column, the last one moved by hand):
   "grid": { "columns": 1, "dy": 20 },
   "copies": [ {}, {}, { "x": 30, "y": 40 } ],
   "layers": [ { "qid": "dot", "tag": "circle", "attributes": { "cx": "4", "cy": "4", "r": "3" } } ] }
+```
+
+Nested repeats (8.9): a row of three days, each a column of the hours 06, 12 and 18:
+
+```json
+{ "qid": "days", "layer_type": "repeat", "x": 20, "y": 20,
+  "times": [ { "days": [1, 2, 3], "hour": 6, "localtime": "utc" } ],
+  "grid": { "dx": 80 },
+  "layers": [
+    { "qid": "hours", "layer_type": "repeat",
+      "times": [ { "from": { "day": 1, "hour": 6 }, "every": 6, "count": 3, "localtime": "utc" } ],
+      "grid": { "columns": 1, "dy": 20 },
+      "layers": [ { "qid": "t", "layer_type": "timetext", "day": 1, "hour": 6, "hour_tz": "UTC",
+                    "format": "%a %H", "attributes": { "font-family": "Roboto", "font-size": "10px" } } ] } ] }
 ```

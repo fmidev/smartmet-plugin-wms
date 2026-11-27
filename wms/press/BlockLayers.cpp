@@ -1157,6 +1157,9 @@ void RepeatLayer::init(Json::Value& theJson,
 
     const auto plan = parseRepeat(times_json, count_json, grid_json, copies_json, qid);
 
+    // Nested repeats: at most 1000 copies in all (the product of the counts)
+    RepeatNestingGuard nesting(plan.count, qid);
+
     // An absolute time moves by the wall clock hours of the zone of the times entries
     std::string zone_name = plan.hour_tz;
     if (zone_name.empty())
@@ -1178,7 +1181,7 @@ void RepeatLayer::init(Json::Value& theJson,
       return Fmi::to_iso_string(localToUtc(local, zone));
     };
 
-    Json::Value copies = expandRepeat(layers_json, plan, qid, shift);
+    Json::Value copies = expandRepeat(layers_json, plan, qid, shift, pressProductIds(theState));
     resolveRepeatTimes(copies, theState);
 
     layers.init(copies, theState, theConfig, *this);

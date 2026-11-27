@@ -8,6 +8,7 @@
 #pragma once
 
 #include <json/forwards.h>
+#include <set>
 #include <string>
 
 namespace SmartMet
@@ -32,6 +33,9 @@ void resolveRepeatTimes(Json::Value& theLayers, const State& theState);
 
 // press.tz of the product being initialised (set by resolveViewTimes), else "UTC"
 std::string pressTimeZone(const State& theState);
+
+// The ids the press product defines itself (attributes.id anywhere, defs included)
+std::set<std::string> pressProductIds(const State& theState);
 
 }  // namespace Press
 }  // namespace Dali
