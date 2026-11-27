@@ -6,11 +6,17 @@
 #include "State.h"
 #include "press/Blocks.h"
 #include "press/ConverterCache.h"
+#include "press/Repeat.h"
+#include "press/TableModel.h"
+#include "press/ViewTime.h"
 #include <ctpp2/CDT.hpp>
 #include <fmt/format.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
+#include <macgyver/LocalDateTime.h>
 #include <macgyver/StringConversion.h>
+#include <macgyver/TimeParser.h>
+#include <macgyver/TimeZoneFactory.h>
 #include <cmath>
 #include <filesystem>
 #include <map>
@@ -359,6 +365,89 @@ Json::Value defaultItems(const Json::Value& theShow, const std::string& theConte
 
 }  // namespace
 
+namespace
+{
+// The default css of an isobands include "json:isobands/<name>.json": "isobands/<name>.css" if the
+// file exists, else empty
+std::string includeCss(const Json::Value& theIsobands,
+                       const std::string& theRoot,
+                       const std::string& theLayersRoot)
+{
+  if (!theIsobands.isString())
+    return {};
+  const std::string value = theIsobands.asString();
+  const std::string prefix = "json:isobands/";
+  if (value.rfind(prefix, 0) != 0 || value.size() < prefix.size() + 6 ||
+      value.compare(value.size() - 5, 5, ".json") != 0 || value.find("..") != std::string::npos)
+    return {};
+  const std::string css =
+      "isobands/" + value.substr(prefix.size(), value.size() - prefix.size() - 5) + ".css";
+  std::error_code ec;
+  if (std::filesystem::exists(theLayersRoot + css, ec) ||
+      std::filesystem::exists(theRoot + "/resources/layers/" + css, ec))
+    return css;
+  return {};
+}
+
+const Json::Value* findLayerQid(const Json::Value& theLayers, const std::string& theQid)
+{
+  if (!theLayers.isArray())
+    return nullptr;
+  for (const auto& layer : theLayers)
+  {
+    if (!layer.isObject())
+      continue;
+    if (layer.isMember("qid") && layer["qid"].isString() && layer["qid"].asString() == theQid)
+      return &layer;
+    if (layer.isMember("layers"))
+      if (const auto* found = findLayerQid(layer["layers"], theQid))
+        return found;
+  }
+  return nullptr;
+}
+
+// A repeat copy that sets "<qid>.contours.<n>.isobands" to another include also gets the css of
+// that include, when the contour entry of the template has a css (the default of its own include)
+void defaultRepeatCss(Json::Value& theRepeat,
+                      const std::string& theRoot,
+                      const std::string& theLayersRoot)
+{
+  if (!theRepeat.isMember("copies") || !theRepeat["copies"].isArray())
+    return;
+  for (auto& copy : theRepeat["copies"])
+  {
+    if (!copy.isObject() || !copy.isMember("set") || !copy["set"].isObject())
+      continue;
+    auto& set = copy["set"];
+    for (const auto& key : set.getMemberNames())
+    {
+      const std::string suffix = ".isobands";
+      const auto pos = key.find(".contours.");
+      if (pos == std::string::npos || key.size() <= suffix.size() ||
+          key.compare(key.size() - suffix.size(), suffix.size(), suffix) != 0)
+        continue;
+      const std::string index =
+          key.substr(pos + 10, key.size() - suffix.size() - pos - 10);
+      if (index.empty() || index.find_first_not_of("0123456789") != std::string::npos)
+        continue;
+      const std::string css_key = key.substr(0, key.size() - suffix.size()) + ".css";
+      if (set.isMember(css_key))
+        continue;
+      const auto css = includeCss(set[key], theRoot, theLayersRoot);
+      if (css.empty())
+        continue;
+      const auto* layer = findLayerQid(theRepeat["layers"], key.substr(0, pos));
+      if (!layer || !(*layer)["contours"].isArray())
+        continue;
+      const auto n = static_cast<Json::ArrayIndex>(std::stoul(index));
+      if (n < (*layer)["contours"].size() && (*layer)["contours"][n].isObject() &&
+          (*layer)["contours"][n].isMember("css"))
+        set[css_key] = css;
+    }
+  }
+}
+}  // namespace
+
 void defaultContourCss(Json::Value& theJson,
                        const std::string& theRoot,
                        const std::string& theLayersRoot)
@@ -392,6 +481,9 @@ void defaultContourCss(Json::Value& theJson,
       }
     for (const auto& name : theJson.getMemberNames())
       defaultContourCss(theJson[name], theRoot, theLayersRoot);
+    // After the template layers got theirs
+    if (theJson.get("layer_type", "").asString() == "repeat")
+      defaultRepeatCss(theJson, theRoot, theLayersRoot);
   }
 }
 
@@ -1033,6 +1125,83 @@ void SuperBlockLayer::init(Json::Value& theJson,
   catch (...)
   {
     throw Fmi::Exception::Trace(BCP, "Operation failed!").addParameter("qid", qid);
+  }
+}
+
+// ----------------------------------------------------------------------
+// repeat
+// ----------------------------------------------------------------------
+
+void RepeatLayer::init(Json::Value& theJson,
+                       const State& theState,
+                       const Config& theConfig,
+                       const Properties& theProperties)
+{
+  try
+  {
+    if (!theJson.isObject())
+      throw Fmi::Exception(BCP, "Repeat JSON is not a JSON object");
+
+    const auto layers_json = JsonTools::remove(theJson, "layers");
+    const auto times_json = JsonTools::remove(theJson, "times");
+    const auto count_json = JsonTools::remove(theJson, "count");
+    const auto grid_json = JsonTools::remove(theJson, "grid");
+    const auto copies_json = JsonTools::remove(theJson, "copies");
+
+    GroupLayer::init(theJson, theState, theConfig, theProperties);
+
+    if (qid.empty())
+      throw Fmi::Exception(BCP, "A repeat needs a qid: it names the qids of the copies");
+    if (!layers_json.isArray())
+      throw Fmi::Exception(BCP, "Repeat '" + qid + "': 'layers' must be an array");
+
+    const auto plan = parseRepeat(times_json, count_json, grid_json, copies_json, qid);
+
+    // An absolute time moves by the wall clock hours of the zone of the times entries
+    std::string zone_name = plan.hour_tz;
+    if (zone_name.empty())
+      zone_name = (plan.localtime == "utc" ? std::string("UTC") : pressTimeZone(theState));
+    const auto zone = Fmi::TimeZoneFactory::instance().time_zone_from_string(zone_name);
+    const std::string name = qid;
+    AbsoluteShift shift = [zone, name](const std::string& theTime, int theHours)
+    {
+      Fmi::DateTime t;
+      try
+      {
+        t = Fmi::TimeParser::parse(theTime);
+      }
+      catch (...)
+      {
+        throw Fmi::Exception(BCP, "Repeat '" + name + "': cannot shift the time '" + theTime + "'");
+      }
+      const auto local = Fmi::LocalDateTime(t, zone).local_time() + Fmi::Hours(theHours);
+      return Fmi::to_iso_string(localToUtc(local, zone));
+    };
+
+    Json::Value copies = expandRepeat(layers_json, plan, qid, shift);
+    resolveRepeatTimes(copies, theState);
+
+    layers.init(copies, theState, theConfig, *this);
+    checkUniqueQids(layers);
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!").addParameter("qid", qid);
+  }
+}
+
+std::size_t RepeatLayer::hash_value(const State& theState) const
+{
+  try
+  {
+    // The copies are the inner layers: their times, places and overrides are in their hashes
+    auto hash = GroupLayer::hash_value(theState);
+    Fmi::hash_combine(hash, Fmi::hash_value(std::string("repeat v1")));
+    return hash;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
   }
 }
 

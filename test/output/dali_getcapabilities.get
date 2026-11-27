@@ -6853,6 +6853,125 @@
           "url_template" : "/dali?customer=test&product=press_qid_marking&time={time}"
         },
         {
+          "name" : "press_repeat_dots",
+          "path" : 
+          [
+            "test",
+            "press_repeat_dots"
+          ],
+          "producer" : "pal_skandinavia",
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press repeat dots",
+          "url_template" : "/dali?customer=test&product=press_repeat_dots&time={time}"
+        },
+        {
+          "name" : "press_repeat_grid",
+          "path" : 
+          [
+            "test",
+            "press_repeat_grid"
+          ],
+          "producer" : "pal_skandinavia",
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press repeat grid",
+          "url_template" : "/dali?customer=test&product=press_repeat_grid&time={time}"
+        },
+        {
+          "name" : "press_repeat_nested_bad",
+          "path" : 
+          [
+            "test",
+            "press_repeat_nested_bad"
+          ],
+          "producer" : "pal_skandinavia",
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "press_repeat_nested_bad",
+          "url_template" : "/dali?customer=test&product=press_repeat_nested_bad&time={time}"
+        },
+        {
+          "name" : "press_repeat_noqid_bad",
+          "path" : 
+          [
+            "test",
+            "press_repeat_noqid_bad"
+          ],
+          "producer" : "pal_skandinavia",
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "press_repeat_noqid_bad",
+          "url_template" : "/dali?customer=test&product=press_repeat_noqid_bad&time={time}"
+        },
+        {
+          "name" : "press_repeat_set_bad",
+          "path" : 
+          [
+            "test",
+            "press_repeat_set_bad"
+          ],
+          "producer" : "pal_skandinavia",
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "press_repeat_set_bad",
+          "url_template" : "/dali?customer=test&product=press_repeat_set_bad&time={time}"
+        },
+        {
+          "name" : "press_repeat_strip",
+          "path" : 
+          [
+            "test",
+            "press_repeat_strip"
+          ],
+          "producer" : "pal_skandinavia",
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press repeat strip",
+          "url_template" : "/dali?customer=test&product=press_repeat_strip&time={time}"
+        },
+        {
+          "name" : "press_repeat_times_bad",
+          "path" : 
+          [
+            "test",
+            "press_repeat_times_bad"
+          ],
+          "producer" : "pal_skandinavia",
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "press_repeat_times_bad",
+          "url_template" : "/dali?customer=test&product=press_repeat_times_bad&time={time}"
+        },
+        {
           "image" : 
           {
             "height" : 80,

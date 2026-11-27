@@ -21,6 +21,7 @@
 #include <engines/querydata/Producer.h>
 #include <engines/querydata/Q.h>
 #include <grid-files/common/Typedefs.h>
+#include <json/forwards.h>
 #include <macgyver/DateTime.h>
 #include <spine/HTTP.h>
 #include <cstddef>
@@ -284,6 +285,15 @@ class State
     itsPressNames = std::move(theNames);
   }
 
+  // Press product context of the relative times resolved at init (the repeat layer):
+  // {"product": {time, tz, producer}, "press_tz": "<zone>"}, set by Press::resolveViewTimes;
+  // null for products without a press block
+  const std::shared_ptr<const Json::Value>& pressTimeContext() const { return itsPressTimeContext; }
+  void pressTimeContext(std::shared_ptr<const Json::Value> theContext) const
+  {
+    itsPressTimeContext = std::move(theContext);
+  }
+
   // Press pointgrid thinning shared by the layers of one thin.group in this product rendering
   Press::ThinMemory& thinGroup(const std::string& theGroup) const;
 
@@ -401,6 +411,7 @@ class State
   mutable std::optional<Fmi::DateTime> itsRunTime;  // runtime or wall clock, on first use
   mutable std::shared_ptr<const Press::CustomerSettings> itsCustomerSettings;
   mutable std::shared_ptr<const Press::LoadedNames> itsPressNames;
+  mutable std::shared_ptr<const Json::Value> itsPressTimeContext;
   mutable std::map<std::string, std::shared_ptr<Press::ThinMemory>> itsThinGroups;
   std::vector<std::pair<double, double>> itsTranslations;
 

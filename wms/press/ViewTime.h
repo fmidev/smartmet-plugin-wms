@@ -8,6 +8,7 @@
 #pragma once
 
 #include <json/forwards.h>
+#include <string>
 
 namespace SmartMet
 {
@@ -24,6 +25,13 @@ namespace Press
 // day shift is applied, before the product is initialized. Products without a press block are
 // not changed. Throws on invalid 'at' blocks.
 void resolveViewTimes(Json::Value& theProduct, const State& theState);
+
+// Resolve the contour 'at' of the weathermaps in the layers (the copies of a repeat layer) as
+// resolveViewTimes does for the layers of the product JSON. No-op outside press products.
+void resolveRepeatTimes(Json::Value& theLayers, const State& theState);
+
+// press.tz of the product being initialised (set by resolveViewTimes), else "UTC"
+std::string pressTimeZone(const State& theState);
 
 }  // namespace Press
 }  // namespace Dali

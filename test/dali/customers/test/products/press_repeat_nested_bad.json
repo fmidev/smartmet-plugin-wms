@@ -1,0 +1,14 @@
+{
+    "title": "press_repeat_nested_bad",
+    "producer": "pal_skandinavia",
+    "language": "fi",
+    "press": { "tz": "Europe/Helsinki", "page": { "width": 100, "height": 100, "unit": "pt" } },
+    "views": [
+        {
+            "qid": "v1",
+            "layers": [
+                { "qid": "r", "layer_type": "repeat", "count": 2, "layers": [ { "qid": "inner", "layer_type": "repeat", "count": 2, "layers": [] } ] }
+            ]
+        }
+    ]
+}

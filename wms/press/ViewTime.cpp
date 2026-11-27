@@ -12,6 +12,7 @@
 #include <macgyver/LocalDateTime.h>
 #include <macgyver/StringConversion.h>
 #include <macgyver/TimeZoneFactory.h>
+#include <memory>
 #include <string>
 
 namespace SmartMet
@@ -147,6 +148,9 @@ void resolveLayerTimes(Json::Value& theLayers,
   {
     if (!layer.isObject())
       continue;
+    // The copies of a repeat are resolved by the layer after their times are shifted
+    if (layer.get("layer_type", "").asString() == "repeat")
+      continue;
     if (layer.get("layer_type", "").asString() == "weathermap" && layer.isMember("contours") &&
         layer["contours"].isArray())
     {
@@ -195,6 +199,30 @@ void checkDottedQids(const Json::Value& theJson)
   }
 }
 
+void resolveRepeatTimes(Json::Value& theLayers, const State& theState)
+{
+  try
+  {
+    const auto& context = theState.pressTimeContext();
+    if (!context)
+      return;
+    resolveLayerTimes(
+        theLayers, (*context)["product"], (*context)["press_tz"].asString(), theState);
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Resolving the times of the repeat copies failed!");
+  }
+}
+
+std::string pressTimeZone(const State& theState)
+{
+  const auto& context = theState.pressTimeContext();
+  if (!context || !(*context)["press_tz"].isString())
+    return "UTC";
+  return (*context)["press_tz"].asString();
+}
+
 void resolveViewTimes(Json::Value& theProduct, const State& theState)
 {
   try
@@ -210,6 +238,18 @@ void resolveViewTimes(Json::Value& theProduct, const State& theState)
     const auto& press = theProduct["press"];
     if (press.isObject() && press["tz"].isString())
       press_tz = press["tz"].asString();
+
+    // The context of the repeat layers, which resolve the times of their copies at init
+    {
+      auto context = std::make_shared<Json::Value>(Json::objectValue);
+      auto& product = (*context)["product"];
+      product = Json::Value(Json::objectValue);
+      for (const char* key : {"time", "tz", "producer"})
+        if (theProduct.isMember(key))
+          product[key] = theProduct[key];
+      (*context)["press_tz"] = press_tz;
+      theState.pressTimeContext(context);
+    }
 
     for (auto& view : views)
     {

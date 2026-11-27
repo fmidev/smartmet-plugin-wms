@@ -113,6 +113,7 @@ Layer* create(const Json::Value& theJson)
         {"centres", make_layer<Press::CentresLayer>},
         {"weathermap", make_layer<Press::WeatherMapLayer>},
         {"superblock", make_layer<Press::SuperBlockLayer>},
+        {"repeat", make_layer<Press::RepeatLayer>},
         {"chart", make_layer<Press::ChartLayer>},
         {"extreme", make_layer<Press::ExtremeLayer>},
         {"image", make_layer<Press::ImageLayer>},

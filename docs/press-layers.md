@@ -11,6 +11,7 @@ Contents: [conventions](#1-conventions) -
 [`textblock`](#6-layer-textblock) - [`image`](#7-layer-image) -
 [`tag` array and groups](#8-tag-layer-tags-array-and-groups) - [`group`](#83-group-layer-press-containers) -
 [blocks and superblocks](#84-blocks-and-superblocks-common-rules) -
+[`repeat`](#89-repeat-copies-over-times-and-positions) -
 [semantics](#9-semantics) - [conditions](#96-conditions) -
 [not yet supported](#10-not-yet-supported) -
 [editor support](#11-editor-support) - [`pointgrid`](#12-layer-pointgrid) -
@@ -1144,6 +1145,91 @@ repeating a table of 26 entries.
 The block makes the cell `symbols` `[{"value": v, "symbol": "<set>/<name>"}, ...]` from it. A value
 without a symbol draws nothing, as for the cell. Night variants are not supported (use a
 multisymbol cell). Unknown keys throw.
+
+### 8.9 `repeat` (copies over times and positions)
+
+`"layer_type": "repeat"` draws its inner `layers` several times: once per time of `times` and/or at
+the positions of a `grid`, so that the towns, styles and areas of a product that repeats per time
+step (weekday headers, a strip of maps 8 hours apart, a 2 x 2 grid of Finland maps, a column of
+dots) are written once. It derives from `group` (8.3): one `<g>` with the `qid`, `x`/`y`,
+`attributes` and `condition` of the layer, and the copies inside it, built as inner layers in
+`init` (the preview, the hash and `qidattributes` see the copies). Test products
+`press_repeat_grid`, `press_repeat_strip`, `press_repeat_dots` (each renders as the written-out
+copies next to it, `checks/press_repeat_*.sh`).
+
+```json
+{ "layer_type": "repeat", "qid": "finland_days", "x": 8, "y": 152,
+  "times": [ { "from": { "day": 1, "hour": 14 }, "every": 8, "count": 4 },
+             { "days": [2, 3, 4], "hour": 15 },
+             { "day": 5, "hour": 12 } ],
+  "grid": { "columns": 2, "dx": 69.5, "dy": 113.2 },
+  "copies": [ {}, { "set": { "map.contours.0.isobands": "json:isobands/temperature_wide.json" } } ],
+  "layers": [ { "qid": "map", "layer_type": "weathermap", "...": "..." },
+              { "qid": "day", "layer_type": "timetext", "...": "..." } ] }
+```
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `qid` | string | required | Throws without one: it names the copies. |
+| `layers` | array | required | The layers of one copy, written for the first copy (its time and position). Any layers except another `repeat` (a repeat inside a repeat throws, also deeper inside groups). |
+| `times` | array | none | Time generator entries, below. Expanded in order and concatenated: the order of the list is the order of the copies. |
+| `count` | int | none | Without `times`: the number of position-only copies, 1-1000. `times` and `count` together throw; one of them is required. |
+| `grid` | object | none | `{columns, dx, dy}`: copy *i* is at column `i % columns`, row `i / columns` (integer division), translated by `column * dx`, `row * dy`. `columns` (int >= 1) defaults to the number of copies (one row), `dx`, `dy` (numbers) to 0. Unknown keys throw. Without a grid every copy is at the origin of the repeat. |
+| `copies` | array | none | Per copy settings by index, `{x, y, set}`. Shorter than the number of copies is fine, longer throws. `x`, `y`: the offset of that copy from the origin of the repeat instead of its grid position (each replaces its own axis). `set`: overrides, below. Unknown keys throw. |
+| `x`, `y`, `attributes`, `condition`, `producer`, `time`, `language`, `css` | | | As for `group` (8.3); the copies inherit producer, time and language. |
+
+**`times` entries.** At most 1000 copies in all.
+
+| Entry | Copies |
+|---|---|
+| `{"from": {"day": D, "hour": H}, "every": E, "count": N}` | N times E hours apart from day D hour H (`every` an int > 0, `count` an int >= 1). The hours roll over into the next days: from day 1 hour 14 every 8 hours gives 1/14, 1/22, 2/06, 2/14. |
+| `{"days": [D1, D2, ...], "hour": H}` | The days at one hour, in the order given: `{"days": [1, 4, 3, 2], "hour": 12}` draws day 1 first. |
+| `{"day": D, "hour": H}` | One time. |
+
+`day` defaults to 0 and `hour` to 12 (0-23, else throws). The day is counted from the product day
+(9.1) as in `at`. Each entry may give the zone of its hours with `localtime` (`"utc"` or
+`"product"`, the default, `press.tz`) or `hour_tz` (a zone name, as in `timetext`), at the entry
+level or in `from`, not both; all entries of a repeat must use the same zone (else throws). Unknown
+keys throw.
+
+**Time of a copy.** The inner layers' times are written for the first copy. Copy *i* moves every
+time inside it by Δ*i* = time(*i*) − time(0), in wall clock hours of the zone of the entries. The
+relative times are moved in their own convention, day and hour normalised (hour 22 + 8 hours =
+hour 6 of the next day), so a local hour stays the same across a daylight saving change:
+
+- `at` of any layer (`pointgrid`, `extreme`, `centres`, `weathermap`), the `weathermap` `times[]`
+  and `contours[].at` (resolved to the time after the shift, as in 9.7), `at.latest` is not moved;
+- `timetext` `day`/`hour` and `second` (written out in full);
+- `condition.data` `day`/`hour` of any layer (the converter's segment conditions);
+- `table` `times` (whole days move `days`; other shifts write `days` and `hours`);
+- `chart` `period` `from.day`/`to.day` by the whole days between the copies' dates
+  (`from: "month_start"` stays);
+- an absolute `time` string of any layer or contour entry is moved by Δ*i* wall clock hours of
+  the entries' zone (`hour_tz`, UTC for `localtime: "utc"`, else `press.tz`).
+
+Layers without a time are copied unchanged; the inner layers of a `superblock` instance are not
+visible to the repeat, so its `settings` (a `day` parameter, say) are not shifted: use `set`.
+With `count` the copies are position-only.
+
+**`set`.** `"<inner qid>.<key path>": value`, the path dotted with array indices as numbers
+(`"map.contours.0.isobands"`, `"day.format"`, `"dot.attributes.fill"`). The qid is that of an
+inner layer of the copy as written in `layers` (also nested in a group); the path must exist in
+that layer (else throws, naming the key: `Repeat 'r': set 'dot.nope': the path does not exist
+('nope')`, `no inner layer has the qid ...`); the value replaces it as is, after the time shift
+(a `set` of a time is the final time). A key without a path throws. A `json:` include as the value is
+expanded with the rest of the product JSON; a set of `<qid>.contours.<n>.isobands` to an include
+`json:isobands/<name>.json` also sets `<qid>.contours.<n>.css` to `isobands/<name>.css` when that
+file exists and the contour of the template has a css (the default of 8.5), unless the copy sets
+the css itself (test `press_repeat_grid`).
+
+**Names and output.** Every qid in copy *i* becomes `<repeat qid>.<inner qid>.<i>`
+(`finland_days.map.2`, nested ones too), so the ids that layers make from their qids (clip paths,
+isoband paths) are unique per copy. A copy at an offset other than 0,0 is wrapped in a `group`
+(a `<g transform="translate(x,y)">` without qid); a copy at the origin is not wrapped. Output:
+`<g data-qid="<qid>" ...>` -> copy 0, copy 1, ... in order.
+
+**Hash.** The copies are the inner layers, so the layer hash covers `times`, `grid`, `copies`,
+`count` and the inner layers. Products without `repeat` layers are unchanged.
 
 ## 9. Semantics
 
@@ -2398,6 +2484,7 @@ into the bleed.
 | `group` | nothing | `{"layer_type": "group", "x": 0, "y": 0, "layers": []}` (8.3) |
 | `weathermap` | at least one of `background`, `contours`, `overlay`, `towns`; `area` + `width` + `height` for contours, overlay and projected towns | see 17.3 |
 | `superblock` | `definition` (an existing `superblocks/<name>.json`) | see 17.3 |
+| `repeat` | `qid`, `layers`, one of `times` and `count` | `{"layer_type": "repeat", "count": 1, "layers": []}` with a qid; see 17.3 |
 
 ### 17.3 Minimal blocks and superblocks
 
@@ -2461,3 +2548,21 @@ and a snow symbol only where it freezes:
   "settings": { "day": 1 } }
 ```
 
+`repeat` (8.9): a strip of four weekday headers 8 hours apart, 60 points apart in a row:
+
+```json
+{ "qid": "heads", "layer_type": "repeat", "x": 20, "y": 10,
+  "times": [ { "from": { "day": 1, "hour": 6, "localtime": "utc" }, "every": 8, "count": 4 } ],
+  "grid": { "dx": 60 },
+  "layers": [ { "qid": "head", "layer_type": "timetext", "day": 1, "hour": 6, "hour_tz": "UTC",
+                "format": "%a %H", "attributes": { "font-family": "Roboto", "font-size": "10px" } } ] }
+```
+
+Position-only copies (three dots in a column, the last one moved by hand):
+
+```json
+{ "qid": "dots", "layer_type": "repeat", "x": 20, "y": 20, "count": 3,
+  "grid": { "columns": 1, "dy": 20 },
+  "copies": [ {}, {}, { "x": 30, "y": 40 } ],
+  "layers": [ { "qid": "dot", "tag": "circle", "attributes": { "cx": "4", "cy": "4", "r": "3" } } ] }
+```

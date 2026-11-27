@@ -1,6 +1,6 @@
 // ======================================================================
 /*!
- * \brief Press blocks: map and superblock
+ * \brief Press blocks: map, superblock and repeat
  *
  * All three derive from GroupLayer: they write one <g> (with the block qid, x/y translate and
  * attributes) and build their content as inner layers in init() from JSON they synthesise from
@@ -63,6 +63,20 @@ class SuperBlockLayer : public GroupLayer
             const State& theState,
             const Config& theConfig,
             const Properties& theProperties) override;
+};
+
+// ----------------------------------------------------------------------
+
+// The layer "repeat": copies of its inner layers over times and positions (press-layers.md 8.9)
+class RepeatLayer : public GroupLayer
+{
+ public:
+  void init(Json::Value& theJson,
+            const State& theState,
+            const Config& theConfig,
+            const Properties& theProperties) override;
+
+  std::size_t hash_value(const State& theState) const override;
 };
 
 }  // namespace Press

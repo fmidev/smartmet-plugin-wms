@@ -1,0 +1,625 @@
+#include "press/Repeat.h"
+#include <macgyver/Exception.h>
+#include <macgyver/StringConversion.h>
+#include <set>
+
+namespace SmartMet
+{
+namespace Plugin
+{
+namespace Dali
+{
+namespace Press
+{
+namespace
+{
+// More copies than this is a mistake (a generator with a huge count)
+const std::size_t MaxCopies = 1000;
+
+// The member exists and is of the type (never adds a null member as operator[] would)
+bool has(const Json::Value& theJson, const char* theKey, Json::ValueType theType)
+{
+  return theJson.isObject() && theJson.isMember(theKey) && theJson[theKey].type() == theType;
+}
+
+std::string context(const std::string& theName)
+{
+  return "Repeat '" + theName + "'";
+}
+
+void rejectUnknown(const Json::Value& theJson,
+                   const std::set<std::string>& theKnown,
+                   const std::string& theContext)
+{
+  for (const auto& name : theJson.getMemberNames())
+    if (theKnown.find(name) == theKnown.end())
+      throw Fmi::Exception(BCP, theContext + ": unknown setting '" + name + "'");
+}
+
+int intKey(const Json::Value& theJson,
+           const char* theKey,
+           int theDefault,
+           const std::string& theContext)
+{
+  if (!theJson.isMember(theKey))
+    return theDefault;
+  const auto& j = theJson[theKey];
+  if (!j.isInt())
+    throw Fmi::Exception(BCP, theContext + ": '" + theKey + "' must be an integer");
+  return j.asInt();
+}
+
+int hourKey(const Json::Value& theJson, const std::string& theContext)
+{
+  const int hour = intKey(theJson, "hour", 12, theContext);
+  if (hour < 0 || hour > 23)
+    throw Fmi::Exception(BCP, theContext + ": 'hour' must be an integer in the range 0-23");
+  return hour;
+}
+
+double numberKey(const Json::Value& theJson,
+                 const char* theKey,
+                 double theDefault,
+                 const std::string& theContext)
+{
+  if (!theJson.isMember(theKey))
+    return theDefault;
+  const auto& j = theJson[theKey];
+  if (!j.isNumeric())
+    throw Fmi::Exception(BCP, theContext + ": '" + theKey + "' must be a number");
+  return j.asDouble();
+}
+
+int floorDiv(int theValue, int theDivisor)
+{
+  int q = theValue / theDivisor;
+  if (theValue % theDivisor != 0 && ((theValue < 0) != (theDivisor < 0)))
+    --q;
+  return q;
+}
+
+RepeatTime normalised(long theHours)
+{
+  RepeatTime t;
+  t.day = floorDiv(static_cast<int>(theHours), 24);
+  t.hour = static_cast<int>(theHours - 24L * t.day);
+  return t;
+}
+
+// The zone of one entry: localtime and hour_tz of the entry (or of its 'from'), merged
+void entryZone(const Json::Value& theEntry,
+               const Json::Value& theFrom,
+               std::string& theLocaltime,
+               std::string& theHourTz,
+               const std::string& theContext)
+{
+  theLocaltime.clear();
+  theHourTz.clear();
+  for (const auto* json : {&theEntry, &theFrom})
+  {
+    if (!json->isObject())
+      continue;
+    if (json->isMember("localtime"))
+    {
+      const auto& j = (*json)["localtime"];
+      if (!j.isString() || (j.asString() != "utc" && j.asString() != "product"))
+        throw Fmi::Exception(BCP, theContext + ": 'localtime' must be 'utc' or 'product'");
+      if (!theLocaltime.empty() && theLocaltime != j.asString())
+        throw Fmi::Exception(BCP, theContext + ": two different 'localtime' values");
+      theLocaltime = j.asString();
+    }
+    if (json->isMember("hour_tz"))
+    {
+      const auto& j = (*json)["hour_tz"];
+      if (!j.isString() || j.asString().empty())
+        throw Fmi::Exception(BCP, theContext + ": 'hour_tz' must be a time zone name");
+      if (!theHourTz.empty() && theHourTz != j.asString())
+        throw Fmi::Exception(BCP, theContext + ": two different 'hour_tz' values");
+      theHourTz = j.asString();
+    }
+  }
+  if (!theLocaltime.empty() && !theHourTz.empty())
+    throw Fmi::Exception(BCP, theContext + ": 'localtime' and 'hour_tz' cannot both be given");
+  if (theLocaltime.empty() && theHourTz.empty())
+    theLocaltime = "product";
+}
+
+// ----------------------------------------------------------------------
+// Time shifts
+// ----------------------------------------------------------------------
+
+// Shift {day, hour} of an object (defaults 0 and 12). Both keys are written.
+void shiftDayHour(Json::Value& theJson, int theHours, const std::string& theContext)
+{
+  const int day = intKey(theJson, "day", 0, theContext);
+  const int hour = intKey(theJson, "hour", 12, theContext);
+  const auto t = normalised(24L * day + hour + theHours);
+  theJson["day"] = t.day;
+  theJson["hour"] = t.hour;
+}
+
+void shiftAt(Json::Value& theAt, int theHours, const std::string& theContext)
+{
+  if (!theAt.isObject())
+    return;  // the layer throws
+  if (theAt.isMember("latest") && theAt["latest"].isBool() && theAt["latest"].asBool())
+    return;  // the latest data time does not move
+  shiftDayHour(theAt, theHours, theContext + " at");
+}
+
+void shiftTime(Json::Value& theLayer,
+               int theHours,
+               const AbsoluteShift& theShift,
+               const std::string& theContext)
+{
+  if (!theLayer.isMember("time"))
+    return;
+  const auto& t = theLayer["time"];
+  if (!t.isString())
+    throw Fmi::Exception(BCP,
+                         theContext + ": a 'time' that is not a time string cannot be shifted");
+  theLayer["time"] = theShift(t.asString(), theHours);
+}
+
+// The table 'times': {days, hour | hours, localtime}
+void shiftTableTimes(Json::Value& theTimes, int theHours, const std::string& theContext)
+{
+  if (!has(theTimes, "days", Json::arrayValue))
+    return;  // the layer throws
+  auto& days = theTimes["days"];
+  if (theHours % 24 == 0 && !theTimes.isMember("hours"))
+  {
+    for (auto& d : days)
+      if (d.isInt())
+        d = d.asInt() + theHours / 24;
+    return;
+  }
+  const int hour = intKey(theTimes, "hour", 12, theContext + " times");
+  const auto& hours = theTimes["hours"];
+  Json::Value new_days(Json::arrayValue);
+  Json::Value new_hours(Json::arrayValue);
+  for (Json::ArrayIndex i = 0; i < days.size(); i++)
+  {
+    if (!days[i].isInt())
+      return;  // the layer throws
+    int h = hour;
+    if (hours.isArray())
+    {
+      if (i >= hours.size() || !hours[i].isInt())
+        return;
+      h = hours[i].asInt();
+    }
+    const auto t = normalised(24L * days[i].asInt() + h + theHours);
+    new_days.append(t.day);
+    new_hours.append(t.hour);
+  }
+  theTimes["days"] = new_days;
+  theTimes.removeMember("hour");
+  theTimes["hours"] = new_hours;
+}
+
+// The chart 'period': from.day and to.day are whole days
+void shiftPeriod(Json::Value& thePeriod, int theDays, const std::string& theContext)
+{
+  if (!thePeriod.isObject() || theDays == 0)
+    return;
+  for (const char* key : {"from", "to"})
+  {
+    if (thePeriod.isMember(key) && thePeriod[key].isObject())
+    {
+      auto& j = thePeriod[key];
+      j["day"] = intKey(j, "day", 0, theContext + " period." + key) + theDays;
+    }
+    else if (!thePeriod.isMember(key) && std::string(key) == "to")
+    {
+      // The default {day: 0}
+      Json::Value to(Json::objectValue);
+      to["day"] = theDays;
+      thePeriod["to"] = to;
+    }
+    // "month_start" (a string) stays: the month of the product day
+  }
+}
+
+void shiftLayer(Json::Value& theLayer,
+                int theHours,
+                int theDays,
+                const AbsoluteShift& theShift,
+                const std::string& theName)
+{
+  if (!theLayer.isObject())
+    return;
+  const std::string type = theLayer.get("layer_type", "").asString();
+  const std::string ctx = context(theName) + " layer '" + theLayer.get("qid", "").asString() + "'";
+
+  if (type == "repeat")
+    throw Fmi::Exception(BCP, context(theName) + ": a repeat inside a repeat is not supported");
+
+  // Generic keys of any layer
+  if (has(theLayer, "condition", Json::objectValue) &&
+      has(theLayer["condition"], "data", Json::objectValue))
+  {
+    auto& data = theLayer["condition"]["data"];
+    if (data.isMember("day") && data.isMember("hour"))
+      shiftDayHour(data, theHours, ctx + " condition.data");
+  }
+  if (theLayer.isMember("at"))
+    shiftAt(theLayer["at"], theHours, ctx);
+  shiftTime(theLayer, theHours, theShift, ctx);
+
+  if (type == "timetext")
+  {
+    const int day = intKey(theLayer, "day", 0, ctx);
+    const int hour = intKey(theLayer, "hour", 12, ctx);
+    if (theLayer.isMember("second") && theLayer["second"].isObject())
+    {
+      // The second time defaults to the first: written out before both move
+      auto& second = theLayer["second"];
+      second["day"] = intKey(second, "day", day, ctx + " second");
+      second["hour"] = intKey(second, "hour", hour, ctx + " second");
+      shiftDayHour(second, theHours, ctx + " second");
+    }
+    shiftDayHour(theLayer, theHours, ctx);
+  }
+  else if (type == "table")
+  {
+    if (theLayer.isMember("times"))
+      shiftTableTimes(theLayer["times"], theHours, ctx);
+  }
+  else if (type == "chart")
+  {
+    if (theLayer.isMember("period"))
+      shiftPeriod(theLayer["period"], theDays, ctx);
+    else if (theDays != 0)
+    {
+      Json::Value period(Json::objectValue);
+      period["from"] = "month_start";
+      shiftPeriod(period, theDays, ctx);
+      theLayer["period"] = period;
+    }
+  }
+  else if (type == "weathermap")
+  {
+    if (has(theLayer, "times", Json::arrayValue))
+      for (auto& entry : theLayer["times"])
+      {
+        if (!entry.isObject())
+          continue;
+        if (entry.isMember("at"))
+          shiftAt(entry["at"], theHours, ctx + " times");
+        else
+          shiftAt(entry, theHours, ctx + " times");
+      }
+    if (has(theLayer, "contours", Json::arrayValue))
+      for (auto& entry : theLayer["contours"])
+      {
+        if (!entry.isObject())
+          continue;
+        if (entry.isMember("at"))
+          shiftAt(entry["at"], theHours, ctx + " contours");
+        shiftTime(entry, theHours, theShift, ctx + " contours");
+      }
+  }
+
+  if (has(theLayer, "layers", Json::arrayValue))
+    for (auto& layer : theLayer["layers"])
+      shiftLayer(layer, theHours, theDays, theShift, theName);
+}
+
+// ----------------------------------------------------------------------
+// Overrides and names
+// ----------------------------------------------------------------------
+
+Json::Value* findQid(Json::Value& theLayers, const std::string& theQid)
+{
+  if (!theLayers.isArray())
+    return nullptr;
+  for (auto& layer : theLayers)
+  {
+    if (!layer.isObject())
+      continue;
+    if (has(layer, "qid", Json::stringValue) && layer["qid"].asString() == theQid)
+      return &layer;
+    if (has(layer, "layers", Json::arrayValue))
+      if (auto* found = findQid(layer["layers"], theQid))
+        return found;
+  }
+  return nullptr;
+}
+
+std::vector<std::string> split(const std::string& theText)
+{
+  std::vector<std::string> parts;
+  std::string::size_type start = 0;
+  while (true)
+  {
+    const auto pos = theText.find('.', start);
+    parts.push_back(theText.substr(start, pos - start));
+    if (pos == std::string::npos)
+      break;
+    start = pos + 1;
+  }
+  return parts;
+}
+
+bool isIndex(const std::string& theText)
+{
+  return !theText.empty() && theText.find_first_not_of("0123456789") == std::string::npos;
+}
+
+// <qid>.<inner qid>.<i> for every qid of the copy
+void renameQids(Json::Value& theLayers, const std::string& thePrefix, const std::string& theSuffix)
+{
+  if (!theLayers.isArray())
+    return;
+  for (auto& layer : theLayers)
+  {
+    if (!layer.isObject())
+      continue;
+    if (has(layer, "qid", Json::stringValue) && !layer["qid"].asString().empty())
+      layer["qid"] = thePrefix + "." + layer["qid"].asString() + "." + theSuffix;
+    if (layer.isMember("layers"))
+      renameQids(layer["layers"], thePrefix, theSuffix);
+  }
+}
+
+}  // namespace
+
+// ----------------------------------------------------------------------
+
+std::vector<RepeatTime> expandRepeatTimes(const Json::Value& theTimes,
+                                          std::string& theLocaltime,
+                                          std::string& theHourTz,
+                                          const std::string& theName)
+{
+  const auto ctx = context(theName) + ": times";
+  if (!theTimes.isArray() || theTimes.empty())
+    throw Fmi::Exception(BCP, ctx + " must be a non-empty array");
+
+  std::vector<RepeatTime> out;
+  std::string zone_key;
+  for (Json::ArrayIndex i = 0; i < theTimes.size(); i++)
+  {
+    const auto& entry = theTimes[i];
+    const auto ectx = ctx + "[" + Fmi::to_string(i) + "]";
+    if (!entry.isObject())
+      throw Fmi::Exception(BCP, ectx + " must be an object");
+
+    std::string localtime;
+    std::string hour_tz;
+    if (entry.isMember("from"))
+    {
+      rejectUnknown(entry, {"from", "every", "count", "localtime", "hour_tz"}, ectx);
+      const auto& from = entry["from"];
+      if (!from.isObject())
+        throw Fmi::Exception(BCP, ectx + ": 'from' must be an object {day, hour}");
+      rejectUnknown(from, {"day", "hour", "localtime", "hour_tz"}, ectx + " from");
+      entryZone(entry, from, localtime, hour_tz, ectx);
+      const int day = intKey(from, "day", 0, ectx + " from");
+      const int hour = hourKey(from, ectx + " from");
+      if (!entry.isMember("every") || !entry["every"].isInt() || entry["every"].asInt() <= 0)
+        throw Fmi::Exception(BCP, ectx + ": 'every' must be a positive integer (hours)");
+      if (!entry.isMember("count") || !entry["count"].isInt() || entry["count"].asInt() < 1)
+        throw Fmi::Exception(BCP, ectx + ": 'count' must be an integer of at least 1");
+      const int every = entry["every"].asInt();
+      const int count = entry["count"].asInt();
+      if (static_cast<std::size_t>(count) > MaxCopies)
+        throw Fmi::Exception(BCP, ectx + ": more than " + Fmi::to_string(MaxCopies) + " copies");
+      for (int k = 0; k < count; k++)
+        out.push_back(normalised(24L * day + hour + static_cast<long>(k) * every));
+    }
+    else if (entry.isMember("days"))
+    {
+      rejectUnknown(entry, {"days", "hour", "localtime", "hour_tz"}, ectx);
+      entryZone(entry, Json::Value(), localtime, hour_tz, ectx);
+      const auto& days = entry["days"];
+      if (!days.isArray() || days.empty())
+        throw Fmi::Exception(BCP, ectx + ": 'days' must be a non-empty array of integers");
+      const int hour = hourKey(entry, ectx);
+      for (const auto& d : days)
+      {
+        if (!d.isInt())
+          throw Fmi::Exception(BCP, ectx + ": 'days' must be a non-empty array of integers");
+        out.push_back(RepeatTime{d.asInt(), hour});
+      }
+    }
+    else
+    {
+      rejectUnknown(entry, {"day", "hour", "localtime", "hour_tz"}, ectx);
+      entryZone(entry, Json::Value(), localtime, hour_tz, ectx);
+      out.push_back(RepeatTime{intKey(entry, "day", 0, ectx), hourKey(entry, ectx)});
+    }
+
+    const auto key = hour_tz.empty() ? localtime : "tz:" + hour_tz;
+    if (i == 0)
+    {
+      zone_key = key;
+      theLocaltime = localtime;
+      theHourTz = hour_tz;
+    }
+    else if (key != zone_key)
+      throw Fmi::Exception(BCP, ctx + ": all entries must use the same 'localtime' or 'hour_tz'");
+    if (out.size() > MaxCopies)
+      throw Fmi::Exception(BCP, ctx + ": more than " + Fmi::to_string(MaxCopies) + " copies");
+  }
+  return out;
+}
+
+RepeatPlan parseRepeat(const Json::Value& theTimes,
+                       const Json::Value& theCount,
+                       const Json::Value& theGrid,
+                       const Json::Value& theCopies,
+                       const std::string& theName)
+{
+  const auto ctx = context(theName);
+  RepeatPlan plan;
+
+  if (!theTimes.isNull())
+  {
+    if (!theCount.isNull())
+      throw Fmi::Exception(BCP, ctx + ": 'times' and 'count' cannot both be given");
+    plan.times = expandRepeatTimes(theTimes, plan.localtime, plan.hour_tz, theName);
+    plan.count = plan.times.size();
+  }
+  else if (!theCount.isNull())
+  {
+    if (!theCount.isInt() || theCount.asInt() < 1 ||
+        static_cast<std::size_t>(theCount.asInt()) > MaxCopies)
+      throw Fmi::Exception(
+          BCP, ctx + ": 'count' must be an integer from 1 to " + Fmi::to_string(MaxCopies));
+    plan.count = theCount.asInt();
+  }
+  else
+    throw Fmi::Exception(BCP, ctx + ": 'times' or 'count' is required");
+
+  // The grid
+  int columns = static_cast<int>(plan.count);
+  double dx = 0;
+  double dy = 0;
+  if (!theGrid.isNull())
+  {
+    if (!theGrid.isObject())
+      throw Fmi::Exception(BCP, ctx + ": 'grid' must be an object {columns, dx, dy}");
+    rejectUnknown(theGrid, {"columns", "dx", "dy"}, ctx + " grid");
+    columns = intKey(theGrid, "columns", columns, ctx + " grid");
+    if (columns < 1)
+      throw Fmi::Exception(BCP, ctx + " grid: 'columns' must be at least 1");
+    dx = numberKey(theGrid, "dx", 0, ctx + " grid");
+    dy = numberKey(theGrid, "dy", 0, ctx + " grid");
+  }
+  for (std::size_t i = 0; i < plan.count; i++)
+  {
+    plan.x.push_back(static_cast<double>(i % columns) * dx);
+    plan.y.push_back(static_cast<double>(i / columns) * dy);
+  }
+  plan.sets.resize(plan.count);
+
+  // The per-copy settings
+  if (!theCopies.isNull())
+  {
+    if (!theCopies.isArray())
+      throw Fmi::Exception(BCP, ctx + ": 'copies' must be an array");
+    if (theCopies.size() > plan.count)
+      throw Fmi::Exception(BCP,
+                           ctx + ": 'copies' has " + Fmi::to_string(theCopies.size()) +
+                               " entries but there are " + Fmi::to_string(plan.count) + " copies");
+    for (Json::ArrayIndex i = 0; i < theCopies.size(); i++)
+    {
+      const auto& copy = theCopies[i];
+      const auto cctx = ctx + " copies[" + Fmi::to_string(i) + "]";
+      if (!copy.isObject())
+        throw Fmi::Exception(BCP, cctx + " must be an object");
+      rejectUnknown(copy, {"x", "y", "set"}, cctx);
+      plan.x[i] = numberKey(copy, "x", plan.x[i], cctx);
+      plan.y[i] = numberKey(copy, "y", plan.y[i], cctx);
+      if (copy.isMember("set"))
+      {
+        if (!copy["set"].isObject())
+          throw Fmi::Exception(BCP, cctx + ": 'set' must be an object");
+        plan.sets[i] = copy["set"];
+      }
+    }
+  }
+  return plan;
+}
+
+void shiftLayerTimes(Json::Value& theLayer,
+                     int theHours,
+                     int theDays,
+                     const AbsoluteShift& theShift,
+                     const std::string& theName)
+{
+  shiftLayer(theLayer, theHours, theDays, theShift, theName);
+}
+
+void applyRepeatSet(Json::Value& theLayers,
+                    const std::string& theKey,
+                    const Json::Value& theValue,
+                    const std::string& theName)
+{
+  const auto ctx = context(theName) + ": set '" + theKey + "'";
+  const auto parts = split(theKey);
+  if (parts.size() < 2 || parts[0].empty())
+    throw Fmi::Exception(BCP, ctx + ": the key must be \"<inner qid>.<key path>\"");
+  auto* json = findQid(theLayers, parts[0]);
+  if (!json)
+    throw Fmi::Exception(BCP, ctx + ": no inner layer has the qid '" + parts[0] + "'");
+  for (std::size_t i = 1; i < parts.size(); i++)
+  {
+    const auto& part = parts[i];
+    if (json->isArray())
+    {
+      if (!isIndex(part) || std::stoul(part) >= json->size())
+        throw Fmi::Exception(BCP, ctx + ": the path does not exist ('" + part + "')");
+      json = &(*json)[static_cast<Json::ArrayIndex>(std::stoul(part))];
+    }
+    else if (json->isObject())
+    {
+      if (part.empty() || !json->isMember(part))
+        throw Fmi::Exception(BCP, ctx + ": the path does not exist ('" + part + "')");
+      json = &(*json)[part];
+    }
+    else
+      throw Fmi::Exception(BCP, ctx + ": the path does not exist ('" + part + "')");
+  }
+  *json = theValue;
+}
+
+Json::Value expandRepeat(const Json::Value& theLayers,
+                         const RepeatPlan& thePlan,
+                         const std::string& theQid,
+                         const AbsoluteShift& theShift)
+{
+  if (!theLayers.isArray())
+    throw Fmi::Exception(BCP, context(theQid) + ": 'layers' must be an array");
+
+  // A repeat inside a repeat throws also for the position-only copies
+  for (const auto& layer : theLayers)
+  {
+    Json::Value tmp = layer;
+    shiftLayer(tmp, 0, 0, [](const std::string& t, int) { return t; }, theQid);
+  }
+
+  Json::Value out(Json::arrayValue);
+  for (std::size_t i = 0; i < thePlan.count; i++)
+  {
+    Json::Value copy = theLayers;
+    if (!thePlan.times.empty() && i > 0)
+    {
+      const auto& t0 = thePlan.times[0];
+      const auto& ti = thePlan.times[i];
+      const int hours = 24 * (ti.day - t0.day) + (ti.hour - t0.hour);
+      const int days = ti.day - t0.day;
+      if (hours != 0 || days != 0)
+        for (auto& layer : copy)
+          shiftLayer(layer, hours, days, theShift, theQid);
+    }
+    const auto& set = thePlan.sets[i];
+    if (set.isObject())
+      for (const auto& key : set.getMemberNames())
+        applyRepeatSet(copy, key, set[key], theQid);
+
+    renameQids(copy, theQid, Fmi::to_string(i));
+
+    if (thePlan.x[i] == 0 && thePlan.y[i] == 0)
+    {
+      for (const auto& layer : copy)
+        out.append(layer);
+    }
+    else
+    {
+      Json::Value group(Json::objectValue);
+      group["layer_type"] = "group";
+      group["x"] = thePlan.x[i];
+      group["y"] = thePlan.y[i];
+      group["layers"] = copy;
+      out.append(group);
+    }
+  }
+  return out;
+}
+
+}  // namespace Press
+}  // namespace Dali
+}  // namespace Plugin
+}  // namespace SmartMet

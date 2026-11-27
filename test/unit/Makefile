@@ -9,7 +9,7 @@ PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation 
         test_press_textmeasure test_press_page test_press_condition test_press_customersettings \
         test_press_extreme test_press_localextrema test_press_centres test_press_chart test_press_multisymbol \
         test_press_unicodelayout test_press_pangomeasure test_press_hyphenation \
-        test_press_paragraph test_press_blocks test_press_cellfactor test_press_thinning test_press_isolinelabel \
+        test_press_paragraph test_press_blocks test_press_repeat test_press_cellfactor test_press_thinning test_press_isolinelabel \
         test_press_minstroke \
         test_colormap
 ifeq ($(WMS_PRESS_CMYK),1)
@@ -173,6 +173,9 @@ test_press_cellfactor: test_press_cellfactor.cpp $(CELLFACTOR_OBJS)
 # Press block helpers need press/Blocks.o, built by the top-level Makefile
 test_press_blocks: test_press_blocks.cpp ../../obj/press/Blocks.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/Blocks.o -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
+
+test_press_repeat: test_press_repeat.cpp ../../obj/press/Repeat.o
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/Repeat.o -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
 
 test_press_multisymbol: test_press_multisymbol.cpp ../../obj/press/MultiSymbol.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/MultiSymbol.o -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
@@ -363,6 +366,7 @@ test: $(PROGS)
 	./test_press_chart --log_level=message
 	./test_press_multisymbol --log_level=message
 	./test_press_blocks --log_level=message
+	./test_press_repeat --log_level=message
 	./test_press_cellfactor --log_level=message
 	./test_press_thinning --log_level=message
 	./test_press_isolinelabel --log_level=message
