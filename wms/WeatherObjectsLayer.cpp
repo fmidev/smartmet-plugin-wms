@@ -287,6 +287,13 @@ std::vector<DetectedLine> runLineDetector(
   if (!q)
     return {};
 
+  // The requested level, or the first one. The Q is shared by the objects of the request.
+  if (!q->firstLevel())
+    throw Fmi::Exception(BCP, "Unable to set first level in querydata.");
+  if (spec.level && !q->selectLevel(*spec.level))
+    throw Fmi::Exception(BCP,
+                         "Level value " + std::to_string(*spec.level) + " is not available!");
+
   // The detectors work in the grid, so the components are read as stored. The engine
   // serves WindUMS and WindVMS as derived parameters, which it refuses as value matrices.
   auto readValues = [&q, &validTime](const std::string& name)

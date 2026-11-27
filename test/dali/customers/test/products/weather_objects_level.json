@@ -1,0 +1,30 @@
+{
+    "title": "Convergence lines of the WAFS wind at 300 hPa",
+    "producer": "wafs",
+    "projection": {
+        "crs": "EPSG:4326",
+        "xsize": 720,
+        "ysize": 360,
+        "x1": -180,
+        "y1": -90,
+        "x2": 180,
+        "y2": 90
+    },
+    "views": [
+        {
+            "layers": [
+                {
+                    "qid": "lines",
+                    "layer_type": "weather_objects",
+                    "objects": [
+                        { "type": "convergence_lines", "producer": "wafs", "level": 300 }
+                    ],
+                    "attributes": {
+                        "fill": "none",
+                        "stroke": "red"
+                    }
+                }
+            ]
+        }
+    ]
+}
