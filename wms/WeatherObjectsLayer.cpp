@@ -97,8 +97,9 @@ Fmi::Matrix<double> toFmiMatrix(const NFmiDataMatrix<float>& m)
   return out;
 }
 
-// Build double grid-spacing arrays from a coordinate matrix. Edge rows
-// mirror the nearest interior spacing.
+// Build the grid-spacing arrays dynlib expects from WGS84 coordinates: the distance in
+// metres over two cells, from the previous grid point to the next one. The edge rows and
+// columns use twice the distance to their only neighbour.
 std::pair<Fmi::Matrix<double>, Fmi::Matrix<double>> buildGridSpacing(
     const Fmi::CoordinateMatrix& coords)
 {
@@ -107,10 +108,18 @@ std::pair<Fmi::Matrix<double>, Fmi::Matrix<double>> buildGridSpacing(
   Fmi::Matrix<double> dx(nx, ny);
   Fmi::Matrix<double> dy(nx, ny);
 
-  auto dist = [&](int i0, int j0, int i1, int j1) {
-    const double dx_ = coords.x(i1, j1) - coords.x(i0, j0);
-    const double dy_ = coords.y(i1, j1) - coords.y(i0, j0);
-    return std::sqrt(dx_ * dx_ + dy_ * dy_);
+  // Great circle distance in metres
+  auto dist = [&](int i0, int j0, int i1, int j1)
+  {
+    const double earth_radius = 6371229.0;
+    const double rad = M_PI / 180.0;
+    const double lat0 = coords.y(i0, j0) * rad;
+    const double lat1 = coords.y(i1, j1) * rad;
+    const double dlat = lat1 - lat0;
+    const double dlon = (coords.x(i1, j1) - coords.x(i0, j0)) * rad;
+    const double a = std::sin(dlat / 2) * std::sin(dlat / 2) +
+                     std::cos(lat0) * std::cos(lat1) * std::sin(dlon / 2) * std::sin(dlon / 2);
+    return 2 * earth_radius * std::asin(std::min(1.0, std::sqrt(a)));
   };
 
   for (int j = 0; j < ny; ++j)
@@ -120,8 +129,8 @@ std::pair<Fmi::Matrix<double>, Fmi::Matrix<double>> buildGridSpacing(
       const int i_hi = (i == nx - 1) ? nx - 1 : i + 1;
       const int j_lo = (j == 0) ? 0 : j - 1;
       const int j_hi = (j == ny - 1) ? ny - 1 : j + 1;
-      dx(i, j) = dist(i_lo, j, i_hi, j);
-      dy(i, j) = dist(i, j_lo, i, j_hi);
+      dx(i, j) = dist(i_lo, j, i_hi, j) * (i_hi - i_lo == 2 ? 1 : 2);
+      dy(i, j) = dist(i, j_lo, i, j_hi) * (j_hi - j_lo == 2 ? 1 : 2);
     }
   return {std::move(dx), std::move(dy)};
 }
