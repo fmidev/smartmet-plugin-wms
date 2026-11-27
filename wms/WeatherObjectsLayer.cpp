@@ -197,6 +197,10 @@ WeatherObjectsLayer::ObjectSpec parseObject(Json::Value& obj)
   int ml = static_cast<int>(spec.line_options.max_lines);
   JsonTools::remove_int(mp, obj, "max_points");
   JsonTools::remove_int(ml, obj, "max_lines");
+  if (mp <= 0 || ml <= 0)
+    throw Fmi::Exception(BCP, "weather_objects: max_points and max_lines must be positive")
+        .addParameter("max_points", std::to_string(mp))
+        .addParameter("max_lines", std::to_string(ml));
   spec.line_options.max_points = static_cast<std::size_t>(mp);
   spec.line_options.max_lines = static_cast<std::size_t>(ml);
 

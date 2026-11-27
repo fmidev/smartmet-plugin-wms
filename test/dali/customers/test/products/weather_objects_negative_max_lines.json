@@ -1,0 +1,30 @@
+{
+    "title": "A negative max_lines is refused",
+    "producer": "wafs",
+    "projection": {
+        "crs": "EPSG:4326",
+        "xsize": 720,
+        "ysize": 360,
+        "x1": -180,
+        "y1": -90,
+        "x2": 180,
+        "y2": 90
+    },
+    "views": [
+        {
+            "layers": [
+                {
+                    "qid": "lines",
+                    "layer_type": "weather_objects",
+                    "objects": [
+                        { "type": "convergence_lines", "producer": "wafs", "max_lines": -1 }
+                    ],
+                    "attributes": {
+                        "fill": "none",
+                        "stroke": "red"
+                    }
+                }
+            ]
+        }
+    ]
+}
