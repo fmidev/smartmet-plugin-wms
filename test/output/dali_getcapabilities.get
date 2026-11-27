@@ -6870,6 +6870,23 @@
           "url_template" : "/dali?customer=test&product=press_repeat_dots&time={time}"
         },
         {
+          "name" : "press_repeat_dupqid_bad",
+          "path" : 
+          [
+            "test",
+            "press_repeat_dupqid_bad"
+          ],
+          "producer" : "pal_skandinavia",
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "press_repeat_dupqid_bad",
+          "url_template" : "/dali?customer=test&product=press_repeat_dupqid_bad&time={time}"
+        },
+        {
           "name" : "press_repeat_grid",
           "path" : 
           [

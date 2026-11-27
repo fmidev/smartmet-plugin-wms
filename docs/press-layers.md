@@ -1186,7 +1186,8 @@ copies next to it, `checks/press_repeat_*.sh`).
 | `{"days": [D1, D2, ...], "hour": H}` | The days at one hour, in the order given: `{"days": [1, 4, 3, 2], "hour": 12}` draws day 1 first. |
 | `{"day": D, "hour": H}` | One time. |
 
-`day` defaults to 0 and `hour` to 12 (0-23, else throws). The day is counted from the product day
+`day` defaults to 0 (within ±366, else throws) and `hour` to 12 (0-23, else throws); `every` x
+`count` is at most 366 x 24 hours. The day is counted from the product day
 (9.1) as in `at`. Each entry may give the zone of its hours with `localtime` (`"utc"` or
 `"product"`, the default, `press.tz`) or `hour_tz` (a zone name, as in `timetext`), at the entry
 level or in `from`, not both; all entries of a repeat must use the same zone (else throws). Unknown
@@ -1207,15 +1208,27 @@ hour 6 of the next day), so a local hour stays the same across a daylight saving
 - an absolute `time` string of any layer or contour entry is moved by Δ*i* wall clock hours of
   the entries' zone (`hour_tz`, UTC for `localtime: "utc"`, else `press.tz`).
 
-Layers without a time are copied unchanged; the inner layers of a `superblock` instance are not
-visible to the repeat, so its `settings` (a `day` parameter, say) are not shifted: use `set`.
-With `count` the copies are position-only.
+A layer with an absolute `time` moves by that time only: its own relative keys and those of the
+layers inside it are not shifted, as they already follow the layer's valid time (9.1). A
+`weathermap` `times` entry with only `dx`/`dy` has the block's `at` and is not changed (the block
+`at` moves). Default times are written out before the shift so that they move too: a `pointgrid`,
+`extreme` or `centres` without `at` gets `{"day": 0, "hour": 12}`, a `weathermap` with towns and
+neither `at` nor timed `times` entries gets the block `at` `{"day": 0, "hour": 12}` (unless it has
+contours on the view time, without `at` or `time`; then a shifted copy throws `give the weathermap
+an 'at'`). Every copy is normalised this way, copy 0 too (a shift by 0 writes the keys), so a `set`
+path such as `<qid>.at.hour` exists in every copy. The zone of the `times` entries and the zones of
+the inner layers may differ: the difference is counted in the entries' zone and added to each
+inner time in its own zone, so across a daylight saving change the inner times keep their own wall
+clock hour. Layers without a time are copied unchanged; the inner layers of a `superblock`
+instance are not visible to the repeat, so its `settings` (a `day` parameter, say) are not
+shifted: use `set`. With `count` the copies are position-only.
 
 **`set`.** `"<inner qid>.<key path>": value`, the path dotted with array indices as numbers
 (`"map.contours.0.isobands"`, `"day.format"`, `"dot.attributes.fill"`). The qid is that of an
 inner layer of the copy as written in `layers` (also nested in a group); the path must exist in
 that layer (else throws, naming the key: `Repeat 'r': set 'dot.nope': the path does not exist
-('nope')`, `no inner layer has the qid ...`); the value replaces it as is, after the time shift
+('nope')`, `no inner layer has the qid ...`, an array index out of range `... is not an index of
+an array of N elements`); the value replaces it as is, after the time shift
 (a `set` of a time is the final time). A key without a path throws. A `json:` include as the value is
 expanded with the rest of the product JSON; a set of `<qid>.contours.<n>.isobands` to an include
 `json:isobands/<name>.json` also sets `<qid>.contours.<n>.css` to `isobands/<name>.css` when that
@@ -1224,7 +1237,10 @@ the css itself (test `press_repeat_grid`).
 
 **Names and output.** Every qid in copy *i* becomes `<repeat qid>.<inner qid>.<i>`
 (`finland_days.map.2`, nested ones too), so the ids that layers make from their qids (clip paths,
-isoband paths) are unique per copy. A copy at an offset other than 0,0 is wrapped in a `group`
+isoband paths) are unique per copy. References in the copy to such ids by an inner qid
+(`"clip-path": "url(#map_clip)"`, `#map.contour1...`) are renamed with it (`url(#finland_days.map.2_clip)`).
+An inner `weathermap` needs a qid (`repeat '<qid>': inner weathermap needs a qid`), and two repeat
+layers of a product with the same qid throw. A copy at an offset other than 0,0 is wrapped in a `group`
 (a `<g transform="translate(x,y)">` without qid); a copy at the origin is not wrapped. Output:
 `<g data-qid="<qid>" ...>` -> copy 0, copy 1, ... in order.
 

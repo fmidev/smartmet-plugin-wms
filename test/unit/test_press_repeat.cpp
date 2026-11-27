@@ -267,7 +267,7 @@ BOOST_AUTO_TEST_CASE(set_paths)
                         "no inner layer has the qid 'nope'"));
   BOOST_CHECK(failsWith([&]
                         { applyRepeatSet(layers, "map.contours.1.isobands", Json::Value(1), "r"); },
-                        "the path does not exist ('1')"));
+                        "the path does not exist ('1' is not an index"));
   BOOST_CHECK(failsWith([&] { applyRepeatSet(layers, "map.width", Json::Value(1), "r"); },
                         "the path does not exist ('width')"));
   BOOST_CHECK(failsWith([&] { applyRepeatSet(layers, "map", Json::Value(1), "r"); },
@@ -311,4 +311,74 @@ BOOST_AUTO_TEST_CASE(expand_copies)
   const auto p2 = parseRepeat(Json::Value(), Json::Value(2), Json::Value(), Json::Value(), "r");
   BOOST_CHECK(
       failsWith([&] { expandRepeat(nested, p2, "r", test_shift); }, "repeat inside a repeat"));
+}
+
+BOOST_AUTO_TEST_CASE(review_fixes)
+{
+  // The reviewer's case: a weathermap with dx-only times, a pointgrid without at, a group with an
+  // absolute time around a timetext
+  const auto layers = parse(R"([
+    {"qid":"m","layer_type":"weathermap","at":{"day":1,"hour":15,"localtime":"utc"},"times":[{"dx":0},{"dx":40}]},
+    {"qid":"p","layer_type":"pointgrid","locations":[{"longitude":25,"latitude":60}]},
+    {"qid":"g","layer_type":"group","time":"T","layers":[{"qid":"t","layer_type":"timetext","day":1}]}])");
+  const auto plan = parseRepeat(parse(R"([{"days":[1,2],"hour":15,"localtime":"utc"}])"),
+                                Json::Value(),
+                                Json::Value(),
+                                Json::Value(),
+                                "r");
+  const auto out = expandRepeat(layers, plan, "r", test_shift);
+  BOOST_REQUIRE_EQUAL(out.size(), 6U);
+  // copy 0 is normalised: the default time of the pointgrid is written out
+  BOOST_CHECK_EQUAL(compact(out[1]["at"]), R"({"day":0,"hour":12})");
+  // copy 1: the dx-only entries keep the block at, which moves
+  BOOST_CHECK_EQUAL(compact(out[3]["at"]), R"({"day":2,"hour":15,"localtime":"utc"})");
+  BOOST_CHECK_EQUAL(compact(out[3]["times"]), R"([{"dx":0},{"dx":40}])");
+  BOOST_CHECK_EQUAL(compact(out[4]["at"]), R"({"day":1,"hour":12})");
+  // the absolute time moves, the timetext inside follows it (product day + 1, not + 2)
+  BOOST_CHECK_EQUAL(out[5]["time"].asString(), "T+24");
+  BOOST_CHECK_EQUAL(compact(out[5]["layers"][0]),
+                    R"({"day":1,"layer_type":"timetext","qid":"r.t.1"})");
+
+  // weathermap towns without at: the default is written out (no contours on the view time)
+  const auto towns =
+      shifted(R"({"layer_type":"weathermap","towns":[{"name":"A"}],"times":[{"dx":5}]})", 24);
+  BOOST_CHECK_EQUAL(compact(towns["at"]), R"({"day":1,"hour":12})");
+  BOOST_CHECK(failsWith(
+      []
+      {
+        shifted(
+            R"({"layer_type":"weathermap","towns":[{"name":"A"}],"contours":[{"parameter":"T"}]})",
+            24);
+      },
+      "give the weathermap an 'at'"));
+  // extreme and centres defaults
+  BOOST_CHECK_EQUAL(compact(shifted(R"({"layer_type":"extreme"})", 6)["at"]),
+                    R"({"day":0,"hour":18})");
+  BOOST_CHECK_EQUAL(compact(shifted(R"({"layer_type":"centres"})", 0)["at"]),
+                    R"({"day":0,"hour":12})");
+}
+
+BOOST_AUTO_TEST_CASE(bounds_and_names)
+{
+  BOOST_CHECK(failsWith([] { timesOf(R"([{"day": 367}])"); }, "'day' must be within"));
+  BOOST_CHECK(failsWith([] { timesOf(R"([{"days": [1, -400]}])"); }, "'day' must be within"));
+  BOOST_CHECK(failsWith([] { timesOf(R"([{"from": {"day": 0}, "every": 100, "count": 100}])"); },
+                        "'every' x 'count'"));
+  auto layers = parse(R"([{"qid": "a", "list": [1]}])");
+  BOOST_CHECK(
+      failsWith([&] { applyRepeatSet(layers, "a.list.99999999999999999999", Json::Value(1), "r"); },
+                "is not an index"));
+
+  // weathermaps need a qid, references to the generated ids of inner layers follow the copy
+  const auto plan = parseRepeat(Json::Value(), Json::Value(2), Json::Value(), Json::Value(), "r");
+  BOOST_CHECK(failsWith(
+      [&] { expandRepeat(parse(R"([{"layer_type":"weathermap"}])"), plan, "r", test_shift); },
+      "inner weathermap needs a qid"));
+  const auto out = expandRepeat(parse(R"x([{"qid":"map","layer_type":"weathermap"},
+                {"qid":"g","layer_type":"group","attributes":{"clip-path":"url(#map_clip)","fill":"#ffffff"}}])x"),
+                                plan,
+                                "r",
+                                test_shift);
+  BOOST_CHECK_EQUAL(out[3]["attributes"]["clip-path"].asString(), "url(#r.map.1_clip)");
+  BOOST_CHECK_EQUAL(out[3]["attributes"]["fill"].asString(), "#ffffff");
 }

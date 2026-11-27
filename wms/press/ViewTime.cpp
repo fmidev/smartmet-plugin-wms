@@ -13,6 +13,7 @@
 #include <macgyver/StringConversion.h>
 #include <macgyver/TimeZoneFactory.h>
 #include <memory>
+#include <set>
 #include <string>
 
 namespace SmartMet
@@ -199,6 +200,28 @@ void checkDottedQids(const Json::Value& theJson)
   }
 }
 
+namespace
+{
+// Two repeats with one qid would make the same copy qids
+void checkRepeatQids(const Json::Value& theJson, std::set<std::string>& theQids)
+{
+  if (theJson.isArray())
+  {
+    for (const auto& item : theJson)
+      checkRepeatQids(item, theQids);
+  }
+  else if (theJson.isObject())
+  {
+    if (theJson.isMember("layer_type") && theJson["layer_type"].isString() &&
+        theJson["layer_type"].asString() == "repeat" && theJson.isMember("qid") &&
+        theJson["qid"].isString() && !theQids.insert(theJson["qid"].asString()).second)
+      throw Fmi::Exception(BCP, "Two repeat layers have the qid '" + theJson["qid"].asString() + "'");
+    for (const auto& name : theJson.getMemberNames())
+      checkRepeatQids(theJson[name], theQids);
+  }
+}
+}  // namespace
+
 void resolveRepeatTimes(Json::Value& theLayers, const State& theState)
 {
   try
@@ -230,6 +253,10 @@ void resolveViewTimes(Json::Value& theProduct, const State& theState)
     if (!theProduct.isObject() || !theProduct.isMember("press"))
       return;
     checkDottedQids(theProduct["views"]);
+    {
+      std::set<std::string> repeat_qids;
+      checkRepeatQids(theProduct["views"], repeat_qids);
+    }
     auto& views = theProduct["views"];
     if (!views.isArray())
       return;
