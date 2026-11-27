@@ -30,6 +30,8 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace SmartMet::Engine::Geonames
 {
@@ -104,6 +106,7 @@ namespace Press
 struct Settings;
 class CustomerSettings;
 struct LoadedNames;
+struct ThinMemory;
 }  // namespace Press
 
 class State
@@ -281,6 +284,15 @@ class State
     itsPressNames = std::move(theNames);
   }
 
+  // Press pointgrid thinning shared by the layers of one thin.group in this product rendering
+  Press::ThinMemory& thinGroup(const std::string& theGroup) const;
+
+  // The sum of the x, y translations of the enclosing group layers (page coordinates of a layer
+  // pixel); pushed and popped by GroupLayer
+  void pushTranslation(double theX, double theY);
+  void popTranslation();
+  std::pair<double, double> translation() const;
+
   // Generate an unique ID when one cannot be generated from a qid
   std::string generateUniqueId() const;
 
@@ -389,6 +401,8 @@ class State
   mutable std::optional<Fmi::DateTime> itsRunTime;  // runtime or wall clock, on first use
   mutable std::shared_ptr<const Press::CustomerSettings> itsCustomerSettings;
   mutable std::shared_ptr<const Press::LoadedNames> itsPressNames;
+  mutable std::map<std::string, std::shared_ptr<Press::ThinMemory>> itsThinGroups;
+  std::vector<std::pair<double, double>> itsTranslations;
 
   // Should we time execution?
   bool itUsesTimer = false;

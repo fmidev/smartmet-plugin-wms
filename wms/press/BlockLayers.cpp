@@ -939,7 +939,7 @@ void WeatherMapLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, S
     }
 
     layers.generate(theGlobals, theLayersCdt, theState);
-    generateEnd(theLayersCdt);
+    generateEnd(theLayersCdt, theState);
   }
   catch (...)
   {

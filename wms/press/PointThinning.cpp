@@ -49,6 +49,12 @@ PointThinSpec PointThinSpec::parse(const Json::Value& theJson)
           throw Fmi::Exception(BCP, "Pointgrid layer: thin.by must be \"value\" or \"any\"");
         spec.by_value = (j.asString() == "value");
       }
+      else if (name == "group")
+      {
+        if (!j.isString() || j.asString().empty())
+          throw Fmi::Exception(BCP, "Pointgrid layer: thin.group must be a non-empty string");
+        spec.group = j.asString();
+      }
       else if (name == "cell")
       {
         if (!j.isIntegral() || j.asInt64() < 0)
@@ -76,6 +82,9 @@ std::size_t PointThinSpec::hash_value() const
   Fmi::hash_combine(hash, Fmi::hash_value(by_value));
   Fmi::hash_combine(hash, Fmi::hash_value(static_cast<int>(cell)));
   Fmi::hash_combine(hash, Fmi::hash_value(round));
+  // Only when set: the hash of the layers without a group stays the same
+  if (!group.empty())
+    Fmi::hash_combine(hash, Fmi::hash_value(group));
   return hash;
 }
 
@@ -89,11 +98,11 @@ bool PointThinner::accept(double theX, double theY, float theKey)
       return true;  // never dropped, never remembered
     key = std::round(theKey / spec.round) * spec.round;
   }
-  for (const auto& p : points)
-    if ((!spec.by_value || p.key == key) && std::abs(p.x - theX) < spec.dx &&
+  for (const auto& p : memory->points)
+    if ((!spec.by_value || (p.keyed && p.key == key)) && std::abs(p.x - theX) < spec.dx &&
         std::abs(p.y - theY) < spec.dy)
       return false;
-  points.push_back({theX, theY, key});
+  memory->points.push_back({theX, theY, key, spec.by_value});
   return true;
 }
 

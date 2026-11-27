@@ -273,9 +273,20 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
     if (trueNorth())
       north_transformation =
           std::make_unique<Fmi::CoordinateTransformation>("WGS84", projection.getCRS());
+    // A thin.group shares the accepted points with the earlier layers of the group, compared in
+    // page coordinates (the translations of the enclosing groups added)
     std::optional<PointThinner> thinner;
+    std::pair<double, double> thin_offset{0.0, 0.0};
     if (thin)
-      thinner.emplace(*thin);
+    {
+      if (thin->group.empty())
+        thinner.emplace(*thin);
+      else
+      {
+        thinner.emplace(*thin, &theState.thinGroup(thin->group));
+        thin_offset = theState.translation();
+      }
+    }
 
     // Isoline labels sample the data around the placement point: the pixel to longitude/latitude
     bool isolines = false;
@@ -345,8 +356,8 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
       // remembered.
       if (thinner)
       {
-        const double tx = x + loc.place_dx;
-        const double ty = y + loc.place_dy;
+        const double tx = x + loc.place_dx + thin_offset.first;
+        const double ty = y + loc.place_dy + thin_offset.second;
         float key = kFloatMissing;
         bool check = true;
         if (cells[thin->cell].isoline_label)

@@ -1671,6 +1671,7 @@ includes `thin` only when present). Not an object, an unknown key or a missing `
 | `thin.by` | string | `"value"` | `"value"`: drop only when the accepted point has the same key value (qdpress); `"any"`: drop any point within the box (plain distance thinning). Other values throw. |
 | `thin.cell` | int | `0` | Index in `cells` of the key cell (>= 0, must be a cell of the layer, else throws). Its value is read at the location and time as the cell is drawn: after `aggregate` and `factor`. |
 | `thin.round` | number | `1` | The key value is rounded (half away from zero) to a multiple of this before comparing (qdpress: the integer `round`). Positive. |
+| `thin.group` | string | none | Opt-in. Pointgrid layers of one product rendering with the same `group` share one list of accepted points, in draw order (the qdpress list of one `#Segment`, kept over all its time steps and never cleared). Compared in page coordinates, see below. Without `group` every layer has its own list (unchanged; the hash includes `group` only when set). Not a non-empty string throws. |
 
 - The points are tested in `locations` order; a point that is accepted is remembered, a dropped one
   is not. A dropped point draws none of its cells (the whole symbol group: a value and its
@@ -1680,9 +1681,23 @@ includes `thin` only when present). Not an object, an unknown key or a missing `
 - A point whose key value is missing is never dropped by `"value"` and never remembered; with
   `"any"` the key is not used (a missing value is thinned like any other point).
 - The key cell is evaluated for every location, whatever its `active_rows` or masks.
-- The converter writes `thin: {dx, dy, by: "value", cell}` for a segment with `DistanceCheck`, the
-  key cell being the first number or letter cell of order <= 1 and the box scaled like the other
-  page offsets. Test product `press_pointgrid_thin.json` (`checks/press_pointgrid_thin.sh`).
+- `thin.group`: qdpress compares the place of the symbol group on the page (`theAbsoluteRectOfSymbolGroup`,
+  the station point including the shift of the time step), so the points of a group are compared
+  at page positions: the drawn position in layer pixels plus the `x`, `y` translations of the
+  enclosing `group` layers (also superblock and weathermap instances, which are groups). Other
+  transforms (a `transform` attribute with a scale, a view placement) are not added: the layers of
+  one group should be in the same view and projection, as the converter writes them. Each layer
+  applies its own `dx`, `dy`, `by`, `round` to the shared list; a `"value"` layer compares only
+  with the points remembered by `"value"` layers of the same rounded key, an `"any"` layer with all
+  points. The list lives for one rendering of the product (the request), the layers see it in
+  draw order (a layer skipped by its `condition` neither reads nor adds points). Test
+  `press_pointgrid_thin_group` (two steps, the second in a group moved by 40, and a layer
+  without a group).
+- The converter writes `thin: {dx, dy, by: "value", cell, group}` for a segment with
+  `DistanceCheck`, the key cell being the first number or letter cell of order <= 1, the box
+  scaled like the other page offsets and `group` the qid of the segment (its pointgrids of all
+  the time steps share the list as in qdpress). Test product `press_pointgrid_thin.json`
+  (`checks/press_pointgrid_thin.sh`).
 
 ### 12.8 Isoline value labels: cell `isoline_label`
 

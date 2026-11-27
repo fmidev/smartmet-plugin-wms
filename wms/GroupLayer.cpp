@@ -76,11 +76,14 @@ bool GroupLayer::generateStart(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, S
   group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
   theState.addAttributes(theGlobals, group_cdt, attrs);
   theLayersCdt.PushBack(group_cdt);
+  // Page positions of the layers inside (press pointgrid thin.group)
+  theState.pushTranslation(x ? *x : 0.0, y ? *y : 0.0);
   return true;
 }
 
-void GroupLayer::generateEnd(CTPP::CDT& theLayersCdt) const
+void GroupLayer::generateEnd(CTPP::CDT& theLayersCdt, State& theState) const
 {
+  theState.popTranslation();
   CTPP::CDT end_cdt(CTPP::CDT::HASH_VAL);
   end_cdt["start"] = "";
   end_cdt["end"] = "</g>";
@@ -103,7 +106,7 @@ void GroupLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
 
     layers.generate(theGlobals, theLayersCdt, theState);
 
-    generateEnd(theLayersCdt);
+    generateEnd(theLayersCdt, theState);
   }
   catch (...)
   {

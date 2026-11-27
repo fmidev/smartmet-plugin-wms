@@ -6,6 +6,7 @@
 #include "Plugin.h"
 #include "StyleSheet.h"
 #include "gridding/Gridder.h"
+#include "press/PointThinning.h"
 #include <ctpp2/CDT.hpp>
 #include <engines/observation/Engine.h>
 #include <engines/querydata/Engine.h>
@@ -1336,6 +1337,43 @@ double State::getPrecision(const std::string& theName) const
     return *precision;
 
   return getConfig().defaultPrecision(getType(), theName);
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The accepted points of a press pointgrid thin.group, created on first use
+ */
+// ----------------------------------------------------------------------
+
+Press::ThinMemory& State::thinGroup(const std::string& theGroup) const
+{
+  auto& memory = itsThinGroups[theGroup];
+  if (!memory)
+    memory = std::make_shared<Press::ThinMemory>();
+  return *memory;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The translation of the enclosing group layers
+ */
+// ----------------------------------------------------------------------
+
+void State::pushTranslation(double theX, double theY)
+{
+  const auto old = translation();
+  itsTranslations.emplace_back(old.first + theX, old.second + theY);
+}
+
+void State::popTranslation()
+{
+  if (!itsTranslations.empty())
+    itsTranslations.pop_back();
+}
+
+std::pair<double, double> State::translation() const
+{
+  return itsTranslations.empty() ? std::make_pair(0.0, 0.0) : itsTranslations.back();
 }
 
 // ----------------------------------------------------------------------

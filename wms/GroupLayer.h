@@ -42,7 +42,7 @@ class GroupLayer : public Layer
   // Writes the opening <g> (when the layer is valid) and returns true, the caller then generates
   // the content and calls generateEnd
   bool generateStart(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
-  void generateEnd(CTPP::CDT& theLayersCdt) const;
+  void generateEnd(CTPP::CDT& theLayersCdt, State& theState) const;
 
  private:
 };  // class GroupLayer

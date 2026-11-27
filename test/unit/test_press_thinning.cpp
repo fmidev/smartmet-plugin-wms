@@ -71,8 +71,54 @@ BOOST_AUTO_TEST_CASE(by_any_drops_every_point_in_the_box)
   BOOST_CHECK(!t.accept(0, 1, kFloatMissing));
 }
 
+BOOST_AUTO_TEST_CASE(group_shares_the_accepted_points_in_order)
+{
+  // two time steps of one qdpress segment: one list of accepted points
+  const auto s = spec(R"({"dx": 90, "dy": 90, "group": "segment_2"})");
+  BOOST_CHECK_EQUAL(s.group, "segment_2");
+  ThinMemory memory;
+  PointThinner step1(s, &memory);
+  PointThinner step2(s, &memory);
+  BOOST_CHECK(step1.accept(0, 0, 5.0F));
+  BOOST_CHECK(step2.accept(241.8, 0, 5.0F));    // far from the first step's point
+  BOOST_CHECK(!step2.accept(160, 20, 5.0F));    // within 90 of the first step's point at 241.8
+  BOOST_CHECK(!step1.accept(80, 0, 5.0F));      // the first layer sees the second one's points
+  BOOST_CHECK(step2.accept(160, 20, 6.0F));     // another value
+  BOOST_CHECK_EQUAL(memory.points.size(), 3u);
+
+  // without a group each layer has its own memory
+  PointThinner a(spec(R"({"dx": 90, "dy": 90})"));
+  PointThinner b(spec(R"({"dx": 90, "dy": 90})"));
+  BOOST_CHECK(a.accept(0, 0, 5.0F));
+  BOOST_CHECK(b.accept(0, 0, 5.0F));
+}
+
+BOOST_AUTO_TEST_CASE(group_of_value_and_any_layers)
+{
+  ThinMemory memory;
+  PointThinner any(spec(R"({"dx": 10, "dy": 10, "by": "any", "group": "g"})"), &memory);
+  PointThinner value(spec(R"({"dx": 10, "dy": 10, "group": "g"})"), &memory);
+  BOOST_CHECK(any.accept(0, 0, 1.0F));
+  BOOST_CHECK(value.accept(1, 1, 1.0F));   // the "any" point has no key
+  BOOST_CHECK(!value.accept(2, 2, 1.0F));  // the keyed point
+  BOOST_CHECK(!any.accept(3, 3, 7.0F));    // "any" compares with all points
+}
+
+BOOST_AUTO_TEST_CASE(group_hash)
+{
+  // no group: the hash of the layers without one does not change; a group changes it
+  BOOST_CHECK_EQUAL(spec(R"({"dx": 10, "dy": 10})").hash_value(),
+                    spec(R"({"dx": 10, "dy": 10})").hash_value());
+  BOOST_CHECK(spec(R"({"dx": 10, "dy": 10})").hash_value() !=
+              spec(R"({"dx": 10, "dy": 10, "group": "g"})").hash_value());
+  BOOST_CHECK(spec(R"({"dx": 10, "dy": 10, "group": "a"})").hash_value() !=
+              spec(R"({"dx": 10, "dy": 10, "group": "g"})").hash_value());
+}
+
 BOOST_AUTO_TEST_CASE(parse_errors)
 {
+  BOOST_CHECK_THROW(spec(R"({"dx": 10, "dy": 1, "group": ""})"), std::exception);
+  BOOST_CHECK_THROW(spec(R"({"dx": 10, "dy": 1, "group": 3})"), std::exception);
   BOOST_CHECK_THROW(spec(R"({"dx": 10})"), std::exception);
   BOOST_CHECK_THROW(spec(R"({"dx": 10, "dy": 0})"), std::exception);
   BOOST_CHECK_THROW(spec(R"({"dx": 10, "dy": 1, "by": "x"})"), std::exception);
