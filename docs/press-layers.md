@@ -169,8 +169,9 @@ finland-mask outline is a 0.5 pt stroke (5 x the 0.1 matrix of the cairo symbol)
 scale 0.73, 0.37 px. Ghostscript draws every stroke at least one device pixel wide, browsers and
 librsvg fade such a line to almost nothing, so in a preview the Finnish border looks missing.
 With the setting the `svg` (also `image/svg+xml`) and `png` responses get every effective stroke
-width below the minimum raised to it; `pdf`, `ps` and the other formats are never changed (the
-pdf of a product with the setting is the pdf without it). Without the setting nothing changes.
+width below the minimum raised to it. Only `svg` and `png` are affected: `pdf`, `ps`, `webp` and
+the other raster and vector formats are never changed (the pdf or webp of a product with the
+setting is the one without it). Without the setting nothing changes.
 
 The value is in product pixels: the root user units of the SVG (the `xsize`/`ysize` pixels of a
 product, the points of a `press.page`), which are CSS pixels of an svg shown at 100 % and the
@@ -204,11 +205,16 @@ How (`press/MinStroke.cpp`, applied to the finished SVG document, after the cach
   draws nothing, so fills are not affected.
 - A declaration used at several scales (one symbol drawn at two sizes) is raised for the smallest
   one: the larger copies may get a stroke wider than the minimum.
+- A `use` of its own ancestor (a reference cycle, which SVG does not draw) is skipped. The walk
+  has a budget of 20 visits per element of the document (at least 10^6); a document whose uses
+  fan out beyond it (8 uses of a group of 8 uses, many levels deep) is returned unchanged, with a
+  warning logged once.
 
 Tests `press_min_stroke_on` (svg: 0.3 -> 0.75, a 1 stroke in a group scaled by 0.5 -> 1.5, a 2
 stroke unchanged), `press_min_stroke_on_png`, `press_min_stroke_off` (no setting: unchanged),
 `press_min_stroke_on_pdf` (equal to `press_min_stroke_off_pdf` in every stream, apart from the
-cairo creation date), unit test `test_press_minstroke`.
+cairo creation date), unit test `test_press_minstroke` (also a self-referencing use and 16 levels
+of 8-fold fan-out).
 
 ## 4. Layer `table`
 
@@ -2021,7 +2027,9 @@ Algorithm (Wernli & Schwierz 2006 closed contours, measured with merge-tree pers
    up to `hold` hidden times inside a chain are drawn too. A drawn stretch needs at least one time
    with depth >= `min_depth` and a strictly closed isobar, two times, and `min_life` hours unless
    it touches the first or the last time of the data. Other times only need `keep_depth`
-   (hysteresis).
+   (hysteresis). A stretch of a single time is drawn only when the data has one time or the time
+   is the first or the last one of the data (a centre formed at the last step), and then only if
+   it has the depth `min_depth` and a strictly closed isobar itself (no hysteresis, no slack).
 5. The letter: the cells within `plateau` of the extremum (and inside its innermost drawn isobar)
    from the extremum, or from the previous letter position when that is within `seed` of the
    extremum in the same system; their weighted centroid is averaged over `smooth` times centred on
@@ -2035,7 +2043,7 @@ either. Sea is 0 m.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `interval` | number | `5` | The drawn isobar interval, the unit of the parameter. Greater than 0. |
+| `interval` | number | `5` | The drawn isobar interval, the unit of the parameter. At least 0.01. |
 | `min_depth` | number | `3` | Depth of a new centre. At least 0. |
 | `keep_depth` | number | `0.6 * min_depth` | Depth a tracked centre keeps being drawn with. 0 to `min_depth`. |
 | `coarse` | int | `4` | The coarse block in grid cells. At least 1. |

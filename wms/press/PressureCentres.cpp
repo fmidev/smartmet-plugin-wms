@@ -9,6 +9,7 @@
 #include <limits>
 #include <map>
 #include <numeric>
+#include <unordered_set>
 
 namespace SmartMet
 {
@@ -20,6 +21,9 @@ namespace Press
 {
 namespace
 {
+// Smallest isobar interval
+constexpr double kMinInterval = 0.01;
+
 constexpr float kNaN = std::numeric_limits<float>::quiet_NaN();
 
 // Candidates failing the closed-isobar rule by up to this much (or the slack, if larger) stay
@@ -41,25 +45,26 @@ double haversine(double lon1, double lat1, double lon2, double lat2)
   return 2 * r * std::asin(std::min(1.0, std::sqrt(a)));
 }
 
-// Number of multiples of L strictly between a and b (a <= b)
+// Number of multiples of L strictly between a and b (a <= b), 64-bit so that small intervals of
+// large values do not overflow
 int levelsBetween(double a, double b, double L)
 {
-  const int kmin = static_cast<int>(std::floor(a / L + 1e-9)) + 1;
-  const int kmax = static_cast<int>(std::ceil(b / L - 1e-9)) - 1;
-  return std::max(0, kmax - kmin + 1);
+  const auto kmin = static_cast<long long>(std::floor(a / L + 1e-9)) + 1;
+  const auto kmax = static_cast<long long>(std::ceil(b / L - 1e-9)) - 1;
+  return static_cast<int>(std::min<long long>(std::max<long long>(0, kmax - kmin + 1), 1000000));
 }
 
 // The grid with wrap-around, closed pole rows, distances and read accounting
 class Grid
 {
  public:
-  explicit Grid(const CentresData& theData)
+  Grid(const CentresData& theData, bool theCountCells)
       : data(theData), nx(theData.width()), ny(theData.height()), T(theData.times())
   {
     W = nx;
     detectWrap();
-    touched.resize(T);
-    stamp.assign(static_cast<std::size_t>(W) * ny, 0);
+    if (theCountCells)
+      touched.resize(T);
   }
 
   const CentresData& data;
@@ -71,9 +76,9 @@ class Grid
   bool closed_bottom = false;  // row 0 is a pole row of a global grid
   bool closed_top = false;     // row ny-1 is a pole row of a global grid
 
+  // Distinct cells read per time, only when asked (tests, measurements): T x W x ny bits
   std::vector<std::vector<std::uint64_t>> touched;
-  std::vector<int> stamp;
-  int stamp_counter = 0;
+  std::size_t reads = 0;  // values read, repeats included
 
   // Normalize a column, false if outside the grid
   bool column(int& i) const
@@ -102,11 +107,15 @@ class Grid
 
   float value(int t, int i, int j)
   {
-    auto& bits = touched[t];
-    if (bits.empty())
-      bits.assign((static_cast<std::size_t>(W) * ny + 63) / 64, 0);
-    const std::size_t k = static_cast<std::size_t>(j) * W + i;
-    bits[k / 64] |= (std::uint64_t{1} << (k % 64));
+    reads++;
+    if (!touched.empty())
+    {
+      auto& bits = touched[t];
+      if (bits.empty())
+        bits.assign((static_cast<std::size_t>(W) * ny + 63) / 64, 0);
+      const std::size_t k = static_cast<std::size_t>(j) * W + i;
+      bits[k / 64] |= (std::uint64_t{1} << (k % 64));
+    }
     return data.value(t, i, j);
   }
 
@@ -216,9 +225,10 @@ class Analyser
 {
  public:
   Analyser(const CentresData& theData,
+           bool theCountCells,
            const PersistenceSettings& theSettings,
            const HeightFunction& theHeight)
-      : grid(theData), p(theSettings), height(theHeight)
+      : grid(theData, theCountCells), p(theSettings), height(theHeight)
   {
   }
 
@@ -284,9 +294,9 @@ bool Analyser::flood(
   const int W = grid.W;
   if (cells != nullptr)
     cells->clear();
-  const int st = ++grid.stamp_counter;
+  // The fill stays within the window of R cells: a local visited set, not a grid-sized array
+  std::unordered_set<int> visited{sj * W + si};
   std::vector<int> stack{sj * W + si};
-  grid.stamp[sj * W + si] = st;
   bool found = false;
   while (!stack.empty())
   {
@@ -311,12 +321,12 @@ bool Analyser::flood(
             std::abs(grid.columnDelta(ii, si)) > R)
           continue;
         const int k2 = jj * W + ii;
-        if (grid.stamp[k2] == st)
+        if (visited.count(k2) > 0)
           continue;
         const double w = signedValue(t, s, ii, jj);
         if (!std::isnan(w) && w <= level)
         {
-          grid.stamp[k2] = st;
+          visited.insert(k2);
           stack.push_back(k2);
         }
       }
@@ -844,7 +854,12 @@ CentresAnalysis Analyser::run()
           continue;
         const int len = last - first + 1;
         const bool touches = (chain[first]->t == 0 || chain[last]->t == T - 1);
-        if (len < 2 || (!touches && life < p.min_life - 1e-9))
+        // A single time is drawn only where the track cannot be judged (one time in the data, or
+        // at the first or last time) and then only on its own merits (depth and a strictly
+        // closed isobar), without hysteresis
+        if (len == 1 && !((T == 1 || touches) && strong[first]))
+          continue;
+        if (len > 1 && !touches && life < p.min_life - 1e-9)
           continue;
 
         // Letter positions: the plateau of the extremum, seeded at the previous position when
@@ -978,6 +993,7 @@ CentresAnalysis Analyser::run()
   result.statistics.tracks = static_cast<std::size_t>(ntracks);
   result.statistics.terrain_dropped = terrain_dropped;
   result.statistics.merged_dropped = merged_dropped;
+  result.statistics.values_read = grid.reads;
   result.statistics.cells_read = grid.cellsRead();
   result.statistics.seconds =
       std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
@@ -1009,15 +1025,16 @@ std::size_t PersistenceSettings::hash_value() const
 
 CentresAnalysis analysePressureCentres(const CentresData& theData,
                                        const PersistenceSettings& theSettings,
-                                       const HeightFunction& theHeight)
+                                       const HeightFunction& theHeight,
+                                       bool theCountCells)
 {
   try
   {
-    if (!(theSettings.interval > 0))
-      throw Fmi::Exception(BCP, "Pressure centres: the isobar interval must be positive");
+    if (!(theSettings.interval >= kMinInterval))
+      throw Fmi::Exception(BCP, "Pressure centres: the isobar interval must be at least 0.01");
     if (theSettings.coarse < 1)
       throw Fmi::Exception(BCP, "Pressure centres: the coarse block must be at least 1 cell");
-    Analyser analyser(theData, theSettings, theHeight);
+    Analyser analyser(theData, theCountCells, theSettings, theHeight);
     return analyser.run();
   }
   catch (...)

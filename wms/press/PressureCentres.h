@@ -85,10 +85,11 @@ struct PressureCentre
 
 struct CentresStatistics
 {
-  double seconds = 0;          // analysis wall time
-  std::size_t cells = 0;       // grid cells of all times
-  std::size_t cells_read = 0;  // distinct grid cells read
-  std::size_t candidates = 0;  // centre candidates of all times
+  double seconds = 0;           // analysis wall time
+  std::size_t cells = 0;        // grid cells of all times
+  std::size_t values_read = 0;  // grid values read, repeats included
+  std::size_t cells_read = 0;   // distinct grid cells read, only with theCountCells
+  std::size_t candidates = 0;   // centre candidates of all times
   std::size_t terrain_dropped = 0;
   std::size_t merged_dropped = 0;  // second tops of one system
   std::size_t tracks = 0;
@@ -101,10 +102,13 @@ struct CentresAnalysis
   CentresStatistics statistics;
 };
 
-// Analyse all times of the data. theHeight may be empty (no terrain mask).
+// Analyse all times of the data. theHeight may be empty (no terrain mask). theCountCells counts
+// the distinct cells read (statistics.cells_read) at the cost of one bit per cell and time.
+// The interval must be at least 0.01 and the coarse block at least 1, else throws.
 CentresAnalysis analysePressureCentres(const CentresData& theData,
                                        const PersistenceSettings& theSettings,
-                                       const HeightFunction& theHeight = {});
+                                       const HeightFunction& theHeight = {},
+                                       bool theCountCells = false);
 
 }  // namespace Press
 }  // namespace Dali

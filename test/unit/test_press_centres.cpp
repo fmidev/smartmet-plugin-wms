@@ -89,7 +89,7 @@ BOOST_AUTO_TEST_CASE(deep_low_kept)
 {
   Synthetic data(60, 60, 24, lowField(1012, [](int) { return 990; }));
   PersistenceSettings p;
-  const auto a = analysePressureCentres(data, p);
+  const auto a = analysePressureCentres(data, p, {}, true);
   BOOST_REQUIRE_EQUAL(a.centres.size(), 24u);
   for (int t = 0; t < 24; t++)
   {
@@ -105,6 +105,11 @@ BOOST_AUTO_TEST_CASE(deep_low_kept)
   BOOST_CHECK(!a.statistics.wrap);
   // A coarse sample and small refinement windows: far less than the whole data is read
   BOOST_CHECK_LT(a.statistics.cells_read, a.statistics.cells / 4);
+  BOOST_CHECK_GE(a.statistics.values_read, a.statistics.cells_read);
+  // Without counting no cells are counted, the values read are
+  const auto b = analysePressureCentres(data, p);
+  BOOST_CHECK_EQUAL(b.statistics.cells_read, 0u);
+  BOOST_CHECK_EQUAL(b.statistics.values_read, a.statistics.values_read);
 }
 
 BOOST_AUTO_TEST_CASE(shallow_noise_dropped)
@@ -291,6 +296,33 @@ BOOST_AUTO_TEST_CASE(minimum_lifetime)
     BOOST_CHECK_EQUAL(c.centres[t].size(), 1u);
 }
 
+BOOST_AUTO_TEST_CASE(single_time)
+{
+  // Data of one time: a deep low with a closed isobar is drawn on its own merits
+  Synthetic one(60, 60, 1, lowField(1012, [](int) { return 995; }));
+  const auto a = analysePressureCentres(one, PersistenceSettings{});
+  BOOST_REQUIRE_EQUAL(a.centres.size(), 1u);
+  BOOST_CHECK_EQUAL(a.centres[0].size(), 1u);
+
+  // ... but not one only deep enough for a tracked centre (no hysteresis without a track)
+  Synthetic weak(60, 60, 1, lowField(1011, [](int) { return 1008.5; }));
+  BOOST_CHECK_EQUAL(analysePressureCentres(weak, PersistenceSettings{}).centres[0].size(), 0u);
+
+  // ... nor one without a strictly closed isobar (the slack is for tracked centres)
+  Synthetic open(60, 60, 1, lowField(1009, [](int) { return 1005.2; }));
+  BOOST_CHECK_EQUAL(analysePressureCentres(open, PersistenceSettings{}).centres[0].size(), 0u);
+
+  // A low formed at the last time of the data is drawn there; the same one time in the middle
+  // of the data is a flash
+  Synthetic last(60, 60, 12, lowField(1012, [](int t) { return t == 11 ? 995 : 1011.9; }));
+  const auto b = analysePressureCentres(last, PersistenceSettings{});
+  BOOST_CHECK_EQUAL(b.centres[11].size(), 1u);
+  Synthetic middle(60, 60, 12, lowField(1012, [](int t) { return t == 5 ? 995 : 1011.9; }));
+  const auto c = analysePressureCentres(middle, PersistenceSettings{});
+  for (int t = 0; t < 12; t++)
+    BOOST_CHECK_EQUAL(c.centres[t].size(), 0u);
+}
+
 BOOST_AUTO_TEST_CASE(isobar_slack_and_hold)
 {
   // Depth 5 with the 1005 isobar closed, except at hour 15 the minimum 1005.2 sits just above
@@ -421,6 +453,10 @@ BOOST_AUTO_TEST_CASE(bad_settings_throw)
   PersistenceSettings p;
   p.interval = 0;
   BOOST_CHECK_THROW(analysePressureCentres(data, p), Fmi::Exception);
+  p.interval = 0.001;
+  BOOST_CHECK_THROW(analysePressureCentres(data, p), Fmi::Exception);
+  p.interval = 0.01;
+  BOOST_CHECK_NO_THROW(analysePressureCentres(data, p));
   p = PersistenceSettings{};
   p.coarse = 0;
   BOOST_CHECK_THROW(analysePressureCentres(data, p), Fmi::Exception);

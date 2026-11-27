@@ -1,9 +1,11 @@
 #include "press/MinStroke.h"
 #include <macgyver/Exception.h>
 #include <algorithm>
+#include <atomic>
 #include <charconv>
 #include <cmath>
 #include <cstdio>
+#include <iostream>
 #include <limits>
 #include <map>
 #include <set>
@@ -23,6 +25,11 @@ namespace
 {
 const double Infinity = std::numeric_limits<double>::infinity();
 const int MaxUseDepth = 16;
+// Visits of the walk per element of the document before it gives up
+const std::size_t VisitBudget = 20;
+// ... but at least this many (a symbol of many elements at many use sites is legitimate; the
+// walk does about 10^7 visits per second)
+const std::size_t MinVisitBudget = 1000000;
 
 struct Span
 {
@@ -41,8 +48,8 @@ struct Linear
 
 Linear operator*(const Linear& m, const Linear& t)
 {
-  return {m.a * t.a + m.c * t.b, m.b * t.a + m.d * t.b, m.a * t.c + m.c * t.d,
-          m.b * t.c + m.d * t.d};
+  return {
+      m.a * t.a + m.c * t.b, m.b * t.a + m.d * t.b, m.a * t.c + m.c * t.d, m.b * t.c + m.d * t.d};
 }
 
 // The smaller singular value: the scale of the thinnest direction
@@ -274,9 +281,9 @@ Selector parseSelector(const std::string& theText)
 struct Rule
 {
   std::vector<Selector> selectors;
-  int strokeWidth = -1;      // declaration index
-  int strokeState = -1;      // -1 unset, 0 none, 1 paint
-  int vectorEffect = -1;     // -1 unset, 0 other, 1 non-scaling-stroke
+  int strokeWidth = -1;   // declaration index
+  int strokeState = -1;   // -1 unset, 0 none, 1 paint
+  int vectorEffect = -1;  // -1 unset, 0 other, 1 non-scaling-stroke
 };
 
 class Document
@@ -313,6 +320,14 @@ class Document
   std::vector<Linear> transforms;
   std::vector<double> defaultScale;  // shapes with a stroke and no declared width
   double rootScale = 1;
+
+  // Guards of the walk: the use targets on the current use chain (a use that refers to itself
+  // or to an ancestor draws nothing in SVG), and a budget of visits so that uses fanned out
+  // over many levels (8 uses of a group of 8 uses ...) cannot make the walk exponential
+  std::vector<char> onUseStack;
+  std::size_t visits = 0;
+  std::size_t budget = 0;
+  bool exhausted = false;
 };
 
 std::string Document::attr(int theIndex, const char* theName) const
@@ -328,8 +343,8 @@ int Document::declaration(const Span& theSpan)
 {
   Declaration d;
   d.value = theSpan;
-  d.usable = parseLength(src.substr(theSpan.begin, theSpan.end - theSpan.begin), d.width) &&
-             d.width > 0;
+  d.usable =
+      parseLength(src.substr(theSpan.begin, theSpan.end - theSpan.begin), d.width) && d.width > 0;
   decls.push_back(d);
   return static_cast<int>(decls.size()) - 1;
 }
@@ -640,22 +655,43 @@ void Document::resolve()
 
 bool isShape(const std::string& theName)
 {
-  static const std::set<std::string> shapes{"path", "rect", "circle", "ellipse", "line",
-                                            "polyline", "polygon", "text", "tspan", "textPath"};
+  static const std::set<std::string> shapes{"path",
+                                            "rect",
+                                            "circle",
+                                            "ellipse",
+                                            "line",
+                                            "polyline",
+                                            "polygon",
+                                            "text",
+                                            "tspan",
+                                            "textPath"};
   return shapes.count(theName) != 0;
 }
 
 bool isHidden(const std::string& theName)
 {
   // containers whose content is drawn only through a reference (use) or not at all
-  static const std::set<std::string> hidden{
-      "defs",           "symbol", "clipPath", "mask",     "marker",   "pattern", "linearGradient",
-      "radialGradient", "filter", "style",    "title",    "desc",     "metadata", "script"};
+  static const std::set<std::string> hidden{"defs",
+                                            "symbol",
+                                            "clipPath",
+                                            "mask",
+                                            "marker",
+                                            "pattern",
+                                            "linearGradient",
+                                            "radialGradient",
+                                            "filter",
+                                            "style",
+                                            "title",
+                                            "desc",
+                                            "metadata",
+                                            "script"};
   return hidden.count(theName) != 0;
 }
 
 // The scale of a viewBox "x y w h" drawn into w2 x h2 (uniform, preserveAspectRatio meet)
-double viewBoxScale(const std::string& theViewBox, const std::string& theWidth, const std::string& theHeight)
+double viewBoxScale(const std::string& theViewBox,
+                    const std::string& theWidth,
+                    const std::string& theHeight)
 {
   const auto vb = numbers(theViewBox);
   double w = 0;
@@ -672,6 +708,11 @@ void Document::visit(
   const auto& el = elements[theIndex];
   if (!theViaUse && isHidden(el.name))
     return;
+  if (exhausted || ++visits > budget)
+  {
+    exhausted = true;
+    return;
+  }
 
   Linear m = theParent;
   if (el.name != "symbol")
@@ -700,6 +741,10 @@ void Document::visit(
     const auto it = ids.find(href.substr(1));
     if (it == ids.end())
       return;
+    // A reference cycle draws nothing
+    if (onUseStack[it->second] != 0)
+      return;
+    onUseStack[it->second] = 1;
     Linear inner = m;
     const auto& target = elements[it->second];
     if (target.name == "symbol")
@@ -715,6 +760,7 @@ void Document::visit(
     }
     else
       visit(it->second, inner, decl, stroke, theDepth + 1, true);
+    onUseStack[it->second] = 0;
     return;
   }
 
@@ -740,7 +786,20 @@ std::string Document::rewrite(double theMinWidth)
   if (elements[root].name == "svg")
     rootScale = viewBoxScale(attr(root, "viewBox"), attr(root, "width"), attr(root, "height"));
   const Linear start{rootScale, 0, 0, rootScale};
+  onUseStack.assign(elements.size(), 0);
+  budget = std::max<std::size_t>(VisitBudget * elements.size(), MinVisitBudget);
   visit(root, start, -1, -1, 0, false);
+  if (exhausted)
+  {
+    // The document is returned unchanged
+    static std::atomic<bool> logged{false};
+    if (!logged.exchange(true))
+      std::cerr << "Warning: press.preview.min_stroke_width: the uses of an SVG document need "
+                   "more than "
+                << VisitBudget << " visits per element (at least " << MinVisitBudget
+                << "), the stroke widths are not raised (logged once)\n";
+    return src;
+  }
 
   // the edits from the end of the source to the beginning
   struct Edit
@@ -759,13 +818,14 @@ std::string Document::rewrite(double theMinWidth)
   {
     const double scale = defaultScale[i];
     if (scale < Infinity && scale > 0 && scale < limit)
-      edits.push_back({elements[i].tagClose, elements[i].tagClose,
+      edits.push_back({elements[i].tagClose,
+                       elements[i].tagClose,
                        " stroke-width=\"" + format(theMinWidth / scale) + "\""});
   }
   if (edits.empty())
     return src;
-  std::sort(edits.begin(), edits.end(),
-            [](const Edit& a, const Edit& b) { return a.begin > b.begin; });
+  std::sort(
+      edits.begin(), edits.end(), [](const Edit& a, const Edit& b) { return a.begin > b.begin; });
   std::string out = src;
   for (const auto& e : edits)
     out.replace(e.begin, e.end - e.begin, e.text);

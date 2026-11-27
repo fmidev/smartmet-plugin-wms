@@ -174,7 +174,7 @@ int intSetting(Json::Value& theJson, const char* theName, int theDefault, int th
 PersistenceSettings parsePersistence(Json::Value& theJson)
 {
   PersistenceSettings p;
-  p.interval = numberSetting(theJson, "interval", p.interval, 0, true);
+  p.interval = numberSetting(theJson, "interval", p.interval, 0.01);
   p.min_depth = numberSetting(theJson, "min_depth", p.min_depth, 0);
   auto json = JsonTools::remove(theJson, "keep_depth");
   if (!json.isNull())
