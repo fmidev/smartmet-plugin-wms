@@ -1275,7 +1275,12 @@ else it throws `more than 1000 copies in all with the enclosing repeats`.
 - The normalisation of the outer copies reaches the inner repeat's layers, and an outer `set`
   may name any existing path inside the inner repeat, e.g. `"hours.times.0.hour"`,
   `"hours.copies.1.set.<key>"` (the path must exist) or an inner layer's key by its qid (it is
-  found also inside the inner repeat and applies to all its copies).
+  found also inside the inner repeat and applies to all its copies). The inner repeat's own keys
+  can be set as a whole as well: `"hours.count": 3` with `"hours.copies": [{}, {"y": 10}, {"y":
+  30}]` gives outer copy *i* another number of inner copies (`count`, `copies` and `times` must
+  exist in the inner repeat as written in `layers`).
+- Editors: a `set` value should not hold layers (a `layers` array or layer objects): layers that
+  exist only in a set value cannot be selected or edited. The converter never writes such sets.
 - The superblock part `repeat` (8.6) is a different feature and still does not nest.
 
 Test product `press_repeat_nested` (a row of two days, each a column of three hours).
