@@ -108,10 +108,11 @@ optional; an empty object `{}` is valid. An unknown key throws `Press does not h
 | `settings` | string | none | Path relative to the customer directory, same path rules as `palette` (checked for every output type) | The customer switches file read by layer and view conditions, see 9.6. A missing file means empty settings. |
 | `names` | object or string | none | An object `{ "<language tag>": { ... } }`, or a path relative to the customer directory (same path rules as `palette`, checked for every output type) of a JSON file holding that object. Per language tag the optional keys `weekdays`, `weekdays_abbr` (7 strings, Monday first), `months`, `months_abbr`, `months_in_date` (12 strings); an unknown key, a non-array, a wrong length or a non-string throws, as does an invalid language tag, an empty path or any other type. | House-style names that replace the built-in or ICU names of the time tokens `%A`, `%a`, `%B`, `%b` and `%#B` (9.4) for that language, one list at a time (a list that is not given keeps the built-in or ICU names). The tag is looked up with the fallback of 9.4 (`sv-FI` finds `sv`). Not used by `%{...}`. A file is read once per request and its path, modification time and size are part of the product hash (a missing file throws). Nothing ships with it; the converter writes `en.weekdays_abbr` (`Mo` ... `Su`, the qdpress two letter English weekdays) in the products that use them. |
 | `number_locale` | bool | `false` | `true` or `false`, else throws | Default of the number format `locale` (9.3): numbers of all cells use the decimal separator, minus sign and digits of the layer language. |
+| `preview` | object | none | Only the key `min_stroke_width`, a number above 0 and at most 100; anything else throws | Screen previews, see 3.2. The hash includes it only when set. |
 
 Which keys reach the layers: `zero_sign`, `decimal_separator` and `number_locale` only as defaults of the number
 format of `table` cells; `names` by every layer that formats times; `tz` and `compat` by `table` and `timetext`; `colour_mode`, `palette` and
-`icc_profile` only the PDF conversion; `settings` and `tz` by conditions (9.6). A press layer in a
+`icc_profile` only the PDF conversion; `preview` only the svg and png responses; `settings` and `tz` by conditions (9.6). A press layer in a
 product without a `press` block uses the defaults in the table above.
 
 Minimal example (`press_cmyk.json`):
@@ -156,6 +157,58 @@ hash. Without `press.page` the output is unchanged.
 
 Only PDF output (`type=pdf`) has the exact page size. `type=ps` (EPS) is produced by the shared
 SVG converter and still gives a page rounded to whole points.
+
+### 3.2 `press.preview.min_stroke_width`
+
+```json
+"press": { "preview": { "min_stroke_width": 0.75 } }
+```
+
+Opt-in minimum stroke width of the screen outputs. Converted EPS artwork has hairlines: the
+finland-mask outline is a 0.5 pt stroke (5 x the 0.1 matrix of the cairo symbol) drawn at the image
+scale 0.73, 0.37 px. Ghostscript draws every stroke at least one device pixel wide, browsers and
+librsvg fade such a line to almost nothing, so in a preview the Finnish border looks missing.
+With the setting the `svg` (also `image/svg+xml`) and `png` responses get every effective stroke
+width below the minimum raised to it; `pdf`, `ps` and the other formats are never changed (the
+pdf of a product with the setting is the pdf without it). Without the setting nothing changes.
+
+The value is in product pixels: the root user units of the SVG (the `xsize`/`ysize` pixels of a
+product, the points of a `press.page`), which are CSS pixels of an svg shown at 100 % and the
+pixels of the png; at 2x zoom 0.75 is 1.5 device pixels. The converter writes `0.75`.
+
+How (`press/MinStroke.cpp`, applied to the finished SVG document, after the cache):
+
+- The elements of the document are parsed (comments, CDATA and processing instructions are kept
+  as they are) and the rendered tree is walked from the root. The content of `defs`, `symbol`,
+  `clipPath`, `mask`, `marker`, `pattern`, gradients and filters is visited only through a `use`
+  (with the use's transform, the symbol `viewBox` scale of the use `width`/`height`, and the
+  inheritance of the use), so a converted EPS symbol inlined once and used by image and symbol
+  layers is measured at every use site.
+- The scale at an element is the smaller singular value (the thinnest direction) of the product
+  of the root `viewBox` scale and the `transform` attributes of the element and its ancestors,
+  including the element's own transform (a stroke is drawn in the coordinates of its element, as
+  the `matrix(0.1 0 0 -0.1 ...)` of the cairo symbol paths). A `vector-effect: non-scaling-stroke`
+  uses the root scale.
+- The stroke-width in effect at a drawn element (`path`, `rect`, `circle`, `ellipse`, `line`,
+  `polyline`, `polygon`, `text`, `tspan`, `textPath`) is the first of: its `style` attribute, the
+  most specific (then last) matching rule of the `<style>` sheets (selectors `tag`, `.class`,
+  `#id`, `tag.class`; of a complex selector the last compound), its `stroke-width` attribute, else
+  the one inherited from the parent. This covers the layer `attributes` (a style on the layer
+  group of isolines and isobands, attributes of `tag` rects) and the CSS classes.
+- Every declaration gets the smallest scale of the drawn elements it applies to. When its width
+  (a number, optionally `px`) times that scale is below the minimum, the declaration is rewritten
+  to `minimum / scale` (6 significant digits). A shape with a `stroke` but no width anywhere (the
+  default 1) gets a `stroke-width` attribute when 1 x scale is below the minimum.
+- Zero widths stay zero; other units (`%`, `em`, `mm`), `inherit` and the like stay; a declaration
+  that applies to no drawn element stays. A raised width of an element whose stroke is `none`
+  draws nothing, so fills are not affected.
+- A declaration used at several scales (one symbol drawn at two sizes) is raised for the smallest
+  one: the larger copies may get a stroke wider than the minimum.
+
+Tests `press_min_stroke_on` (svg: 0.3 -> 0.75, a 1 stroke in a group scaled by 0.5 -> 1.5, a 2
+stroke unchanged), `press_min_stroke_on_png`, `press_min_stroke_off` (no setting: unchanged),
+`press_min_stroke_on_pdf` (equal to `press_min_stroke_off_pdf` in every stream, apart from the
+cairo creation date), unit test `test_press_minstroke`.
 
 ## 4. Layer `table`
 

@@ -54,6 +54,9 @@ struct Settings
   NameOverridesMap names;      // inline house-style names (press.names as an object)
   std::string names_file;      // press.names as a path relative to the customer directory
   bool number_locale = false;  // default of the number format key "locale"
+  // preview.min_stroke_width: the smallest stroke width of the svg and png outputs (screen
+  // previews) in product pixels; print outputs (pdf, ps) are never changed
+  std::optional<double> preview_min_stroke_width;
 };
 
 // The product day: the date of the valid time in the press time zone. The day shift is already

@@ -6366,6 +6366,62 @@
         {
           "image" : 
           {
+            "height" : 100,
+            "width" : 200
+          },
+          "name" : "press_min_stroke_off",
+          "path" : 
+          [
+            "test",
+            "press_min_stroke_off"
+          ],
+          "producer" : "kap",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 200,
+            "ysize" : 100
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press minimum stroke width",
+          "url_template" : "/dali?customer=test&product=press_min_stroke_off&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 100,
+            "width" : 200
+          },
+          "name" : "press_min_stroke_on",
+          "path" : 
+          [
+            "test",
+            "press_min_stroke_on"
+          ],
+          "producer" : "kap",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 200,
+            "ysize" : 100
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press minimum stroke width",
+          "url_template" : "/dali?customer=test&product=press_min_stroke_on&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 300,
             "width" : 300
           },

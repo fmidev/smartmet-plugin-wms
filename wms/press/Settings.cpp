@@ -92,6 +92,21 @@ void Settings::init(Json::Value& theJson, const Config& theConfig)
           throw Fmi::Exception(BCP, "Press 'number_locale' must be true or false");
         number_locale = json.asBool();
       }
+      else if (name == "preview")
+      {
+        if (!json.isObject())
+          throw Fmi::Exception(BCP, "Press 'preview' must be an object");
+        for (const auto& key : json.getMemberNames())
+        {
+          if (key != "min_stroke_width")
+            throw Fmi::Exception(BCP, "Press 'preview' does not have a setting named '" + key + "'");
+          const auto& v = json[key];
+          if (!v.isNumeric() || !(v.asDouble() > 0) || v.asDouble() > 100)
+            throw Fmi::Exception(
+                BCP, "Press 'preview.min_stroke_width' must be a number above 0 and at most 100");
+          preview_min_stroke_width = v.asDouble();
+        }
+      }
       else
         throw Fmi::Exception(BCP, "Press does not have a setting named '" + name + "'");
     }
@@ -205,6 +220,8 @@ std::size_t Settings::hash_value() const
       Fmi::hash_combine(hash, Fmi::hash_value(names_file));
     if (number_locale)
       Fmi::hash_combine(hash, Fmi::hash_value(number_locale));
+    if (preview_min_stroke_width)
+      Fmi::hash_combine(hash, Fmi::hash_value(*preview_min_stroke_width));
     return hash;
   }
   catch (...)

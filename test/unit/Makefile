@@ -10,6 +10,7 @@ PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation 
         test_press_extreme test_press_localextrema test_press_chart test_press_multisymbol \
         test_press_unicodelayout test_press_pangomeasure test_press_hyphenation \
         test_press_paragraph test_press_blocks test_press_cellfactor test_press_thinning test_press_isolinelabel \
+        test_press_minstroke \
         test_colormap
 ifeq ($(WMS_PRESS_CMYK),1)
 PROGS += press_cmyk_tool test_press_pdfcmyk
@@ -237,6 +238,9 @@ test_press_extreme: test_press_extreme.cpp $(PRESS_EXTREME_OBJS)
 	$(CXX) $(CXXFLAGS) -o $@ $< $(PRESS_EXTREME_OBJS) \
 	  -lsmartmet-newbase -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
 
+test_press_minstroke: test_press_minstroke.cpp ../../obj/press/MinStroke.o
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/MinStroke.o -lsmartmet-macgyver -lfmt $(LIBS)
+
 test_press_thinning: test_press_thinning.cpp ../../obj/press/PointThinning.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/PointThinning.o \
 	  -lsmartmet-newbase -lsmartmet-macgyver -lfmt $(LIBS)
@@ -357,6 +361,7 @@ test: $(PROGS)
 	./test_press_cellfactor --log_level=message
 	./test_press_thinning --log_level=message
 	./test_press_isolinelabel --log_level=message
+	./test_press_minstroke --log_level=message
 ifeq ($(WMS_PRESS_CMYK),1)
 	./test_press_pdfcmyk --log_level=message
 else

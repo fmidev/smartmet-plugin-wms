@@ -16,6 +16,7 @@
 #include "gridding/Gridder.h"
 #include "ogc/QueryStatus.h"
 #include "press/ConverterCache.h"
+#include "press/MinStroke.h"
 #include "press/PagePdf.h"
 #include "press/BlockLayers.h"
 #include "press/ViewTime.h"
@@ -804,10 +805,19 @@ void Plugin::formatResponse(const std::string &theSvg,
 
     theResponse.setHeader("Content-Type", mimeType(theType));
 
+    // Screen previews of a press product: hairlines raised to the minimum stroke width. Print
+    // outputs (pdf, ps) are never changed.
+    std::string previewSvg;
+    const bool raiseStrokes = (theProduct.press && theProduct.press->preview_min_stroke_width &&
+                               (theType == "svg" || theType == "image/svg+xml" || theType == "png"));
+    if (raiseStrokes)
+      previewSvg = Press::raiseStrokeWidths(theSvg, *theProduct.press->preview_min_stroke_width);
+    const std::string& svg = (raiseStrokes ? previewSvg : theSvg);
+
     if (text_formats.find(theType) != text_formats.end())
     {
       // Set string content as-is
-      if (theSvg.empty())
+      if (svg.empty())
       {
         std::cerr << fmt::format("Warning: Empty input for request {} from {}\n",
                                  theRequest.getQueryString(),
@@ -815,8 +825,8 @@ void Plugin::formatResponse(const std::string &theSvg,
       }
       else
       {
-        theResponse.setContent(theSvg);
-        auto etag = (theHash != Fmi::bad_hash) ? theHash : Fmi::hash_value(theSvg);
+        theResponse.setContent(svg);
+        auto etag = (theHash != Fmi::bad_hash) ? theHash : Fmi::hash_value(svg);
         theResponse.setHeader("ETag", fmt::sprintf("\"%x\"", etag));
       }
     }
@@ -832,7 +842,7 @@ void Plugin::formatResponse(const std::string &theSvg,
       }
 
       auto buffer = std::make_shared<std::string>(
-          convertSvg(theSvg, theType, theProduct, theCustomerRoot, itsPressConverters));
+          convertSvg(svg, theType, theProduct, theCustomerRoot, itsPressConverters));
 
       auto etag = (theHash != Fmi::bad_hash) ? theHash : Fmi::hash_value(*buffer);
       itsImageCache->insert(etag, buffer);
