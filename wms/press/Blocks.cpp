@@ -227,6 +227,21 @@ void suffixQids(Json::Value& theLayer, const std::string& theSuffix)
       suffixQids(item, theSuffix);
 }
 
+// The offset of a repeat copy: the numeric member "x" or "y" of the element, else the default
+double elementOffset(const Json::Value& theElement,
+                     const char* theKey,
+                     double theDefault,
+                     const std::string& theContext)
+{
+  if (!theElement.isObject() || !theElement.isMember(theKey))
+    return theDefault;
+  const auto& v = theElement[theKey];
+  if (!v.isNumeric())
+    throw Fmi::Exception(BCP,
+                         theContext + ": the element member '" + theKey + "' must be a number");
+  return v.asDouble();
+}
+
 // One part with "repeat": the copies for the elements of the array parameter
 void repeatPart(const Json::Value& thePart,
                 const Json::Value& theValues,
@@ -276,15 +291,20 @@ void repeatPart(const Json::Value& thePart,
     Json::Value copy = substitute(part, values, theName, vars);
     suffixQids(copy, Fmi::to_string(i));
 
-    if (dx == 0 && dy == 0)
+    // An element may give its own offset from the first copy ("x" and/or "y"), else i*dx, i*dy
+    const double x = elementOffset(element, "x", i * dx, context);
+    const double y = elementOffset(element, "y", i * dy, context);
+    const bool own = element.isObject() && (element.isMember("x") || element.isMember("y"));
+
+    if (dx == 0 && dy == 0 && !own)
       theOut.append(copy);
     else
     {
       // Moved as one unit by the group around the copy
       Json::Value group(Json::objectValue);
       group["layer_type"] = "group";
-      group["x"] = i * dx;
-      group["y"] = i * dy;
+      group["x"] = x;
+      group["y"] = y;
       group["layers"] = Json::Value(Json::arrayValue);
       group["layers"].append(copy);
       theOut.append(group);

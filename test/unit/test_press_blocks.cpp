@@ -288,6 +288,30 @@ BOOST_AUTO_TEST_CASE(superblock_repeat)
   BOOST_CHECK_EQUAL(flat[2]["qid"].asString(), "q.2");
   BOOST_CHECK_EQUAL(flat[2]["n"].asString(), "C");
 
+  // elements with their own offset "x" / "y" from the first copy; the others keep i*dx, i*dy
+  const auto own = substituteParameters(
+      parse(R"([{"repeat":{"over":"$cols","as":"c","dx":10},"qid":"q","n":"$c.name"}])"),
+      parse(R"({"cols":[{"name":"A","x":0},{"name":"B","x":66},{"name":"C"},
+                        {"name":"D","x":194,"y":-1.5}]})"),
+      "sb");
+  BOOST_REQUIRE_EQUAL(own.size(), 4u);
+  BOOST_CHECK_EQUAL(own[0]["x"].asDouble(), 0.0);
+  BOOST_CHECK_EQUAL(own[1]["x"].asDouble(), 66.0);
+  BOOST_CHECK_EQUAL(own[2]["x"].asDouble(), 20.0);
+  BOOST_CHECK_EQUAL(own[3]["x"].asDouble(), 194.0);
+  BOOST_CHECK_EQUAL(own[1]["y"].asDouble(), 0.0);
+  BOOST_CHECK_EQUAL(own[3]["y"].asDouble(), -1.5);
+  BOOST_CHECK_EQUAL(own[3]["layers"][0]["n"].asString(), "D");
+
+  // without dx, dy an element with its own offset is still moved; the others are not grouped
+  const auto mixed =
+      substituteParameters(parse(R"([{"repeat":{"over":"$cols","as":"c"},"qid":"q"}])"),
+                           parse(R"({"cols":[{"name":"A"},{"name":"B","x":5}]})"), "sb");
+  BOOST_REQUIRE_EQUAL(mixed.size(), 2u);
+  BOOST_CHECK_EQUAL(mixed[0]["qid"].asString(), "q.0");
+  BOOST_CHECK_EQUAL(mixed[1]["layer_type"].asString(), "group");
+  BOOST_CHECK_EQUAL(mixed[1]["x"].asDouble(), 5.0);
+
   // an empty array draws nothing
   BOOST_CHECK_EQUAL(
       substituteParameters(parse(R"([{"repeat":{"over":"$none","as":"t"},"qid":"q"},{"a":1}])"),
@@ -322,6 +346,12 @@ BOOST_AUTO_TEST_CASE(superblock_repeat_errors)
   BOOST_CHECK(fails(R"([{"repeat":{"over":"$towns","as":"t","dz":1}}])", "unknown setting 'dz'"));
   BOOST_CHECK(fails(R"([{"repeat":{"over":"$towns","as":"t","dx":"$s"}}])", "'dx' must be a number"));
   BOOST_CHECK(fails(R"([{"repeat":5}])", "must be an object"));
+  BOOST_CHECK(failsWith(
+      [&] {
+        substituteParameters(parse(R"([{"repeat":{"over":"$l","as":"t","dx":1}}])"),
+                             parse(R"({"l":[{"x":"left"}]})"), "sb");
+      },
+      "member 'x' must be a number"));
   // an element is no object
   BOOST_CHECK(failsWith(
       [&] {

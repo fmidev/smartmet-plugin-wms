@@ -6773,6 +6773,34 @@
             "height" : 80,
             "width" : 460
           },
+          "name" : "press_sun_times_columns",
+          "path" : 
+          [
+            "test",
+            "press_sun_times_columns"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 460,
+            "ysize" : 80
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Press sun times columns",
+          "url_template" : "/dali?customer=test&product=press_sun_times_columns&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 80,
+            "width" : 460
+          },
           "name" : "press_sun_times_empty",
           "path" : 
           [
