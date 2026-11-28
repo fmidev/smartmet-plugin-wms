@@ -120,6 +120,18 @@ bool SatelliteLayer::updateLayerMetaData()
  */
 // ----------------------------------------------------------------------
 
+bool SatelliteLayer::isValidTime(const Fmi::DateTime& theTime,
+                                 const std::optional<Fmi::DateTime>& theReferenceTime) const
+{
+  // Unlike other layers without a time dimension a satellite layer draws an image of
+  // some time, so a requested time it does not have must be refused
+  if (!timeDimensions)
+    return false;
+  return Layer::isValidTime(theTime, theReferenceTime);
+}
+
+// ----------------------------------------------------------------------
+
 bool SatelliteLayer::mustUpdateLayerMetaData()
 {
   try

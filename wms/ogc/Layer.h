@@ -151,8 +151,8 @@ class Layer
   bool isValidInterval(int interval_start, int interval_end) const;
   bool isValidCRS(const std::string& theCRS) const;
   bool isValidStyle(const std::string& theStyle) const;
-  bool isValidTime(const Fmi::DateTime& theTime,
-                   const std::optional<Fmi::DateTime>& theReferenceTime) const;
+  virtual bool isValidTime(const Fmi::DateTime& theTime,
+                           const std::optional<Fmi::DateTime>& theReferenceTime) const;
   bool isValidReferenceTime(const Fmi::DateTime& theReferenceTime) const;
   bool isValidElevation(int theElevation) const;
   // Ensemble member dimension: the default member if the layer has one

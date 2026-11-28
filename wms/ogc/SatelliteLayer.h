@@ -55,6 +55,10 @@ class SatelliteLayer : public Layer
   }
 
   const Fmi::DateTime& modificationTime() const override;
+
+  // No TIME is valid when the timestep has left no images (no time dimension)
+  bool isValidTime(const Fmi::DateTime& theTime,
+                   const std::optional<Fmi::DateTime>& theReferenceTime) const override;
 };
 
 }  // namespace OGC
