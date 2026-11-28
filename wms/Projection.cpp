@@ -560,7 +560,7 @@ std::shared_ptr<Fmi::Box> Projection::centeredBox(
     YMAX = CY + dy;                                                    // Equation 5
 
     // Distances will become distorted the further away we are from the equator
-    double dx = 360 * (*xsize) / 2.0 * (*resolution) / circumference / cos(CX * pi / 180.0);
+    double dx = 360 * (*xsize) / 2.0 * (*resolution) / circumference / cos(CY * pi / 180.0);
     XMIN = CX - dx;
     XMAX = CX + dx;
 
