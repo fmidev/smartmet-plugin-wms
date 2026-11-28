@@ -1,0 +1,2 @@
+GET /dali?customer=test&product=timelayer&time=2008-08-05T15:00:00&tz=Europe/Helsinki HTTP/1.0
+

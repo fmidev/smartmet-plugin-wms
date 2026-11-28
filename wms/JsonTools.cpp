@@ -334,7 +334,7 @@ void remove_time(std::optional<Fmi::DateTime>& theTime,
       if (cicomp(str, "current"))
         theTime = Fmi::SecondClock::universal_time();
       else
-        theTime = parse_time(str);
+        theTime = parse_time(str, theZone);
     }
     else if (json.isUInt64())
     {
