@@ -133,7 +133,8 @@ class Layer
   // Returns projected bounding box / CRS entries that differ from
   // `inherited`.  If all entries are identical returns an empty optional.
   // Used by LayerHierarchy to emit only the delta vs an ancestor.
-  std::optional<CTPP::CDT> getProjectedBoundingBoxDelta(const Layer& inherited) const;
+  std::optional<CTPP::CDT> getProjectedBoundingBoxDelta(const Layer& inherited,
+                                                        bool show_hidden = false) const;
 
   bool isHidden() const { return hidden; }
   void setCustomer(const std::string& c);
@@ -181,21 +182,25 @@ class Layer
 
   std::map<std::string, Json::Value> getSubstitutions() const { return itsSubstitutions; }
 
+  // Empty for hidden layers unless show_hidden is set
   std::optional<CTPP::CDT> getLayerBaseInfo(const std::string& language,
-                                            const std::string& defaultLanguage) const;
-  std::optional<CTPP::CDT> getGeographicBoundingBoxInfo() const;
-  std::optional<CTPP::CDT> getProjectedBoundingBoxInfo() const;
+                                            const std::string& defaultLanguage,
+                                            bool show_hidden = false) const;
+  std::optional<CTPP::CDT> getGeographicBoundingBoxInfo(bool show_hidden = false) const;
+  std::optional<CTPP::CDT> getProjectedBoundingBoxInfo(bool show_hidden = false) const;
   std::optional<CTPP::CDT> getTimeDimensionInfo(
       bool multiple_intervals,
       const std::optional<Fmi::DateTime>& starttime,
       const std::optional<Fmi::DateTime>& endtime,
-      const std::optional<Fmi::DateTime>& reference_time) const;
-  std::optional<CTPP::CDT> getIntervalDimensionInfo() const;
-  std::optional<CTPP::CDT> getReferenceDimensionInfo() const;
-  std::optional<CTPP::CDT> getElevationDimensionInfo() const;
-  std::optional<CTPP::CDT> getMemberDimensionInfo() const;
+      const std::optional<Fmi::DateTime>& reference_time,
+      bool show_hidden = false) const;
+  std::optional<CTPP::CDT> getIntervalDimensionInfo(bool show_hidden = false) const;
+  std::optional<CTPP::CDT> getReferenceDimensionInfo(bool show_hidden = false) const;
+  std::optional<CTPP::CDT> getElevationDimensionInfo(bool show_hidden = false) const;
+  std::optional<CTPP::CDT> getMemberDimensionInfo(bool show_hidden = false) const;
   std::optional<CTPP::CDT> getStyleInfo(const std::string& language,
-                                        const std::string& defaultLanguage) const;
+                                        const std::string& defaultLanguage,
+                                        bool show_hidden = false) const;
   const std::shared_ptr<TimeDimensions>& getTimeDimensions() const;
 
   std::pair<std::optional<Fmi::DateTime>, std::optional<Fmi::DateTime>>

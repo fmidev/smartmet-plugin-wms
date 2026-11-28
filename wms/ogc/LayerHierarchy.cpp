@@ -139,7 +139,7 @@ std::string geo_key(const LayerHierarchy& lh)
 {
   if (!lh.geographicBoundingBox)
     return "";
-  auto info = lh.geographicBoundingBox->getLayer()->getGeographicBoundingBoxInfo();
+  auto info = lh.geographicBoundingBox->getLayer()->getGeographicBoundingBoxInfo(true);
   if (!info || !info->Exists("ex_geographic_bounding_box"))
     return "";
   auto& bb = (*info)["ex_geographic_bounding_box"];
@@ -155,7 +155,7 @@ std::string time_key(const LayerHierarchy& lh)
   if (!lh.timeDimension)
     return "";
   // An origintime sublayer has the times of its own origintime only
-  auto info = lh.timeDimension->getLayer()->getTimeDimensionInfo(false, {}, {}, lh.reference_time);
+  auto info = lh.timeDimension->getLayer()->getTimeDimensionInfo(false, {}, {}, lh.reference_time, true);
   if (!info || !info->Exists("time_dimension"))
     return "";
   // Use the raw CTPP dump as a stable key
@@ -170,7 +170,7 @@ std::string interval_key(const LayerHierarchy& lh)
 {
   if (!lh.timeDimension)
     return "";
-  auto info = lh.timeDimension->getLayer()->getIntervalDimensionInfo();
+  auto info = lh.timeDimension->getLayer()->getIntervalDimensionInfo(true);
   if (!info || !info->Exists("interval_dimension"))
     return "";
   return (*info)["interval_dimension"].RecursiveDump();
@@ -180,7 +180,7 @@ std::string elev_key(const LayerHierarchy& lh)
 {
   if (!lh.elevationDimension)
     return "";
-  auto info = lh.elevationDimension->getLayer()->getElevationDimensionInfo();
+  auto info = lh.elevationDimension->getLayer()->getElevationDimensionInfo(true);
   if (!info || !info->Exists("elevation_dimension"))
     return "";
   return (*info)["elevation_dimension"].RecursiveDump();
@@ -195,7 +195,7 @@ ProjMap proj_map(const LayerHierarchy& lh)
   ProjMap out;
   if (!lh.projectedBoundingBox)
     return out;
-  auto info = lh.projectedBoundingBox->getLayer()->getProjectedBoundingBoxInfo();
+  auto info = lh.projectedBoundingBox->getLayer()->getProjectedBoundingBoxInfo(true);
   if (!info)
     return out;
 
@@ -484,7 +484,7 @@ void emit_geo(CTPP::CDT& capa, const LayerHierarchy& src, const InheritedState& 
   std::string k = geo_key(src);
   if (k.empty() || k == inh.geoKey)
     return;
-  auto info = src.geographicBoundingBox->getLayer()->getGeographicBoundingBoxInfo();
+  auto info = src.geographicBoundingBox->getLayer()->getGeographicBoundingBoxInfo(true);
   if (info)
     capa.MergeCDT(*info);
 }
@@ -508,13 +508,13 @@ void emit_time(CTPP::CDT& capa,
   auto wmslayer = src.timeDimension->getLayer();
   std::optional<CTPP::CDT> time_dim;
   if (sublayer_is_reference_time_layer)
-    time_dim = wmslayer->getReferenceDimensionInfo();
+    time_dim = wmslayer->getReferenceDimensionInfo(true);
   else if (src.reference_time)
     time_dim =
-        wmslayer->getTimeDimensionInfo(multiple_intervals, starttime, endtime, *src.reference_time);
+        wmslayer->getTimeDimensionInfo(multiple_intervals, starttime, endtime, *src.reference_time, true);
   else
     time_dim =
-        wmslayer->getTimeDimensionInfo(multiple_intervals, starttime, endtime, reference_time);
+        wmslayer->getTimeDimensionInfo(multiple_intervals, starttime, endtime, reference_time, true);
 
   if (time_dim)
     capa.MergeCDT(*time_dim);
@@ -531,7 +531,7 @@ void emit_interval(CTPP::CDT& capa, const LayerHierarchy& src, const InheritedSt
   std::string k = interval_key(src);
   if (k.empty() || k == inh.intervalKey)
     return;
-  auto info = src.timeDimension->getLayer()->getIntervalDimensionInfo();
+  auto info = src.timeDimension->getLayer()->getIntervalDimensionInfo(true);
   if (info)
     capa.MergeCDT(*info);
 }
@@ -544,7 +544,7 @@ void emit_elev(CTPP::CDT& capa, const LayerHierarchy& src, const InheritedState&
   std::string k = elev_key(src);
   if (!k.empty() && k == inh.elevKey)
     return;
-  auto info = src.elevationDimension->getLayer()->getElevationDimensionInfo();
+  auto info = src.elevationDimension->getLayer()->getElevationDimensionInfo(true);
   if (info)
     capa.MergeCDT(*info);
 }
@@ -737,7 +737,7 @@ void base_info(CTPP::CDT& capa,
                const std::string& language,
                const std::string& defaultLanguage)
 {
-  auto baseInfo = lh.baseInfoLayer->getLayer()->getLayerBaseInfo(language, defaultLanguage);
+  auto baseInfo = lh.baseInfoLayer->getLayer()->getLayerBaseInfo(language, defaultLanguage, true);
   if (baseInfo)
   {
     if (lh.reference_time)
@@ -747,7 +747,7 @@ void base_info(CTPP::CDT& capa,
       (*baseInfo)["title"] = (*baseInfo)["title"].GetString() + " origintime " + rt;
     }
     capa = *baseInfo;
-    auto styles = lh.baseInfoLayer->getLayer()->getStyleInfo(language, defaultLanguage);
+    auto styles = lh.baseInfoLayer->getLayer()->getStyleInfo(language, defaultLanguage, true);
     if (styles)
       capa.MergeCDT(*styles);
   }
@@ -847,7 +847,7 @@ void add_layer_info(bool multiple_intervals,
   // ---- ensemble member dimension (declared by each leaf, never shared) ----
   if (lh.sublayers.empty() && lh.baseInfoLayer)
   {
-    auto info = lh.baseInfoLayer->getLayer()->getMemberDimensionInfo();
+    auto info = lh.baseInfoLayer->getLayer()->getMemberDimensionInfo(true);
     if (info)
       capa.MergeCDT(*info);
   }
@@ -984,6 +984,8 @@ void LayerHierarchy::processLayers(const std::map<std::string, LayerProxy>& laye
       if (authEngine == nullptr || !authEngine->authorize(*apikey, layer_name, wmsService))
         continue;
 #endif
+    // Hidden layers get past this only with show_hidden, so the info getters are called with
+    // show_hidden=true for every layer in the hierarchy
     if (item.second.getLayer()->isHidden() && !show_hidden)
       continue;
     if (wms_namespace && !match_namespace_pattern(layer_name, *wms_namespace))

@@ -1,0 +1,2 @@
+GET /wms?service=wms&request=GetCapabilities&namespace=test:zzreghidden&layout=recursive&show_hidden=1 HTTP/1.0
+

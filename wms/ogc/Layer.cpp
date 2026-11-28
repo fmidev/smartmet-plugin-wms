@@ -2117,11 +2117,12 @@ void Layer::addCrsInfo(CTPP::CDT& layer) const
 }
 
 std::optional<CTPP::CDT> Layer::getLayerBaseInfo(const std::string& language,
-                                                 const std::string& defaultLanguage) const
+                                                 const std::string& defaultLanguage,
+                                                 bool show_hidden) const
 {
   try
   {
-    if (hidden)
+    if (hidden && !show_hidden)
       return {};
 
     CTPP::CDT layer(CTPP::CDT::HASH_VAL);
@@ -2137,11 +2138,11 @@ std::optional<CTPP::CDT> Layer::getLayerBaseInfo(const std::string& language,
   }
 }
 
-std::optional<CTPP::CDT> Layer::getGeographicBoundingBoxInfo() const
+std::optional<CTPP::CDT> Layer::getGeographicBoundingBoxInfo(bool show_hidden) const
 {
   try
   {
-    if (hidden)
+    if (hidden && !show_hidden)
       return {};
 
     // Layer geographic bounding boxes
@@ -2161,11 +2162,11 @@ std::optional<CTPP::CDT> Layer::getGeographicBoundingBoxInfo() const
   }
 }
 
-std::optional<CTPP::CDT> Layer::getProjectedBoundingBoxInfo() const
+std::optional<CTPP::CDT> Layer::getProjectedBoundingBoxInfo(bool show_hidden) const
 {
   try
   {
-    if (hidden)
+    if (hidden && !show_hidden)
       return {};
 
     CTPP::CDT layer(CTPP::CDT::HASH_VAL);
@@ -2297,11 +2298,12 @@ std::optional<CTPP::CDT> Layer::getTimeDimensionInfo(
     bool multiple_intervals,
     const std::optional<Fmi::DateTime>& starttime,
     const std::optional<Fmi::DateTime>& endtime,
-    const std::optional<Fmi::DateTime>& reference_time) const
+    const std::optional<Fmi::DateTime>& reference_time,
+    bool show_hidden) const
 {
   try
   {
-    if (hidden)
+    if (hidden && !show_hidden)
       return {};
 
     auto [time1, time2] = getLimitedCapabilitiesInterval(starttime, endtime);
@@ -2359,11 +2361,11 @@ std::optional<CTPP::CDT> Layer::getTimeDimensionInfo(
   }
 }
 
-std::optional<CTPP::CDT> Layer::getIntervalDimensionInfo() const
+std::optional<CTPP::CDT> Layer::getIntervalDimensionInfo(bool show_hidden) const
 {
   try
   {
-    if (hidden || !intervalDimension)
+    if ((hidden && !show_hidden) || !intervalDimension)
       return {};
 
     CTPP::CDT layer(CTPP::CDT::HASH_VAL);
@@ -2377,11 +2379,11 @@ std::optional<CTPP::CDT> Layer::getIntervalDimensionInfo() const
   }
 }
 
-std::optional<CTPP::CDT> Layer::getReferenceDimensionInfo() const
+std::optional<CTPP::CDT> Layer::getReferenceDimensionInfo(bool show_hidden) const
 {
   try
   {
-    if (hidden)
+    if (hidden && !show_hidden)
       return {};
 
     CTPP::CDT layer(CTPP::CDT::HASH_VAL);
@@ -2419,11 +2421,11 @@ std::optional<CTPP::CDT> Layer::getReferenceDimensionInfo() const
   }
 }
 
-std::optional<CTPP::CDT> Layer::getMemberDimensionInfo() const
+std::optional<CTPP::CDT> Layer::getMemberDimensionInfo(bool show_hidden) const
 {
   try
   {
-    if (hidden)
+    if (hidden && !show_hidden)
       return {};
 
     CTPP::CDT layer(CTPP::CDT::HASH_VAL);
@@ -2437,11 +2439,11 @@ std::optional<CTPP::CDT> Layer::getMemberDimensionInfo() const
   }
 }
 
-std::optional<CTPP::CDT> Layer::getElevationDimensionInfo() const
+std::optional<CTPP::CDT> Layer::getElevationDimensionInfo(bool show_hidden) const
 {
   try
   {
-    if (hidden)
+    if (hidden && !show_hidden)
       return {};
 
     CTPP::CDT layer(CTPP::CDT::HASH_VAL);
@@ -2472,11 +2474,12 @@ std::optional<CTPP::CDT> Layer::getElevationDimensionInfo() const
 }
 
 std::optional<CTPP::CDT> Layer::getStyleInfo(const std::string& language,
-                                             const std::string& defaultLanguage) const
+                                             const std::string& defaultLanguage,
+                                             bool show_hidden) const
 {
   try
   {
-    if (hidden)
+    if (hidden && !show_hidden)
       return {};
 
     CTPP::CDT layer(CTPP::CDT::HASH_VAL);
@@ -2847,11 +2850,11 @@ bool Layer::hasIdenticalProjectedBBox(const std::string& id, const Fmi::BBox& bb
   return (pos != projected_bbox.end() && identical_bbox(bbox, pos->second));
 }
 
-std::optional<CTPP::CDT> Layer::getProjectedBoundingBoxDelta(const Layer& inherited) const
+std::optional<CTPP::CDT> Layer::getProjectedBoundingBoxDelta(const Layer& inherited, bool show_hidden) const
 {
   try
   {
-    if (hidden)
+    if (hidden && !show_hidden)
       return {};
 
     CTPP::CDT layer(CTPP::CDT::HASH_VAL);
