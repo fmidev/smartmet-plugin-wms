@@ -147,14 +147,15 @@ std::string format_times(const std::vector<Fmi::DateTime>& times)
 }
 
 // The configuration of a producer given by its name or by one of its aliases. Unlike
-// hasProducer() and get(), getProducerConfig() accepts only the actual name.
+// hasProducer() and get(), getProducerConfig() accepts only the actual name. Returned by
+// value, since the engine returns the configuration by value.
 
-const Engine::Querydata::ProducerConfig& producer_config(
+Engine::Querydata::ProducerConfig producer_config(
     const Engine::Querydata::Engine& theQEngine, const Engine::Querydata::Producer& theProducer)
 {
   for (const auto& producer : theQEngine.producers())
   {
-    const auto& conf = theQEngine.getProducerConfig(producer);
+    auto conf = theQEngine.getProducerConfig(producer);
     if (producer == theProducer || conf.aliases.count(theProducer) > 0)
       return conf;
   }
@@ -173,7 +174,7 @@ std::vector<Fmi::DateTime> producer_times(const Engine::Querydata::Engine& theQE
                                           Fmi::DateTime& theOriginTime)
 {
   // origintimes() does not accept aliases either, hence the actual name is used throughout
-  const auto& conf = producer_config(theQEngine, theProducer);
+  const auto conf = producer_config(theQEngine, theProducer);
   const auto& producer = conf.producer;
 
   std::shared_ptr<Engine::Querydata::ValidTimeList> validtimes;
