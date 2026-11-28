@@ -12,6 +12,7 @@
 #include "Station.h"
 #include "Stations.h"
 #include <ctpp2/CDT.hpp>
+#include <engines/observation/Engine.h>
 #include <gis/Box.h>
 #include <gis/CoordinateTransformation.h>
 #include <gis/SpatialReference.h>
@@ -293,6 +294,12 @@ std::size_t ObservationLayer::hash_value(const State& theState) const
 
     Fmi::hash_combine(hash, Fmi::hash_value(mindistance));
     Fmi::hash_combine(hash, Fmi::hash_value(missing_symbol));
+
+    // The observations change when new data arrives, so the cached map must not be reused
+    if (paraminfo.producer)
+      Fmi::hash_combine(hash,
+                        Fmi::hash_value(theState.getObsEngine().getLatestDataUpdateTime(
+                            *paraminfo.producer, getValidTimePeriod().begin())));
 
     return hash;
   }
