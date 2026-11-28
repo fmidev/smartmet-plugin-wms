@@ -1,4 +1,5 @@
 #include "Time.h"
+#include <boost/algorithm/string/predicate.hpp>
 #include <macgyver/Exception.h>
 #include <macgyver/TimeParser.h>
 #include <macgyver/TimeZones.h>
@@ -69,6 +70,9 @@ Fmi::DateTime parse_time(const std::string& theTime, const Fmi::TimeZonePtr& the
 
 Fmi::TimeZonePtr parse_timezone(const std::string& theName, const Fmi::TimeZones& theZones)
 {
+  // time_zone_from_string returns UTC for unknown names, report misspelled ones instead
+  if (!boost::iequals(theName, "utc") && !theZones.is_region(theName))
+    throw Fmi::Exception(BCP, "Unknown time zone '" + theName + "'");
   return theZones.time_zone_from_string(theName);
 }
 
