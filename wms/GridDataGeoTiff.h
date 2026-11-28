@@ -54,12 +54,15 @@ std::string gridDataGeoTiff(Layer& layer,
  * @param projection  Must have xsize and ysize set; provides the geotransform box.
  * @param wkt         Coordinate system as WKT string.
  * @param bands       One float vector per band.
+ * @param edge_sampled True if the values were sampled at points spaced bbox/(size-1) from
+ *                    edge to edge of the box (the grid engine), false for pixel centres.
  * @return Raw GeoTiff bytes.
  * @throws Fmi::Exception on any error.
  */
 std::string writeGeoTiffBands(const Projection& projection,
                                const std::string& wkt,
-                               const std::vector<std::vector<float>>& bands);
+                               const std::vector<std::vector<float>>& bands,
+                               bool edge_sampled = false);
 
 }  // namespace Dali
 }  // namespace Plugin

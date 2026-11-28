@@ -54,7 +54,8 @@ namespace Dali
 
 std::string writeGeoTiffBands(const Projection& projection,
                                const std::string& wkt,
-                               const std::vector<std::vector<float>>& bands)
+                               const std::vector<std::vector<float>>& bands,
+                               bool edge_sampled)
 {
   try
   {
@@ -77,15 +78,16 @@ std::string writeGeoTiffBands(const Projection& projection,
 
     GDALAllRegister();
 
-    // North-up GeoTransform
+    // North-up GeoTransform. The pixels are areas centred on the sampled points: the grid
+    // engine samples the box edges with spacing bbox/(size-1), so its pixels extend half a
+    // pixel outside the box, while pixel centres sampled inside the box fill it exactly.
     const auto& box = projection.getBox();
-    double gt[6] = {
-        box.xmin(),
-        (box.xmax() - box.xmin()) / width,
-        0.0,
-        box.ymax(),
-        0.0,
-        -(box.ymax() - box.ymin()) / height};
+    const bool edges = edge_sampled && width > 1 && height > 1;
+    const double dx = (box.xmax() - box.xmin()) / (edges ? width - 1 : width);
+    const double dy = (box.ymax() - box.ymin()) / (edges ? height - 1 : height);
+    const double x0 = (edges ? box.xmin() - dx / 2 : box.xmin());
+    const double y0 = (edges ? box.ymax() + dy / 2 : box.ymax());
+    double gt[6] = {x0, dx, 0.0, y0, 0.0, -dy};
 
     auto* memDrv = GetGDALDriverManager()->GetDriverByName("MEM");
     if (!memDrv)
@@ -359,7 +361,7 @@ std::string gridDataGeoTiff(Layer& layer,
     // Normalise to north-up row order
     std::vector<float> ordered = north_up_values(values, coordinates, width, height);
 
-    return writeGeoTiffBands(layer.projection, wkt, {ordered});
+    return writeGeoTiffBands(layer.projection, wkt, {ordered}, true);
   }
   catch (...)
   {

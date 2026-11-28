@@ -1822,7 +1822,7 @@ std::string ArrowLayer::generateGeoTiff(State& theState)
       }
     }
 
-    return writeGeoTiffBands(projection, wkt, {band1, band2});
+    return writeGeoTiffBands(projection, wkt, {band1, band2}, true);
   }
   catch (...)
   {
