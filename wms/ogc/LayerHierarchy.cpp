@@ -73,6 +73,7 @@ void expand_layer(LayerHierarchy& lh)
 
 void add_sublayers(LayerHierarchy& lh,
                    const std::map<std::string, const LayerProxy*>& named_layers,
+                   const std::set<std::string>& real_layers,
                    std::set<std::string>& processed_layers,
                    LayerHierarchy::HierarchyType hierarchy_type)
 {
@@ -88,10 +89,23 @@ void add_sublayers(LayerHierarchy& lh,
       processed_layers.insert(pos->first);
       lh.sublayers.push_back(boost::make_shared<LayerHierarchy>(pos->first));
       lh.sublayers.back()->parent = &lh;
-      add_sublayers(*lh.sublayers.back(), named_layers, processed_layers, hierarchy_type);
+      add_sublayers(
+          *lh.sublayers.back(), named_layers, real_layers, processed_layers, hierarchy_type);
     }
   }
-  if (lh.sublayers.empty())
+  if (!lh.sublayers.empty() && real_layers.count(lh.name) != 0)
+  {
+    // A layer of its own besides being the prefix of its sublayers
+    processed_layers.insert(lh.name);
+    const LayerProxy& p = *named_layers.at(lh.name);
+    lh.named_container = true;
+    lh.baseInfoLayer = p;
+    lh.geographicBoundingBox = p;
+    lh.projectedBoundingBox = p;
+    lh.timeDimension = p;
+    lh.elevationDimension = p;
+  }
+  else if (lh.sublayers.empty())
   {
     processed_layers.insert(lh.name);
     const LayerProxy& p = *named_layers.at(lh.name);
@@ -813,7 +827,7 @@ void add_layer_info(bool multiple_intervals,
       (!lh.sublayers.empty() && lh.sublayers.back()->reference_time);
 
   // ---- base info ----
-  if (lh.sublayers.empty() && lh.baseInfoLayer)
+  if ((lh.sublayers.empty() || lh.named_container) && lh.baseInfoLayer)
     base_info(capa, lh, language, defaultLanguage);
   else
   {
@@ -845,7 +859,7 @@ void add_layer_info(bool multiple_intervals,
     emit_elev(capa, lh, inh);
 
   // ---- ensemble member dimension (declared by each leaf, never shared) ----
-  if (lh.sublayers.empty() && lh.baseInfoLayer)
+  if ((lh.sublayers.empty() || lh.named_container) && lh.baseInfoLayer)
   {
     auto info = lh.baseInfoLayer->getLayer()->getMemberDimensionInfo(true);
     if (info)
@@ -908,10 +922,11 @@ void add_layer_info(bool multiple_intervals,
 }
 
 // Register the layer for all prefixes a:b:... of its name, and the first component as a
-// top level layer
+// top level layer. A prefix which is also a layer of its own keeps its own proxy.
 void register_name_prefixes(const std::string& layer_name,
                             const LayerProxy& proxy,
                             std::map<std::string, const LayerProxy*>& named_layers,
+                            std::set<std::string>& real_layers,
                             std::set<std::string>& top_level_layers)
 {
   std::vector<std::string> tokens;
@@ -922,10 +937,13 @@ void register_name_prefixes(const std::string& layer_name,
     if (!nm.empty())
       nm += ":";
     nm += t;
-    named_layers[nm] = &proxy;
+    if (real_layers.count(nm) == 0)
+      named_layers[nm] = &proxy;
     if (nm.find(':') == std::string::npos)
       top_level_layers.insert(nm);
   }
+  named_layers[nm] = &proxy;  // the layer itself
+  real_layers.insert(nm);
 }
 
 }  // namespace
@@ -973,6 +991,7 @@ void LayerHierarchy::processLayers(const std::map<std::string, LayerProxy>& laye
 #endif
 {
   std::map<std::string, const LayerProxy*> named_layers;
+  std::set<std::string> real_layers;
   std::set<std::string> top_level_layers;
 
   for (const auto& item : layerMap)
@@ -1003,7 +1022,7 @@ void LayerHierarchy::processLayers(const std::map<std::string, LayerProxy>& laye
       sublayers.push_back(h);
     }
     else
-      register_name_prefixes(layer_name, item.second, named_layers, top_level_layers);
+      register_name_prefixes(layer_name, item.second, named_layers, real_layers, top_level_layers);
   }
 
   if (hierarchy_type == HierarchyType::flat)
@@ -1013,7 +1032,7 @@ void LayerHierarchy::processLayers(const std::map<std::string, LayerProxy>& laye
   for (const auto& nm : top_level_layers)
   {
     auto h = boost::make_shared<LayerHierarchy>(nm);
-    add_sublayers(*h, named_layers, processed_layers, hierarchy_type);
+    add_sublayers(*h, named_layers, real_layers, processed_layers, hierarchy_type);
     sublayers.push_back(h);
   }
 }

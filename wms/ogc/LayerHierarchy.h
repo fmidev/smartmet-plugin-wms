@@ -83,6 +83,10 @@ class LayerHierarchy
   std::optional<LayerProxy> timeDimension;
   std::optional<LayerProxy> elevationDimension;
 
+  // A requestable layer whose name is also the prefix of its sublayers (a:b with a:b:c).
+  // It has the data sources above although it is not a leaf.
+  bool named_container = false;
+
   const LayerHierarchy* parent = nullptr;
   std::list<boost::shared_ptr<LayerHierarchy>> sublayers;
   std::optional<Fmi::DateTime> reference_time;
