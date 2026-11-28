@@ -1712,14 +1712,15 @@ void Handler::wmsPrepareGetLegendGraphicQuery(const Dali::State& theState,
   // request override values
   std::string xsize = Fmi::to_string(*product.width);
   std::string ysize = Fmi::to_string(*product.height);
-  if (theRequest.getParameter("WIDTH"))
+  // (GetLegendGraphic passes WIDTH and HEIGHT on as projection.xsize and projection.ysize)
+  if (auto width = theRequest.getParameter("projection.xsize"))
   {
-    xsize = *(theRequest.getParameter("projection.xsize"));
+    xsize = *width;
     product.width = Fmi::stoi(xsize);
   }
-  if (theRequest.getParameter("HEIGHT"))
+  if (auto height = theRequest.getParameter("projection.ysize"))
   {
-    ysize = *(theRequest.getParameter("projection.ysize"));
+    ysize = *height;
     product.height = Fmi::stoi(ysize);
   }
   Dali::Projection::checkSize(*product.width, *product.height, itsDaliConfig.maxImageSize());

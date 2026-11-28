@@ -238,17 +238,16 @@ void GetLegendGraphic::parseHTTPRequest(const Engine::Querydata::Engine& theQEng
     theRequest.removeParameter("format");
     theRequest.addParameter("type", Dali::demimetype(itsParameters.format));
 
-    // Convert WMS width & height to projection xsize & ysize
-    std::string xsize = Fmi::to_string(itsParameters.width);
-    std::string ysize = Fmi::to_string(itsParameters.height);
-    if (theRequest.getParameter("WIDTH"))
-      xsize = *(theRequest.getParameter("WIDTH"));
-    if (theRequest.getParameter("HEIGHT"))
-      ysize = *(theRequest.getParameter("HEIGHT"));
+    // Convert WMS width & height to projection xsize & ysize. Only given values are passed on:
+    // they override the size of the generated legend (Handler::wmsPrepareGetLegendGraphicQuery)
+    auto width = theRequest.getParameter("WIDTH");
+    auto height = theRequest.getParameter("HEIGHT");
     theRequest.removeParameter("width");
     theRequest.removeParameter("height");
-    theRequest.addParameter("projection.xsize", xsize);
-    theRequest.addParameter("projection.ysize", ysize);
+    if (width)
+      theRequest.addParameter("projection.xsize", *width);
+    if (height)
+      theRequest.addParameter("projection.ysize", *height);
 
     theRequest.removeParameter("format");
     theRequest.addParameter("type", Dali::demimetype(itsParameters.format));
