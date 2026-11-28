@@ -1,9 +1,11 @@
 #include "Map.h"
+#include <gis/Box.h>
 #include <gis/GeometryAmalgamator.h>
 #include <gis/GeometrySimplifier.h>
 #include <json/value.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
+#include <cmath>
 #include <optional>
 #include <string>
 #include <vector>
@@ -72,7 +74,16 @@ void Map::init(Json::Value& theJson, const Config& /* theConfig */)
               "Unknown map simplifier '" + value + "'; expected 'visvalingam_whyatt' or 'none'");
       }
       else if (name == "tolerance")
-        options.simplifier.tolerance(json.asDouble());
+      {
+        tolerance_px = json.asDouble();
+        options.simplifier.tolerance(tolerance_px);
+      }
+      else if (name == "coverage")
+      {
+        if (!json.isBool())
+          throw Fmi::Exception(BCP, "Map setting 'coverage' must be true or false");
+        coverage = json.asBool();
+      }
       else
         throw Fmi::Exception(BCP, "Map does not have a setting named '" + name + "'");
     }
@@ -104,7 +115,58 @@ std::size_t Map::hash_value(const State& /* theState */) const
     Fmi::hash_combine(hash, Fmi::hash_value(options.mindistance));
     Fmi::hash_combine(hash, options.amalgamator.hash_value());
     Fmi::hash_combine(hash, options.simplifier.hash_value());
+    Fmi::hash_combine(hash, Fmi::hash_value(coverage));
     return hash;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The options of a request drawn in the box
+ */
+// ----------------------------------------------------------------------
+
+Engine::Gis::MapOptions Map::optionsFor(const Fmi::Box& theBox) const
+{
+  try
+  {
+    auto out = options;
+    if (coverage)
+    {
+      // One pixel in the CRS units of the box, as GeometrySimplifier::bbox() measures it
+      double x1 = 0;
+      double y1 = 0;
+      double x2 = 1;
+      double y2 = 0;
+      theBox.itransform(x1, y1);
+      theBox.itransform(x2, y2);
+      const double pixel = std::hypot(x2 - x1, y2 - y1);
+      out.simplifier.type(Fmi::GeometrySimplifier::Type::None);
+      // rounded so that the boxes of one block (the map's, the clip box of its masks) share one
+      // cache entry
+      if (tolerance_px > 0)
+        out.coverage = std::round(tolerance_px * pixel * 1e6) / 1e6;
+    }
+    return out;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+void Map::convertTolerance(const Fmi::Box& theBox)
+{
+  try
+  {
+    if (coverage)
+      options = optionsFor(theBox);
+    else
+      options.simplifier.bbox(theBox);
   }
   catch (...)
   {

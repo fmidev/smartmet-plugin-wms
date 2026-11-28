@@ -333,14 +333,14 @@ std::vector<OGRGeometryPtr> IsolineLayer::getIsolines(const std::vector<double>&
   OGRGeometryPtr outshape;
   if (inside)
   {
-    inshape = gis.getShape(&crs, inside->options);
+    inshape = gis.getShape(&crs, inside->optionsFor(clipbox));
     if (!inshape)
       throw Fmi::Exception(BCP, "IsolineLayer received empty inside-shape from database");
     inshape.reset(Fmi::OGR::polyclip(*inshape, clipbox));
   }
   if (outside)
   {
-    outshape = gis.getShape(&crs, outside->options);
+    outshape = gis.getShape(&crs, outside->optionsFor(clipbox));
     if (outshape)
       outshape.reset(Fmi::OGR::polyclip(*outshape, clipbox));
   }
@@ -587,14 +587,14 @@ void IsolineLayer::getMapShapes(const Engine::Gis::Engine& gis,
 {
   if (inside)
   {
-    inshape = gis.getShape(&crs, inside->options);
+    inshape = gis.getShape(&crs, inside->optionsFor(clipbox));
     if (!inshape)
       throw Fmi::Exception(BCP, "IsolineLayer received empty inside-shape from database");
     inshape.reset(Fmi::OGR::polyclip(*inshape, clipbox));
   }
   if (outside)
   {
-    outshape = gis.getShape(&crs, outside->options);
+    outshape = gis.getShape(&crs, outside->optionsFor(clipbox));
     if (outshape)
       outshape.reset(Fmi::OGR::polyclip(*outshape, clipbox));
   }

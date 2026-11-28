@@ -1042,6 +1042,22 @@ press_weathermap.sh`), `press_weathermap_contours.json` (equal to the hand-writt
 | `times` | array | one, `at` | Several times of the town items draw one pointgrid each (a qdpress segment with several steps). Each entry is `{at: {...}, dx, dy}` (or the `at` object itself); `dx`/`dy` offset all the towns of that time. |
 | `clip` | bool | `true` with a `qid` and contours, overlay or a `map` background; else `false` | Clip to `0,0,width,height` of the block with a `clipPath` `<qid>_clip` (in the block coordinates, after `x`, `y` and `attributes.transform`). `true` without a `qid` or without `area` throws. Town items are not clipped by default so that symbols at the edge stay whole. |
 
+A **regional map** (a group of municipalities filled, with their lines, as local maps of papers show
+their region) is one shape file used three times, simplified with `"coverage": true` so that the
+municipalities keep shared borders at heavy simplification (reference.md, Map settings): the fill
+(`background`), the lines (`overlay`) and the mask of the contours and town items (`inside`). The same
+options give the same cached geometry, so the three line up exactly. Test `press_weathermap_region`:
+
+```json
+"background": { "map": "json:shapes/regions/yla-savo.json", "attributes": { "fill": "#f3e6c8" } },
+"overlay": [ { "map": "json:shapes/regions/yla-savo.json",
+               "attributes": { "fill": "none", "stroke": "#ffffff", "stroke-width": "0.6" } } ],
+"inside": "json:shapes/regions/yla-savo.json"
+```
+
+with `layers/shapes/regions/yla-savo.json`
+`{"schema": "fminames", "table": "kunnat", "where": "kuntano IN (140, 239, 263, 402, 595, 762, 925)", "tolerance": 6, "coverage": true}`.
+
 One `contours[]` entry (a group of its layers, with the area projection, `producer`, `time` and
 `css` of the entry). Unknown keys throw.
 

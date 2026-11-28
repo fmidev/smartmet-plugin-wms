@@ -525,7 +525,7 @@ void IsobandLayer::getMapShapes(const Engine::Gis::Engine& gis,
 {
   if (inside)
   {
-    inshape = gis.getShape(&crs, inside->options);
+    inshape = gis.getShape(&crs, inside->optionsFor(clipbox));
     if (!inshape)
       throw Fmi::Exception(BCP, "Received empty inside-shape from database!");
 
@@ -533,7 +533,7 @@ void IsobandLayer::getMapShapes(const Engine::Gis::Engine& gis,
   }
   if (outside)
   {
-    outshape = gis.getShape(&crs, outside->options);
+    outshape = gis.getShape(&crs, outside->optionsFor(clipbox));
     if (outshape)
       outshape.reset(Fmi::OGR::polyclip(*outshape, clipbox));
   }

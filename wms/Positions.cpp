@@ -586,7 +586,8 @@ void Positions::init(const std::optional<std::string>& theProducer,
 
     if (insidemap)
     {
-      inshape = gisengine->getShape(&theProjection.getCRS(), insidemap->options);
+      inshape = gisengine->getShape(&theProjection.getCRS(),
+                                       insidemap->optionsFor(theProjection.getBox()));
       if (!inshape)
         throw Fmi::Exception(BCP, "Positions received empty inside-shape from database!");
 
@@ -596,7 +597,8 @@ void Positions::init(const std::optional<std::string>& theProducer,
 
     if (outsidemap)
     {
-      outshape = gisengine->getShape(&theProjection.getCRS(), outsidemap->options);
+      outshape = gisengine->getShape(&theProjection.getCRS(),
+                                        outsidemap->optionsFor(theProjection.getBox()));
 
       // This does not obey layer margins, hence we disable this speed optimization
       // if (outshape)

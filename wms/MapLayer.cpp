@@ -154,7 +154,7 @@ void MapLayer::generate_full_map(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt,
     // GeometrySimplifier::bbox() call mutates the tolerance in place, so it
     // must happen exactly once per request. The MapLayer is reconstructed from
     // JSON for each request, so the tolerance starts fresh in pixel units.
-    map.options.simplifier.bbox(box);
+    map.convertTolerance(box);
 
     // Fetch the shape in our projection
 
@@ -470,7 +470,7 @@ void MapLayer::generate_styled_map(CTPP::CDT& theGlobals,
     const auto clipbox = getClipBox(box);
 
     // Convert simplifier pixel-tolerance to CRS units (mutates in place).
-    map.options.simplifier.bbox(box);
+    map.convertTolerance(box);
 
     // Fetch the features in our projection
 
@@ -601,7 +601,7 @@ void MapLayer::addMVTLayer(MVTTileBuilder& theBuilder, State& theState)
     const Fmi::Box& box = projection.getBox();
     const auto clipbox = getClipBox(box);
 
-    map.options.simplifier.bbox(box);
+    map.convertTolerance(box);
 
     const std::string layerName = qid.empty() ? map.options.table : qid;
 
