@@ -321,7 +321,9 @@ std::string unanimous_key(const std::list<const LayerHierarchy*>& leaves,
 }
 
 // The most common key across the leaves. The representative is the first leaf with
-// that key if the key is not empty.
+// that key if the key is not empty. A leaf without the attribute (an empty key) gives an
+// empty key: it would otherwise inherit a dimension it does not have from the group. Leaves
+// with another value declare their own, which replaces the inherited one.
 std::string most_common_key(const std::list<const LayerHierarchy*>& leaves,
                             std::string (*key_function)(const LayerHierarchy&),
                             const LayerHierarchy*& repr)
@@ -331,6 +333,11 @@ std::string most_common_key(const std::list<const LayerHierarchy*>& leaves,
   for (const auto* leaf : leaves)
   {
     std::string k = key_function(*leaf);
+    if (k.empty())
+    {
+      repr = nullptr;
+      return "";
+    }
     counts[k]++;
     if (!k.empty() && !first.count(k))
       first[k] = leaf;

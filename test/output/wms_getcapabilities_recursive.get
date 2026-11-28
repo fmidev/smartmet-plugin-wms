@@ -99,12 +99,6 @@
       
         <Layer queryable="0">
       <Title>grid</Title>
-
-	
-	  <Layer queryable="1">
-      <Name>grid:ensemble_temperature</Name>
-      <Title>Ensemble temperature</Title>
-      <Abstract>Temperature of the perturbed ensemble members, selected with the member dimension</Abstract>
       <CRS>AUTO2:42001</CRS>
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
@@ -112,6 +106,16 @@
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
+
+	
+	  <Layer queryable="0">
+      <Title>grid</Title>
+
+	  
+	    <Layer queryable="1">
+      <Name>grid:ensemble_temperature</Name>
+      <Title>Ensemble temperature</Title>
+      <Abstract>Temperature of the perturbed ensemble members, selected with the member dimension</Abstract>
       <CRS>CRS:27</CRS>
       <CRS>CRS:83</CRS>
       <CRS>CRS:84</CRS>
@@ -152,16 +156,9 @@
       </Style>
       </Layer>
 
-	  
-	  <Layer queryable="0">
+	    
+	    <Layer queryable="0">
       <Title>grid:animation</Title>
-      <CRS>AUTO2:42001</CRS>
-      <CRS>AUTO2:42002</CRS>
-      <CRS>AUTO2:42003</CRS>
-      <CRS>AUTO2:42004</CRS>
-      <CRS>AUTO2:97001</CRS>
-      <CRS>AUTO2:97002</CRS>
-      <CRS>AUTO2:97003</CRS>
       <CRS>CRS:27</CRS>
       <CRS>CRS:83</CRS>
       <CRS>CRS:84</CRS>
@@ -177,43 +174,43 @@
       <BoundingBox CRS="CRS:84" minx="0" miny="0" maxx="0" maxy="0"/>
       <BoundingBox CRS="EPSG:4326" minx="0" miny="0" maxx="0" maxy="0"/>
 
-	  
-	    <Layer queryable="1">
+	    
+	      <Layer queryable="1">
       <Name>grid:animation</Name>
       <Title>Animation demo</Title>
       <Abstract>Demonstration of some animation features</Abstract>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:animation_1</Name>
       <Title>Wind animation demo 1</Title>
       <Abstract>Wind animation with single timestep</Abstract>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:animation_2</Name>
       <Title>Wind and rain animation demo 1</Title>
       <Abstract>Wind and rain animation with multiple timesteps (no loopsteps).</Abstract>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:animation_3</Name>
       <Title>Wind and rain animation demo 1</Title>
       <Abstract>Wind and rain animation with multiple timesteps (no loopsteps).</Abstract>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:animation_4</Name>
       <Title>Rain animation demo 4</Title>
       <Abstract>Rain animation with single timestep</Abstract>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:datatile_temperature</Name>
       <Title>Temperature datatile</Title>
       <Abstract>Temperature encoded as RGBA datatile</Abstract>
@@ -227,8 +224,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:precipitation_1</Name>
       <Title>Demo product</Title>
       <Style>
@@ -241,8 +238,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:precipitation_kgm2_1</Name>
       <Title>Demo product</Title>
       <Style>
@@ -255,8 +252,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:raster_1</Name>
       <Title>Temperature</Title>
       <Abstract>Temperature raster</Abstract>
@@ -270,8 +267,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:raster_2</Name>
       <Title>Clouds</Title>
       <Abstract>Clouds raster</Abstract>
@@ -285,8 +282,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:raster_3</Name>
       <Title>Precipitation</Title>
       <Abstract>Precipitation raster</Abstract>
@@ -300,8 +297,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:raster_4</Name>
       <Title>Temperature</Title>
       <Abstract>Temperature</Abstract>
@@ -315,8 +312,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:raster_5</Name>
       <Title>Wind</Title>
       <Abstract>Wind</Abstract>
@@ -330,8 +327,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:raster_6</Name>
       <Title>Land temperature and sea wind</Title>
       <Abstract>Land temperature and sea wind</Abstract>
@@ -345,8 +342,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:temperature_1</Name>
       <Title>Temperature</Title>
       <Abstract>Temperature</Abstract>
@@ -360,8 +357,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:temperature_2</Name>
       <Title>Temperature</Title>
       <Abstract>Temperature</Abstract>
@@ -375,8 +372,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:temperature_3</Name>
       <Title>Temperature</Title>
       <Abstract>Temperature</Abstract>
@@ -390,8 +387,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:temperature_4</Name>
       <Title>Temperature</Title>
       <Abstract>Temperature</Abstract>
@@ -405,8 +402,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:temperature_5</Name>
       <Title>Temperature</Title>
       <Abstract>Temperature</Abstract>
@@ -420,8 +417,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:temperature_6</Name>
       <Title>Temperature</Title>
       <Abstract>Temperature</Abstract>
@@ -435,8 +432,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:wind_direction_1</Name>
       <Title>Wind demo</Title>
       <Style>
@@ -449,8 +446,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:wind_speed_1</Name>
       <Title>Wind demo</Title>
       <Style>
@@ -463,8 +460,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:wind_speed_2</Name>
       <Title>Wind demo</Title>
       <Style>
@@ -477,8 +474,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:wind_speed_and_direction_1</Name>
       <Title>Wind demo</Title>
       <Style>
@@ -491,8 +488,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:wind_speed_and_direction_2</Name>
       <Title>Wind demo</Title>
       <Style>
@@ -505,8 +502,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:wind_stream_1</Name>
       <Title>Wind streamlines</Title>
       <Abstract>Wind streamlines</Abstract>
@@ -520,8 +517,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:wind_stream_2</Name>
       <Title>Wind streamlines</Title>
       <Abstract>Wind streamlines</Abstract>
@@ -535,8 +532,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:wind_stream_3</Name>
       <Title>Wind streamlines</Title>
       <Abstract>Wind streamlines</Abstract>
@@ -550,8 +547,8 @@
       </Style>
       </Layer>
 
-	    
-	    <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>grid:wind_stream_4</Name>
       <Title>Wind streamlines</Title>
       <Abstract>Wind streamlines</Abstract>
@@ -565,22 +562,7 @@
       </Style>
       </Layer>
 
-	    </Layer></Layer>
-        <Layer queryable="0">
-      <Title>test</Title>
-      <CRS>AUTO2:42001</CRS>
-      <CRS>AUTO2:42002</CRS>
-      <CRS>AUTO2:42003</CRS>
-      <CRS>AUTO2:42004</CRS>
-      <CRS>AUTO2:97001</CRS>
-      <CRS>AUTO2:97002</CRS>
-      <CRS>AUTO2:97003</CRS>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
-      
-      <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
-      
-
-	
+	      </Layer></Layer>
 	  <Layer queryable="0">
       <Title>test</Title>
 
@@ -1042,6 +1024,10 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6549298.62199" maxx="674306.988933" maxy="7782478.68382"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
+      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
+      
 
 	    
 	      <Layer queryable="1">
@@ -2747,19 +2733,26 @@
       <BoundingBox CRS="EPSG:4326" minx="9.5172" miny="53.4362" maxx="30.2764" maxy="65.8346"/>
       </Layer>
 
-	    </Layer>
-	  <Layer queryable="0">
+	    </Layer></Layer>
+        <Layer queryable="0">
       <Title>variant</Title>
 
-	  
-	    <Layer queryable="0">
+	
+	  <Layer queryable="0">
       <Title>variant:ecmwf</Title>
 
-	    
-	      <Layer queryable="1">
+	  
+	    <Layer queryable="1">
       <Name>variant:ecmwf:temperature</Name>
       <Title>EC Title</Title>
       <Abstract>ECMWF abstract</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
       <CRS>CRS:27</CRS>
       <CRS>CRS:83</CRS>
       <CRS>CRS:84</CRS>
@@ -2798,13 +2791,20 @@
       </Style>
       </Layer>
 
-	      </Layer>
-	    <Layer queryable="0">
+	    </Layer>
+	  <Layer queryable="0">
       <Title>variant:pal</Title>
 
-	    
-	      <Layer queryable="0">
+	  
+	    <Layer queryable="0">
       <Title>variant:pal:hirestemperature</Title>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
       <CRS>CRS:27</CRS>
       <CRS>CRS:83</CRS>
       <CRS>CRS:84</CRS>
@@ -2829,9 +2829,13 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6549298.62199" maxx="674306.988933" maxy="7782478.68382"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
+      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
+      
 
-	      
-	        <Layer queryable="1">
+	    
+	      <Layer queryable="1">
       <Name>variant:pal:hirestemperature</Name>
       <Title>PAL Skandinavia HiRes Temperature</Title>
       <Abstract>PAL HiRes abstract</Abstract>
@@ -2845,8 +2849,8 @@
       </Style>
       </Layer>
 
-		
-	        <Layer queryable="1">
+	      
+	      <Layer queryable="1">
       <Name>variant:pal:temperature</Name>
       <Title>PAL Title</Title>
       <Abstract>PAL abstract</Abstract>
@@ -2860,15 +2864,22 @@
       </Style>
       </Layer>
 
-		</Layer></Layer>
-	    <Layer queryable="0">
+	      </Layer></Layer>
+	  <Layer queryable="0">
       <Title>variant:ground</Title>
 
-	    
-	      <Layer queryable="1">
+	  
+	    <Layer queryable="1">
       <Name>variant:ground:groundtemperature</Name>
       <Title>PAL Skandinavia GroundTemperature</Title>
       <Abstract>PAL Ground abstract</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
       <CRS>CRS:27</CRS>
       <CRS>CRS:83</CRS>
       <CRS>CRS:84</CRS>
@@ -2907,7 +2918,7 @@
       </Style>
       </Layer>
 
-	      </Layer></Layer></Layer>
+	    </Layer></Layer>
         <Layer queryable="0">
       <Title>ely</Title>
 
