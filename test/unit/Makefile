@@ -1,6 +1,6 @@
 PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation \
         test_smoother_options test_mvt_geometry test_mapboxstyle \
-        test_empty_layer_hash test_time_intervals
+        test_empty_layer_hash test_time_intervals test_colormap
 
 CXX      = g++
 CXXFLAGS = -std=c++17 -O0 -g -Wall -Wextra \
@@ -104,6 +104,15 @@ $(TIMEDIMENSION_OBJS):
 test_time_intervals: test_time_intervals.cpp $(TIMEDIMENSION_OBJS)
 	$(CXX) $(CXXFLAGS) -o $@ $< $(TIMEDIMENSION_OBJS) -lsmartmet-macgyver -lfmt $(LIBS)
 
+# Colour maps need only ColorMap.o, built by the top-level Makefile
+COLORMAP_OBJS = ../../obj/ColorMap.o
+
+$(COLORMAP_OBJS):
+	$(MAKE) -C ../.. obj/$(notdir $@)
+
+test_colormap: test_colormap.cpp $(COLORMAP_OBJS)
+	$(CXX) $(CXXFLAGS) -o $@ $< $(COLORMAP_OBJS) -lsmartmet-grid-files -lsmartmet-macgyver $(LIBS)
+
 test: $(PROGS)
 	./test_label_placement --log_level=message
 	./test_subdivide_gate --log_level=message
@@ -113,6 +122,7 @@ test: $(PROGS)
 	./test_mapboxstyle --log_level=message
 	./test_empty_layer_hash --log_level=message
 	./test_time_intervals --log_level=message
+	./test_colormap --log_level=message
 
 clean:
 	rm -f $(PROGS)

@@ -83,6 +83,10 @@ class ColorMap
       if (it != mColors.end())
         return it->second;
 
+      // Below the first stop the first colour is used, as the last one above the last stop
+      if (value < mColors.begin()->first)
+        return mColors.begin()->second;
+
       double lowerValue = 0;
       double upperValue = 0;
       uint lowerColor = 0;
