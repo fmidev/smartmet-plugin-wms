@@ -60,18 +60,16 @@ State::State(Plugin& thePlugin, const Spine::HTTP::Request& theRequest)
 /*!
  * \brief True if layer output should carry data-qid attributes
  *
- * Enabled by the Dali request parameter qidattributes=1 or true (0 or false or absent
- * disables it, anything else is an error). Parsed once on first use. The editor
- * preview uses the attributes to map clicks back to the product JSON. WMS,
- * WMTS and tile requests never get the attributes.
+ * Enabled by the request parameter qidattributes=1 or true (0 or false or absent
+ * disables it, anything else is an error), for Dali products and WMS GetMap alike.
+ * Parsed once on first use. The editor preview uses the attributes to map clicks
+ * back to the product JSON. The product hash includes the flag, so cached images
+ * with and without the attributes stay apart.
  */
 // ----------------------------------------------------------------------
 
 bool State::qidAttributes() const
 {
-  if (itUsesWms)
-    return false;
-
   if (!itsQidAttributes)
   {
     auto value = itsRequest.getParameter("qidattributes");
