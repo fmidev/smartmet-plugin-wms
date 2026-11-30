@@ -1,0 +1,1 @@
+GET /wmts/1.0.0/test:t2m/temperature_one_degrees/EPSG:4326/5/4/36.png?producer=nosuchproducer HTTP/1.0

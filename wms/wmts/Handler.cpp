@@ -106,12 +106,18 @@ bool parseColAndFormat(const std::string& s, unsigned& col, std::string& ext)
 // Map URL format extension to MIME type
 std::string extensionToMimeType(const std::string& ext)
 {
-  if (ext == "png")  return "image/png";
-  if (ext == "webp") return "image/webp";
-  if (ext == "svg")  return "image/svg+xml";
-  if (ext == "tiff" || ext == "tif") return "image/tiff";
-  if (ext == "mvt" || ext == "pbf") return "application/vnd.mapbox-vector-tile";
-  if (ext == "datatile") return "application/x-datatile+png";
+  if (ext == "png")
+    return "image/png";
+  if (ext == "webp")
+    return "image/webp";
+  if (ext == "svg")
+    return "image/svg+xml";
+  if (ext == "tiff" || ext == "tif")
+    return "image/tiff";
+  if (ext == "mvt" || ext == "pbf")
+    return "application/vnd.mapbox-vector-tile";
+  if (ext == "datatile")
+    return "application/x-datatile+png";
   return {};
 }
 
@@ -119,8 +125,8 @@ std::string extensionToMimeType(const std::string& ext)
 // with <Current>. The tile is rendered by Dali, which would read "current" as
 // the wall clock and draw nothing for data not covering it, so resolve the
 // keyword to the layer's default time here (the same one <Default> shows).
-std::string resolveCurrentTime(const WMS::Config& wmsConfig,
-                               const std::string& layer,
+// The layer is the one whose dimensions apply after query string substitutions.
+std::string resolveCurrentTime(const OGC::Layer& layer,
                                const std::string& value,
                                const std::string& origintime)
 {
@@ -129,7 +135,7 @@ std::string resolveCurrentTime(const WMS::Config& wmsConfig,
   std::optional<Fmi::DateTime> reference_time;
   if (!origintime.empty())
     reference_time = Fmi::TimeParser::parse(origintime);
-  auto t = wmsConfig.mostCurrentTime(layer, reference_time);
+  auto t = layer.mostCurrentTime(reference_time);
   return t.is_not_a_date_time() ? value : Fmi::to_iso_string(t);
 }
 
@@ -183,27 +189,24 @@ PathDimensions path_dimensions(const std::vector<std::string>& dimensionValues,
 // Time: RESTful path dimension > TIME query parameter > most current time.
 void add_time_parameter(Spine::HTTP::Request& thisRequest,
                         const Spine::HTTP::Request& theRequest,
-                        const WMS::Config& wmsConfig,
-                        const std::string& layer,
+                        const OGC::Layer& layer,
                         const std::string& path_time,
                         const std::string& path_origintime)
 {
   auto time_param = theRequest.getParameter("TIME");
   if (!path_time.empty())
   {
-    thisRequest.addParameter("time",
-                             resolveCurrentTime(wmsConfig, layer, path_time, path_origintime));
+    thisRequest.setParameter("time", resolveCurrentTime(layer, path_time, path_origintime));
   }
   else if (time_param && !time_param->empty())
   {
-    thisRequest.addParameter("time",
-                             resolveCurrentTime(wmsConfig, layer, *time_param, path_origintime));
+    thisRequest.setParameter("time", resolveCurrentTime(layer, *time_param, path_origintime));
   }
-  else if (wmsConfig.isTemporal(layer))
+  else if (layer.isTemporal())
   {
-    Fmi::DateTime current_time = wmsConfig.mostCurrentTime(layer, {});
+    Fmi::DateTime current_time = layer.mostCurrentTime({});
     if (!current_time.is_not_a_date_time())
-      thisRequest.addParameter("time", Fmi::to_iso_string(current_time));
+      thisRequest.setParameter("time", Fmi::to_iso_string(current_time));
   }
 }
 
@@ -278,10 +281,14 @@ void add_layer_bbox(CTPP::CDT& layer, CTPP::CDT& wl)
   if (wl.Exists("ex_geographic_bounding_box"))
   {
     CTPP::CDT& bb = wl.At("ex_geographic_bounding_box");
-    if (bb.Exists("west_bound_longitude"))  layer["bbox_min_x"] = bb.At("west_bound_longitude");
-    if (bb.Exists("east_bound_longitude"))  layer["bbox_max_x"] = bb.At("east_bound_longitude");
-    if (bb.Exists("south_bound_latitude"))  layer["bbox_min_y"] = bb.At("south_bound_latitude");
-    if (bb.Exists("north_bound_latitude"))  layer["bbox_max_y"] = bb.At("north_bound_latitude");
+    if (bb.Exists("west_bound_longitude"))
+      layer["bbox_min_x"] = bb.At("west_bound_longitude");
+    if (bb.Exists("east_bound_longitude"))
+      layer["bbox_max_x"] = bb.At("east_bound_longitude");
+    if (bb.Exists("south_bound_latitude"))
+      layer["bbox_min_y"] = bb.At("south_bound_latitude");
+    if (bb.Exists("north_bound_latitude"))
+      layer["bbox_max_y"] = bb.At("north_bound_latitude");
   }
 }
 
@@ -301,10 +308,14 @@ void add_layer_styles(CTPP::CDT& layer, CTPP::CDT& wl)
     {
       CTPP::CDT& src = wms_styles[i];
       CTPP::CDT style(CTPP::CDT::HASH_VAL);
-      if (src.Exists("name")) style["identifier"] = src.At("name");
-      if (src.Exists("title")) style["title"] = src.At("title");
-      if (src.Exists("abstract")) style["abstract"] = src.At("abstract");
-      if (src.Exists("legend_url")) style["legend_url"] = src.At("legend_url");
+      if (src.Exists("name"))
+        style["identifier"] = src.At("name");
+      if (src.Exists("title"))
+        style["title"] = src.At("title");
+      if (src.Exists("abstract"))
+        style["abstract"] = src.At("abstract");
+      if (src.Exists("legend_url"))
+        style["legend_url"] = src.At("legend_url");
       layer["styles"][si++] = style;
     }
   }
@@ -362,9 +373,12 @@ CTPP::CDT layer_capabilities(CTPP::CDT& wl, const Config& wmtsConfig)
   const auto& wmsConfig = wmtsConfig.wmsConfig();
   CTPP::CDT layer(CTPP::CDT::HASH_VAL);
 
-  if (wl.Exists("name"))     layer["identifier"] = wl.At("name");
-  if (wl.Exists("title"))    layer["title"]      = wl.At("title");
-  if (wl.Exists("abstract")) layer["abstract"]   = wl.At("abstract");
+  if (wl.Exists("name"))
+    layer["identifier"] = wl.At("name");
+  if (wl.Exists("title"))
+    layer["title"] = wl.At("title");
+  if (wl.Exists("abstract"))
+    layer["abstract"] = wl.At("abstract");
 
   add_layer_bbox(layer, wl);
   add_layer_styles(layer, wl);
@@ -388,7 +402,7 @@ CTPP::CDT tile_matrix_set_cdt(const TileMatrixSet& tms)
 {
   CTPP::CDT tms_cdt(CTPP::CDT::HASH_VAL);
   tms_cdt["identifier"] = tms.identifier;
-  tms_cdt["crs"]        = tms.crs;
+  tms_cdt["crs"] = tms.crs;
   if (!tms.well_known_scale_set.empty())
     tms_cdt["well_known_scale_set"] = tms.well_known_scale_set;
 
@@ -396,12 +410,11 @@ CTPP::CDT tile_matrix_set_cdt(const TileMatrixSet& tms)
   {
     const auto& tm = tms.tile_matrices[tm_i];
     CTPP::CDT tm_cdt(CTPP::CDT::HASH_VAL);
-    tm_cdt["identifier"]       = tm.identifier;
+    tm_cdt["identifier"] = tm.identifier;
     tm_cdt["scale_denominator"] = fmt::format("{:.10g}", tm.scale_denominator);
-    tm_cdt["top_left_corner"]  = fmt::format("{} {}", tm.top_left_corner_x,
-                                                       tm.top_left_corner_y);
-    tm_cdt["tile_width"]   = tm.tile_width;
-    tm_cdt["tile_height"]  = tm.tile_height;
+    tm_cdt["top_left_corner"] = fmt::format("{} {}", tm.top_left_corner_x, tm.top_left_corner_y);
+    tm_cdt["tile_width"] = tm.tile_width;
+    tm_cdt["tile_height"] = tm.tile_height;
     tm_cdt["matrix_width"] = tm.matrix_width;
     tm_cdt["matrix_height"] = tm.matrix_height;
     tms_cdt["tile_matrices"][tm_i] = tm_cdt;
@@ -447,12 +460,12 @@ QueryStatus Handler::handleApi(const Spine::HTTP::Request& theRequest,
     if (theRequest.getResource().find("/api/docs/") == std::string::npos)
     {
       auto apikey = Spine::FmiApiKey::getFmiApiKey(theRequest, false);
-      definition = itsApiCache.get(
-          itsWMTSConfig->wmsConfig(),
-          itsDaliConfig,
-          apikey,
-          [this](const std::vector<OGC::OpenApiLayer>& layers)
-          { return apiDefinition(*itsWMTSConfig, layers, itsApi->settings()); });
+      definition =
+          itsApiCache.get(itsWMTSConfig->wmsConfig(),
+                          itsDaliConfig,
+                          apikey,
+                          [this](const std::vector<OGC::OpenApiLayer>& layers)
+                          { return apiDefinition(*itsWMTSConfig, layers, itsApi->settings()); });
     }
 
     itsApi->handle(
@@ -482,14 +495,14 @@ QueryStatus Handler::routeGetFeatureInfo(const Spine::Reactor& theReactor,
                                          const std::vector<std::string>& parts)
 {
   const std::size_t n = parts.size();
-  const std::string& layer   = parts[1];
-  const std::string& style   = parts[2];
-  const std::string& tms_id  = parts[n - 6];
-  const std::string& tm_id   = parts[n - 5];
+  const std::string& layer = parts[1];
+  const std::string& style = parts[2];
+  const std::string& tms_id = parts[n - 6];
+  const std::string& tm_id = parts[n - 5];
   const std::string& row_str = parts[n - 4];
   const std::string& col_str = parts[n - 3];
-  const std::string& j_str   = parts[n - 2];
-  const std::string& i_str   = parts[n - 1];  // "{I}.{ext}"
+  const std::string& j_str = parts[n - 2];
+  const std::string& i_str = parts[n - 1];  // "{I}.{ext}"
 
   std::vector<std::string> dimensionValues(parts.begin() + 3, parts.begin() + (n - 6));
 
@@ -509,7 +522,9 @@ QueryStatus Handler::routeGetFeatureInfo(const Spine::Reactor& theReactor,
   {
     sendException("InvalidParameterValue",
                   "Invalid TileRow/TileCol/J in FeatureInfo URL",
-                  theState, theRequest, theResponse);
+                  theState,
+                  theRequest,
+                  theResponse);
     return QueryStatus::OK;
   }
 
@@ -517,7 +532,9 @@ QueryStatus Handler::routeGetFeatureInfo(const Spine::Reactor& theReactor,
   {
     sendException("InvalidParameterValue",
                   "Invalid I or info format: " + i_str,
-                  theState, theRequest, theResponse);
+                  theState,
+                  theRequest,
+                  theResponse);
     return QueryStatus::OK;
   }
 
@@ -530,14 +547,26 @@ QueryStatus Handler::routeGetFeatureInfo(const Spine::Reactor& theReactor,
   {
     sendException("InvalidParameterValue",
                   "Unsupported info format: " + ext,
-                  theState, theRequest, theResponse);
+                  theState,
+                  theRequest,
+                  theResponse);
     return QueryStatus::OK;
   }
 
-  return handleGetFeatureInfo(theReactor, theState, theRequest, theResponse,
-                              layer, style, tms_id, tm_id,
-                              tile_row, tile_col, pixel_j, pixel_i,
-                              info_format, dimensionValues);
+  return handleGetFeatureInfo(theReactor,
+                              theState,
+                              theRequest,
+                              theResponse,
+                              layer,
+                              style,
+                              tms_id,
+                              tm_id,
+                              tile_row,
+                              tile_col,
+                              pixel_j,
+                              pixel_i,
+                              info_format,
+                              dimensionValues);
 }
 
 // -----------------------------------------------------------------------
@@ -551,10 +580,10 @@ QueryStatus Handler::routeGetTile(Dali::State& theState,
                                   const std::vector<std::string>& parts)
 {
   const std::size_t n = parts.size();
-  const std::string& layer   = parts[1];
-  const std::string& style   = parts[2];
-  const std::string& tms_id  = parts[n - 4];
-  const std::string& tm_id   = parts[n - 3];
+  const std::string& layer = parts[1];
+  const std::string& style = parts[2];
+  const std::string& tms_id = parts[n - 4];
+  const std::string& tm_id = parts[n - 3];
   const std::string& row_str = parts[n - 2];
   const std::string& col_str = parts[n - 1];
 
@@ -565,11 +594,14 @@ QueryStatus Handler::routeGetTile(Dali::State& theState,
   unsigned tile_col = 0;
   std::string ext;
 
-  try { tile_row = Fmi::stoul(row_str); }
+  try
+  {
+    tile_row = Fmi::stoul(row_str);
+  }
   catch (...)
   {
-    sendException("InvalidParameterValue", "Invalid TileRow: " + row_str,
-                  theState, theRequest, theResponse);
+    sendException(
+        "InvalidParameterValue", "Invalid TileRow: " + row_str, theState, theRequest, theResponse);
     return QueryStatus::OK;
   }
 
@@ -577,7 +609,9 @@ QueryStatus Handler::routeGetTile(Dali::State& theState,
   {
     sendException("InvalidParameterValue",
                   "Invalid TileCol or format: " + col_str,
-                  theState, theRequest, theResponse);
+                  theState,
+                  theRequest,
+                  theResponse);
     return QueryStatus::OK;
   }
 
@@ -586,13 +620,23 @@ QueryStatus Handler::routeGetTile(Dali::State& theState,
   {
     sendException("InvalidParameterValue",
                   "Unsupported tile format: " + ext,
-                  theState, theRequest, theResponse);
+                  theState,
+                  theRequest,
+                  theResponse);
     return QueryStatus::OK;
   }
 
-  return handleGetTile(theState, theRequest, theResponse,
-                       layer, style, tms_id, tm_id,
-                       tile_row, tile_col, mime_type, dimensionValues);
+  return handleGetTile(theState,
+                       theRequest,
+                       theResponse,
+                       layer,
+                       style,
+                       tms_id,
+                       tm_id,
+                       tile_row,
+                       tile_col,
+                       mime_type,
+                       dimensionValues);
 }
 
 // -----------------------------------------------------------------------
@@ -658,7 +702,9 @@ QueryStatus Handler::query(const Spine::Reactor& theReactor,
 
     sendException("OperationNotSupported",
                   "Unrecognized WMTS URL pattern",
-                  theState, theRequest, theResponse);
+                  theState,
+                  theRequest,
+                  theResponse);
     return QueryStatus::OK;
   }
   catch (...)
@@ -710,16 +756,15 @@ QueryStatus Handler::handleGetCapabilities(Dali::State& theState,
     if (query_lang)
       language = *query_lang;
 
-    CTPP::CDT layer_list = wmsConfig.getCapabilities(
-        apikey,
-        language,
-        {},  // starttime
-        {},  // endtime
-        {},  // reference_time
-        {},  // wms_namespace
-        OGC::LayerHierarchy::HierarchyType::flat,
-        false,   // show_hidden
-        false);  // multiple_intervals
+    CTPP::CDT layer_list = wmsConfig.getCapabilities(apikey,
+                                                     language,
+                                                     {},  // starttime
+                                                     {},  // endtime
+                                                     {},  // reference_time
+                                                     {},  // wms_namespace
+                                                     OGC::LayerHierarchy::HierarchyType::flat,
+                                                     false,   // show_hidden
+                                                     false);  // multiple_intervals
 
     CTPP::CDT layers_cdt(CTPP::CDT::ARRAY_VAL);
     for (std::size_t i = 0; i < layer_list.Size(); ++i)
@@ -830,8 +875,8 @@ QueryStatus Handler::handleGetTile(Dali::State& theState,
   {
     if (!itsWMTSConfig->isValidLayer(layer))
     {
-      sendException("InvalidParameterValue", "Layer not found: " + layer,
-                    theState, theRequest, theResponse);
+      sendException(
+          "InvalidParameterValue", "Layer not found: " + layer, theState, theRequest, theResponse);
       return QueryStatus::OK;
     }
 
@@ -839,22 +884,30 @@ QueryStatus Handler::handleGetTile(Dali::State& theState,
     {
       sendException("InvalidParameterValue",
                     "Style '" + style + "' not supported for layer: " + layer,
-                    theState, theRequest, theResponse);
+                    theState,
+                    theRequest,
+                    theResponse);
       return QueryStatus::OK;
     }
 
     if (!itsWMTSConfig->isValidFormat(format))
     {
-      sendException("InvalidParameterValue", "Unsupported format: " + format,
-                    theState, theRequest, theResponse);
+      sendException("InvalidParameterValue",
+                    "Unsupported format: " + format,
+                    theState,
+                    theRequest,
+                    theResponse);
       return QueryStatus::OK;
     }
 
     const TileMatrixSet* tms = itsWMTSConfig->findTileMatrixSet(tms_id);
     if (tms == nullptr)
     {
-      sendException("InvalidParameterValue", "TileMatrixSet not found: " + tms_id,
-                    theState, theRequest, theResponse);
+      sendException("InvalidParameterValue",
+                    "TileMatrixSet not found: " + tms_id,
+                    theState,
+                    theRequest,
+                    theResponse);
       return QueryStatus::OK;
     }
 
@@ -863,7 +916,9 @@ QueryStatus Handler::handleGetTile(Dali::State& theState,
     {
       sendException("InvalidParameterValue",
                     "TileMatrix '" + tm_id + "' not found in: " + tms_id,
-                    theState, theRequest, theResponse);
+                    theState,
+                    theRequest,
+                    theResponse);
       return QueryStatus::OK;
     }
 
@@ -871,8 +926,13 @@ QueryStatus Handler::handleGetTile(Dali::State& theState,
     {
       sendException("TileOutOfRange",
                     fmt::format("Tile ({},{}) out of range ({}x{})",
-                                tile_col, tile_row, tm->matrix_width, tm->matrix_height),
-                    theState, theRequest, theResponse);
+                                tile_col,
+                                tile_row,
+                                tm->matrix_width,
+                                tm->matrix_height),
+                    theState,
+                    theRequest,
+                    theResponse);
       return QueryStatus::OK;
     }
 
@@ -888,10 +948,11 @@ QueryStatus Handler::handleGetTile(Dali::State& theState,
     // For geographic CRS (EPSG:4326), Projection::init() expects bbox in lat,lon order
     // (EPSGTreatsAsLatLong() returns true, so it reads parts as y1,x1,y2,x2).
     // computeTileBBox() always returns min_x=longitude, min_y=latitude, so we must swap.
-    std::string bbox_str = tms->is_geographic
-        ? fmt::format("{},{},{},{}", bbox.min_y, bbox.min_x, bbox.max_y, bbox.max_x)
-        : fmt::format("{},{},{},{}", bbox.min_x, bbox.min_y, bbox.max_x, bbox.max_y);
-    thisRequest.addParameter("projection.bbox",  bbox_str);
+    std::string bbox_str =
+        tms->is_geographic
+            ? fmt::format("{},{},{},{}", bbox.min_y, bbox.min_x, bbox.max_y, bbox.max_x)
+            : fmt::format("{},{},{},{}", bbox.min_x, bbox.min_y, bbox.max_x, bbox.max_y);
+    thisRequest.addParameter("projection.bbox", bbox_str);
     // Honor a client-requested output size (WIDTH/HEIGHT); the projection size
     // must equal the output size, or the data is rendered against the wrong grid
     // and ends up displaced (worst at low zoom). Fall back to the TileMatrix's
@@ -904,9 +965,9 @@ QueryStatus Handler::handleGetTile(Dali::State& theState,
     thisRequest.addParameter(
         "projection.ysize",
         (req_height && !req_height->empty()) ? *req_height : Fmi::to_string(tm->tile_height));
-    thisRequest.addParameter("projection.crs",   wmsConfig.getCRSDefinition(tms->crs));
-    thisRequest.addParameter("type",             demimetype(format));
-    thisRequest.addParameter("customer",         wmsConfig.layerCustomer(layer));
+    thisRequest.addParameter("projection.crs", wmsConfig.getCRSDefinition(tms->crs));
+    thisRequest.addParameter("type", demimetype(format));
+    thisRequest.addParameter("customer", wmsConfig.layerCustomer(layer));
 
     // Dimensions from the RESTful path (Time, Reference_time, Elevation, Member) take
     // precedence over query parameters. They arrive as bare values in
@@ -919,17 +980,17 @@ QueryStatus Handler::handleGetTile(Dali::State& theState,
     const std::string& path_origintime = path_dims.origintime;
     const std::string& path_elevation = path_dims.elevation;
 
-    // Time: RESTful path dimension > TIME query parameter > most current time.
-    add_time_parameter(thisRequest, theRequest, wmsConfig, layer, path_time, path_origintime);
-
     // Reference (analysis/model-run) time and elevation supplied via the path.
     if (!path_origintime.empty())
       thisRequest.addParameter("origintime", path_origintime);
     if (!path_elevation.empty())
       thisRequest.addParameter("elevation", path_elevation);
 
-    // Load product JSON, preprocess json: references and query params, then apply style
+    // Load product JSON, preprocess json: references and query params, then apply style.
+    // The time is resolved after the other substitutions, since for example a producer
+    // given in the query string changes the available times.
     Json::Value json = wmsConfig.json(layer);
+    OGC::SharedLayer requested_layer;
     {
       const std::string customer = wmsConfig.layerCustomer(layer);
       const std::string root = itsDaliConfig.rootDirectory(true);
@@ -938,9 +999,26 @@ QueryStatus Handler::handleGetTile(Dali::State& theState,
       Spine::JSON::preprocess(json, root, layers_root, wmsConfig.getJsonCache());
       Spine::JSON::dereference(json);
       Dali::JsonTools::apply_variant(json, layer);
-      auto params = Dali::Plugin::extractValidParameters(thisRequest.getParameterMap());
-      Spine::JSON::expand(json, params, "", false);
+      try
+      {
+        requested_layer = wmsConfig.expandProduct(layer, json, thisRequest);
+      }
+      catch (...)
+      {
+        sendException("InvalidParameterValue",
+                      "Invalid layer settings requested",
+                      theState,
+                      theRequest,
+                      theResponse);
+        return QueryStatus::OK;
+      }
     }
+
+    // Time: RESTful path dimension > TIME query parameter > most current time.
+    if (requested_layer)
+      add_time_parameter(thisRequest, theRequest, *requested_layer, path_time, path_origintime);
+    WMS::Config::expandTime(json, thisRequest);
+
     useStyle(json, style);
 
     // Ensemble member: RESTful path dimension > MEMBER query parameter > default member
@@ -1050,8 +1128,8 @@ QueryStatus Handler::handleGetFeatureInfo(const Spine::Reactor& theReactor,
 
     if (!itsWMTSConfig->isValidLayer(layer))
     {
-      sendException("InvalidParameterValue", "Layer not found: " + layer,
-                    theState, theRequest, theResponse);
+      sendException(
+          "InvalidParameterValue", "Layer not found: " + layer, theState, theRequest, theResponse);
       return QueryStatus::OK;
     }
 
@@ -1059,15 +1137,20 @@ QueryStatus Handler::handleGetFeatureInfo(const Spine::Reactor& theReactor,
     {
       sendException("InvalidParameterValue",
                     "Style '" + style + "' not supported for layer: " + layer,
-                    theState, theRequest, theResponse);
+                    theState,
+                    theRequest,
+                    theResponse);
       return QueryStatus::OK;
     }
 
     const TileMatrixSet* tms = itsWMTSConfig->findTileMatrixSet(tms_id);
     if (tms == nullptr)
     {
-      sendException("InvalidParameterValue", "TileMatrixSet not found: " + tms_id,
-                    theState, theRequest, theResponse);
+      sendException("InvalidParameterValue",
+                    "TileMatrixSet not found: " + tms_id,
+                    theState,
+                    theRequest,
+                    theResponse);
       return QueryStatus::OK;
     }
 
@@ -1076,7 +1159,9 @@ QueryStatus Handler::handleGetFeatureInfo(const Spine::Reactor& theReactor,
     {
       sendException("InvalidParameterValue",
                     "TileMatrix '" + tm_id + "' not found in: " + tms_id,
-                    theState, theRequest, theResponse);
+                    theState,
+                    theRequest,
+                    theResponse);
       return QueryStatus::OK;
     }
 
@@ -1084,8 +1169,13 @@ QueryStatus Handler::handleGetFeatureInfo(const Spine::Reactor& theReactor,
     {
       sendException("TileOutOfRange",
                     fmt::format("Tile ({},{}) out of range ({}x{})",
-                                tile_col, tile_row, tm->matrix_width, tm->matrix_height),
-                    theState, theRequest, theResponse);
+                                tile_col,
+                                tile_row,
+                                tm->matrix_width,
+                                tm->matrix_height),
+                    theState,
+                    theRequest,
+                    theResponse);
       return QueryStatus::OK;
     }
 
@@ -1093,8 +1183,13 @@ QueryStatus Handler::handleGetFeatureInfo(const Spine::Reactor& theReactor,
     {
       sendException("PointIJOutOfRange",
                     fmt::format("Pixel ({},{}) out of range ({}x{})",
-                                pixel_i, pixel_j, tm->tile_width, tm->tile_height),
-                    theState, theRequest, theResponse);
+                                pixel_i,
+                                pixel_j,
+                                tm->tile_width,
+                                tm->tile_height),
+                    theState,
+                    theRequest,
+                    theResponse);
       return QueryStatus::OK;
     }
 
@@ -1111,12 +1206,11 @@ QueryStatus Handler::handleGetFeatureInfo(const Spine::Reactor& theReactor,
     thisRequest.addParameter("query_layers", layer);
     thisRequest.addParameter("styles", style == "default" ? "" : style);
     thisRequest.addParameter("crs", tms->crs);
-    thisRequest.addParameter("bbox",
-                             tms->is_geographic
-                                 ? fmt::format("{},{},{},{}",
-                                               bbox.min_y, bbox.min_x, bbox.max_y, bbox.max_x)
-                                 : fmt::format("{},{},{},{}",
-                                               bbox.min_x, bbox.min_y, bbox.max_x, bbox.max_y));
+    thisRequest.addParameter(
+        "bbox",
+        tms->is_geographic
+            ? fmt::format("{},{},{},{}", bbox.min_y, bbox.min_x, bbox.max_y, bbox.max_x)
+            : fmt::format("{},{},{},{}", bbox.min_x, bbox.min_y, bbox.max_x, bbox.max_y));
     thisRequest.addParameter("width", Fmi::to_string(tm->tile_width));
     thisRequest.addParameter("height", Fmi::to_string(tm->tile_height));
     thisRequest.addParameter("format", "image/png");
@@ -1136,8 +1230,7 @@ QueryStatus Handler::handleGetFeatureInfo(const Spine::Reactor& theReactor,
         if (v.empty())
           continue;
         if (nm == "time")
-          thisRequest.addParameter(
-              "time", resolveCurrentTime(itsWMTSConfig->wmsConfig(), layer, v, ""));
+          thisRequest.addParameter("time", v);  // GetFeatureInfo resolves "current"
         else if (nm == "reference_time")
           thisRequest.addParameter("origintime", v);
         else if (nm == "elevation")
@@ -1178,7 +1271,10 @@ QueryStatus Handler::generateTile(Dali::State& theState,
   try
   {
     std::size_t product_hash = 0;
-    try { product_hash = theProduct.hash_value(theState); }
+    try
+    {
+      product_hash = theProduct.hash_value(theState);
+    }
     catch (...)
     { /* non-fatal: hash failure disables caching */
       Fmi::rethrow_if_cancelled();
@@ -1252,9 +1348,13 @@ QueryStatus Handler::generateTile(Dali::State& theState,
     std::string log;
     tmpl->process(hash, output, log);
 
-    theState.getPlugin().formatResponse(
-        output, theProduct.type, theRequest, theResponse,
-        theState.useTimer(), theProduct, product_hash);
+    theState.getPlugin().formatResponse(output,
+                                        theProduct.type,
+                                        theRequest,
+                                        theResponse,
+                                        theState.useTimer(),
+                                        theProduct,
+                                        product_hash);
 
     return QueryStatus::OK;
   }

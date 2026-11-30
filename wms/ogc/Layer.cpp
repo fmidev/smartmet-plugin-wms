@@ -87,6 +87,22 @@ double clamp_longitude(double lon)
   return lon;
 }
 
+// Set the longitude range of an EX_GeographicBoundingBox. Wrapping the edges separately into
+// [-180...180] would turn for example 0...359.9 into 0...-0.1 and 180.000001 into -179.999999,
+// hence ranges spanning the globe or crossing the antimeridian are given as -180...180.
+void set_longitude_range(CTPP::CDT& theBBox, double theWest, double theEast)
+{
+  double west = clamp_longitude(theWest);
+  double east = clamp_longitude(theEast);
+  if (theEast - theWest >= 360 - 1e-6 || east < west)
+  {
+    west = -180;
+    east = 180;
+  }
+  theBBox["west_bound_longitude"] = west;
+  theBBox["east_bound_longitude"] = east;
+}
+
 // wms.latitude must be in range [-90...90] inclusive
 double clamp_latitude(double lat)
 {
@@ -1091,9 +1107,9 @@ bool add_configured_style(const Json::Value& style_json,
 }
 
 std::map<std::string, LayerStyle> get_styles(const Json::Value& root,
-                                                const std::string& layerName,
-                                                std::map<std::string, std::string>& legendFiles,
-                                                const LayerConfig& config)
+                                             const std::string& layerName,
+                                             std::map<std::string, std::string>& legendFiles,
+                                             const LayerConfig& config)
 {
   std::map<std::string, LayerStyle> ret;
   Json::Value nulljson;
@@ -1275,7 +1291,7 @@ NamedLegendGraphicInfo get_named_info(const Json::Value& root,
 Layer::Layer(LayerConfig lc) : queryable(true), config(std::move(lc))
 {
   config.getDaliConfig().getConfig().lookupValue("wms.get_capabilities.update_interval",
-                                                    metadataUpdateInterval);
+                                                 metadataUpdateInterval);
 
   geographicBoundingBox.xMin = 0.0;
   geographicBoundingBox.xMax = 0.0;
@@ -1376,10 +1392,8 @@ void add_layer_legend(LegendGraphicResult& result,
         (config.getDaliConfig().rootDirectory(true) + "/customers/" + customer);
     std::string layersRoot = customerRoot + "/layers/";
 
-    Spine::JSON::preprocess(legendJson,
-                            config.getDaliConfig().rootDirectory(true),
-                            layersRoot,
-                            config.getJsonCache());
+    Spine::JSON::preprocess(
+        legendJson, config.getDaliConfig().rootDirectory(true), layersRoot, config.getJsonCache());
 
     labelHeight = isoband_legend_height(legendJson);
     isobandWidth = isoband_legend_width(legendJson, *(actualSettings.layout.legend_width));
@@ -1398,9 +1412,9 @@ void add_layer_legend(LegendGraphicResult& result,
 
   result.legendLayers.push_back(legendJson.toStyledString());
 
-  xpos += (*(actualSettings.layout.legend_width) > isobandWidth
-               ? *(actualSettings.layout.legend_width)
-               : isobandWidth);
+  xpos +=
+      (*(actualSettings.layout.legend_width) > isobandWidth ? *(actualSettings.layout.legend_width)
+                                                            : isobandWidth);
 }
 
 // Add the legends of the symbol groups
@@ -1435,13 +1449,8 @@ void add_symbol_group_legends(LegendGraphicResult& result,
     Json::Value symbolTemplate = templateFiles.at(templateName);
     const LegendGraphicInfo& legendGraphicInfo = symbol.second;
 
-    symbolTemplate = process_symbol_group_json(symbolTemplate,
-                                               actualSymbolSettings,
-                                               legendGraphicInfo,
-                                               language,
-                                               xpos,
-                                               ypos,
-                                               uniqueId);
+    symbolTemplate = process_symbol_group_json(
+        symbolTemplate, actualSymbolSettings, legendGraphicInfo, language, xpos, ypos, uniqueId);
 
     result.legendLayers.push_back(symbolTemplate.toStyledString());
     auto layersJson = symbolTemplate.get("layers", nulljson);
@@ -1620,8 +1629,8 @@ void Layer::initLegendGraphicInfo(const Json::Value& root)
   languages.insert(layerSettings.languages.begin(), layerSettings.languages.end());
 
   // 4) Read generic and parameter specific template files and merge them
-  std::map<std::string, Json::Value> templateFiles = readLegendFiles(
-      config.getDaliConfig().rootDirectory(true), config.getJsonCache(), customer);
+  std::map<std::string, Json::Value> templateFiles =
+      readLegendFiles(config.getDaliConfig().rootDirectory(true), config.getJsonCache(), customer);
   std::map<std::string, LegendGraphicSettings> templateSettings;
 
   for (const auto& item : templateFiles)
@@ -1649,14 +1658,8 @@ void Layer::initLegendGraphicInfo(const Json::Value& root)
       LegendGraphicResultPerLanguage& languageResult = itsLegendGraphicResults[item.first];
       LegendGraphicResult& result = languageResult[language];
 
-      add_named_legend(result,
-                       item.second,
-                       language,
-                       templates,
-                       actualSettings,
-                       uniqueId,
-                       config,
-                       customer);
+      add_named_legend(
+          result, item.second, language, templates, actualSettings, uniqueId, config, customer);
     }
   }
 
@@ -1665,7 +1668,7 @@ void Layer::initLegendGraphicInfo(const Json::Value& root)
 }
 
 LegendGraphicResult Layer::getLegendGraphic(const std::string& legendGraphicID,
-                                               const std::string& language) const
+                                            const std::string& language) const
 {
   if (itsLegendGraphicResults.find(legendGraphicID) != itsLegendGraphicResults.end())
   {
@@ -1776,7 +1779,7 @@ bool Layer::isValidReferenceTime(const Fmi::DateTime& theReferenceTime) const
 }
 
 bool Layer::isValidTime(const Fmi::DateTime& theTime,
-                           const std::optional<Fmi::DateTime>& theReferenceTime) const
+                        const std::optional<Fmi::DateTime>& theReferenceTime) const
 {
   try
   {
@@ -2100,7 +2103,7 @@ void Layer::addCrsInfo(CTPP::CDT& layer) const
 }
 
 std::optional<CTPP::CDT> Layer::getLayerBaseInfo(const std::string& language,
-                                                    const std::string& defaultLanguage) const
+                                                 const std::string& defaultLanguage) const
 {
   try
   {
@@ -2131,8 +2134,7 @@ std::optional<CTPP::CDT> Layer::getGeographicBoundingBoxInfo() const
     CTPP::CDT layer(CTPP::CDT::HASH_VAL);
 
     CTPP::CDT layer_bbox(CTPP::CDT::HASH_VAL);
-    layer_bbox["west_bound_longitude"] = clamp_longitude(geographicBoundingBox.xMin);
-    layer_bbox["east_bound_longitude"] = clamp_longitude(geographicBoundingBox.xMax);
+    set_longitude_range(layer_bbox, geographicBoundingBox.xMin, geographicBoundingBox.xMax);
     layer_bbox["south_bound_latitude"] = clamp_latitude(geographicBoundingBox.yMin);
     layer_bbox["north_bound_latitude"] = clamp_latitude(geographicBoundingBox.yMax);
     layer["ex_geographic_bounding_box"] = layer_bbox;
@@ -2218,7 +2220,7 @@ std::optional<CTPP::CDT> Layer::getProjectedBoundingBoxInfo() const
 
 std::pair<std::optional<Fmi::DateTime>, std::optional<Fmi::DateTime>>
 Layer::getLimitedCapabilitiesInterval(const std::optional<Fmi::DateTime>& starttime,
-                                         const std::optional<Fmi::DateTime>& endtime) const
+                                      const std::optional<Fmi::DateTime>& endtime) const
 {
   auto now = Fmi::SecondClock::universal_time();
 
@@ -2456,7 +2458,7 @@ std::optional<CTPP::CDT> Layer::getElevationDimensionInfo() const
 }
 
 std::optional<CTPP::CDT> Layer::getStyleInfo(const std::string& language,
-                                                const std::string& defaultLanguage) const
+                                             const std::string& defaultLanguage) const
 {
   try
   {
@@ -2563,8 +2565,7 @@ std::optional<CTPP::CDT> Layer::generateGetCapabilities(
     // Layer geographic bounding boxes
 
     CTPP::CDT layer_bbox(CTPP::CDT::HASH_VAL);
-    layer_bbox["west_bound_longitude"] = clamp_longitude(geographicBoundingBox.xMin);
-    layer_bbox["east_bound_longitude"] = clamp_longitude(geographicBoundingBox.xMax);
+    set_longitude_range(layer_bbox, geographicBoundingBox.xMin, geographicBoundingBox.xMax);
     layer_bbox["south_bound_latitude"] = clamp_latitude(geographicBoundingBox.yMin);
     layer_bbox["north_bound_latitude"] = clamp_latitude(geographicBoundingBox.yMax);
     layer["ex_geographic_bounding_box"] = layer_bbox;
@@ -2713,8 +2714,8 @@ void Layer::setCustomer(const std::string& c)
 {
   customer = c;
 
-  std::map<std::string, Json::Value> legends = readLegendFiles(
-      config.getDaliConfig().rootDirectory(true), config.getJsonCache(), customer);
+  std::map<std::string, Json::Value> legends =
+      readLegendFiles(config.getDaliConfig().rootDirectory(true), config.getJsonCache(), customer);
   std::string missingTemplateFiles;
   if (legends.find("symbol") == legends.end())
     missingTemplateFiles += "symbol.json";
@@ -2821,8 +2822,7 @@ CTPP::CDT bbox_cdt(const std::string& id, double minx, double miny, double maxx,
 
 bool identical_bbox(const Fmi::BBox& mb, const Fmi::BBox& ib)
 {
-  return (mb.west == ib.west && mb.east == ib.east && mb.south == ib.south &&
-          mb.north == ib.north);
+  return (mb.west == ib.west && mb.east == ib.east && mb.south == ib.south && mb.north == ib.north);
 }
 }  // namespace
 

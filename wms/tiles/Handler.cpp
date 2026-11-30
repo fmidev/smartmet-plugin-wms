@@ -159,7 +159,7 @@ std::string extensionOrParamToMime(const std::string& f)
 
 double roundCorner(double value, bool up, double limit)
 {
-  const double steps = 1e5;  // per degree
+  const double steps = 1e5;       // per degree
   const double tolerance = 1e-6;  // steps
   if (up)
     return std::min(limit, std::ceil(value * steps - tolerance) / steps);
@@ -416,12 +416,12 @@ QueryStatus Handler::handleApi(const Spine::HTTP::Request& theRequest,
     if (theRequest.getResource().find("/api/docs/") == std::string::npos)
     {
       auto apikey = Spine::FmiApiKey::getFmiApiKey(theRequest, true);
-      definition = itsApiCache.get(
-          itsTilesConfig->wmsConfig(),
-          itsDaliConfig,
-          apikey,
-          [this](const std::vector<OGC::OpenApiLayer>& layers)
-          { return apiDefinition(*itsTilesConfig, layers, itsApi->settings()); });
+      definition =
+          itsApiCache.get(itsTilesConfig->wmsConfig(),
+                          itsDaliConfig,
+                          apikey,
+                          [this](const std::vector<OGC::OpenApiLayer>& layers)
+                          { return apiDefinition(*itsTilesConfig, layers, itsApi->settings()); });
     }
 
     itsApi->handle(
@@ -1193,9 +1193,9 @@ void collectStyleLayers(const Json::Value& node,
 }  // namespace
 
 Json::Value Handler::resolveProductJson(const std::string& collId,
-                                       const std::string& styleId,
-                                       Dali::State& theState,
-                                       const Spine::HTTP::Request& theRequest)
+                                        const std::string& styleId,
+                                        Dali::State& theState,
+                                        const Spine::HTTP::Request& theRequest)
 {
   const auto& wmsConfig = itsTilesConfig->wmsConfig();
   const std::string customer = wmsConfig.layerCustomer(collId);
@@ -1344,10 +1344,8 @@ QueryStatus Handler::handleStyle(const std::string& base,
     // with no explicit style list still renders it. Named variants must exist.
     if (styleId != "default" && !itsTilesConfig->isValidStyle(collId, styleId))
     {
-      sendError(404,
-                "Not Found",
-                "Style '" + styleId + "' not found for collection: " + collId,
-                resp);
+      sendError(
+          404, "Not Found", "Style '" + styleId + "' not found for collection: " + collId, resp);
       return QueryStatus::OK;
     }
 
@@ -1361,8 +1359,8 @@ QueryStatus Handler::handleStyle(const std::string& base,
 
 #ifndef WITHOUT_OSM
     // An OSM dataset collection is styled by its MapLibre style
-    auto osmstyle =
-        osmStyle(resolveProductJson(collId, styleId, theState, theRequest), theState, tileUrlTemplate);
+    auto osmstyle = osmStyle(
+        resolveProductJson(collId, styleId, theState, theRequest), theState, tileUrlTemplate);
     if (osmstyle)
     {
       resp.setHeader("Content-Type", "application/vnd.mapbox.style+json; charset=UTF-8");
@@ -1431,10 +1429,10 @@ std::vector<StyleEntry> style_entries(CTPP::CDT& style_list)
 //               query parameter; Dali reads it directly by that name)
 //   reference_time — model analysis/origin time
 // Returns true if the request carried dimension parameters.
+// The most current time is added later by add_current_time, once the query string
+// substitutions which may change the available times have been made.
 bool add_dimension_parameters(const Spine::HTTP::Request& theRequest,
-                              Spine::HTTP::Request& thisRequest,
-                              const WMS::Config& wmsConfig,
-                              const std::string& collId)
+                              Spine::HTTP::Request& thisRequest)
 {
   auto datetime_param = theRequest.getParameter("datetime");
   auto time_param = theRequest.getParameter("TIME");
@@ -1445,18 +1443,22 @@ bool add_dimension_parameters(const Spine::HTTP::Request& theRequest,
                              (reftime_param && !reftime_param->empty());
 
   if (datetime_param && !datetime_param->empty())
-    thisRequest.addParameter("time", *datetime_param);
+    thisRequest.setParameter("time", *datetime_param);
   else if (time_param && !time_param->empty())
-    thisRequest.addParameter("time", *time_param);
-  else if (wmsConfig.isTemporal(collId))
-  {
-    Fmi::DateTime current_time = wmsConfig.mostCurrentTime(collId, {});
-    if (!current_time.is_not_a_date_time())
-      thisRequest.addParameter("time", Fmi::to_iso_string(current_time));
-  }
+    thisRequest.setParameter("time", *time_param);
   if (reftime_param && !reftime_param->empty())
     thisRequest.addParameter("origintime", *reftime_param);
   return has_dimension;
+}
+
+// Use the most current time of the layer if no time was requested
+void add_current_time(Spine::HTTP::Request& thisRequest, const OGC::Layer& layer)
+{
+  if (thisRequest.getParameter("time") || !layer.isTemporal())
+    return;
+  Fmi::DateTime current_time = layer.mostCurrentTime({});
+  if (!current_time.is_not_a_date_time())
+    thisRequest.addParameter("time", Fmi::to_iso_string(current_time));
 }
 }  // namespace
 
@@ -1504,14 +1506,12 @@ QueryStatus Handler::handleCollectionStyles(const std::string& base,
     // The default style is always available even when the capabilities list is
     // empty or lists only named variants; keep it first, variants in
     // capabilities order after it.
-    const bool has_default = std::any_of(entries.begin(),
-                                         entries.end(),
-                                         [](const StyleEntry& e) { return e.id == "default"; });
+    const bool has_default = std::any_of(
+        entries.begin(), entries.end(), [](const StyleEntry& e) { return e.id == "default"; });
     if (!has_default)
       entries.insert(entries.begin(), StyleEntry{"default", ""});
-    std::stable_partition(entries.begin(),
-                          entries.end(),
-                          [](const StyleEntry& e) { return e.id == "default"; });
+    std::stable_partition(
+        entries.begin(), entries.end(), [](const StyleEntry& e) { return e.id == "default"; });
 
     Json::Value styles(Json::arrayValue);
     for (const auto& e : entries)
@@ -1688,7 +1688,7 @@ QueryStatus Handler::handleGetTile(Dali::State& theState,
     thisRequest.addParameter("type", demimetype(format));
     thisRequest.addParameter("customer", wmsConfig.layerCustomer(collId));
 
-    const bool has_dimension = add_dimension_parameters(theRequest, thisRequest, wmsConfig, collId);
+    const bool has_dimension = add_dimension_parameters(theRequest, thisRequest);
 
     // Use default style (OGC API Tiles does not require a style in the URL)
     const std::string style = Spine::optional_string(theRequest.getParameter("style"), "default");
@@ -1702,8 +1702,21 @@ QueryStatus Handler::handleGetTile(Dali::State& theState,
       Spine::JSON::preprocess(json, root, layers_root, wmsConfig.getJsonCache());
       Spine::JSON::dereference(json);
       Dali::JsonTools::apply_variant(json, collId);
-      auto params = Dali::Plugin::extractValidParameters(thisRequest.getParameterMap());
-      Spine::JSON::expand(json, params, "", false);
+
+      // The default time depends on query string substitutions such as a different producer
+      OGC::SharedLayer requested_layer;
+      try
+      {
+        requested_layer = wmsConfig.expandProduct(collId, json, thisRequest);
+      }
+      catch (...)
+      {
+        sendError(400, "Bad Request", "Invalid layer settings requested", theResponse);
+        return QueryStatus::OK;
+      }
+      if (requested_layer)
+        add_current_time(thisRequest, *requested_layer);
+      WMS::Config::expandTime(json, thisRequest);
     }
     useStyle(json, style);
 
@@ -1809,8 +1822,7 @@ QueryStatus Handler::handleGetFeatureInfo(const Spine::Reactor& theReactor,
       return QueryStatus::OK;
     }
 
-    const std::string style =
-        Spine::optional_string(theRequest.getParameter("style"), "default");
+    const std::string style = Spine::optional_string(theRequest.getParameter("style"), "default");
     if (style != "default" && !itsTilesConfig->isValidStyle(collId, style))
     {
       sendError(404,
@@ -1820,7 +1832,6 @@ QueryStatus Handler::handleGetFeatureInfo(const Spine::Reactor& theReactor,
       return QueryStatus::OK;
     }
 
-    const auto& wmsConfig = itsTilesConfig->wmsConfig();
     const WMTS::TileMatrixSet* tms = itsTilesConfig->findTileMatrixSet(tmsId);
     if (tms == nullptr)
     {
@@ -1837,11 +1848,12 @@ QueryStatus Handler::handleGetFeatureInfo(const Spine::Reactor& theReactor,
 
     if (row >= tm->matrix_height || col >= tm->matrix_width)
     {
-      sendError(400,
-                "Bad Request",
-                fmt::format("Tile ({},{}) out of range ({}x{})",
-                            col, row, tm->matrix_width, tm->matrix_height),
-                theResponse);
+      sendError(
+          400,
+          "Bad Request",
+          fmt::format(
+              "Tile ({},{}) out of range ({}x{})", col, row, tm->matrix_width, tm->matrix_height),
+          theResponse);
       return QueryStatus::OK;
     }
 
@@ -1850,7 +1862,10 @@ QueryStatus Handler::handleGetFeatureInfo(const Spine::Reactor& theReactor,
       sendError(400,
                 "Bad Request",
                 fmt::format("Pixel ({},{}) out of range ({}x{})",
-                            pixel_i, pixel_j, tm->tile_width, tm->tile_height),
+                            pixel_i,
+                            pixel_j,
+                            tm->tile_width,
+                            tm->tile_height),
                 theResponse);
       return QueryStatus::OK;
     }
@@ -1882,12 +1897,11 @@ QueryStatus Handler::handleGetFeatureInfo(const Spine::Reactor& theReactor,
     thisRequest.addParameter("query_layers", collId);
     thisRequest.addParameter("styles", style == "default" ? "" : style);
     thisRequest.addParameter("crs", tms->crs);
-    thisRequest.addParameter("bbox",
-                             tms->is_geographic
-                                 ? fmt::format("{},{},{},{}",
-                                               bbox.min_y, bbox.min_x, bbox.max_y, bbox.max_x)
-                                 : fmt::format("{},{},{},{}",
-                                               bbox.min_x, bbox.min_y, bbox.max_x, bbox.max_y));
+    thisRequest.addParameter(
+        "bbox",
+        tms->is_geographic
+            ? fmt::format("{},{},{},{}", bbox.min_y, bbox.min_x, bbox.max_y, bbox.max_x)
+            : fmt::format("{},{},{},{}", bbox.min_x, bbox.min_y, bbox.max_x, bbox.max_y));
     thisRequest.addParameter("width", Fmi::to_string(tm->tile_width));
     thisRequest.addParameter("height", Fmi::to_string(tm->tile_height));
     thisRequest.addParameter("format", "image/png");
@@ -1898,15 +1912,10 @@ QueryStatus Handler::handleGetFeatureInfo(const Spine::Reactor& theReactor,
     // Dimension query parameters (OGC API - Common Part 2), same vocabulary
     // as the tile route: datetime -> time, reference_time -> origintime;
     // elevation is already present verbatim.
+    // Without a time GetFeatureInfo uses the most current time of the requested data
     auto datetime_param = theRequest.getParameter("datetime");
     if (datetime_param && !datetime_param->empty())
       thisRequest.addParameter("time", *datetime_param);
-    else if (wmsConfig.isTemporal(collId))
-    {
-      Fmi::DateTime current_time = wmsConfig.mostCurrentTime(collId, {});
-      if (!current_time.is_not_a_date_time())
-        thisRequest.addParameter("time", Fmi::to_iso_string(current_time));
-    }
     auto reftime_param = theRequest.getParameter("reference_time");
     if (reftime_param && !reftime_param->empty())
       thisRequest.addParameter("origintime", *reftime_param);

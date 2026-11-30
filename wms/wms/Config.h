@@ -98,26 +98,26 @@ class State;
 }  // namespace Dali
 namespace WMS
 {
-using OGC::SharedLayer;
-using OGC::LayerProxy;
 using OGC::LayerHierarchy;
+using OGC::LayerProxy;
 using OGC::LegendGraphicSettings;
+using OGC::SharedLayer;
 using OGC::SupportedReference;
 
 class Config
 {
  public:
   Config(const Plugin::Dali::Config& daliConfig,
-            const Spine::JsonCache& theJsonCache,
-            Engine::Querydata::Engine* qEngine,
+         const Spine::JsonCache& theJsonCache,
+         Engine::Querydata::Engine* qEngine,
 #ifndef WITHOUT_AUTHENTICATION
-            Engine::Authentication::Engine* authEngine,
+         Engine::Authentication::Engine* authEngine,
 #endif
 #ifndef WITHOUT_OBSERVATION
-            Engine::Observation::Engine* obsEngine,
+         Engine::Observation::Engine* obsEngine,
 #endif
-            Engine::Gis::Engine* gisEngine,
-            Engine::Grid::Engine* gridEngine);
+         Engine::Gis::Engine* gisEngine,
+         Engine::Grid::Engine* gridEngine);
 
   virtual ~Config();
 
@@ -207,6 +207,19 @@ class Config
   SharedLayer effectiveLayer(const std::string& theLayerName,
                              const Json::Value& theExpandedProduct,
                              bool theDimensionsChanged) const;
+
+  // Expand a preprocessed product (includes, references and variants handled) with the
+  // query string settings except the time, and return the layer whose dimensions apply.
+  // The time should be resolved using the returned layer and then set with expandTime.
+  SharedLayer expandProduct(const std::string& theLayerName,
+                            Json::Value& theProduct,
+                            const Spine::HTTP::Request& theRequest) const;
+  static void expandTime(Json::Value& theProduct, const Spine::HTTP::Request& theRequest);
+
+  // The layer whose dimensions apply when the layer is requested with the given query string.
+  // The product is expanded only if the query string may change the dimensions.
+  SharedLayer requestedLayer(const std::string& theLayerName,
+                             const Spine::HTTP::Request& theRequest) const;
 
   std::vector<Json::Value> getLegendGraphic(const std::string& theLayerName,
                                             const std::string& theStyleName,

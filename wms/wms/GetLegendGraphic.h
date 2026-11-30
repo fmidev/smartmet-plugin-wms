@@ -7,6 +7,10 @@ namespace SmartMet::Engine::Querydata
 {
 class Engine;
 }  // namespace SmartMet::Engine::Querydata
+namespace SmartMet::Plugin::OGC
+{
+class Layer;
+}  // namespace SmartMet::Plugin::OGC
 namespace SmartMet::Plugin::WMS
 {
 class Config;
@@ -42,6 +46,9 @@ class GetLegendGraphic
                         Spine::HTTP::Request& theRequest);
 
   Json::Value json() const;
+
+  // Resolve the current time using the layer whose dimensions apply to the request
+  void resolveTime(Spine::HTTP::Request& theRequest, const OGC::Layer& theLayer) const;
 
  private:
   get_legend_graphic_request_options itsParameters;

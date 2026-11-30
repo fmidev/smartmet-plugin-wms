@@ -1617,7 +1617,7 @@
       <ows:Title>Background map</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
         <ows:LowerCorner>-180 -90</ows:LowerCorner>
-        <ows:UpperCorner>-180 83.634100653</ows:UpperCorner>
+        <ows:UpperCorner>180 83.634100653</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:backgroundmap</ows:Identifier>
       <Style>

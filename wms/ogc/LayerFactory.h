@@ -31,10 +31,10 @@ class LayerFactory
 {
  public:
   static std::list<SharedLayer> createLayers(const std::string& theFileName,
-                                                   const std::string& theFullLayerName,
-                                                   const std::string& theNamespace,
-                                                   const std::string& theCustomer,
-                                                   const LayerConfig& theConfig);
+                                             const std::string& theFullLayerName,
+                                             const std::string& theNamespace,
+                                             const std::string& theCustomer,
+                                             const LayerConfig& theConfig);
 
   // Create a layer from an already expanded product, for example after query string
   // substitutions. Returns an empty pointer if the layer has no data.
@@ -46,13 +46,16 @@ class LayerFactory
   // changes, so may the available times, reference times and elevations.
   static std::string dimensionKey(const Json::Value& theProduct);
 
+  // True if a query string substitution of the named setting may change the dimensions
+  static bool isDimensionSetting(const std::string& theName);
+
  private:
   static SharedLayer createLayer(Json::Value& root,
-                                       const std::string& theFileName,
-                                       const std::string& theFullLayerName,
-                                       const std::string& theNamespace,
-                                       const std::string& theCustomer,
-                                       const LayerConfig& theConfig);
+                                 const std::string& theFileName,
+                                 const std::string& theFullLayerName,
+                                 const std::string& theNamespace,
+                                 const std::string& theCustomer,
+                                 const LayerConfig& theConfig);
 };
 
 }  // namespace OGC

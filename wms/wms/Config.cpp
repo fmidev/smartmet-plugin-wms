@@ -3,9 +3,11 @@
 #include "../Config.h"
 #include "../CaseInsensitiveComparator.h"
 #include "../Defs.h"
+#include "../JsonTools.h"
 #include "../Layer.h"
 #include "../LayerFactory.h"
 #include "../Layers.h"
+#include "../Plugin.h"
 #include "../Product.h"
 #include "../Styles.h"
 #include "../View.h"
@@ -163,7 +165,6 @@ std::string make_layer_namespace(const std::string& customer,
       namespace_tokens.push_back(tokens.back());
       tokens.pop_back();
       currentPath = boost::algorithm::join(tokens, "/");
-
     }
 
     namespace_tokens.push_back(customer);
@@ -413,8 +414,8 @@ void push_layer_capabilities(CTPP::CDT& layersCapabilities,
 }  // namespace
 
 CTPP::CDT Config::get_request(const libconfig::Config& config,
-                                 const std::string& prefix,
-                                 const std::string& variable) const
+                              const std::string& prefix,
+                              const std::string& variable) const
 {
   CTPP::CDT request(CTPP::CDT::HASH_VAL);
 
@@ -813,16 +814,16 @@ void Config::parse_references()
 // ----------------------------------------------------------------------
 
 Config::Config(const Dali::Config& daliConfig,
-                     const Spine::JsonCache& theJsonCache,
-                     Engine::Querydata::Engine* qEngine,
+               const Spine::JsonCache& theJsonCache,
+               Engine::Querydata::Engine* qEngine,
 #ifndef WITHOUT_AUTHENTICATION
-                     Engine::Authentication::Engine* authEngine,
+               Engine::Authentication::Engine* authEngine,
 #endif
 #ifndef WITHOUT_OBSERVATION
-                     Engine::Observation::Engine* obsEngine,
+               Engine::Observation::Engine* obsEngine,
 #endif
-                     Engine::Gis::Engine* gisEngine,
-                     Engine::Grid::Engine* gridEngine)
+               Engine::Gis::Engine* gisEngine,
+               Engine::Grid::Engine* gridEngine)
     : itsDaliConfig(daliConfig),
       itsJsonCache(theJsonCache),
       itsQEngine(qEngine),
@@ -935,8 +936,8 @@ void Config::init()
 
   if (!itsCapabilityUpdatesDisabled)
   {
-    itsGetCapabilitiesTask.reset(new Fmi::AsyncTask("upd-wms-caps",
-                                                    [this]() { capabilitiesUpdateLoop(); }));
+    itsGetCapabilitiesTask.reset(
+        new Fmi::AsyncTask("upd-wms-caps", [this]() { capabilitiesUpdateLoop(); }));
   }
 }
 
@@ -1303,25 +1304,25 @@ void Config::updateModificationTime()
 
 #ifndef WITHOUT_AUTHENTICATION
 CTPP::CDT Config::getCapabilities(const std::optional<std::string>& apikey,
-                                     const std::string& language,
-                                     const std::optional<Fmi::DateTime>& starttime,
-                                     const std::optional<Fmi::DateTime>& endtime,
-                                     const std::optional<Fmi::DateTime>& reference_time,
-                                     const std::optional<std::string>& wms_namespace,
-                                     LayerHierarchy::HierarchyType hierarchy_type,
-                                     bool show_hidden,
-                                     bool multiple_intervals,
-                                     bool authenticate) const
+                                  const std::string& language,
+                                  const std::optional<Fmi::DateTime>& starttime,
+                                  const std::optional<Fmi::DateTime>& endtime,
+                                  const std::optional<Fmi::DateTime>& reference_time,
+                                  const std::optional<std::string>& wms_namespace,
+                                  LayerHierarchy::HierarchyType hierarchy_type,
+                                  bool show_hidden,
+                                  bool multiple_intervals,
+                                  bool authenticate) const
 #else
 CTPP::CDT Config::getCapabilities(const std::optional<std::string>& apikey,
-                                     const std::string& language,
-                                     const std::optional<Fmi::DateTime>& starttime,
-                                     const std::optional<Fmi::DateTime>& endtime,
-                                     const std::optional<Fmi::DateTime>& reference_time,
-                                     const std::optional<std::string>& wms_namespace,
-                                     LayerHierarchy::HierarchyType hierarchy_type,
-                                     bool show_hidden,
-                                     bool multiple_intervals) const
+                                  const std::string& language,
+                                  const std::optional<Fmi::DateTime>& starttime,
+                                  const std::optional<Fmi::DateTime>& endtime,
+                                  const std::optional<Fmi::DateTime>& reference_time,
+                                  const std::optional<std::string>& wms_namespace,
+                                  LayerHierarchy::HierarchyType hierarchy_type,
+                                  bool show_hidden,
+                                  bool multiple_intervals) const
 #endif
 {
   try
@@ -1336,12 +1337,12 @@ CTPP::CDT Config::getCapabilities(const std::optional<std::string>& apikey,
     {
 #ifndef WITHOUT_AUTHENTICATION
       LayerHierarchy lh(*my_layers,
-                           wms_namespace,
-                           hierarchy_type,
-                           show_hidden,
-                           apikey,
-                           authenticate,
-                           itsAuthEngine);
+                        wms_namespace,
+                        hierarchy_type,
+                        show_hidden,
+                        apikey,
+                        authenticate,
+                        itsAuthEngine);
 #else
       LayerHierarchy lh(*my_layers, wms_namespace, hierarchy_type, show_hidden);
 #endif
@@ -1446,7 +1447,7 @@ bool Config::isValidVersion(const std::string& theVersion) const
 }
 
 bool Config::isValidLayer(const std::string& theLayer,
-                             bool theAcceptHiddenLayerFlag /*= true*/) const
+                          bool theAcceptHiddenLayerFlag /*= true*/) const
 {
   try
   {
@@ -1483,8 +1484,8 @@ bool Config::isValidStyle(const std::string& theLayer, const std::string& theSty
 }
 
 bool Config::isValidInterval(const std::string& theLayer,
-                                int interval_start,
-                                int interval_end) const
+                             int interval_start,
+                             int interval_end) const
 {
   try
   {
@@ -1664,7 +1665,7 @@ void Config::applyMember(const std::string& theLayer,
 }
 
 bool Config::isValidReferenceTime(const std::string& theLayer,
-                                     const Fmi::DateTime& theReferenceTime) const
+                                  const Fmi::DateTime& theReferenceTime) const
 {
   try
   {
@@ -1683,8 +1684,8 @@ bool Config::isValidReferenceTime(const std::string& theLayer,
 }
 
 bool Config::isValidTime(const std::string& theLayer,
-                            const Fmi::DateTime& theTime,
-                            const std::optional<Fmi::DateTime>& theReferenceTime) const
+                         const Fmi::DateTime& theTime,
+                         const std::optional<Fmi::DateTime>& theReferenceTime) const
 {
   try
   {
@@ -1739,7 +1740,7 @@ bool Config::currentValue(const std::string& theLayer) const
 }
 
 Fmi::DateTime Config::mostCurrentTime(const std::string& theLayer,
-                                         const std::optional<Fmi::DateTime>& reference_time) const
+                                      const std::optional<Fmi::DateTime>& reference_time) const
 {
   try
   {
@@ -1830,6 +1831,89 @@ SharedLayer Config::effectiveLayer(const std::string& theLayerName,
   }
 }
 
+// ----------------------------------------------------------------------
+/*!
+ * \brief Expand the product except for the time, return the layer for the dimensions
+ */
+// ----------------------------------------------------------------------
+
+SharedLayer Config::expandProduct(const std::string& theLayerName,
+                                  Json::Value& theProduct,
+                                  const Spine::HTTP::Request& theRequest) const
+{
+  try
+  {
+    auto params = Dali::Plugin::extractValidParameters(theRequest.getParameterMap());
+    params.erase("time");
+    const auto key = OGC::LayerFactory::dimensionKey(theProduct);
+    Spine::JSON::expand(theProduct, params, "", false);
+    const bool changed = (key != OGC::LayerFactory::dimensionKey(theProduct));
+    return effectiveLayer(theLayerName, theProduct, changed);
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Expanding layer product failed!");
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Set the (resolved) time of the request into the product
+ */
+// ----------------------------------------------------------------------
+
+void Config::expandTime(Json::Value& theProduct, const Spine::HTTP::Request& theRequest)
+{
+  try
+  {
+    auto params = Dali::Plugin::extractValidParameters(theRequest.getParameterMap());
+    Spine::HTTP::ParamMap time_params;
+    auto range = params.equal_range("time");
+    time_params.insert(range.first, range.second);
+    if (!time_params.empty())
+      Spine::JSON::expand(theProduct, time_params, "", false);
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Expanding product time failed!");
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The layer whose dimensions apply to the requested layer
+ */
+// ----------------------------------------------------------------------
+
+SharedLayer Config::requestedLayer(const std::string& theLayerName,
+                                   const Spine::HTTP::Request& theRequest) const
+{
+  try
+  {
+    const auto params = Dali::Plugin::extractValidParameters(theRequest.getParameterMap());
+    bool may_change = false;
+    for (const auto& name_value : params)
+      may_change |= OGC::LayerFactory::isDimensionSetting(name_value.first);
+
+    if (!may_change)
+      return getLayer(theLayerName);
+
+    Json::Value json = this->json(theLayerName);
+    const auto customer = layerCustomer(theLayerName);
+    const auto root = itsDaliConfig.rootDirectory(true);
+    const auto layers_root = root + "/customers/" + customer + "/layers/";
+    Dali::JsonTools::apply_variant_references(json, theLayerName);
+    Spine::JSON::preprocess(json, root, layers_root, itsJsonCache);
+    Spine::JSON::dereference(json);
+    Dali::JsonTools::apply_variant(json, theLayerName);
+    return expandProduct(theLayerName, json, theRequest);
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Getting requested layer failed!");
+  }
+}
+
 // Get the JSON for a single WMS layer
 
 Json::Value Config::json(const std::string& theLayerName) const
@@ -1849,10 +1933,10 @@ Json::Value Config::json(const std::string& theLayerName) const
 }
 
 std::vector<Json::Value> Config::getLegendGraphic(const std::string& layerName,
-                                                     const std::string& styleName,
-                                                     std::size_t& width,
-                                                     std::size_t& height,
-                                                     const std::string& language) const
+                                                  const std::string& styleName,
+                                                  std::size_t& width,
+                                                  std::size_t& height,
+                                                  const std::string& language) const
 {
   std::vector<Json::Value> ret;
 
@@ -1898,7 +1982,7 @@ std::vector<Json::Value> Config::getLegendGraphic(const std::string& layerName,
 }
 
 bool Config::isValidLayerImpl(const std::string& theLayer,
-                                 bool theAcceptHiddenLayerFlag /*= false*/) const
+                              bool theAcceptHiddenLayerFlag /*= false*/) const
 {
   try
   {
@@ -1939,10 +2023,10 @@ std::set<std::string> Config::getObservationProducers() const
 #endif
 
 void Config::getLegendGraphic(const std::string& theLayerName,
-                                 const std::string& theStyleName,
-                                 Product& theProduct,
-                                 const State& theState,
-                                 const std::string& theLanguage) const
+                              const std::string& theStyleName,
+                              Product& theProduct,
+                              const State& theState,
+                              const std::string& theLanguage) const
 {
   if (prepareLegendGraphic(theProduct))
     return;
@@ -2067,14 +2151,14 @@ OGC::LayerConfig Config::layerConfig() const
 {
   OGC::LayerConfig lc;
   lc.setDaliConfig(itsDaliConfig)
-    .setJsonCache(itsJsonCache)
-    .setLegendGraphicSettings(itsLegendGraphicSettings)
-    .setQEngine(itsQEngine)
-    .setGisEngine(itsGisEngine)
-    .setGridEngine(itsGridEngine)
-    .setSatelliteEngine(itsSatelliteEngine)
-    .setGridder(itsGridder)
-    .setSupportedReferences(itsSupportedReferences);
+      .setJsonCache(itsJsonCache)
+      .setLegendGraphicSettings(itsLegendGraphicSettings)
+      .setQEngine(itsQEngine)
+      .setGisEngine(itsGisEngine)
+      .setGridEngine(itsGridEngine)
+      .setSatelliteEngine(itsSatelliteEngine)
+      .setGridder(itsGridder)
+      .setSupportedReferences(itsSupportedReferences);
 #ifndef WITHOUT_OBSERVATION
   lc.setObsEngine(itsObsEngine);
   if (itsObsEngine != nullptr)

@@ -2332,7 +2332,7 @@
 				"EX_GeographicBoundingBox":
 				{
 					"westBoundLongitude": -180,
-					"eastBoundLongitude": -180,
+					"eastBoundLongitude": 180,
 					"southBoundLatitude": -90,
 					"northBoundLatitude": 83.634100653
 				},

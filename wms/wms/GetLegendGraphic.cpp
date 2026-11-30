@@ -2,6 +2,7 @@
 #include "../CaseInsensitiveComparator.h"
 #include "../Config.h"
 #include "../Mime.h"
+#include "../ogc/Layer.h"
 #include "Config.h"
 #include "Exception.h"
 #include <boost/algorithm/string/join.hpp>
@@ -206,7 +207,7 @@ void parse_interval_with_resolution(const std::string time_str,
 GetLegendGraphic::GetLegendGraphic(const Config& theConfig) : itsConfig(theConfig) {}
 
 void GetLegendGraphic::parseHTTPRequest(const Engine::Querydata::Engine& theQEngine,
-                                           Spine::HTTP::Request& theRequest)
+                                        Spine::HTTP::Request& theRequest)
 {
   try
   {
@@ -254,18 +255,40 @@ void GetLegendGraphic::parseHTTPRequest(const Engine::Querydata::Engine& theQEng
     theRequest.addParameter("projection.crs", "EPSG:4326");
     theRequest.addParameter("projection.bbox", "0,0,1,1");
 
-    // resolve current time (most recent) for the layer
+    // The current time is resolved by resolveTime once the layer whose dimensions apply
+    // to the request is known
+
+    theRequest.addParameter("customer", itsConfig.layerCustomer(layerName));
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Parsing GetLegendGraphic request failed!");
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Resolve the current (most recent) time for the layer
+ */
+// ----------------------------------------------------------------------
+
+void GetLegendGraphic::resolveTime(Spine::HTTP::Request& theRequest,
+                                   const OGC::Layer& theLayer) const
+{
+  try
+  {
+    const std::string& layerName = itsParameters.layer;
     CaseInsensitiveComparator cicomp;
     std::string time_str = Spine::optional_string(theRequest.getParameter("TIME"), "current");
     if (cicomp(time_str, "current"))
     {
-      if (!itsConfig.isTemporal(layerName))
+      if (!theLayer.isTemporal())
       {
         theRequest.removeParameter("time");
       }
       else
       {
-        if (!itsConfig.currentValue(layerName))
+        if (!theLayer.currentValue())
         {
           Fmi::Exception exception(BCP, "Invalid TIME option value for the current layer!");
           exception.addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_DIMENSION_VALUE);
@@ -275,7 +298,7 @@ void GetLegendGraphic::parseHTTPRequest(const Engine::Querydata::Engine& theQEng
         }
 
         const std::optional<Fmi::DateTime> reference_time;
-        Fmi::DateTime mostCurrentTime(itsConfig.mostCurrentTime(layerName, reference_time));
+        Fmi::DateTime mostCurrentTime(theLayer.mostCurrentTime(reference_time));
         if (mostCurrentTime.is_not_a_date_time())
           theRequest.removeParameter("time");
         else
@@ -286,12 +309,10 @@ void GetLegendGraphic::parseHTTPRequest(const Engine::Querydata::Engine& theQEng
     {
       theRequest.addParameter("time", time_str);
     }
-
-    theRequest.addParameter("customer", itsConfig.layerCustomer(layerName));
   }
   catch (...)
   {
-    throw Fmi::Exception::Trace(BCP, "Parsing GetLegendGraphic request failed!");
+    throw Fmi::Exception::Trace(BCP, "Resolving GetLegendGraphic time failed!");
   }
 }
 

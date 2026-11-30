@@ -702,7 +702,7 @@
       <CRS>EPSG:4326</CRS>
       <EX_GeographicBoundingBox>
         <westBoundLongitude>-180</westBoundLongitude>
-        <eastBoundLongitude>-180</eastBoundLongitude>
+        <eastBoundLongitude>180</eastBoundLongitude>
         <southBoundLatitude>-90</southBoundLatitude>
         <northBoundLatitude>83.634100653</northBoundLatitude>
       </EX_GeographicBoundingBox>

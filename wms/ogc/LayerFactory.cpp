@@ -22,6 +22,7 @@
 #include <macgyver/Exception.h>
 #include <spine/Json.h>
 #include <spine/JsonCache.h>
+#include <algorithm>
 #include <filesystem>
 #include <map>
 #include <memory>
@@ -157,9 +158,9 @@ LayerType find_layer_type(const Json::Value& layers, Json::Value& layerRef)
 // This function deduces the WMS product type. In case of several layer definitions in the product
 // the most significant is chosen
 LayerType determine_product_type(const LayerConfig& wmsconfig,
-                                    const std::string& producer,
-                                    const Json::Value& root,
-                                    Json::Value& layerRef)
+                                 const std::string& producer,
+                                 const Json::Value& root,
+                                 Json::Value& layerRef)
 {
   try
   {
@@ -215,9 +216,8 @@ void add_object_interval(Json::Value& json, std::vector<interval_dimension_item>
   remove_bool(interval_default, json, "default");
 
   if (interval_start || interval_end)
-    intervals.emplace_back(interval_start ? *interval_start : 0,
-                           interval_end ? *interval_end : 0,
-                           interval_default);
+    intervals.emplace_back(
+        interval_start ? *interval_start : 0, interval_end ? *interval_end : 0, interval_default);
 }
 
 std::vector<interval_dimension_item> extract_intervals(Json::Value& root)
@@ -564,8 +564,8 @@ SharedLayer create_wms_layer(const LayerConfig& theConfig, Json::Value& root)
       }
       case LayerType::SatelliteLayer:
       {
-        layer = std::make_shared<OGC::SatelliteLayer>(
-            theConfig, producer, determine_parameter(root));
+        layer =
+            std::make_shared<OGC::SatelliteLayer>(theConfig, producer, determine_parameter(root));
         break;
       }
       case LayerType::ObservationLayer:
@@ -678,6 +678,27 @@ std::string LayerFactory::dimensionKey(const Json::Value& theProduct)
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test whether a substitution may change the layer dimensions
+ *
+ * The name may be a path such as "views[0].layers[1].producer" or "l1.producer".
+ * Substituting whole views may change anything.
+ */
+// ----------------------------------------------------------------------
+
+bool LayerFactory::isDimensionSetting(const std::string& theName)
+{
+  auto pos = theName.find_last_of(".]");
+  auto name = (pos == std::string::npos ? theName : theName.substr(pos + 1));
+  if (name.empty())
+    return true;  // a substitution like views[0] replaces a whole object
+  if (name == "views" || name == "layers" || name == "timestep")
+    return true;
+  return std::find(dimension_settings.begin(), dimension_settings.end(), name) !=
+         dimension_settings.end();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Create a layer from an expanded product using the settings of a configured layer
  */
 // ----------------------------------------------------------------------
@@ -703,11 +724,11 @@ SharedLayer LayerFactory::createLayer(const Json::Value& theProduct,
 }
 
 SharedLayer LayerFactory::createLayer(Json::Value& root,
-                                               const std::string& theFileName,
-                                               const std::string& theFullLayerName,
-                                               const std::string& /* theNamespace */,
-                                               const std::string& theCustomer,
-                                               const LayerConfig& theConfig)
+                                      const std::string& theFileName,
+                                      const std::string& theFullLayerName,
+                                      const std::string& /* theNamespace */,
+                                      const std::string& theCustomer,
+                                      const LayerConfig& theConfig)
 {
   try
   {
@@ -747,7 +768,7 @@ SharedLayer LayerFactory::createLayer(Json::Value& root,
     remove_int(layer->fixed_width, root, "fixed_width");
     remove_int(layer->fixed_height, root, "fixed_height");
     remove_int(layer->timestep, root, "timestep");
-    
+
     auto json = remove(root, "title");
     if (!json.isNull())
     {
@@ -808,10 +829,10 @@ SharedLayer LayerFactory::createLayer(Json::Value& root,
 }
 
 std::list<SharedLayer> LayerFactory::createLayers(const std::string& theFileName,
-                                                           const std::string& theFullLayerName,
-                                                           const std::string& theNamespace,
-                                                           const std::string& theCustomer,
-                                                           const LayerConfig& theConfig)
+                                                  const std::string& theFullLayerName,
+                                                  const std::string& theNamespace,
+                                                  const std::string& theCustomer,
+                                                  const LayerConfig& theConfig)
 {
   try
   {
@@ -834,8 +855,8 @@ std::list<SharedLayer> LayerFactory::createLayers(const std::string& theFileName
       Spine::JSON::preprocess(root, root_dir, customer_layers_dir, theConfig.getJsonCache());
       Spine::JSON::dereference(root);
 
-      auto layer = createLayer(
-          root, theFileName, theFullLayerName, theNamespace, theCustomer, theConfig);
+      auto layer =
+          createLayer(root, theFileName, theFullLayerName, theNamespace, theCustomer, theConfig);
       if (layer)
         ret.emplace_back(layer);
       return ret;

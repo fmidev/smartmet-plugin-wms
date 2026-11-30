@@ -106,7 +106,7 @@ constexpr long kCapabilitiesCacheTtlSeconds = 30;
 // canonical lowercase form for readability. Anything not on this list is
 // ignored in the cache key, which makes the cache robust against
 // adversarial / accidental cache-busting query params.
-constexpr std::array<const char *, 11> kCapabilitiesKeyParams = {
+constexpr std::array<const char*, 11> kCapabilitiesKeyParams = {
     "dim_reference_time",
     "enableintervals",
     "endtime",
@@ -125,7 +125,7 @@ constexpr std::array<const char *, 11> kCapabilitiesKeyParams = {
 // GetCapabilities to construct absolute URLs (legend graphics, online
 // resources) and to control apikey embedding, so they must participate
 // in the cache key.
-constexpr std::array<const char *, 3> kCapabilitiesKeyHeaders = {
+constexpr std::array<const char*, 3> kCapabilitiesKeyHeaders = {
     "Host",
     "X-Forwarded-Proto",
     "omit-fmi-apikey",
@@ -136,18 +136,18 @@ constexpr std::array<const char *, 3> kCapabilitiesKeyHeaders = {
 // the allowlists above, plus the apikey (which is sourced from the
 // authentication context, not the URL). Names are hashed alongside values
 // so that e.g. ?starttime=foo and ?endtime=foo cannot collide.
-std::size_t computeCapabilitiesCacheKey(const Spine::HTTP::Request &theRequest,
-                                        const std::optional<std::string> &apikey)
+std::size_t computeCapabilitiesCacheKey(const Spine::HTTP::Request& theRequest,
+                                        const std::optional<std::string>& apikey)
 {
   std::size_t h = 0;
 
-  for (const auto *name : kCapabilitiesKeyParams)
+  for (const auto* name : kCapabilitiesKeyParams)
   {
     Fmi::hash_combine(h, Fmi::hash_value(std::string{name}));
     Fmi::hash_combine(h, Fmi::hash_value(theRequest.getParameter(name).value_or("")));
   }
 
-  for (const auto *name : kCapabilitiesKeyHeaders)
+  for (const auto* name : kCapabilitiesKeyHeaders)
   {
     Fmi::hash_combine(h, Fmi::hash_value(std::string{name}));
     Fmi::hash_combine(h, Fmi::hash_value(theRequest.getHeader(name).value_or("")));
@@ -159,7 +159,7 @@ std::size_t computeCapabilitiesCacheKey(const Spine::HTTP::Request &theRequest,
   return h;
 }
 
-void check_remaining_wms_json(Json::Value &json, const std::string &name)
+void check_remaining_wms_json(Json::Value& json, const std::string& name)
 {
   std::vector<std::string> deletions{"abstract",
                                      "capabilities_start",
@@ -185,7 +185,7 @@ void check_remaining_wms_json(Json::Value &json, const std::string &name)
                                      "levelid",
                                      "elevation_unit"};
 
-  for (const auto &delete_name : deletions)
+  for (const auto& delete_name : deletions)
     static_cast<void>(Dali::JsonTools::remove(json, delete_name));
 
   if (!json.empty())
@@ -204,7 +204,7 @@ void check_remaining_wms_json(Json::Value &json, const std::string &name)
  * \brief Init margins from config defaults if necessary
  */
 // ----------------------------------------------------------------------
-void init_wms_margins(Json::Value &json, int default_margin)
+void init_wms_margins(Json::Value& json, int default_margin)
 {
   if (default_margin == 0)
     return;
@@ -218,15 +218,15 @@ void init_wms_margins(Json::Value &json, int default_margin)
     json["ymargin"] = default_margin;
 }
 
-std::string get_json_element_value(const Json::Value &json, const std::string &keyStr)
+std::string get_json_element_value(const Json::Value& json, const std::string& keyStr)
 {
   std::string ret;
 
   std::vector<std::string> keys;
   boost::algorithm::split(keys, keyStr, boost::is_any_of("."), boost::token_compress_on);
 
-  const Json::Value *jsonPtr = &json;
-  for (const auto &key : keys)
+  const Json::Value* jsonPtr = &json;
+  for (const auto& key : keys)
   {
     if (jsonPtr->isMember(key))
     {
@@ -239,18 +239,18 @@ std::string get_json_element_value(const Json::Value &json, const std::string &k
   return ret;
 }
 
-void rename_json_element(const Json::Value &json,
-                         const std::string &keyStr,
-                         const std::string &postfix)
+void rename_json_element(const Json::Value& json,
+                         const std::string& keyStr,
+                         const std::string& postfix)
 {
   std::vector<std::string> keys;
 
   boost::algorithm::split(keys, keyStr, boost::is_any_of("."), boost::token_compress_on);
 
   Json::Value nulljson;
-  const Json::Value *to = &json;
+  const Json::Value* to = &json;
   bool found = false;
-  for (const auto &key : keys)
+  for (const auto& key : keys)
   {
     found = false;
     if (to->isMember(key))
@@ -263,12 +263,12 @@ void rename_json_element(const Json::Value &json,
 
   if (found)
   {
-    auto *tototo = const_cast<Json::Value *>(to);
+    auto* tototo = const_cast<Json::Value*>(to);
     *tototo = Json::Value(to->asString() + postfix);
   }
 }
 
-void relocate_producer_to_view(const std::string & /* layername */, Json::Value &root)
+void relocate_producer_to_view(const std::string& /* layername */, Json::Value& root)
 {
   // settings which should not be at the top level if different layers are merged
   // are moved to the view level unless the view already has the setting
@@ -290,18 +290,18 @@ void relocate_producer_to_view(const std::string & /* layername */, Json::Value 
   if (!root.isMember("views"))
     return;
 
-  auto &views = root["views"];
+  auto& views = root["views"];
   if (views.isNull() || !views.isArray())
     return;
 
   // Move the settings from top level to views
 
-  for (const auto &var : vars)
+  for (const auto& var : vars)
   {
-    const auto &value = root.get(var, nulljson);
+    const auto& value = root.get(var, nulljson);
     if (!value.isNull())
     {
-      for (auto &view : views)
+      for (auto& view : views)
       {
         auto view_value = view.get(var, nulljson);
         if (view_value.isNull())
@@ -313,24 +313,24 @@ void relocate_producer_to_view(const std::string & /* layername */, Json::Value 
 }
 
 // Add the suffix to the qid and id settings of the view and its layers and sublayers
-void rename_view_ids(const Json::Value &view, const std::string &suffixString)
+void rename_view_ids(const Json::Value& view, const std::string& suffixString)
 {
   rename_json_element(view, "qid", suffixString);
   rename_json_element(view, "attributes.id", suffixString);
 
-  const auto &viewlayers = view["layers"];
+  const auto& viewlayers = view["layers"];
   if (viewlayers.isNull() || !viewlayers.isArray())
     return;
 
-  for (const auto &viewlayer : viewlayers)
+  for (const auto& viewlayer : viewlayers)
   {
     rename_json_element(viewlayer, "qid", suffixString);
     rename_json_element(viewlayer, "attributes.id", suffixString);
 
-    const auto &viewsublayers = viewlayer["layers"];
+    const auto& viewsublayers = viewlayer["layers"];
     if (!viewsublayers.isNull() && viewsublayers.isArray())
     {
-      for (const auto &viewsublayer : viewsublayers)
+      for (const auto& viewsublayer : viewsublayers)
       {
         rename_json_element(viewsublayer, "qid", suffixString);
         rename_json_element(viewsublayer, "attributes.id", suffixString);
@@ -340,23 +340,23 @@ void rename_view_ids(const Json::Value &view, const std::string &suffixString)
 }
 
 // Merge defs: arrays are appended, objects are merged (first-seen wins), scalars use first-seen
-void merge_defs(Json::Value &retDefs, const Json::Value &fromDefs)
+void merge_defs(Json::Value& retDefs, const Json::Value& fromDefs)
 {
-  for (const auto &key : fromDefs.getMemberNames())
+  for (const auto& key : fromDefs.getMemberNames())
   {
-    const auto &fromVal = fromDefs[key];
+    const auto& fromVal = fromDefs[key];
     if (!retDefs.isMember(key))
     {
       retDefs[key] = fromVal;
     }
     else if (fromVal.isArray() && retDefs[key].isArray())
     {
-      for (const auto &item : fromVal)
+      for (const auto& item : fromVal)
         retDefs[key].append(item);
     }
     else if (fromVal.isObject() && retDefs[key].isObject())
     {
-      for (const auto &subkey : fromVal.getMemberNames())
+      for (const auto& subkey : fromVal.getMemberNames())
         if (!retDefs[key].isMember(subkey))
           retDefs[key][subkey] = fromVal[subkey];
     }
@@ -364,13 +364,13 @@ void merge_defs(Json::Value &retDefs, const Json::Value &fromDefs)
 }
 
 // Add unique suffixes to the qid and id settings of the views of all the layers
-void rename_layer_ids(const std::vector<Json::Value> &layers)
+void rename_layer_ids(const std::vector<Json::Value>& layers)
 {
   unsigned int suffix = 1;
 
-  for (const auto &layer : layers)
+  for (const auto& layer : layers)
   {
-    const auto &views = layer["views"];
+    const auto& views = layer["views"];
     if (!views.isNull() && views.isArray())
     {
       for (const auto& view : views)
@@ -384,7 +384,7 @@ void rename_layer_ids(const std::vector<Json::Value> &layers)
   }
 }
 
-Json::Value merge_layers(const std::vector<Json::Value> &layers)
+Json::Value merge_layers(const std::vector<Json::Value>& layers)
 {
   Json::Value nulljson;
 
@@ -393,15 +393,25 @@ Json::Value merge_layers(const std::vector<Json::Value> &layers)
 
   Json::Value ret;
   ret["views"] = Json::Value(Json::arrayValue);
-  auto &retViews = ret["views"];
+  auto& retViews = ret["views"];
 
-  for (const auto &layer : layers)
+  for (const auto& layer : layers)
   {
     std::string layerId = get_json_element_value(layer, "attributes.id");
 
-    for (const auto &prop :
-         {"title", "abstract", "language", "projection", "margin", "xmargin", "ymargin",
-          "time", "origintime", "timestep", "interval_start", "interval_end", "tz"})
+    for (const auto& prop : {"title",
+                             "abstract",
+                             "language",
+                             "projection",
+                             "margin",
+                             "xmargin",
+                             "ymargin",
+                             "time",
+                             "origintime",
+                             "timestep",
+                             "interval_start",
+                             "interval_end",
+                             "tz"})
     {
       const auto propStr = std::string(prop);
       if (!ret.isMember(propStr) && layer.isMember(propStr))
@@ -409,11 +419,11 @@ Json::Value merge_layers(const std::vector<Json::Value> &layers)
     }
 
     // Merge styles
-    auto &retStyles = ret["styles"];
-    const auto &fromStyles = layer.get("styles", nulljson);
+    auto& retStyles = ret["styles"];
+    const auto& fromStyles = layer.get("styles", nulljson);
     if (!fromStyles.isNull() && fromStyles.isArray())
     {
-      for (const auto &fromStyle : fromStyles)
+      for (const auto& fromStyle : fromStyles)
         retStyles.append(fromStyle);
     }
 
@@ -421,12 +431,12 @@ Json::Value merge_layers(const std::vector<Json::Value> &layers)
     auto fromViews = layer.get("views", nulljson);
     if (!fromViews.isNull() && fromViews.isArray())
     {
-      for (const auto &fromView : fromViews)
+      for (const auto& fromView : fromViews)
         retViews.append(fromView);
     }
 
     // Merge defs: arrays are appended, objects are merged (first-seen wins), scalars use first-seen
-    const auto &fromDefs = layer.get("defs", nulljson);
+    const auto& fromDefs = layer.get("defs", nulljson);
     if (!fromDefs.isNull() && fromDefs.isObject())
       merge_defs(ret["defs"], fromDefs);
   }
@@ -439,7 +449,7 @@ Json::Value merge_layers(const std::vector<Json::Value> &layers)
  * \brief Set Legend expiration time if so configured
  */
 // ----------------------------------------------------------------------
-void update_legend_expiration(const Dali::State &theState, int theExpirationTime)
+void update_legend_expiration(const Dali::State& theState, int theExpirationTime)
 {
   if (theExpirationTime > 0)
   {
@@ -453,7 +463,7 @@ void update_legend_expiration(const Dali::State &theState, int theExpirationTime
  * \brief Print grid parameter information (debug helper)
  */
 // ----------------------------------------------------------------------
-void print_params(const SmartMet::Plugin::Dali::ParameterInfos &infos)
+void print_params(const SmartMet::Plugin::Dali::ParameterInfos& infos)
 {
   if (infos.empty())
   {
@@ -463,7 +473,7 @@ void print_params(const SmartMet::Plugin::Dali::ParameterInfos &infos)
   {
     const std::string missing = "?";
     std::cout << "Parameter information:\n";
-    for (const auto &info : infos)
+    for (const auto& info : infos)
     {
       std::cout << fmt::format("Parameter={} Producer={} Level={}\n",
                                info.parameter,
@@ -497,7 +507,7 @@ void shift_layer_times(Dali::Product& theProduct, int data_timestep)
 // Handler lifecycle
 // ----------------------------------------------------------------------
 
-Handler::Handler(const Dali::Config &daliConfig, Spine::JsonCache &jsonCache)
+Handler::Handler(const Dali::Config& daliConfig, Spine::JsonCache& jsonCache)
     : itsDaliConfig(daliConfig), itsJsonCache(jsonCache)
 {
 }
@@ -530,9 +540,9 @@ Fmi::Cache::CacheStats Handler::getCapabilitiesCacheStats() const
 
 // ----------------------------------------------------------------------
 
-std::string Handler::getExceptionFormat(const std::string &theFormat) const
+std::string Handler::getExceptionFormat(const std::string& theFormat) const
 {
-  const auto &supported_formats = itsWMSConfig->supportedWMSExceptions();
+  const auto& supported_formats = itsWMSConfig->supportedWMSExceptions();
   if (supported_formats.find(theFormat) == supported_formats.end())
     return "xml";
 
@@ -542,9 +552,9 @@ std::string Handler::getExceptionFormat(const std::string &theFormat) const
   return "xml";
 }
 
-std::string Handler::getCapabilityFormat(const std::string &theFormat) const
+std::string Handler::getCapabilityFormat(const std::string& theFormat) const
 {
-  const auto &supported_formats = itsWMSConfig->supportedWMSGetCapabilityFormats();
+  const auto& supported_formats = itsWMSConfig->supportedWMSGetCapabilityFormats();
   if (supported_formats.find(theFormat) == supported_formats.end())
     return "xml";
 
@@ -555,11 +565,11 @@ std::string Handler::getCapabilityFormat(const std::string &theFormat) const
 }
 
 void Handler::formatWmsExceptionResponse(const Fmi::Exception& wmsException,
-                                         const std::string &theFormat,
+                                         const std::string& theFormat,
                                          bool isdebug,
-                                         Dali::State &theState,
-                                         const Spine::HTTP::Request &theRequest,
-                                         Spine::HTTP::Response &theResponse)
+                                         Dali::State& theState,
+                                         const Spine::HTTP::Request& theRequest,
+                                         Spine::HTTP::Response& theResponse)
 {
   try
   {
@@ -567,7 +577,7 @@ void Handler::formatWmsExceptionResponse(const Fmi::Exception& wmsException,
 
     CTPP::CDT hash;
 
-    const Fmi::Exception *e = wmsException.getExceptionByParameterName(WMS_EXCEPTION_CODE);
+    const Fmi::Exception* e = wmsException.getExceptionByParameterName(WMS_EXCEPTION_CODE);
 
     std::string exceptionCode;
     std::string exceptionText;
@@ -610,7 +620,7 @@ void Handler::formatWmsExceptionResponse(const Fmi::Exception& wmsException,
  * \brief Authenticate a query
  */
 // ----------------------------------------------------------------------
-bool Handler::authenticate(const Spine::HTTP::Request &theRequest) const
+bool Handler::authenticate(const Spine::HTTP::Request& theRequest) const
 {
 #ifdef WITHOUT_AUTHENTICATION
   return true;
@@ -626,10 +636,10 @@ bool Handler::authenticate(const Spine::HTTP::Request &theRequest) const
  * \brief Perform a WMS query (main entry point)
  */
 // ----------------------------------------------------------------------
-QueryStatus Handler::query(const Spine::Reactor & /* theReactor */,
-                           Dali::State &theState,
-                           const Spine::HTTP::Request &theRequest,
-                           Spine::HTTP::Response &theResponse)
+QueryStatus Handler::query(const Spine::Reactor& /* theReactor */,
+                           Dali::State& theState,
+                           const Spine::HTTP::Request& theRequest,
+                           Spine::HTTP::Response& theResponse)
 {
   try
   {
@@ -681,9 +691,9 @@ QueryStatus Handler::query(const Spine::Reactor & /* theReactor */,
  * \brief Perform a WMS GetMap query
  */
 // ----------------------------------------------------------------------
-QueryStatus Handler::wmsGetMapQuery(Dali::State &theState,
-                                    const Spine::HTTP::Request &theRequest,
-                                    Spine::HTTP::Response &theResponse)
+QueryStatus Handler::wmsGetMapQuery(Dali::State& theState,
+                                    const Spine::HTTP::Request& theRequest,
+                                    Spine::HTTP::Response& theResponse)
 {
   try
   {
@@ -722,9 +732,9 @@ QueryStatus Handler::wmsGetMapQuery(Dali::State &theState,
 
       for (auto i = 0UL; i < json_layers.size(); i++)
       {
-        auto &json = json_layers.at(i);
-        const auto &style = styles.at(i);
-        const auto &name = names.at(i);
+        auto& json = json_layers.at(i);
+        const auto& style = styles.at(i);
+        const auto& name = names.at(i);
 
         useStyle(json, style);
         if (has_many_layers)
@@ -805,9 +815,9 @@ QueryStatus Handler::wmsGetMapQuery(Dali::State &theState,
  * \brief Perform a WMS GetLegendGraphic query
  */
 // ----------------------------------------------------------------------
-QueryStatus Handler::wmsGetLegendGraphicQuery(Dali::State &theState,
-                                              const Spine::HTTP::Request &theRequest,
-                                              Spine::HTTP::Response &theResponse)
+QueryStatus Handler::wmsGetLegendGraphicQuery(Dali::State& theState,
+                                              const Spine::HTTP::Request& theRequest,
+                                              Spine::HTTP::Response& theResponse)
 {
   try
   {
@@ -830,6 +840,12 @@ QueryStatus Handler::wmsGetLegendGraphicQuery(Dali::State &theState,
 
       GetLegendGraphic wmsGetLegendGraphic(*itsWMSConfig);
       wmsGetLegendGraphic.parseHTTPRequest(theState.getPlugin().getQEngine(), thisRequest);
+
+      // The current time depends on query string substitutions such as a different producer
+      auto requested_layer =
+          itsWMSConfig->requestedLayer(*thisRequest.getParameter("LAYER"), thisRequest);
+      if (requested_layer)
+        wmsGetLegendGraphic.resolveTime(thisRequest, *requested_layer);
       json = wmsGetLegendGraphic.json();
       update_legend_expiration(theState, itsWMSConfig->getLegendGraphicSettings().expires);
 
@@ -896,7 +912,7 @@ QueryStatus Handler::wmsGetLegendGraphicQuery(Dali::State &theState,
       Fmi::Exception ex(BCP, "Operation failed!", nullptr);
       if (ex.getExceptionByParameterName(WMS_EXCEPTION_CODE) == nullptr)
         ex.addParameter(WMS_EXCEPTION_CODE, WMS_VOID_EXCEPTION_CODE);
-      return handleWmsException(ex, theState, thisRequest, theResponse);
+      return handleWmsException(ex, theState, theRequest, theResponse);
     }
 
     return wmsGenerateProduct(theState, thisRequest, theResponse, product);
@@ -916,9 +932,9 @@ QueryStatus Handler::wmsGetLegendGraphicQuery(Dali::State &theState,
  */
 // ----------------------------------------------------------------------
 
-QueryStatus Handler::wmsGetFeatureInfoQuery(Dali::State &theState,
-                                            const Spine::HTTP::Request &theRequest,
-                                            Spine::HTTP::Response &theResponse)
+QueryStatus Handler::wmsGetFeatureInfoQuery(Dali::State& theState,
+                                            const Spine::HTTP::Request& theRequest,
+                                            Spine::HTTP::Response& theResponse)
 {
   try
   {
@@ -979,9 +995,9 @@ QueryStatus Handler::wmsGetFeatureInfoQuery(Dali::State &theState,
 
       for (auto i = 0UL; i < json_layers.size(); i++)
       {
-        auto &json = json_layers.at(i);
-        const auto &style = styles.at(i);
-        const auto &name = names.at(i);
+        auto& json = json_layers.at(i);
+        const auto& style = styles.at(i);
+        const auto& name = names.at(i);
 
         useStyle(json, style);
         if (has_many_layers)
@@ -1035,9 +1051,9 @@ QueryStatus Handler::wmsGetFeatureInfoQuery(Dali::State &theState,
  * \brief Perform a WMS GetCapabilities query
  */
 // ----------------------------------------------------------------------
-QueryStatus Handler::wmsGetCapabilitiesQuery(Dali::State &theState,
-                                             const Spine::HTTP::Request &theRequest,
-                                             Spine::HTTP::Response &theResponse)
+QueryStatus Handler::wmsGetCapabilitiesQuery(Dali::State& theState,
+                                             const Spine::HTTP::Request& theRequest,
+                                             Spine::HTTP::Response& theResponse)
 {
   try
   {
@@ -1078,8 +1094,8 @@ QueryStatus Handler::wmsGetCapabilitiesQuery(Dali::State &theState,
     // requests with the same key see a populated entry on their next lookup.
     if (!cache_hit)
     {
-      auto tmpl = theState.getPlugin().getTemplate("wms_get_capabilities_" +
-                                                   getCapabilityFormat(format));
+      auto tmpl =
+          theState.getPlugin().getTemplate("wms_get_capabilities_" + getCapabilityFormat(format));
       auto msg = GetCapabilities::response(
           tmpl, theRequest, theState.getPlugin().getQEngine(), *itsWMSConfig);
 
@@ -1138,7 +1154,7 @@ QueryStatus Handler::wmsGetCapabilitiesQuery(Dali::State &theState,
         *body, format, theRequest, theResponse, theState.useTimer(), Dali::Product(), product_hash);
     return QueryStatus::OK;
   }
-  catch (const Fmi::Exception &wmsException)
+  catch (const Fmi::Exception& wmsException)
   {
     Fmi::rethrow_if_cancelled();
     Fmi::Exception ex(
@@ -1496,10 +1512,10 @@ QueryStatus Handler::wmsGenerateProduct(Dali::State& theState,
  */
 // ----------------------------------------------------------------------
 
-QueryStatus Handler::wmsGenerateFeatureInfo(Dali::State &theState,
-                                            const Spine::HTTP::Request &theRequest,
-                                            Spine::HTTP::Response &theResponse,
-                                            Dali::Product &theProduct)
+QueryStatus Handler::wmsGenerateFeatureInfo(Dali::State& theState,
+                                            const Spine::HTTP::Request& theRequest,
+                                            Spine::HTTP::Response& theResponse,
+                                            Dali::Product& theProduct)
 {
   // We do not cache the results
   // std::size_t product_hash = 0;
@@ -1555,12 +1571,12 @@ QueryStatus Handler::wmsGenerateFeatureInfo(Dali::State &theState,
       tmpl->process(info, output, log);
       // std::cout << "Response: " << output << "\n";
       theState.getPlugin().formatResponse(output,
-                                         theState.getType(),  // not theProduct.type!
-                                         theRequest,
-                                         theResponse,
-                                         theState.useTimer(),
-                                         theProduct,
-                                         Fmi::bad_hash);
+                                          theState.getType(),  // not theProduct.type!
+                                          theRequest,
+                                          theResponse,
+                                          theState.useTimer(),
+                                          theProduct,
+                                          Fmi::bad_hash);
     }
     catch (...)
     {
@@ -1593,9 +1609,9 @@ QueryStatus Handler::wmsGenerateFeatureInfo(Dali::State &theState,
  * \brief Alter the product to be a legend graphic query
  */
 // ----------------------------------------------------------------------
-void Handler::wmsPrepareGetLegendGraphicQuery(const Dali::State &theState,
-                                              Spine::HTTP::Request &theRequest,
-                                              Dali::Product &product) const
+void Handler::wmsPrepareGetLegendGraphicQuery(const Dali::State& theState,
+                                              Spine::HTTP::Request& theRequest,
+                                              Dali::Product& product) const
 {
   auto layerOpt = theRequest.getParameter("LAYER");
   if (!layerOpt)
@@ -1603,7 +1619,7 @@ void Handler::wmsPrepareGetLegendGraphicQuery(const Dali::State &theState,
     throw Fmi::Exception(BCP, "Layer must be defined in GetLegendGraphic request")
         .addParameter(WMS_EXCEPTION_CODE, WMS_LAYER_NOT_DEFINED);
   }
-  const auto &layerName = *layerOpt;
+  const auto& layerName = *layerOpt;
 
   // Style is optional.
   auto styleOpt = theRequest.getParameter("STYLE");
@@ -1647,13 +1663,13 @@ void Handler::wmsPrepareGetLegendGraphicQuery(const Dali::State &theState,
  * \brief Preprocess product JSON
  */
 // ----------------------------------------------------------------------
-void Handler::wmsPreprocessJSON(Dali::State &theState,
-                                const Spine::HTTP::Request &theRequest,
-                                const std::string &theName,
-                                Json::Value &theJson,
+void Handler::wmsPreprocessJSON(Dali::State& theState,
+                                const Spine::HTTP::Request& theRequest,
+                                const std::string& theName,
+                                Json::Value& theJson,
                                 bool isCnfRequest,
                                 int theStage,
-                                bool *theDimensionsChanged)
+                                bool* theDimensionsChanged)
 {
   // Define the customer. Note that parseHTTPRequest may have set a customer
   // for the layer, so this needs to be done after parsing the request
@@ -1722,11 +1738,11 @@ void Handler::wmsPreprocessJSON(Dali::State &theState,
  */
 // ----------------------------------------------------------------------
 
-void Handler::wmsPreprocessLayers(Dali::State &theState,
-                                  Spine::HTTP::Request &theRequest,
-                                  const GetMap &theGetMap,
-                                  const std::vector<std::string> &theNames,
-                                  std::vector<Json::Value> &theJsons,
+void Handler::wmsPreprocessLayers(Dali::State& theState,
+                                  Spine::HTTP::Request& theRequest,
+                                  const GetMap& theGetMap,
+                                  const std::vector<std::string>& theNames,
+                                  std::vector<Json::Value>& theJsons,
                                   bool isCnfRequest,
                                   int theStage)
 {
@@ -1735,7 +1751,7 @@ void Handler::wmsPreprocessLayers(Dali::State &theState,
   std::vector<OGC::SharedLayer> layers;
   for (auto i = 0UL; i < theJsons.size(); i++)
   {
-    auto &json = theJsons.at(i);
+    auto& json = theJsons.at(i);
     bool dimensions_changed = false;
     wmsPreprocessJSON(
         theState, theRequest, theNames.at(i), json, isCnfRequest, theStage, &dimensions_changed);
@@ -1752,15 +1768,15 @@ void Handler::wmsPreprocessLayers(Dali::State &theState,
     auto range = params.equal_range("time");
     time_params.insert(range.first, range.second);
     if (!time_params.empty())
-      for (auto &json : theJsons)
+      for (auto& json : theJsons)
         Spine::JSON::expand(json, time_params, "", false);
   }
 }
 
-QueryStatus Handler::handleWmsException(Fmi::Exception &exception,
-                                        Dali::State &theState,
-                                        const Spine::HTTP::Request &theRequest,
-                                        Spine::HTTP::Response &theResponse)
+QueryStatus Handler::handleWmsException(Fmi::Exception& exception,
+                                        Dali::State& theState,
+                                        const Spine::HTTP::Request& theRequest,
+                                        Spine::HTTP::Response& theResponse)
 {
   // Console logging
   exception.addParameter("URI", theRequest.getURI());
@@ -1880,8 +1896,8 @@ QueryStatus Handler::handleWmsException(Fmi::Exception &exception,
   }
 }
 
-Json::Value Handler::getExceptionJson(const std::string &description,
-                                      const std::string &mapFormat,
+Json::Value Handler::getExceptionJson(const std::string& description,
+                                      const std::string& mapFormat,
                                       ExceptionFormat format,
                                       unsigned int width,
                                       unsigned int height)

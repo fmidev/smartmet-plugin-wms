@@ -55,20 +55,22 @@ struct GridQuery
 
 namespace
 {
-  void apply_timestep(std::list<Fmi::DateTime>& timelist, std::optional<int> timestep)
-  {
-    if(!timestep || timestep <= 0)
-      return;
+void apply_timestep(std::list<Fmi::DateTime>& timelist, std::optional<int> timestep)
+{
+  if (!timestep || timestep <= 0)
+    return;
 
-    timelist.remove_if([&](const Fmi::DateTime& t) {
+  timelist.remove_if(
+      [&](const Fmi::DateTime& t)
+      {
         // Anchor to UTC midnight of that day
-	// auto midnight = floor<Fmi::Days>(t);
-	auto midnight = Fmi::DateTime(t.date(), Fmi::Minutes(0));
+        // auto midnight = floor<Fmi::Days>(t);
+        auto midnight = Fmi::DateTime(t.date(), Fmi::Minutes(0));
 
         auto since_midnight = (t - midnight).total_minutes();
         return (since_midnight % *timestep) != 0;
-    });
-  }
+      });
+}
 
 // Select the function parameter to use for the metadata, collecting the geometries and the
 // other producers used by the function
@@ -266,6 +268,14 @@ void update_bounding_box(int geometryId, Spine::BoundingBox& geographicBoundingB
     geographicBoundingBox.xMax = std::max(topRight.x(), bottomRight.x());
     geographicBoundingBox.yMin = std::min(bottomLeft.y(), bottomRight.y());
     geographicBoundingBox.yMax = std::max(topLeft.y(), topRight.y());
+
+    // The corners are normalized to [-180...180]. For example a global 0...359.9 grid then
+    // ends at -0.1, and a grid crossing the antimeridian ends west of its start.
+    if (geographicBoundingBox.xMax <= geographicBoundingBox.xMin)
+    {
+      geographicBoundingBox.xMin = -180;
+      geographicBoundingBox.xMax = 180;
+    }
   }
 }
 
