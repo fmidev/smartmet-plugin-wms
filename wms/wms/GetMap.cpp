@@ -3,6 +3,7 @@
 #include "../Colour.h"
 #include "../Config.h"
 #include "../Mime.h"
+#include "../ogc/Layer.h"
 #include "../ogc/TimeResolution.h"
 #include "Config.h"
 #include "Exception.h"
@@ -178,13 +179,13 @@ void check_getmap_request_options(const Spine::HTTP::Request& theHTTPRequest)
 
 // Check that the requested reference time, times and elevation are valid for the layer
 void validate_dimensions(const tag_get_map_request_options& options,
-                         const Config& itsConfig,
+                         const OGC::Layer& theLayer,
                          const std::string& layer)
 {
   // check reference time
   if (options.reference_time)
   {
-    if (!itsConfig.isValidReferenceTime(layer, *options.reference_time))
+    if (!theLayer.isValidReferenceTime(*options.reference_time))
     {
       throw Fmi::Exception(BCP, "Invalid reference time requested!")
           .addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_DIMENSION_VALUE)
@@ -197,7 +198,7 @@ void validate_dimensions(const tag_get_map_request_options& options,
   // check that given timesteps are valid
   for (const Fmi::DateTime& timestamp : options.timesteps)
   {
-    if (!itsConfig.isValidTime(layer, timestamp, options.reference_time))
+    if (!theLayer.isValidTime(timestamp, options.reference_time))
     {
       // TODO: enable when FMI app is working properly
       throw Fmi::Exception(BCP, "Invalid time requested!")
@@ -211,7 +212,7 @@ void validate_dimensions(const tag_get_map_request_options& options,
   // check that given elevation is valid
   if (options.elevation)
   {
-    if (!itsConfig.isValidElevation(layer, *options.elevation))
+    if (!theLayer.isValidElevation(*options.elevation))
     {
       throw Fmi::Exception(BCP, "Invalid elevation requested!")
           .addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_DIMENSION_VALUE)
@@ -219,6 +220,18 @@ void validate_dimensions(const tag_get_map_request_options& options,
           .addParameter("Requested layer", layer)
           .disableLogging();
     }
+  }
+}
+
+void validate_format(const tag_get_map_request_options& options, const Config& itsConfig)
+{
+  if (!itsConfig.isValidMapFormat(options.format))
+  {
+    throw Fmi::Exception(BCP, "The requested map format is not supported!")
+        .addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_FORMAT)
+        .addParameter("Requested map format", options.format)
+        .addParameter("Supported map formats",
+                      boost::algorithm::join(itsConfig.supportedMapFormats(), "','"));
   }
 }
 
@@ -270,19 +283,10 @@ void validate_options(const tag_get_map_request_options& options,
             .addParameter("Requested CRS", options.bbox.crs)
             .addParameter("Requested layer", layer);
       }
-
-      validate_dimensions(options, itsConfig, layer);
     }
 
-    // check format
-    if (!itsConfig.isValidMapFormat(options.format))
-    {
-      throw Fmi::Exception(BCP, "The requested map format is not supported!")
-          .addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_FORMAT)
-          .addParameter("Requested map format", options.format)
-          .addParameter("Supported map formats",
-                        boost::algorithm::join(itsConfig.supportedMapFormats(), "','"));
-    }
+    // The format is checked after the dimensions in validateDimensions to keep the
+    // precedence of the errors
 
     // check bbox
     if (options.bbox.xMin > options.bbox.xMax || options.bbox.yMin > options.bbox.yMax)
@@ -725,7 +729,9 @@ void GetMap::addIntervalParameters(Spine::HTTP::Request& theRequest,
  */
 // ----------------------------------------------------------------------
 
-void GetMap::resolveTime(Spine::HTTP::Request& theRequest, const std::string& layerName) const
+void GetMap::resolveTime(Spine::HTTP::Request& theRequest,
+                         const OGC::Layer& theLayer,
+                         const std::string& theLayerName) const
 {
   CaseInsensitiveComparator cicomp;
 
@@ -733,23 +739,22 @@ void GetMap::resolveTime(Spine::HTTP::Request& theRequest, const std::string& la
 
   if (cicomp(time_str, "current"))
   {
-    if (!itsConfig.isTemporal(layerName))
+    if (!theLayer.isTemporal())
     {
       theRequest.removeParameter("time");
     }
     else
     {
-      if (!itsConfig.currentValue(layerName))
+      if (!theLayer.currentValue())
       {
         Fmi::Exception exception(BCP, "Invalid TIME option value for the current layer!");
         exception.addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_DIMENSION_VALUE);
         exception.addParameter("Time value", time_str);
-        exception.addParameter("Layer", layerName);
+        exception.addParameter("Layer", theLayerName);
         throw exception;
       }
 
-      Fmi::DateTime mostCurrentTime(
-          itsConfig.mostCurrentTime(layerName, itsParameters.reference_time));
+      Fmi::DateTime mostCurrentTime(theLayer.mostCurrentTime(itsParameters.reference_time));
 
       if (mostCurrentTime.is_not_a_date_time())
         theRequest.removeParameter("time");
@@ -848,8 +853,10 @@ void GetMap::parseHTTPRequest(const Engine::Querydata::Engine& theQEngine,
 
     // Valite authorization for the layers
     // Convert format to image type
+    // An invalid format is reported by validateDimensions after the dimensions
     theRequest.removeParameter("format");
-    theRequest.addParameter("type", Dali::demimetype(itsParameters.format));
+    if (itsConfig.isValidMapFormat(itsParameters.format))
+      theRequest.addParameter("type", Dali::demimetype(itsParameters.format));
 
     // Convert WMS width & height to projection xsize & ysize
     theRequest.removeParameter("width");
@@ -871,8 +878,8 @@ void GetMap::parseHTTPRequest(const Engine::Querydata::Engine& theQEngine,
 
     theRequest.addParameter("customer", itsConfig.layerCustomer(layerName));
 
-    // resolve current time (most recent) for the layer
-    resolveTime(theRequest, layerName);
+    // The dimensions are validated and the current time is resolved by validateDimensions
+    // once query string substitutions have been made
   }
   catch (...)
   {
@@ -882,6 +889,59 @@ void GetMap::parseHTTPRequest(const Engine::Querydata::Engine& theQEngine,
       ex.disableStackTrace();  // full stack trace not useful for user input errors unless debugging
     if (quiet)
       ex.disableLogging();  // no journaling of user errors in release servers
+    throw ex;
+  }
+}
+
+std::vector<std::string> GetMap::layerNames() const
+{
+  std::vector<std::string> names;
+  names.reserve(itsParameters.map_info_vector.size());
+  for (const auto& map_info : itsParameters.map_info_vector)
+    names.push_back(map_info.name);
+  return names;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Validate the dimensions against the layers of the expanded products
+ */
+// ----------------------------------------------------------------------
+
+void GetMap::validateDimensions(Spine::HTTP::Request& theRequest,
+                                const std::vector<OGC::SharedLayer>& theLayers) const
+{
+  try
+  {
+    const auto& map_info = itsParameters.map_info_vector;
+    if (theLayers.size() != map_info.size())
+      throw Fmi::Exception(BCP, "Internal error: layer count mismatch in GetMap validation")
+          .addParameter("Layers", Fmi::to_string(map_info.size()))
+          .addParameter("Validated layers", Fmi::to_string(theLayers.size()));
+
+    for (std::size_t i = 0; i < map_info.size(); i++)
+    {
+      if (!theLayers[i])
+        throw Fmi::Exception(BCP, "The requested layer is not supported!")
+            .addParameter(WMS_EXCEPTION_CODE, WMS_LAYER_NOT_DEFINED)
+            .addParameter("Requested layer", map_info[i].name);
+      validate_dimensions(itsParameters, *theLayers[i], map_info[i].name);
+    }
+
+    validate_format(itsParameters, itsConfig);
+
+    // resolve current time (most recent) for the last layer
+    if (!theLayers.empty())
+      resolveTime(theRequest, *theLayers.back(), map_info.back().name);
+  }
+  catch (...)
+  {
+    bool quiet = itsConfig.getDaliConfig().quiet();
+    Fmi::Exception ex(BCP, "Invalid GetMap input parameters", nullptr);
+    if (!itsParameters.debug)
+      ex.disableStackTrace();
+    if (quiet)
+      ex.disableLogging();
     throw ex;
   }
 }

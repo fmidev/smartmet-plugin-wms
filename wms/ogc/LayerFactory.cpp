@@ -589,7 +589,118 @@ SharedLayer create_wms_layer(const LayerConfig& theConfig, Json::Value& root)
   }
 }
 
+// Settings read by create_wms_layer and createLayer which affect the layer dimensions
+const std::vector<std::string> dimension_settings = {"producer",
+                                                     "source",
+                                                     "geometryId",
+                                                     "parameter",
+                                                     "direction",
+                                                     "u",
+                                                     "levelId",
+                                                     "forecastType",
+                                                     "forecastNumber",
+                                                     "elevation_unit"};
+
+void copy_dimension_settings(const Json::Value& from, Json::Value& to)
+{
+  if (!from.isObject())
+    return;
+  for (const auto& name : dimension_settings)
+    if (from.isMember(name))
+      to[name] = from[name];
+}
+
 }  // anonymous namespace
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Summarize the settings which determine the layer dimensions
+ *
+ * The settings are resolved with the same precedence rules as when the layer is created.
+ * Only the relevant settings are copied, the full product would be expensive to copy.
+ */
+// ----------------------------------------------------------------------
+
+std::string LayerFactory::dimensionKey(const Json::Value& theProduct)
+{
+  try
+  {
+    if (!theProduct.isObject())
+      return {};
+
+    Json::Value root(Json::objectValue);
+    copy_dimension_settings(theProduct, root);
+    if (theProduct.isMember("timestep"))
+      root["timestep"] = theProduct["timestep"];  // only read from the product level
+
+    const auto& views = theProduct["views"];
+    if (views.isArray())
+    {
+      auto& rviews = root["views"] = Json::Value(Json::arrayValue);
+      for (const auto& view : views)
+      {
+        Json::Value rview(Json::objectValue);
+        copy_dimension_settings(view, rview);
+        const auto& layers = view["layers"];
+        if (layers.isArray())
+        {
+          auto& rlayers = rview["layers"] = Json::Value(Json::arrayValue);
+          for (const auto& layer : layers)
+          {
+            Json::Value rlayer(Json::objectValue);
+            copy_dimension_settings(layer, rlayer);
+            rlayers.append(rlayer);
+          }
+        }
+        rviews.append(rview);
+      }
+    }
+
+    std::optional<int> timestep;
+    remove_int(timestep, root, "timestep");
+
+    std::string key = determine_string(root, "producer");
+    key += '\n' + determine_string(root, "source");
+    key += '\n' + std::to_string(determine_uint(root, "geometryId"));
+    key += '\n' + determine_parameter(root);
+    key += '\n' + std::to_string(determine_int(root, "levelId"));
+    key += '\n' + std::to_string(determine_int(root, "forecastType"));
+    key += '\n' + std::to_string(determine_int(root, "forecastNumber"));
+    key += '\n' + determine_string(root, "elevation_unit");
+    key += '\n' + (timestep ? std::to_string(*timestep) : std::string());
+    return key;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Failed to determine layer dimension settings!");
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Create a layer from an expanded product using the settings of a configured layer
+ */
+// ----------------------------------------------------------------------
+
+SharedLayer LayerFactory::createLayer(const Json::Value& theProduct,
+                                      const Layer& theConfiguredLayer,
+                                      const LayerConfig& theConfig)
+{
+  try
+  {
+    Json::Value root = theProduct;  // createLayer consumes the settings it reads
+    return createLayer(root,
+                       theConfiguredLayer.getProductFile(),
+                       theConfiguredLayer.getName(),
+                       "",
+                       theConfiguredLayer.getCustomer(),
+                       theConfig);
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Failed to create WMS layer from expanded product!");
+  }
+}
 
 SharedLayer LayerFactory::createLayer(Json::Value& root,
                                                const std::string& theFileName,

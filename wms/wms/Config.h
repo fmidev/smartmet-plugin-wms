@@ -15,6 +15,7 @@
 #include <ctpp2/CDT.hpp>
 #include <json/value.h>
 #include <macgyver/AtomicSharedPtr.h>
+#include <macgyver/Cache.h>
 #include <macgyver/DateTime.h>
 #include <chrono>
 #include <ctime>
@@ -200,6 +201,13 @@ class Config
 
   SharedLayer getLayer(const std::string& theLayerName) const;
 
+  // The layer whose dimensions apply to the expanded product of the named layer. Query string
+  // substitutions such as a different producer may change the available times, in which case
+  // a temporary layer is created for the expanded product.
+  SharedLayer effectiveLayer(const std::string& theLayerName,
+                             const Json::Value& theExpandedProduct,
+                             bool theDimensionsChanged) const;
+
   std::vector<Json::Value> getLegendGraphic(const std::string& theLayerName,
                                             const std::string& theStyleName,
                                             std::size_t& width,
@@ -301,6 +309,15 @@ class Config
 
   using LayerMap = std::map<std::string, LayerProxy>;
   Fmi::AtomicSharedPtr<LayerMap> itsLayers;
+
+  // Layers created for products changed by query string substitutions. An entry is valid
+  // as long as the configured layer it was derived from is in use and the metadata is fresh.
+  struct ExpandedLayer
+  {
+    SharedLayer layer;
+    std::weak_ptr<OGC::Layer> base;
+  };
+  mutable Fmi::Cache::Cache<std::string, ExpandedLayer> itsExpandedLayers{1000};
 
   std::unique_ptr<Fmi::AsyncTask> itsGetCapabilitiesTask;
 

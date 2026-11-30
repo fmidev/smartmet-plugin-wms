@@ -3,6 +3,7 @@
 #include <json/value.h>
 #include <macgyver/DateTime.h>
 #include <spine/Value.h>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -12,6 +13,11 @@ namespace SmartMet::Engine::Querydata
 {
 class Engine;
 }  // namespace SmartMet::Engine::Querydata
+namespace SmartMet::Plugin::OGC
+{
+class Layer;
+using SharedLayer = std::shared_ptr<Layer>;
+}  // namespace SmartMet::Plugin::OGC
 namespace SmartMet::Plugin::WMS
 {
 class Config;
@@ -74,6 +80,13 @@ class GetMap
 
   std::vector<Json::Value> jsons() const;
   std::vector<std::string> styles() const;
+  std::vector<std::string> layerNames() const;
+
+  // Validate the time, reference time and elevation and resolve the current time. Must be called
+  // after query string substitutions with the layers whose dimensions apply to the expanded
+  // products, one for each requested layer.
+  void validateDimensions(Spine::HTTP::Request& theRequest,
+                          const std::vector<OGC::SharedLayer>& theLayers) const;
 
  private:
   std::string validateLayers(const std::vector<std::string>& layers) const;
@@ -86,7 +99,9 @@ class GetMap
   void parseTimes(const Spine::HTTP::Request& theRequest);
   void parseIntervals(const Spine::HTTP::Request& theRequest);
   void addIntervalParameters(Spine::HTTP::Request& theRequest, const std::string& layerName) const;
-  void resolveTime(Spine::HTTP::Request& theRequest, const std::string& layerName) const;
+  void resolveTime(Spine::HTTP::Request& theRequest,
+                   const OGC::Layer& theLayer,
+                   const std::string& theLayerName) const;
 
   tag_get_map_request_options itsParameters;
   std::string itsFilename;

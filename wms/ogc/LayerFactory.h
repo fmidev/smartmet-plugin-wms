@@ -36,6 +36,16 @@ class LayerFactory
                                                    const std::string& theCustomer,
                                                    const LayerConfig& theConfig);
 
+  // Create a layer from an already expanded product, for example after query string
+  // substitutions. Returns an empty pointer if the layer has no data.
+  static SharedLayer createLayer(const Json::Value& theProduct,
+                                 const Layer& theConfiguredLayer,
+                                 const LayerConfig& theConfig);
+
+  // Summary of the product settings which determine the dimensions of the layer. If the summary
+  // changes, so may the available times, reference times and elevations.
+  static std::string dimensionKey(const Json::Value& theProduct);
+
  private:
   static SharedLayer createLayer(Json::Value& root,
                                        const std::string& theFileName,

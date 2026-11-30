@@ -15,6 +15,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace CTPP
 {
@@ -31,6 +32,7 @@ enum class QueryStatus;
 namespace SmartMet::Plugin::WMS
 {
 class Config;
+class GetMap;
 enum class ExceptionFormat;
 }  // namespace SmartMet::Plugin::WMS
 namespace SmartMet::Spine::HTTP
@@ -172,7 +174,15 @@ class Handler
                          const std::string& theName,
                          Json::Value& theJson,
                          bool isCnfRequest,
-                         int theStage);
+                         int theStage,
+                         bool* theDimensionsChanged = nullptr);
+  void wmsPreprocessLayers(Dali::State& theState,
+                           Spine::HTTP::Request& theRequest,
+                           const GetMap& theGetMap,
+                           const std::vector<std::string>& theNames,
+                           std::vector<Json::Value>& theJsons,
+                           bool isCnfRequest,
+                           int theStage);
   void formatWmsExceptionResponse(const Fmi::Exception& wmsException,
                                   const std::string& theFormat,
                                   bool isdebug,

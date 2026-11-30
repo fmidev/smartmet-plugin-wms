@@ -20,6 +20,7 @@
 #include "../View.h"
 #include "../Views.h"
 #include "../ogc/Layer.h"
+#include "../ogc/LayerFactory.h"
 #include "../ogc/LegendGraphicSettings.h"
 #include "../ogc/QueryStatus.h"
 #include "../ogc/StyleSelection.h"
@@ -716,13 +717,15 @@ QueryStatus Handler::wmsGetMapQuery(Dali::State &theState,
 
       bool has_many_layers = (json_layers.size() > 1);
 
+      wmsPreprocessLayers(
+          theState, thisRequest, wmsGetMapRequest, names, json_layers, cnf_request, json_stage);
+
       for (auto i = 0UL; i < json_layers.size(); i++)
       {
         auto &json = json_layers.at(i);
         const auto &style = styles.at(i);
         const auto &name = names.at(i);
 
-        wmsPreprocessJSON(theState, thisRequest, name, json, cnf_request, json_stage);
         useStyle(json, style);
         if (has_many_layers)
           relocate_producer_to_view(name, json);
@@ -781,7 +784,7 @@ QueryStatus Handler::wmsGetMapQuery(Dali::State &theState,
       Fmi::Exception ex(BCP, "Operation failed!", nullptr);
       if (ex.getExceptionByParameterName(WMS_EXCEPTION_CODE) == nullptr)
         ex.addParameter(WMS_EXCEPTION_CODE, WMS_VOID_EXCEPTION_CODE);
-      return handleWmsException(ex, theState, thisRequest, theResponse);
+      return handleWmsException(ex, theState, theRequest, theResponse);
     }
 
     const auto print_params_flag =
@@ -969,15 +972,17 @@ QueryStatus Handler::wmsGetFeatureInfoQuery(Dali::State &theState,
 
       bool has_many_layers = (json_layers.size() > 1);
 
+      const bool cnf_request = false;
+      const int json_stage = 0;
+      wmsPreprocessLayers(
+          theState, thisRequest, wmsGetMapRequest, names, json_layers, cnf_request, json_stage);
+
       for (auto i = 0UL; i < json_layers.size(); i++)
       {
         auto &json = json_layers.at(i);
         const auto &style = styles.at(i);
         const auto &name = names.at(i);
 
-        const bool cnf_request = false;
-        const int json_stage = 0;
-        wmsPreprocessJSON(theState, thisRequest, name, json, cnf_request, json_stage);
         useStyle(json, style);
         if (has_many_layers)
           relocate_producer_to_view(name, json);
@@ -1014,7 +1019,7 @@ QueryStatus Handler::wmsGetFeatureInfoQuery(Dali::State &theState,
       Fmi::Exception ex(BCP, "Operation failed!", nullptr);
       if (ex.getExceptionByParameterName(WMS_EXCEPTION_CODE) == nullptr)
         ex.addParameter(WMS_EXCEPTION_CODE, WMS_VOID_EXCEPTION_CODE);
-      return handleWmsException(ex, theState, thisRequest, theResponse);
+      return handleWmsException(ex, theState, theRequest, theResponse);
     }
 
     return wmsGenerateFeatureInfo(theState, thisRequest, theResponse, product);
@@ -1647,7 +1652,8 @@ void Handler::wmsPreprocessJSON(Dali::State &theState,
                                 const std::string &theName,
                                 Json::Value &theJson,
                                 bool isCnfRequest,
-                                int theStage)
+                                int theStage,
+                                bool *theDimensionsChanged)
 {
   // Define the customer. Note that parseHTTPRequest may have set a customer
   // for the layer, so this needs to be done after parsing the request
@@ -1692,7 +1698,62 @@ void Handler::wmsPreprocessJSON(Dali::State &theState,
   {
     // Do querystring replacements, but remove dangerous substitutions first
     auto params = Dali::Plugin::extractValidParameters(theRequest.getParameterMap());
-    Spine::JSON::expand(theJson, params, "", false);
+
+    if (theDimensionsChanged == nullptr)
+      Spine::JSON::expand(theJson, params, "", false);
+    else
+    {
+      // The time is substituted only after it has been validated (or resolved when the
+      // current time is requested) using the dimensions of the expanded product
+      params.erase("time");
+      const auto key = OGC::LayerFactory::dimensionKey(theJson);
+      Spine::JSON::expand(theJson, params, "", false);
+      *theDimensionsChanged = (key != OGC::LayerFactory::dimensionKey(theJson));
+    }
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Preprocess the products of GetMap and GetFeatureInfo requests
+ *
+ * The dimensions are validated against the expanded products, since query string
+ * substitutions such as a different producer may change the available times.
+ */
+// ----------------------------------------------------------------------
+
+void Handler::wmsPreprocessLayers(Dali::State &theState,
+                                  Spine::HTTP::Request &theRequest,
+                                  const GetMap &theGetMap,
+                                  const std::vector<std::string> &theNames,
+                                  std::vector<Json::Value> &theJsons,
+                                  bool isCnfRequest,
+                                  int theStage)
+{
+  const auto layer_names = theGetMap.layerNames();
+
+  std::vector<OGC::SharedLayer> layers;
+  for (auto i = 0UL; i < theJsons.size(); i++)
+  {
+    auto &json = theJsons.at(i);
+    bool dimensions_changed = false;
+    wmsPreprocessJSON(
+        theState, theRequest, theNames.at(i), json, isCnfRequest, theStage, &dimensions_changed);
+    layers.push_back(itsWMSConfig->effectiveLayer(layer_names.at(i), json, dimensions_changed));
+  }
+
+  theGetMap.validateDimensions(theRequest, layers);
+
+  // Now substitute the validated or resolved time
+  if (!isCnfRequest || (theStage == 0 || theStage > 3))
+  {
+    auto params = Dali::Plugin::extractValidParameters(theRequest.getParameterMap());
+    Spine::HTTP::ParamMap time_params;
+    auto range = params.equal_range("time");
+    time_params.insert(range.first, range.second);
+    if (!time_params.empty())
+      for (auto &json : theJsons)
+        Spine::JSON::expand(json, time_params, "", false);
   }
 }
 

@@ -1773,6 +1773,63 @@ SharedLayer Config::getLayer(const std::string& theLayer) const
   }
 }
 
+// ----------------------------------------------------------------------
+/*!
+ * \brief Get the layer whose dimensions apply to the expanded product
+ */
+// ----------------------------------------------------------------------
+
+SharedLayer Config::effectiveLayer(const std::string& theLayerName,
+                                   const Json::Value& theExpandedProduct,
+                                   bool theDimensionsChanged) const
+{
+  try
+  {
+    auto base = getLayer(theLayerName);
+    if (!base || !theDimensionsChanged)
+      return base;
+
+    const auto key = theLayerName + '\n' + OGC::LayerFactory::dimensionKey(theExpandedProduct);
+
+    auto cached = itsExpandedLayers.find(key);
+    if (cached && cached->base.lock() == base)
+    {
+      const auto timestamp = cached->layer->metaDataUpdateTime();
+      if (timestamp.is_not_a_date_time() ||
+          (Fmi::SecondClock::universal_time() - timestamp).total_seconds() <
+              cached->layer->metaDataUpdateInterval())
+        return cached->layer;
+    }
+
+    SharedLayer layer;
+    try
+    {
+      layer = OGC::LayerFactory::createLayer(theExpandedProduct, *base, layerConfig());
+    }
+    catch (...)
+    {
+      // For example an unknown producer
+      throw Fmi::Exception::Trace(BCP, "Invalid layer settings requested")
+          .addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_DIMENSION_VALUE)
+          .addParameter("Requested layer", theLayerName)
+          .disableLogging();
+    }
+
+    if (!layer)
+      throw Fmi::Exception(BCP, "No data available for the requested layer settings")
+          .addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_DIMENSION_VALUE)
+          .addParameter("Requested layer", theLayerName)
+          .disableLogging();
+
+    itsExpandedLayers.upsert(key, ExpandedLayer{layer, base});
+    return layer;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Getting layer for expanded product failed!");
+  }
+}
+
 // Get the JSON for a single WMS layer
 
 Json::Value Config::json(const std::string& theLayerName) const

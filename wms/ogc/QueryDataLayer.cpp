@@ -47,13 +47,30 @@ namespace
     }
     return ret;
   }
+
+  // The producer may be given using an alias, which getProducerConfig does not accept
+  std::string resolve_producer(const Engine::Querydata::Engine& theEngine,
+                               const std::string& theProducer)
+  {
+    const auto& producers = theEngine.producers();
+    if (std::find(producers.begin(), producers.end(), theProducer) != producers.end())
+      return theProducer;
+    for (const auto& producer : producers)
+    {
+      const auto& aliases = theEngine.getProducerConfig(producer).aliases;
+      if (aliases.find(theProducer) != aliases.end())
+        return producer;
+    }
+    return theProducer;
+  }
 }
   
 bool QueryDataLayer::updateLayerMetaData()
 {
   try
   {
-    auto queryDataConf = itsQEngine->getProducerConfig(itsProducer);
+    const auto producer = resolve_producer(*itsQEngine, itsProducer);
+    auto queryDataConf = itsQEngine->getProducerConfig(producer);
     itsUpdateInterval = queryDataConf.update_interval;
 
     // Lazy radar producer: build the time dimension from the engine's catalogue
@@ -62,7 +79,7 @@ bool QueryDataLayer::updateLayerMetaData()
     // whole servable window of every lazy producer on each metadata pass.
     if (queryDataConf.islazy)
     {
-      auto md = itsQEngine->getRadarLayerMetaData(itsProducer);
+      auto md = itsQEngine->getRadarLayerMetaData(producer);
       if (md.valid && md.validtimes && !md.validtimes->empty())
       {
         itsModificationTime = md.modificationTime;
@@ -84,7 +101,7 @@ bool QueryDataLayer::updateLayerMetaData()
       // the normal path, which decodes on access.
     }
 
-    auto q = itsQEngine->get(itsProducer);
+    auto q = itsQEngine->get(producer);
     itsModificationTime = q->modificationTime();
 
     std::string level_name = q->levelName();
@@ -124,10 +141,10 @@ bool QueryDataLayer::updateLayerMetaData()
     }
     else
     {
-      Engine::Querydata::OriginTimes origintimes = itsQEngine->origintimes(itsProducer);
+      Engine::Querydata::OriginTimes origintimes = itsQEngine->origintimes(producer);
       for (const auto& t : origintimes)
       {
-        q = itsQEngine->get(itsProducer, t);
+        q = itsQEngine->get(producer, t);
         auto vt = apply_timestep(q->validTimes(), timestep);
         if (!vt)
           continue;
