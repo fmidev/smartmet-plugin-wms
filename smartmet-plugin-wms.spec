@@ -5,7 +5,7 @@
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
 Version: 26.11.30
-Release: 3%{?dist}.fmi
+Release: 4%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -194,6 +194,14 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/wms/*.c2t
 
 %changelog
+* Mon Nov 30 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.30-4.fmi
+- GetLegendGraphic, WMTS GetTile and the OGC Tiles tile route now take the default and current
+  time from the layer after query string substitutions such as producer=..., invalid layer
+  settings are reported as InvalidParameterValue
+- Fixed the OGC Tiles route to replace a client TIME parameter instead of adding a duplicate
+- Fixed the geographic bounding box of global grids stored as 0...360 (e.g. west 0, east -0.1)
+  and of layers whose east edge was wrapped from 180 to -180, both now report -180...180
+
 * Mon Nov 30 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.30-3.fmi
 - Location label placement with simulated annealing is 2-5 times faster, the placements do not
   change
