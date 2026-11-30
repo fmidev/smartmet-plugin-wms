@@ -69,10 +69,11 @@
   <text transform="translate(60 203) rotate(-2)">4</text>
   <text transform="translate(302 478) rotate(178)">4</text>
   <text transform="translate(235 262) rotate(2)">6</text>
-  <text transform="translate(75 168) rotate(-1)">8</text>
-  <text transform="translate(243 231) rotate(0)">10</text>
-  <text transform="translate(209 94) rotate(134)">14</text>
-  <text transform="translate(254 79) rotate(134)">16</text>
+  <text transform="translate(101 238) rotate(129)">8</text>
+  <text transform="translate(164 248) rotate(-1)">10</text>
+  <text transform="translate(265 211) rotate(1)">12</text>
+  <text transform="translate(220 198) rotate(0)">14</text>
+  <text transform="translate(238 97) rotate(135)">16</text>
   </g>
  </g>
 </g>

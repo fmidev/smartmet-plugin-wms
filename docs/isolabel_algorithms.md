@@ -42,7 +42,7 @@ collision boxes   ← per-candidate rotated bbox sized from the actual
                     rendered text length (`label.print(isovalue)`)
    │
    ▼
-SELECTION         ← Kruskal MST over the candidate graph, edges weighted
+SELECTION         ← greedy walk over the candidate graph, edges weighted
                     by length × w_i·w_j, edges shorter than min_distance_*
                     move to a "bad pairs" rejection list
    │
@@ -75,7 +75,7 @@ angle = ½ · (atan2(y3 − y2, x3 − x2) + atan2(y2 − y1, x2 − x1))
 
 The tangent always reflects the polyline's traversal direction in pixel coordinates, regardless of which scan rotation found the candidate.
 
-The same physical vertex frequently qualifies under multiple rotations (the topmost point of a smooth loop is also a NE/NW extremum). Because every scan reads the same OGR coordinates, duplicate candidates are bit-for-bit identical in `(id, x, y)` and are dropped by a single `std::sort` + `std::unique` pass before the selection stage. This keeps the MST input small without changing the output.
+The same physical vertex frequently qualifies under multiple rotations (the topmost point of a smooth loop is also a NE/NW extremum). Because every scan reads the same OGR coordinates, duplicate candidates are bit-for-bit identical in `(id, x, y)` and are dropped by a single `std::sort` + `std::unique` pass before the selection stage. This keeps the selection input small without changing the output.
 
 ## Quality filters
 
@@ -96,7 +96,7 @@ Each candidate carries a weight derived from its isovalue's divisibility:
 |   |   | 0 | 16 |
 |   |   |   | 64 |
 
-The MST stage sorts edges by `length × w_i·w_j`, so a 10–10 connection is always preferred over 10–5 even when their geometric lengths are identical. With multiplicative weights, fives still get selected when they sit between tens that are far apart, but the hierarchy is preserved when distances are comparable.
+The selection stage orders edges by `length × w_i·w_j`, so a 10–10 connection is always preferred over 10–5 even when their geometric lengths are identical. With multiplicative weights, fives still get selected when they sit between tens that are far apart, but the hierarchy is preserved when distances are comparable.
 
 ## Collision boxes
 
@@ -109,21 +109,21 @@ Sizing per-candidate matters when the label format adds prefixes/suffixes/decima
 
 The pairwise distance between two boxes is hybrid: a SAT (separating-axis theorem) test on the four edge-normal axes determines whether the rotated rectangles overlap; if they do, the distance is 0 (the pair is rejected outright). If a separating axis exists, the historical corner-to-corner minimum is returned, which preserves the existing tunings of `min_distance_*`.
 
-## Selection — minimum spanning tree
+## Selection — greedy spreading along the shortest edges
 
-Selection is a Kruskal MST over candidate pairs:
+Selection resembles building a minimum spanning tree with Kruskal's algorithm, except that accepting a candidate also rejects the candidates too close to it:
 
-1. Build all pairwise edges shorter than 250 px.
-2. For each edge, look up the relevant `min_distance_*` threshold:
+1. Find all candidate pairs whose label boxes are closer than 250 px to each other. A uniform grid is used to avoid testing all pairs.
+2. For each pair, look up the relevant `min_distance_*` threshold:
    - `min_distance_self` (default 200 px) — same isoline segment (`id`)
    - `min_distance_same` (default 50 px) — same isovalue, different segment
    - `min_distance_other` (default 20 px) — different isovalue
-   Edges below the threshold do not enter the MST; they are recorded in a per-candidate "bad pairs" list instead.
-3. Sort the remaining edges by `length · w_i · w_j` ascending.
-4. Walk the sorted edges. For each, run a union-find merge: if the endpoints belong to different components and are not already accepted/rejected, both endpoints become **Accepted** and every candidate listed in their bad-pairs is **Rejected**.
-5. Stop when no candidates remain undecided.
+   Pairs below the threshold do not become edges; they are recorded in a per-candidate "bad pairs" list instead.
+3. Order the remaining edges by `length · w_i · w_j` ascending, ties by candidate index so that the result is deterministic.
+4. Walk the edges in that order. If neither endpoint has been rejected, every endpoint which is still undecided becomes **Accepted** and every candidate listed in its bad-pairs is **Rejected**. The labels thus spread from the already accepted ones along the shortest weighted edges.
+5. Candidates which are still undecided have no edges at all (a lone candidate, or one more than 250 px from all others), or all their edges lead to rejected candidates. They are accepted in order of weight and then of curvature, each again rejecting its bad pairs.
 
-The combined sort + Kruskal + bad-pairs propagation produces a sparse, well-spaced label set that prefers round-number isovalues without having to hand-tune absolute distances per layer.
+The result is a set of labels where no two are closer than the `min_distance_*` thresholds allow, and to which no candidate could be added without violating them. The edge order decides *which* such set is chosen: one that prefers round-number isovalues and short hops between labels, without having to hand-tune absolute distances per layer.
 
 ## Orientation
 
@@ -145,7 +145,7 @@ The full configurable set is documented in [reference.md – IsolabelLayer](refe
 
 - `angles` — the multi-angle scan list. `[0, -45, 45, 180]` covers the natural cardinal extrema. `[0]` alone confines candidates to topmost points; adding more angles increases candidate density but also dedup work.
 - `max_angle` — caps tilt. 60° is comfortable; 80°+ allows more candidates on convoluted isolines at the cost of harder-to-read tilt.
-- `min_distance_self / same / other` — spacing thresholds between labels. Conventional defaults give one label per local extremum on typical pressure maps.
+- `min_distance_self / same / other` — spacing thresholds between labels. The label set is as dense as these thresholds allow, so they directly control the label density.
 - `min_isoline_length` — discards too-short polylines before they generate candidates.
 - `max_curvature` — rejects candidates on sharp bends.
 
@@ -155,7 +155,7 @@ All images come straight from the `test/output/` integration tests; click to com
 
 ### Defaults
 
-[`isolabel.json`](../test/dali/customers/test/products/isolabel.json) renders pressure isolines with the algorithm defaults. Eight labels survive the MST on the visible portion of the map.
+[`isolabel.json`](../test/dali/customers/test/products/isolabel.json) renders pressure isolines with the algorithm defaults. Eight labels survive the selection on the visible portion of the map.
 
 ![isolabel.png](images/isolabel.png)
 
@@ -185,13 +185,13 @@ All images come straight from the `test/output/` integration tests; click to com
 
 ### Wide formatted labels
 
-[`isolabel_wide.json`](../test/dali/customers/test/products/isolabel_wide.json) sets `label.precision: 1` and `label.suffix: " hPa"`, producing strings like `1015.0 hPa`. The collision boxes are sized from the rendered text length, so the wider labels correctly reserve more space and the MST drops nearby competitors.
+[`isolabel_wide.json`](../test/dali/customers/test/products/isolabel_wide.json) sets `label.precision: 1` and `label.suffix: " hPa"`, producing strings like `1015.0 hPa`. The collision boxes are sized from the rendered text length, so the wider labels correctly reserve more space and the selection drops nearby competitors.
 
 ![isolabel_wide.png](images/isolabel_wide.png)
 
 ### Concentric closed contours
 
-[`isolabel_concentric.json`](../test/dali/customers/test/products/isolabel_concentric.json) tightens the spacing thresholds (`min_distance_self: 80`, `min_distance_same: 30`, `min_distance_other: 15`) to pack labels onto closely nested closed pressure rings. The MST keeps the ladder placement readable rather than collapsing labels into clusters.
+[`isolabel_concentric.json`](../test/dali/customers/test/products/isolabel_concentric.json) tightens the spacing thresholds (`min_distance_self: 80`, `min_distance_same: 30`, `min_distance_other: 15`) to pack labels onto closely nested closed pressure rings. The edge ordering keeps the ladder placement readable rather than collapsing labels into clusters.
 
 ![isolabel_concentric.png](images/isolabel_concentric.png)
 
@@ -210,8 +210,8 @@ All images come straight from the `test/output/` integration tests; click to com
 ## Implementation notes
 
 - **Why a data probe** — the V-isoline can come from either an exterior or a hole of the parent `[V, +∞]` isoband, so the polyline winding alone cannot distinguish "uphill on the left" from "uphill on the right". A single sample 2 px perpendicular to the tangent settles it. Sampling distance of 2 px is small enough that the sample stays within the polyline's local frame even on dense isovalue grids.
-- **Why the MST** — running a true conflict-graph maximum-independent-set solver would be cleaner in theory but more expensive and harder to make deterministic across platforms. The MST heuristic with multiplicative divisibility weights gives the desired ladder-style placement and runs in `O(n² log n)` worst-case for typical map-sized candidate counts.
-- **Why dedupe before the MST** — without it, the four-angle default scan can multiply candidate counts 3–5× on smooth contours, inflating the `O(n²)` edge-enumeration cost without changing the surviving label set.
+- **Why the greedy edge walk** — running a true conflict-graph maximum-independent-set solver would be cleaner in theory but more expensive and harder to make deterministic across platforms. Walking the edges in order of length with multiplicative divisibility weights gives the desired ladder-style placement. The cost is dominated by enumerating the candidate pairs closer than 250 px to each other; the edges are sorted lazily in chunks since most of them become irrelevant before their turn.
+- **Why dedupe before the selection** — without it, the four-angle default scan can multiply candidate counts 3–5× on smooth contours, inflating the edge-enumeration cost without changing the surviving label set.
 - **What is *not* checked** — labels are not tested against arbitrary background obstacles (e.g. coastlines, place names). Map authors who need that mask the isoline layer through an alpha-dilation filter built from the rendered isolabel layer; see the existing tests for the `<mask>` pattern.
 
 ## References

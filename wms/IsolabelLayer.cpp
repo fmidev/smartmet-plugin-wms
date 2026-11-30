@@ -721,10 +721,11 @@ void accept_candidate(Statuses& status, const BadPairs& bad_pairs, std::size_t i
 /*!
  * \brief Process the edges in ascending order accepting candidates
  *
- * An edge whose both ends are still undecided accepts both candidates, and the candidates
- * too close to the accepted ones are rejected. All other edges are useless. Since undecided
- * candidates have never been connected to anything, no Kruskal style test for the edge
- * joining two separate trees is needed: it would always succeed.
+ * An edge between two candidates neither of which has been rejected accepts the candidates
+ * which are still undecided, and the candidates too close to the accepted ones are rejected.
+ * Hence the labels spread from the already accepted ones along the shortest weighted edges.
+ * No Kruskal style test for the edge joining two separate trees is needed, since the edges
+ * between two accepted candidates are ignored.
  *
  * Most edges become useless long before their turn would come. Hence the edges are not sorted
  * all at once. Instead we repeatedly drop the useless edges, and then extract and sort only
@@ -735,8 +736,15 @@ void accept_candidate(Statuses& status, const BadPairs& bad_pairs, std::size_t i
 
 void process_edges(Edges& edges, Statuses& status, const BadPairs& bad_pairs)
 {
+  // Once useless, always useless: accepted and rejected candidates never change status
   auto useless = [&status](const Edge& edge)
-  { return status[edge.first] != Status::Undecided || status[edge.second] != Status::Undecided; };
+  {
+    const auto status1 = status[edge.first];
+    const auto status2 = status[edge.second];
+    if (status1 == Status::Rejected || status2 == Status::Rejected)
+      return true;
+    return (status1 == Status::Accepted && status2 == Status::Accepted);
+  };
 
   std::size_t chunk = std::max<std::size_t>(1024, 2 * status.size());
 
@@ -758,8 +766,11 @@ void process_edges(Edges& edges, Statuses& status, const BadPairs& bad_pairs)
     for (auto it = begin; it != mid; ++it)
       if (!useless(*it))
       {
-        accept_candidate(status, bad_pairs, it->first);
-        accept_candidate(status, bad_pairs, it->second);
+        // The candidates are not too close to each other since there is an edge between them
+        if (status[it->first] == Status::Undecided)
+          accept_candidate(status, bad_pairs, it->first);
+        if (status[it->second] == Status::Undecided)
+          accept_candidate(status, bad_pairs, it->second);
       }
 
     begin = mid;
@@ -770,9 +781,46 @@ void process_edges(Edges& edges, Statuses& status, const BadPairs& bad_pairs)
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Accept the candidates the edges could not decide
+ *
+ * A candidate remains undecided if it has no edges at all, for example when it is the only
+ * candidate or far from all the others, or if all its edges lead to rejected candidates.
+ * Such candidates are not too close to any accepted label, but they may be too close to
+ * each other. We prefer the same isovalues as the edge weights do, and then the
+ * straightest isoline sections.
+ */
+// ----------------------------------------------------------------------
+
+void accept_remaining_candidates(const Candidates& candidates,
+                                 Statuses& status,
+                                 const BadPairs& bad_pairs)
+{
+  std::vector<std::uint32_t> remaining;
+  for (std::size_t i = 0; i < status.size(); i++)
+    if (status[i] == Status::Undecided)
+      remaining.push_back(i);
+
+  std::stable_sort(remaining.begin(),
+                   remaining.end(),
+                   [&candidates](std::uint32_t i, std::uint32_t j)
+                   {
+                     const auto& c1 = candidates[i];
+                     const auto& c2 = candidates[j];
+                     if (c1.weight != c2.weight)
+                       return c1.weight < c2.weight;
+                     return std::abs(c1.curvature) < std::abs(c2.curvature);
+                   });
+
+  for (auto i : remaining)
+    if (status[i] == Status::Undecided)
+      accept_candidate(status, bad_pairs, i);
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Assign weights for candidates
  *
- * Normally we would build a minimum spanning tree using lengths only.
+ * Normally we would order the edges between the candidates using lengths only.
  * However, we wish to prefer multiples of 10 over multiples over 5
  * over multiples of 2 and then the rest.
  *
@@ -1419,7 +1467,10 @@ Candidates IsolabelLayer::select_best_candidates(const Candidates& candidates,
   // Shortest weighted edges are processed first
   process_edges(edges, status, bad_pairs);
 
-  // Return accepted candidates only, not Undecided ones too
+  // And then the candidates which had no useful edges
+  accept_remaining_candidates(cands, status, bad_pairs);
+
+  // Return accepted candidates only
   Candidates ret;
   for (std::size_t i = 0; i < status.size(); i++)
     if (status[i] == Status::Accepted)

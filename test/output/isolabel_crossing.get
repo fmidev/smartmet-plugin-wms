@@ -68,10 +68,11 @@
   <text transform="translate(237 506) rotate(184)">990</text>
   <text transform="translate(278 381) rotate(-0)">995</text>
   <text transform="translate(260 549) rotate(181)">1000</text>
-  <text transform="translate(72 232) rotate(-0)">1005</text>
+  <text transform="translate(75 294) rotate(139)">1005</text>
   <text transform="translate(287 323) rotate(-0)">1005</text>
+  <text transform="translate(322 589) rotate(182)">1005</text>
   <text transform="translate(291 277) rotate(0)">1010</text>
-  <text transform="translate(291 88) rotate(135)">1015</text>
+  <text transform="translate(345 197) rotate(1)">1015</text>
   </g>
   <g class="TemperatureLabel">
   
@@ -80,10 +81,10 @@
   <text transform="translate(501 169) rotate(224)">8</text>
   <text transform="translate(272 282) rotate(134)">10</text>
   <text transform="translate(490 318) rotate(218)">10</text>
-  <text transform="translate(152 149) rotate(180)">12</text>
-  <text transform="translate(336 359) rotate(191)">12</text>
+  <text transform="translate(161 150) rotate(177)">12</text>
+  <text transform="translate(318 316) rotate(223)">12</text>
   <text transform="translate(573 441) rotate(181)">12</text>
-  <text transform="translate(385 374) rotate(-4)">14</text>
+  <text transform="translate(407 353) rotate(178)">14</text>
   <text transform="translate(349 476) rotate(172)">14</text>
   <text transform="translate(107 198) rotate(180)">14</text>
   <text transform="translate(479 452) rotate(184)">14</text>
