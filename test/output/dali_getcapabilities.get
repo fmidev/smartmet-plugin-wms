@@ -3444,6 +3444,34 @@
             "height" : 500,
             "width" : 500
           },
+          "name" : "isolabel_isolated",
+          "path" : 
+          [
+            "test",
+            "isolabel_isolated"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 500,
+            "ysize" : 500
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Isolabel test with one short isoline",
+          "url_template" : "/dali?customer=test&product=isolabel_isolated&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 500,
+            "width" : 500
+          },
           "name" : "isolabel_offset",
           "path" : 
           [
