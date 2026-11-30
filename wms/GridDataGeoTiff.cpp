@@ -31,6 +31,7 @@
 #include <timeseries/TimeSeriesInclude.h>
 #include <atomic>
 #include <cmath>
+#include <cpl_error.h>
 #include <cstdint>
 #include <cstring>
 #include <gdal_priv.h>
@@ -90,9 +91,11 @@ std::string writeGeoTiffBands(const Projection& projection,
     if (!memDrv)
       throw Fmi::Exception(BCP, "GDAL MEM driver not available");
 
+    CPLErrorReset();
     auto* memDs = memDrv->Create("", width, height, numBands, GDT_Float32, nullptr);
     if (!memDs)
-      throw Fmi::Exception(BCP, "Failed to create GDAL MEM dataset");
+      throw Fmi::Exception(BCP, "Failed to create GDAL MEM dataset")
+          .addParameter("GDAL error", CPLGetLastErrorMsg());
 
     memDs->SetGeoTransform(gt);
 
@@ -112,8 +115,8 @@ std::string writeGeoTiffBands(const Projection& projection,
           CE_None)
       {
         GDALClose(memDs);
-        throw Fmi::Exception(BCP,
-                             "Failed to write band " + Fmi::to_string(b + 1) + " to GDAL MEM");
+        throw Fmi::Exception(BCP, "Failed to write band " + Fmi::to_string(b + 1) + " to GDAL MEM")
+            .addParameter("GDAL error", CPLGetLastErrorMsg());
       }
     }
 
@@ -134,7 +137,8 @@ std::string writeGeoTiffBands(const Projection& projection,
     if (!tiffDs)
     {
       VSIUnlink(vsimem_path.c_str());
-      throw Fmi::Exception(BCP, "GDAL CreateCopy to GTiff failed");
+      throw Fmi::Exception(BCP, "GDAL CreateCopy to GTiff failed")
+          .addParameter("GDAL error", CPLGetLastErrorMsg());
     }
     GDALClose(tiffDs);
 

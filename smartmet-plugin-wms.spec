@@ -197,6 +197,7 @@ rm -rf $RPM_BUILD_ROOT
 * Mon Nov 30 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.30-3.fmi
 - Location label placement with simulated annealing is 2-5 times faster, the placements do not
   change
+- GDAL error messages are now included in the exceptions thrown when a GDAL call fails
 
 * Mon Nov 30 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.30-2.fmi
 - Isolabel selection is 7-40 times faster for large numbers of candidates

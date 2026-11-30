@@ -7,6 +7,7 @@
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <cmath>
+#include <cpl_error.h>
 #include <memory>
 #include <ogr_api.h>
 #include <ogr_geometry.h>
@@ -468,9 +469,11 @@ std::string toGeoJSON(const OGRGeometry& theGeom,
 
     // Reproject a clone
     std::unique_ptr<OGRGeometry> geom(theGeom.clone());
+    CPLErrorReset();
     auto err = geom->transform(transformation.get());
     if (err != OGRERR_NONE)
-      throw Fmi::Exception(BCP, "Failed to project geometry to WGS84 GeoJSON");
+      throw Fmi::Exception(BCP, "Failed to project geometry to WGS84 GeoJSON")
+          .addParameter("GDAL error", CPLGetLastErrorMsg());
 
     // No C++ API with precision yet, must use C API
 
@@ -520,9 +523,11 @@ std::string toKML(const OGRGeometry& theGeom,
 
     // Reproject a clone
     std::unique_ptr<OGRGeometry> geom(theGeom.clone());
+    CPLErrorReset();
     auto err = geom->transform(transformation.get());
     if (err != OGRERR_NONE)
-      throw Fmi::Exception(BCP, "Failed to project geometry to WGS84 KML");
+      throw Fmi::Exception(BCP, "Failed to project geometry to WGS84 KML")
+          .addParameter("GDAL error", CPLGetLastErrorMsg());
 
     char* tmp = geom->exportToKML();
     std::string ret = tmp;

@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cpl_error.h>
 #include <gdal_priv.h>
 #include <gdal_utils.h>
 #include <limits>
@@ -47,9 +48,11 @@ Fmi::PointGridding::Field read_sea_fraction(const std::string& theFile,
                                             const Fmi::PointGridding::Grid& theGrid,
                                             const std::string& theWkt)
 {
+  CPLErrorReset();
   Dataset src(static_cast<GDALDataset*>(GDALOpen(theFile.c_str(), GA_ReadOnly)));
   if (!src)
-    throw Fmi::Exception(BCP, "Failed to open the sea fraction raster");
+    throw Fmi::Exception(BCP, "Failed to open the sea fraction raster")
+        .addParameter("GDAL error", CPLGetLastErrorMsg());
 
   const double x1 = theGrid.x0 + theGrid.dx * static_cast<double>(theGrid.nx);
   const double y1 = theGrid.y0 + theGrid.dx * static_cast<double>(theGrid.ny);
@@ -85,7 +88,8 @@ Fmi::PointGridding::Field read_sea_fraction(const std::string& theFile,
   int error = 0;
   Dataset dst(static_cast<GDALDataset*>(GDALWarp("", nullptr, 1, &source, options.get(), &error)));
   if (!dst || error != 0)
-    throw Fmi::Exception(BCP, "Failed to warp the sea fraction raster onto the grid");
+    throw Fmi::Exception(BCP, "Failed to warp the sea fraction raster onto the grid")
+        .addParameter("GDAL error", CPLGetLastErrorMsg());
 
   const auto nx = theGrid.nx;
   const auto ny = theGrid.ny;
@@ -101,7 +105,8 @@ Fmi::PointGridding::Field read_sea_fraction(const std::string& theFile,
                                       GDT_Float64,
                                       0,
                                       0) != CE_None)
-    throw Fmi::Exception(BCP, "Failed to read the warped sea fraction");
+    throw Fmi::Exception(BCP, "Failed to read the warped sea fraction")
+        .addParameter("GDAL error", CPLGetLastErrorMsg());
 
   Fmi::PointGridding::Field field(theGrid, 0.0);
   for (std::size_t j = 0; j < ny; j++)
@@ -134,9 +139,11 @@ Area::Area(const std::string& theDemFile,
   try
   {
     GDALAllRegister();
+    CPLErrorReset();
     Dataset ds(static_cast<GDALDataset*>(GDALOpen(theDemFile.c_str(), GA_ReadOnly)));
     if (!ds)
-      throw Fmi::Exception(BCP, "Failed to open the terrain raster");
+      throw Fmi::Exception(BCP, "Failed to open the terrain raster")
+          .addParameter("GDAL error", CPLGetLastErrorMsg());
 
     std::array<double, 6> gt{};
     if (ds->GetGeoTransform(gt.data()) != CE_None)
@@ -175,7 +182,8 @@ Area::Area(const std::string& theDemFile,
                        GDT_Float64,
                        0,
                        0) != CE_None)
-      throw Fmi::Exception(BCP, "Failed to read the terrain raster");
+      throw Fmi::Exception(BCP, "Failed to read the terrain raster")
+          .addParameter("GDAL error", CPLGetLastErrorMsg());
 
     // The raster starts from the north, the grid from the south. Missing heights are taken
     // to be sea, like bathymetry.
