@@ -731,8 +731,11 @@ std::vector<PlacedLabel> priorityGreedyPlacement(const LabelConfig& config,
 //     + position_weight * sum_i candidate_index_i
 //
 // We use delta-energy updates: each step only recomputes the rows
-// for the one label being moved → O(n) per step instead of O(n^2).
-// Total: O(iterations * n) = O(2000 * 200) = 400 000 ops for typical maps.
+// for the one label being moved. The other labels which can overlap it
+// in any of their positions are listed when the label is moved for the
+// first time, and its overlap with the markers is calculated only once
+// for each position since the markers do not move. Hence a step does not
+// depend on the number of labels unless the free-space bias is enabled.
 //
 // Seed is fixed (42) so that the result is reproducible and the layer
 // cache (hash_value) is consistent across identical requests.
@@ -776,8 +779,12 @@ class LabelAnnealer
 
   double labelOverlapContrib(int i, int k) const;
   double obstacleOverlapContrib(int i, int k) const;
+  double calculateObstacleOverlap(int i, int k) const;
+  void listNeighbours(int i) const;
+  const std::vector<int>& neighbours(int i) const;
+  const std::vector<int>& obstacleNeighbours(int i) const;
   std::pair<double, double> computeFreeDir(int i) const;
-  double posPenalty(int i, int k) const;
+  double posPenalty(int i, int k, const std::pair<double, double>& fd) const;
 
   const LabelConfig& config;
   const std::vector<LabelCandidate>& candidates;
@@ -801,6 +808,20 @@ class LabelAnnealer
   // Per-position feasibility, empty if there is no predicate
   std::vector<std::vector<char>> feasible_pos;
 
+  // The area covered by all the collision bboxes of each label
+  std::vector<LabelBBox> reach;
+
+  // The labels which may overlap each label in some of their positions, in ascending
+  // order. Listed when first needed, most labels of a large set are never moved.
+  // The same applies to the markers the label may overlap.
+  mutable std::vector<std::vector<int>> neighbour_lists;
+  mutable std::vector<std::vector<int>> obstacle_neighbour_lists;
+  mutable std::vector<char> neighbours_listed;
+
+  // Overlap of each label position with the markers of the other labels, negative
+  // until calculated
+  mutable std::vector<std::vector<double>> obstacle_overlaps;
+
   // assignment[i]: index into render_bboxes[i], or -1 if dropped
   std::vector<int> assignment;
 
@@ -814,11 +835,10 @@ class LabelAnnealer
   // and base position-index costs.
   //
   // Free direction is recomputed for the candidate being moved on each
-  // posPenalty call.  It includes both other candidates' markers AND
-  // their currently-assigned label centroids, so a wide neighbour-label
-  // is treated as occupied space.  Cost: O(n) per call ≈ 200 ops, run
-  // ~4 × sa_iterations times — well under a millisecond at typical
-  // settings.
+  // step.  It includes both other candidates' markers AND their
+  // currently-assigned label centroids, so a wide neighbour-label is
+  // treated as occupied space.  Cost: O(n) per step, which makes this the
+  // most expensive part of a step when the bias is enabled.
   const double fw;
   const double fs_radius;
   const double fs_radius2;
@@ -851,6 +871,61 @@ void LabelAnnealer::initBBoxes()
     obstacles[static_cast<size_t>(i)] = candidates[static_cast<size_t>(i)].obstacle;
 
   num_cands = static_cast<int>(render_bboxes.empty() ? 0 : render_bboxes[0].size());
+
+  reach.resize(static_cast<size_t>(n));
+  obstacle_overlaps.resize(static_cast<size_t>(n));
+  for (int i = 0; i < n; i++)
+  {
+    const auto& boxes = coll_bboxes[static_cast<size_t>(i)];
+    auto& r = reach[static_cast<size_t>(i)];
+    for (size_t k = 0; k < boxes.size(); k++)
+    {
+      if (k == 0)
+        r = boxes[k];
+      else
+        r = {std::min(r.x1, boxes[k].x1),
+             std::min(r.y1, boxes[k].y1),
+             std::max(r.x2, boxes[k].x2),
+             std::max(r.y2, boxes[k].y2)};
+    }
+    obstacle_overlaps[static_cast<size_t>(i)].assign(boxes.size(), -1.0);
+  }
+  neighbour_lists.resize(static_cast<size_t>(n));
+  obstacle_neighbour_lists.resize(static_cast<size_t>(n));
+  neighbours_listed.assign(static_cast<size_t>(n), 0);
+}
+
+// List the labels and the markers which label i can overlap. Those which cannot overlap
+// it would add zero to the energy, hence skipping them does not change the result at all.
+void LabelAnnealer::listNeighbours(int i) const
+{
+  if (neighbours_listed[static_cast<size_t>(i)] != 0)
+    return;
+  neighbours_listed[static_cast<size_t>(i)] = 1;
+
+  const auto& ri = reach[static_cast<size_t>(i)];
+  for (int j = 0; j < n; j++)
+  {
+    if (j == i)
+      continue;  // never test a label against itself or its own marker
+    if (ri.overlaps(reach[static_cast<size_t>(j)]))
+      neighbour_lists[static_cast<size_t>(i)].push_back(j);
+    const auto& ob = obstacles[static_cast<size_t>(j)];
+    if (ob.valid() && ri.overlaps(ob))
+      obstacle_neighbour_lists[static_cast<size_t>(i)].push_back(j);
+  }
+}
+
+const std::vector<int>& LabelAnnealer::neighbours(int i) const
+{
+  listNeighbours(i);
+  return neighbour_lists[static_cast<size_t>(i)];
+}
+
+const std::vector<int>& LabelAnnealer::obstacleNeighbours(int i) const
+{
+  listNeighbours(i);
+  return obstacle_neighbour_lists[static_cast<size_t>(i)];
 }
 
 // Country constraint: precompute per-position feasibility once (the
@@ -905,10 +980,8 @@ double LabelAnnealer::labelOverlapContrib(int i, int k) const
     return 0.0;
   const auto& bi = coll_bboxes[static_cast<size_t>(i)][static_cast<size_t>(k)];
   double e = 0.0;
-  for (int j = 0; j < n; j++)
+  for (int j : neighbours(i))
   {
-    if (j == i)
-      continue;
     const int kj = assignment[static_cast<size_t>(j)];
     if (kj < 0)
       continue;
@@ -921,17 +994,18 @@ double LabelAnnealer::obstacleOverlapContrib(int i, int k) const
 {
   if (k < 0)
     return 0.0;
+  auto& overlap = obstacle_overlaps[static_cast<size_t>(i)][static_cast<size_t>(k)];
+  if (overlap < 0.0)
+    overlap = calculateObstacleOverlap(i, k);
+  return overlap;
+}
+
+double LabelAnnealer::calculateObstacleOverlap(int i, int k) const
+{
   const auto& bi = coll_bboxes[static_cast<size_t>(i)][static_cast<size_t>(k)];
   double e = 0.0;
-  for (int j = 0; j < n; j++)
-  {
-    if (j == i)
-      continue;  // never test a label against its own marker
-    const auto& ob = obstacles[static_cast<size_t>(j)];
-    if (!ob.valid())
-      continue;
-    e += bi.overlap_area(ob);
-  }
+  for (int j : obstacleNeighbours(i))
+    e += bi.overlap_area(obstacles[static_cast<size_t>(j)]);
   return e;
 }
 
@@ -971,14 +1045,13 @@ std::pair<double, double> LabelAnnealer::computeFreeDir(int i) const
   return {fx / mag, fy / mag};
 }
 
-double LabelAnnealer::posPenalty(int i, int k) const
+double LabelAnnealer::posPenalty(int i, int k, const std::pair<double, double>& fd) const
 {
   if (k < 0)
     return static_cast<double>(num_cands);
   auto penalty = static_cast<double>(k);
   if (fw > 0.0)
   {
-    const auto fd = computeFreeDir(i);
     if (fd.first != 0.0 || fd.second != 0.0)
     {
       const auto& r = positionRule(num_cands, k);
@@ -1029,12 +1102,14 @@ void LabelAnnealer::anneal()
     if (new_k == old_k)
       continue;
 
+    // The free direction does not depend on the position of the label itself
+    const auto fd = computeFreeDir(i);
+
     // Obstacle overlap reuses the label-overlap weight so a marker
     // collision is treated at least as harshly as a label collision.
-    const double dE =
-        ow * (labelOverlapContrib(i, new_k) - labelOverlapContrib(i, old_k)) +
-        ow * (obstacleOverlapContrib(i, new_k) - obstacleOverlapContrib(i, old_k)) +
-        pw * (posPenalty(i, new_k) - posPenalty(i, old_k));
+    const double dE = ow * (labelOverlapContrib(i, new_k) - labelOverlapContrib(i, old_k)) +
+                      ow * (obstacleOverlapContrib(i, new_k) - obstacleOverlapContrib(i, old_k)) +
+                      pw * (posPenalty(i, new_k, fd) - posPenalty(i, old_k, fd));
 
     if (dE < 0.0 || prob_dist(rng) < std::exp(-dE / std::max(T, 1e-10)))
       assignment[static_cast<size_t>(i)] = new_k;
