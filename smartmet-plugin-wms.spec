@@ -5,7 +5,7 @@
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
 Version: 26.11.30
-Release: 1%{?dist}.fmi
+Release: 2%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -194,6 +194,11 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/wms/*.c2t
 
 %changelog
+* Mon Nov 30 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.30-2.fmi
+- Isolabel selection is 7-40 times faster for large numbers of candidates
+- Isolabels are placed also next to already accepted labels and on isolated candidates such as
+  the only isoline of a map, the labels are now as dense as the min_distance settings allow
+
 * Mon Nov 30 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.30-1.fmi
 - Validate the WMS time, reference time and elevation after query string substitutions,
   for example a producer given in the URL is now validated using its own times
