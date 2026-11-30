@@ -338,6 +338,13 @@ void add_parameters(OA::Document& doc,
                                            "of the collection. The lowest member by default.",
                                            stringSchema())));
   doc.addComponent("parameters",
+                   "producer",
+                   fmi_extension(parameter("producer",
+                                           "query",
+                                           "Producer of the data, overriding the producer "
+                                           "of the product",
+                                           stringSchema())));
+  doc.addComponent("parameters",
                    "reference_time",
                    parameter("reference_time",
                              "query",
@@ -463,6 +470,7 @@ void add_collection_operations(OA::Document& doc,
     tile_params.append(p);
   tile_params.append(OA::ref("parameters", "width"));
   tile_params.append(OA::ref("parameters", "height"));
+  tile_params.append(OA::ref("parameters", "producer"));
 
   auto& tile = add_operation(doc,
                              base + "/tiles/{tileMatrixSetId}/{tileMatrix}/{tileRow}/{tileCol}",

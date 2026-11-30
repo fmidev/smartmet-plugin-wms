@@ -135,6 +135,13 @@ void add_components(OA::Document& doc,
                                            "or 'current'",
                                            stringSchema())));
   doc.addComponent("parameters",
+                   "producer",
+                   fmi_extension(parameter("producer",
+                                           "query",
+                                           "Producer of the data, overriding the producer "
+                                           "of the product",
+                                           stringSchema())));
+  doc.addComponent("parameters",
                    "member",
                    fmi_extension(parameter("member",
                                            "query",
@@ -242,7 +249,7 @@ void add_tile_operations(OA::Document& doc,
   auto tile_params = params;
   for (const char* name : {"TileMatrixSet", "TileMatrix", "TileRow", "TileCol", "format"})
     tile_params.append(OA::ref("parameters", name));
-  for (const char* name : {"TIME", "member", "WIDTH", "HEIGHT"})
+  for (const char* name : {"TIME", "member", "WIDTH", "HEIGHT", "producer"})
     tile_params.append(OA::ref("parameters", name));
 
   auto& tile = doc.operation(base + "/{TileCol}.{format}", "get");
