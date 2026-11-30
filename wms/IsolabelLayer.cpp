@@ -40,12 +40,13 @@
 #include <timeseries/TimeSeries.h>
 #include <timeseries/TimeSeriesInclude.h>
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstdint>
 #include <limits>
-#include <list>
 #include <locale>
+#include <map>
 #include <memory>
-#include <numeric>
 #include <ogr_geometry.h>
 #include <optional>
 #include <string>
@@ -73,38 +74,6 @@ enum class Status
   Accepted,
   Rejected
 };
-
-// For minimum spanning tree searches
-struct Edge
-{
-  std::size_t first = 0;
-  std::size_t second = 0;
-  double length = 0;
-  double weight = 0;
-
-  // needed for emplace_back to work
-  Edge(std::size_t f, std::size_t s, double len, double w)
-      : first(f), second(s), length(len), weight(w)
-  {
-  }
-};
-
-// Data structures needed for Kruskal's algorithm for minimum spanning tree:
-
-using Edges = std::vector<Edge>;
-using Statuses = std::vector<Status>;      // Status of each candidate
-using Parents = std::vector<std::size_t>;  // Parent for each candidate
-
-// The algorithm here places minimum length limits for edges. For each candidate we list
-// the candidates it cannot connect to. If the candidate is selected, the ones in the
-// list will be rejected from the minimum spanning tree.
-using BadPairList = std::list<std::size_t>;
-using BadPairs = std::vector<BadPairList>;
-
-// If we need a fast test to see whether a particular pair of labels is disallowed,
-// we could also use a BoolMatrix of size N*N to mark individual disabled pairs
-//
-// using BadPairMatrix = Fmi::BoolMatrix;
 
 // ----------------------------------------------------------------------
 
@@ -465,6 +434,105 @@ Candidates remove_bad_candidates(const Candidates& candidates,
   return candis;
 }
 
+// Candidates further apart than this never interact: such pairs are neither
+// ordering edges nor too close to each other.
+const double max_edge_length = 250;
+
+// Ordering edge between two candidates. Shortest weighted edges are processed first.
+struct Edge
+{
+  double key = 0;  // length multiplied by the weights of the candidates
+  std::uint32_t first = 0;
+  std::uint32_t second = 0;
+
+  Edge(double k, std::uint32_t f, std::uint32_t s) : key(k), first(f), second(s) {}
+
+  // Total order so that the result does not depend on the sorting algorithm
+  bool operator<(const Edge& other) const
+  {
+    if (key != other.key)
+      return key < other.key;
+    if (first != other.first)
+      return first < other.first;
+    return second < other.second;
+  }
+};
+
+using Edges = std::vector<Edge>;
+using Statuses = std::vector<Status>;  // Status of each candidate
+
+// The algorithm here places minimum length limits for edges. For each candidate we list
+// the candidates it cannot coexist with. If the candidate is selected, the ones in the
+// list will be rejected.
+using BadPairList = std::vector<std::uint32_t>;
+using BadPairs = std::vector<BadPairList>;
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Label box data which depends on one candidate only
+ *
+ * Calculated once per candidate instead of once per candidate pair.
+ */
+// ----------------------------------------------------------------------
+
+struct LabelBox
+{
+  double ax = 0;  // unit vector along the text, the other box axis is (ay, -ax)
+  double ay = 0;
+  double lo1 = 0;  // range of own corners projected to axis (ax, ay)
+  double hi1 = 0;
+  double lo2 = 0;  // range of own corners projected to axis (ay, -ax)
+  double hi2 = 0;
+  double radius = 0;  // maximum distance from candidate location to a corner
+};
+
+using LabelBoxes = std::vector<LabelBox>;
+
+// Range of corners projected to the given axis
+std::pair<double, double> project(const Corners& corners, double ax, double ay)
+{
+  double lo = std::numeric_limits<double>::infinity();
+  double hi = -lo;
+  for (const auto& p : corners)
+  {
+    const double v = ax * p.x + ay * p.y;
+    lo = std::min(lo, v);
+    hi = std::max(hi, v);
+  }
+  return {lo, hi};
+}
+
+LabelBoxes create_label_boxes(const Candidates& candidates)
+{
+  const double rads = M_PI / 180;
+
+  LabelBoxes boxes;
+  boxes.reserve(candidates.size());
+
+  for (const auto& c : candidates)
+  {
+    LabelBox box;
+    box.ax = std::cos(c.angle * rads);
+    box.ay = std::sin(c.angle * rads);
+    std::tie(box.lo1, box.hi1) = project(c.corners, box.ax, box.ay);
+    std::tie(box.lo2, box.hi2) = project(c.corners, box.ay, -box.ax);
+    for (const auto& p : c.corners)
+      box.radius = std::max(box.radius, std::hypot(p.x - c.x, p.y - c.y));
+    boxes.push_back(box);
+  }
+  return boxes;
+}
+
+// Does one of the axes of box 1 separate it from the corners of candidate 2?
+bool separates(const LabelBox& box1, const Candidate& c2)
+{
+  const auto [lo1, hi1] = project(c2.corners, box1.ax, box1.ay);
+  if (box1.lo1 > hi1 || lo1 > box1.hi1)
+    return true;
+  const auto [lo2, hi2] = project(c2.corners, box1.ay, -box1.ax);
+  return (box1.lo2 > hi2 || lo2 > box1.hi2);
+}
+
 // ----------------------------------------------------------------------
 /*!
  * \brief Distance between two oriented label boxes.
@@ -481,54 +549,73 @@ Candidates remove_bad_candidates(const Candidates& candidates,
  */
 // ----------------------------------------------------------------------
 
-double distance(const Candidate& c1, const Candidate& c2)
+double distance(const Candidate& c1,
+                const LabelBox& box1,
+                const Candidate& c2,
+                const LabelBox& box2)
 {
-  const double rads = M_PI / 180;
-  const std::array<std::pair<double, double>, 4> axes{{
-      {std::cos(c1.angle * rads), std::sin(c1.angle * rads)},
-      {std::sin(c1.angle * rads), -std::cos(c1.angle * rads)},
-      {std::cos(c2.angle * rads), std::sin(c2.angle * rads)},
-      {std::sin(c2.angle * rads), -std::cos(c2.angle * rads)},
-  }};
+  if (!separates(box1, c2) && !separates(box2, c1))
+    return 0.0;  // No separating axis exists — boxes overlap.
 
-  for (const auto& [ax, ay] : axes)
-  {
-    double a_lo = std::numeric_limits<double>::infinity();
-    double a_hi = -a_lo;
-    double b_lo = a_lo;
-    double b_hi = a_hi;
-    for (const auto& p : c1.corners)
+  // Found a separating axis — boxes do not overlap. Return the
+  // historical corner-to-corner minimum so the existing
+  // min_distance_* tunings keep their meaning. The minimum is searched
+  // using squared distances to avoid 17 std::hypot calls for each pair.
+
+  double best_dx = c1.x - c2.x;
+  double best_dy = c1.y - c2.y;
+  double best = best_dx * best_dx + best_dy * best_dy;
+
+  for (const auto& p1 : c1.corners)
+    for (const auto& p2 : c2.corners)
     {
-      const double v = ax * p.x + ay * p.y;
-      a_lo = std::min(a_lo, v);
-      a_hi = std::max(a_hi, v);
+      const double dx = p1.x - p2.x;
+      const double dy = p1.y - p2.y;
+      const double d2 = dx * dx + dy * dy;
+      if (d2 < best)
+      {
+        best = d2;
+        best_dx = dx;
+        best_dy = dy;
+      }
     }
-    for (const auto& p : c2.corners)
-    {
-      const double v = ax * p.x + ay * p.y;
-      b_lo = std::min(b_lo, v);
-      b_hi = std::max(b_hi, v);
-    }
-    if (a_lo > b_hi || b_lo > a_hi)
-    {
-      // Found a separating axis — boxes do not overlap. Return the
-      // historical corner-to-corner minimum so the existing
-      // min_distance_* tunings keep their meaning.
-      double minimum = std::hypot(c1.x - c2.x, c1.y - c2.y);
-      for (const auto& p1 : c1.corners)
-        for (const auto& p2 : c2.corners)
-          minimum = std::min(minimum, std::hypot(p1.x - p2.x, p1.y - p2.y));
-      return minimum;
-    }
-  }
-  return 0.0;  // No separating axis exists — boxes overlap.
+  return std::hypot(best_dx, best_dy);
 }
 
 // ----------------------------------------------------------------------
 /*!
- * \bried Create candidate edges which satisfy distance conditions
+ * \brief Uniform grid for finding candidates close to each other
  *
- * Too short edges will be marked for two separate structures for speed.
+ * The cell size is chosen so that all candidates which may be closer than
+ * max_edge_length to each other are either in the same cell or in adjacent cells.
+ */
+// ----------------------------------------------------------------------
+
+using Cell = std::pair<std::int64_t, std::int64_t>;
+using Grid = std::map<Cell, std::vector<std::uint32_t>>;
+
+Grid create_grid(const Candidates& candidates, double cellsize)
+{
+  // Non-finite coordinates are not expected, but if any, placing them into one cell is safe
+  auto index = [cellsize](double value)
+  {
+    const double pos = std::floor(value / cellsize);
+    if (!(std::abs(pos) < 1e15))
+      return std::int64_t{0};
+    return static_cast<std::int64_t>(pos);
+  };
+
+  Grid grid;
+  for (std::size_t i = 0; i < candidates.size(); i++)
+    grid[{index(candidates[i].x), index(candidates[i].y)}].push_back(i);
+  return grid;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Create candidate edges which satisfy distance conditions
+ *
+ * Too short edges are marked into bad_pairs instead.
  */
 // ----------------------------------------------------------------------
 
@@ -538,79 +625,83 @@ Edges create_possible_edges(const Candidates& candidates,
                             double min_distance_same,
                             double min_distance_other)
 {
-  const auto n = candidates.size();
-  const auto max_pairs = n * (n - 1) / 2;
+  const auto boxes = create_label_boxes(candidates);
+
+  double max_radius = 0;
+  for (const auto& box : boxes)
+    max_radius = std::max(max_radius, box.radius);
+
+  // The label distance is at least the distance between the candidate locations minus
+  // the radiuses of the label boxes. One extra pixel protects against rounding errors.
+
+  const double margin = max_edge_length + 1;
+  const double cellsize = margin + 2 * max_radius;
+
+  const auto grid = create_grid(candidates, cellsize);
 
   Edges edges;
 
-  edges.reserve(max_pairs);
+  auto process_pair = [&](std::uint32_t a, std::uint32_t b)
+  {
+    const auto i = std::min(a, b);
+    const auto j = std::max(a, b);
+    const auto& c1 = candidates[i];
+    const auto& c2 = candidates[j];
 
-  for (std::size_t i = 0; i < n - 1; i++)
+    // Quick exit if the labels are certainly too far from each other
+    const double limit = margin + boxes[i].radius + boxes[j].radius;
+    const double dx = c1.x - c2.x;
+    const double dy = c1.y - c2.y;
+    if (dx * dx + dy * dy > limit * limit)
+      return;
+
+    const auto length = distance(c1, boxes[i], c2, boxes[j]);
+
+    // We ignore edges which do not place labels very close and hence bring nothing to the
+    // appearance
+    if (length >= max_edge_length)
+      return;
+
+    bool allowed = false;
+    if (c1.id == c2.id)
+      allowed = (length >= min_distance_self);  // same isoline segment
+    else if (c1.isovalue == c2.isovalue)
+      allowed = (length >= min_distance_same);  // same isoline value, another segment
+    else
+      allowed = (length >= min_distance_other);  // different isovalue or isoline segment
+
+    if (allowed)
+      edges.emplace_back(length * (c1.weight * c2.weight), i, j);
+    else
+    {
+      bad_pairs[i].push_back(j);
+      bad_pairs[j].push_back(i);
+    }
+  };
+
+  // Each pair of adjacent cells is processed once by using only half of the neighbours
+  const std::array<Cell, 4> neighbours{{{1, 0}, {-1, 1}, {0, 1}, {1, 1}}};
+
+  for (const auto& [cell, members] : grid)
   {
     Fmi::check_cancelled();
-    const auto& c1 = candidates[i];
-    for (std::size_t j = i + 1; j < n; j++)
+
+    for (std::size_t k1 = 0; k1 < members.size(); k1++)
+      for (std::size_t k2 = k1 + 1; k2 < members.size(); k2++)
+        process_pair(members[k1], members[k2]);
+
+    for (const auto& [dx, dy] : neighbours)
     {
-      const auto& c2 = candidates[j];
-
-      // auto length = std::hypot(c1.x - c2.x, c1.y - c2.y);
-      auto length = distance(c1, c2);
-
-      // We ignore edges do not place labels very close and hence bring nothing to the appearance
-      if (length < 250)
-      {
-        bool allowed = false;
-        if (c1.id == c2.id)
-          allowed = (length >= min_distance_self);  // same isoline segment
-        else if (c1.isovalue == c2.isovalue)
-          allowed = (length >= min_distance_same);  // same isoline value, another segment
-        else
-          allowed = (length >= min_distance_other);  // different isovalue or isoline segment
-
-        if (allowed)
-          edges.emplace_back(i, j, length, c1.weight * c2.weight);
-
-        if (!allowed)
-        {
-          bad_pairs[i].push_back(j);
-          bad_pairs[j].push_back(i);
-        }
-      }
+      const auto pos = grid.find({cell.first + dx, cell.second + dy});
+      if (pos == grid.end())
+        continue;
+      Fmi::check_cancelled();
+      for (auto a : members)
+        for (auto b : pos->second)
+          process_pair(a, b);
     }
   }
   return edges;
-}
-
-// ----------------------------------------------------------------------
-/*!
- * \brief Find root node of a subtree
- */
-// ----------------------------------------------------------------------
-
-std::size_t find_parent(const Parents& parents, std::size_t i)
-{
-  while (parents[i] != i)
-    i = parents[i];
-  return i;
-}
-
-// ----------------------------------------------------------------------
-/*!
- * \brief Test whether an edge would connect two different subtrees
- */
-// ----------------------------------------------------------------------
-
-bool kruskal_test(const Edge& edge, Parents& parents)
-{
-  // test whether the edge would join two separate trees
-  auto parent1 = find_parent(parents, edge.first);
-  auto parent2 = find_parent(parents, edge.second);
-
-  if (parent1 == parent2)
-    return false;
-
-  parents[parent1] = parent2;  // merge the two trees
-  return true;
 }
 
 // ----------------------------------------------------------------------
@@ -619,24 +710,62 @@ bool kruskal_test(const Edge& edge, Parents& parents)
  */
 // ----------------------------------------------------------------------
 
-std::size_t reject_too_close_candidates(Statuses& status, const BadPairList& bad_pairs)
-{
-  std::size_t count = 0;
-  for (auto i : bad_pairs)
-    if (status[i] != Status::Rejected)
-    {
-      ++count;
-      status[i] = Status::Rejected;
-    }
-  return count;
-}
-
-// Accept the candidate and reject the ones too close to it. Returns the number of candidates
-// which are no longer undecided.
-std::size_t accept_candidate(Statuses& status, const BadPairs& bad_pairs, std::size_t i)
+void accept_candidate(Statuses& status, const BadPairs& bad_pairs, std::size_t i)
 {
   status[i] = Status::Accepted;
-  return 1 + reject_too_close_candidates(status, bad_pairs[i]);
+  for (auto j : bad_pairs[i])
+    status[j] = Status::Rejected;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Process the edges in ascending order accepting candidates
+ *
+ * An edge whose both ends are still undecided accepts both candidates, and the candidates
+ * too close to the accepted ones are rejected. All other edges are useless. Since undecided
+ * candidates have never been connected to anything, no Kruskal style test for the edge
+ * joining two separate trees is needed: it would always succeed.
+ *
+ * Most edges become useless long before their turn would come. Hence the edges are not sorted
+ * all at once. Instead we repeatedly drop the useless edges, and then extract and sort only
+ * the shortest remaining ones. The order in which the useful edges are processed is exactly
+ * the same as if all edges had been sorted first.
+ */
+// ----------------------------------------------------------------------
+
+void process_edges(Edges& edges, Statuses& status, const BadPairs& bad_pairs)
+{
+  auto useless = [&status](const Edge& edge)
+  { return status[edge.first] != Status::Undecided || status[edge.second] != Status::Undecided; };
+
+  std::size_t chunk = std::max<std::size_t>(1024, 2 * status.size());
+
+  auto begin = edges.begin();
+  auto end = edges.end();
+
+  while (begin != end)
+  {
+    Fmi::check_cancelled();
+
+    auto mid = end;
+    if (static_cast<std::size_t>(end - begin) > chunk)
+    {
+      mid = begin + chunk;
+      std::nth_element(begin, mid, end);
+    }
+    std::sort(begin, mid);
+
+    for (auto it = begin; it != mid; ++it)
+      if (!useless(*it))
+      {
+        accept_candidate(status, bad_pairs, it->first);
+        accept_candidate(status, bad_pairs, it->second);
+      }
+
+    begin = mid;
+    end = std::remove_if(begin, end, useless);
+    chunk *= 2;
+  }
 }
 
 // ----------------------------------------------------------------------
@@ -1281,65 +1410,14 @@ Candidates IsolabelLayer::select_best_candidates(const Candidates& candidates,
   const auto n = cands.size();
   Statuses status(n, Status::Undecided);  // nothing decided yet
 
-  BadPairs bad_pairs(n, BadPairList{});  // no edge marked as too short yet
-
-  Parents parents(n, 0UL);
-  std::iota(parents.begin(), parents.end(), 0UL);  // no parent for any candidate yet
+  BadPairs bad_pairs(n);  // no edge marked as too short yet
 
   // Create edges between all possible candidates, marking too short edges separately
   Edges edges = create_possible_edges(
       cands, bad_pairs, min_distance_self, min_distance_same, min_distance_other);
 
-  // Shortest edges will be processed first.
-  // NOTE: It would be possible to round the sorting criteria (weight*length) to integers
-  //       and then store the the edges into a vector of lists of edges. The vector could
-  //       be fixed to some specific size, and any overflowing edges could be stored into
-  //       a separate container which would be processed if and only if there are still
-  //       candidates left. Hence we'd mostly get rid of the O(n log n) sorting phase.
-
-  std::sort(edges.begin(),
-            edges.end(),
-            [](const Edge& a, const Edge& b) { return a.length * a.weight < b.length * b.weight; });
-
-  // Start the minimum spanning tree
-
-  std::size_t undecided = n;
-
-  for (const auto& edge : edges)
-  {
-    // No need to consider the longest edges if everything has been decided already
-    if (undecided == 0)
-      break;
-
-    const auto i = edge.first;
-    const auto j = edge.second;
-    const auto status1 = status[i];
-    const auto status2 = status[j];
-
-    // rejected candidates do not count in building the tree
-    if (status1 == Status::Rejected || status2 == Status::Rejected)
-      continue;
-
-    // nothing to do if both candidates already accepted
-    if (status1 == Status::Accepted || status2 == Status::Accepted)
-      continue;
-
-    // Now we have either undecided-undecided or accpeted-undecided, and we
-    // must do the Kruskal test to see if the edge would build up the tree
-
-    if (!kruskal_test(edge, parents))
-      continue;
-
-    // Add the new candidate. Each Undecided reduces the remaining number of available
-    // candidates by one, plus the number of new candidates it rejects (some may have been
-    // rejected already, hence the size of the bad_pairs[x] container is not sufficient here,
-    // but must be explicitly counted in the function.
-
-    if (status1 == Status::Undecided)
-      undecided -= accept_candidate(status, bad_pairs, i);
-    if (status2 == Status::Undecided)
-      undecided -= accept_candidate(status, bad_pairs, j);
-  }
+  // Shortest weighted edges are processed first
+  process_edges(edges, status, bad_pairs);
 
   // Return accepted candidates only, not Undecided ones too
   Candidates ret;

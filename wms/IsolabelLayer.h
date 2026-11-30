@@ -41,7 +41,7 @@ struct Candidate
   double angle = 0;      // degrees
   double curvature = 0;  // total change in degrees along path, not "circle" curvature
   int id = 0;            // unique feature ID for each separate isoline
-  double weight = 0;     // weight for minimum spanning tree algorithm
+  double weight = 0;     // weight for ordering the edges between candidates
   Corners corners;       // approximated label corner coordinates
 
   // Needed for emplace_back
