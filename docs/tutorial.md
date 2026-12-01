@@ -77,7 +77,9 @@ WMS/WMTS/Tiles). Reusable fragments live next to it in
 and filters are resolved by `Plugin::resolveFilePath`: first from the customer's own
 directory, then from the root, then from the shared `resources/layers/<kind>/`,
 `resources/<kind>/` and `resources/` directories (see `Plugin::searchFilePath` in
-`wms/Plugin.cpp`).
+`wms/Plugin.cpp`). The files of press products (areas, superblock definitions, symbol-set
+mappings, multisymbol tables, press settings, names, palettes and profiles) are searched in the
+customer directory and then at the same path in `resources/`.
 The request `customer=test&product=t2m_p` therefore opens
 `test/dali/customers/test/products/t2m_p.json` in the test tree.
 

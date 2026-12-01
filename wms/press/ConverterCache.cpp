@@ -68,7 +68,23 @@ std::string resolveCustomerPath(const std::string& theCustomerRoot, const std::s
         throw Fmi::Exception(BCP, "Press paths must not contain '..'")
             .addParameter("Path", thePath);
 
-    return theCustomerRoot + "/" + thePath;
+    // The customer's own file first, then the same path in the shared resources
+    // <root>/resources of a customer root <root>/customers/<customer>, as Plugin::searchFilePath
+    // does for symbols and layers. Without either the customer path is returned so that errors
+    // name it.
+    auto path_in_customer = theCustomerRoot + "/" + thePath;
+    if (std::filesystem::exists(path_in_customer))
+      return path_in_customer;
+
+    const auto pos = theCustomerRoot.rfind("/customers/");
+    if (pos != std::string::npos &&
+        theCustomerRoot.find('/', pos + std::string("/customers/").size()) == std::string::npos)
+    {
+      auto path_in_resources = theCustomerRoot.substr(0, pos) + "/resources/" + thePath;
+      if (std::filesystem::exists(path_in_resources))
+        return path_in_resources;
+    }
+    return path_in_customer;
   }
   catch (...)
   {

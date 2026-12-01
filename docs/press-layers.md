@@ -96,6 +96,14 @@ Top level key of the product JSON. Its presence makes the product a press produc
 optional; an empty object `{}` is valid. An unknown key throws `Press does not have a setting named
 '<key>'`. The product-level hash includes all values.
 
+**Press file paths.** The files a press product names by a path or name, `palette`, `icc_profile`,
+`settings` and a `names` file here, the multisymbol `table` (4.8) and the area presets, symbol-set
+mappings and superblock definitions of the blocks (8.4), are relative to the customer directory
+`<root>/customers/<customer>/`. If the customer has no such file, the same relative path in the
+shared resources `<root>/resources/` is used, like the other Dali files (symbols, CSS, `json:`
+includes): for example `"area": "finland"` reads `customers/<customer>/areas/finland.json`, else
+`resources/areas/finland.json`. Errors about a file missing in both name the customer path.
+
 | Key | Type | Default | Allowed / validation | Effect |
 |---|---|---|---|---|
 | `colour_mode` | string | `"rgb"` | `"rgb"` or `"cmyk"`, else throws | `"cmyk"` converts PDF output (`type: pdf`) to DeviceCMYK. Other output types are unaffected. Throws at render if the server was built without CMYK PDF support. |
@@ -451,7 +459,7 @@ time) renders as `<text class="<class> <missing.class>">` with the format's miss
 | `parameters` | array of string | required | Non-empty array of querydata parameter names, else throws; malformed names throw at init, a parameter not in the data throws at render. The values are momentary at the cell time unless `aggregate` is given. |
 | `aggregate` | object or array | none | The time aggregation (9.2) of the parameter values, as qdpress integrates every parameter of a `MultiParams` symbol over the period of the cell (`Mean = -1 +1`, `Max = ...`). An object applies to every parameter; an array has one entry per parameter (count mismatch throws), each an aggregate object or `null` (that parameter momentary). The window, `allow_missing`, `temp_not_mean` and the wind rule of 9.2 apply to each parameter separately; the symbol is chosen by the aggregated values. A missing FogIntensity or ProbabilityThunderstorm is still replaced by 0 after the aggregation, `SolarElevation` is momentary, and the night variant uses the sun elevation at the cell time. |
 | `rules` | array | none | The decision table inline, see `rules[]`. Exactly one of `rules` and `table` must be given, else throws. |
-| `table` | string | none | Name of a shared rules file `mappings/<table>.json` in the customer directory (subdirectories allowed; empty, absolute or `..` names throw at init). The file is read at render (cached by path, modification time and size); a missing or invalid file throws naming the path. |
+| `table` | string | none | Name of a shared rules file `mappings/<table>.json` in the customer directory, else in the resources (3) (subdirectories allowed; empty, absolute or `..` names throw at init). The file is read at render (cached by path, modification time and size); a missing or invalid file throws naming the path. |
 | `class` | string | `""` | CSS class of the `<use>`. |
 | `dx`, `dy` | number | `0` | Offset of the symbol origin from the cell's top-left (table) or the point (pointgrid). |
 | `scale` | number | `1` | As for symbol cells. |
@@ -994,7 +1002,7 @@ Common keys of every block and superblock (the `group` keys of 8.3 plus):
 | `producer`, `time`, `language`, `condition`, `attributes`, `css` | | | As for other layers. The inner layers inherit producer, time and language. |
 | `layers` | | not allowed | A block builds its own layers; giving `layers` throws. |
 
-Parts are drawn by the existing layers; a block is `weathermap` only (`contourmap` and the plain symbol map are the same block). Blocks read these customer files (paths relative to `dali/customers/<customer>/`):
+Parts are drawn by the existing layers; a block is `weathermap` only (`contourmap` and the plain symbol map are the same block). Blocks read these customer files (paths relative to `dali/customers/<customer>/`, else the same path in `dali/resources/`, see 3):
 
 - `areas/<name>.json`: area presets (8.7), named by `area`. `<name>` is the bare name.
 - `symbols/<set>/mapping.json`: symbol-set mappings (8.8), named by `symbols`. `<set>` is the path

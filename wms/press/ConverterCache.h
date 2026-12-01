@@ -2,8 +2,8 @@
 /*!
  * \brief Resolution of press palette/profile paths and a cache of colour converters
  *
- * Paths in a product are relative to the customer directory. Absolute paths and any '..'
- * component are rejected.
+ * Paths in a product are relative to the customer directory, with the shared resources
+ * directory as a fallback. Absolute paths and any '..' component are rejected.
  */
 // ======================================================================
 
@@ -34,7 +34,9 @@ extern const char* DEFAULT_ICC_PROFILE;
 // './', as Plugin.cpp check_attack.
 std::string customerRoot(const std::string& theRoot, const std::string& theCustomer);
 
-// Join a relative path to the customer root. Throws for an empty, absolute or '..' path.
+// Join a relative path to the customer root. If the customer has no such file but the shared
+// resources <root>/resources/<path> of the customer root <root>/customers/<customer> have one,
+// the resources path is returned instead. Throws for an empty, absolute or '..' path.
 std::string resolveCustomerPath(const std::string& theCustomerRoot, const std::string& thePath);
 
 struct ResolvedPaths

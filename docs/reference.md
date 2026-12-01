@@ -5186,6 +5186,16 @@ Filters are a special case: after steps 1–2 they are searched only in
 `<root>/resources/filters/<name>.svg` (they do not fall back through the
 `resources/layers/` and `resources/` locations used by the other resource types).
 
+The files of press products named by a path relative to the customer directory (`press.palette`,
+`press.icc_profile`, `press.settings`, a `press.names` file, multisymbol `table` files
+`mappings/<table>.json`, and the block files `areas/<name>.json`, `symbols/<set>/mapping.json`
+and `superblocks/<name>.json`) are searched in two places only:
+
+1. `<root>/customers/<customer>/<path>`
+2. `<root>/resources/<path>`
+
+See docs/press-layers.md (section 3).
+
 
 # Dali querystring parameters
 

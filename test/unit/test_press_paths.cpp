@@ -10,6 +10,7 @@
 #include "press/ConverterCache.h"
 #include "press/Settings.h"
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <unistd.h>
 
@@ -94,4 +95,38 @@ BOOST_AUTO_TEST_CASE(names_file_hash_follows_the_file)
   BOOST_CHECK_EQUAL(resolvePaths("/c/test", s).names, "/c/test/press/names.json");
   s.names_file = "../names.json";
   BOOST_CHECK_THROW(resolvePaths("/c/test", s), std::exception);
+}
+
+BOOST_AUTO_TEST_CASE(missing_customer_files_fall_back_to_resources)
+{
+  namespace fs = std::filesystem;
+  const fs::path root = fs::temp_directory_path() / ("test_press_paths_" + std::to_string(getpid()));
+  fs::remove_all(root);
+  fs::create_directories(root / "customers" / "c" / "areas");
+  fs::create_directories(root / "resources" / "areas");
+  fs::create_directories(root / "resources" / "press");
+  for (const auto& f : {root / "customers/c/areas/own.json",
+                        root / "resources/areas/own.json",
+                        root / "resources/areas/shared.json",
+                        root / "resources/press/settings.json"})
+    std::ofstream(f) << "{}";
+
+  const auto croot = customerRoot(root.string(), "c");
+  // The customer's own file wins over the resources
+  BOOST_CHECK_EQUAL(resolveCustomerPath(croot, "areas/own.json"), croot + "/areas/own.json");
+  // A file only in the resources is found there, at the same relative path
+  BOOST_CHECK_EQUAL(resolveCustomerPath(croot, "areas/shared.json"),
+                    root.string() + "/resources/areas/shared.json");
+  // Missing everywhere: the customer path, so that errors name it
+  BOOST_CHECK_EQUAL(resolveCustomerPath(croot, "areas/none.json"), croot + "/areas/none.json");
+
+  Settings s;
+  s.settings = "press/settings.json";
+  BOOST_CHECK_EQUAL(resolvePaths(croot, s).settings,
+                    root.string() + "/resources/press/settings.json");
+
+  // Unsafe paths are rejected before any lookup
+  BOOST_CHECK_THROW(resolveCustomerPath(croot, "../../resources/areas/shared.json"),
+                    std::exception);
+  fs::remove_all(root);
 }
