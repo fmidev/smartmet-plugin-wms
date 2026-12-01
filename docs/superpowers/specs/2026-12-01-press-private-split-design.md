@@ -1,6 +1,6 @@
 # Moving the press products and server tests into a private module — design
 
-Date: 2026-12-01. Status: draft for the user's approval.
+Date: 2026-12-01. Status: approved decisions 1–5; inventory (phase 1) running.
 
 ## Why
 
@@ -18,18 +18,22 @@ WMS plugin; only their customer-specific use and its tests move.
    any newspaper-specific material in docs and design documents.
 3. Hosting: most likely github.fmi.fi (private).
 
+4. Two separate private repositories (user, 2026-12-01): the server tests and the production press
+   configuration.
+5. Production deploys Dali configuration as a git checkout (no RPM).
+
 ## Approaches
 
-- **A. One private repository `smartmet-dali-press` (proposed)** with `customer/press/` (production
-  configuration, deployed to the servers instead of from wms-conf) and `test/` (server tests). Same
-  confidentiality, reviewers and release rhythm; the tests can also exercise the real products.
-- B. Two private repositories (`smartmet-dali-press-tests` and a press configuration repository): cleaner
-  separation of deployable config and tests, but two places to keep in step with each plugin release.
+- A. One private repository with both the configuration and the tests: one place to keep in step, but
+  mixes deployable configuration with test material.
+- **B. Two private repositories (chosen):** `smartmet-dali-press-tests` (server tests) and
+  `smartmet-dali-press-conf` (the production press customer; names provisional). Deployable
+  configuration stays separate from tests.
 - C. Keep the tests in WMS behind a build flag: rejected, the files would still be public.
 
-## Design (A)
+## Design (B)
 
-### Test module (`test/`)
+### Test repository `smartmet-dali-press-tests`
 
 - Own `PluginTest` / `TestRunner` harness (copied from WMS `test/`, generic Spine plugin loading) and engine
   configuration (querydata, geonames, observation, contour; no grid engine, no Redis).
@@ -47,11 +51,17 @@ WMS plugin; only their customer-specific use and its tests move.
 - CI on github.fmi.fi: installs (or builds) smartmet-plugin-wms and runs `make test`; also triggered by WMS
   changes or nightly, because WMS's own CI no longer exercises press output.
 
-### Production configuration (`customer/press/`)
+### Configuration repository `smartmet-dali-press-conf`
 
-- The press customer moves out of wms-conf (products, converted products, symbols, artwork, fonts if any,
-  templates, superblocks, areas/shapes). Deployment of `/smartmet/...` Dali customers adds this repository.
-- wms-conf keeps no press customer (or only a neutral stub, if Slayer or tests need one).
+- Holds the press customer as its repository root: products, converted products, symbols, artwork, fonts
+  if any, templates, superblocks, areas/shapes, layers (the current wms-conf `dali/customers/press/`).
+- Deployment (git checkout, no RPM): the WMS plugin reads Dali customers from one `root` directory
+  (`<root>/customers/<name>/`), so the press repository is checked out as `dali/customers/press` inside
+  the wms-conf checkout; wms-conf ignores that path (`.gitignore`). No plugin change is needed. (A symlink
+  to a checkout elsewhere works the same.)
+- wms-conf keeps no press customer.
+- The test repository does not need this one: its server tests use their own neutral test customer. An
+  optional extra target may render the real products from a local checkout of the configuration repository.
 
 ### WMS (public)
 
@@ -79,13 +89,13 @@ gets the full history of what moved). After a push this would require rewriting 
 
 1. Inventory (read-only): every file the press tests and products touch, classified press-only / shared /
    commercially sensitive, across WMS, wms-conf, the converter and Slayer.
-2. Create the private repository; move tests and the press customer; the module passes against a local
+2. Create the two private repositories (local first); move the tests and the press customer; the module passes against a local
    `wms.so` and against the installed plugin.
 3. Remove from WMS and wms-conf; split shared assets; neutralise docs; CI trigger.
 4. Restructure the unpushed branches so the public history never contains the moved files.
 
 ## Open
 
-- Repository name and whether github.fmi.fi is confirmed.
-- How production deploys Dali customers today (wms-conf checkout vs package), so the press customer's
-  deployment path can be defined.
+- Final repository names and confirmation of github.fmi.fi.
+- Creating the two repositories on github.fmi.fi is the user's (or an administrator's) action; until then
+  they are local repositories under `~/hub`.
