@@ -51,13 +51,6 @@ FULL_GLOBAL_OSM_ALL_TESTS := $(wildcard input/full_global_osm_*.get)
 FULL_GLOBAL_OSM_TESTS := $(if $(wildcard $(OSM_DATA_DIR)/protomaps),$(FULL_GLOBAL_OSM_ALL_TESTS))
 ALL_TESTS := $(filter-out $(FULL_GLOBAL_OSM_ALL_TESTS), $(ALL_TESTS)) $(FULL_GLOBAL_OSM_TESTS)
 
-# CMYK PDF output needs qpdf, see ../press-cmyk.mk (sets WMS_PRESS_CMYK). Without it the CMYK
-# test is skipped; with it the response is also verified to contain no RGB colours (checks/*.sh).
-include ../press-cmyk.mk
-ifneq ($(WMS_PRESS_CMYK),1)
-ALL_TESTS := $(filter-out input/press_cmyk.get, $(ALL_TESTS))
-endif
-
 DALI_TESTS  := $(filter-out $(WMS_TESTS) $(WMTS_TESTS) $(TILES_TESTS), $(ALL_TESTS))
 
 TEST_PREPARE_TARGETS := \
@@ -69,10 +62,6 @@ TEST_PREPARE_TARGETS := \
 	cnf/observation.conf \
 	cnf/osm.conf \
 	start-valkey-db
-
-ifeq ($(WMS_PRESS_CMYK),1)
-TEST_PREPARE_TARGETS += press-cmyk-tool
-endif
 
 PLUGIN_TEST_SRC := PluginTest.cpp
 PLUGIN_TEST_OBJS := $(patsubst %.cpp,obj/%.o,$(PLUGIN_TEST_SRC))
@@ -282,11 +271,6 @@ clean-valkey:
 	rm -rf cnf/grid
 
 dummy:
-
-# Used by checks/press_cmyk.sh to verify that the CMYK PDF response contains no RGB colours
-.PHONY: press-cmyk-tool
-press-cmyk-tool:
-	$(MAKE) -C unit press_cmyk_tool
 
 cnf/authentication.conf cnf/geonames.conf cnf/gis.conf:
 	$(GEONAMES_HOST_EDIT) $@.in >$@

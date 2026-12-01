@@ -1645,7 +1645,7 @@ Test products: `press_view_at` (all modes, `runtime` and `dayshift=1`), `press_v
 The press partial maps used to be drawn by shape2ps and qdcontour2, which smooth the data grid with
 newbase `NFmiSmoother` `PseudoGaussian <factor f> <radius a>` before contouring and then fit Bezier
 curves to the contours (`bezier tight|approximate <maxerror>`). The converted Dali views
-(`dali/customers/press/layers/partials/*.json` in wms-conf) reproduce this with existing Dali
+(`dali/resources/layers/partials/*.json` in wms-conf) reproduce this with existing Dali
 settings only; no PseudoGaussian port is needed (experiment of 2026-11-25, 1549 runs).
 
 **Grid smoothing.** The PseudoGaussian weight of a point at distance `d <= a` is
@@ -2553,9 +2553,10 @@ into the bleed.
 
 ### 17.3 Minimal blocks and superblocks
 
-The names below exist in the `press` customer of wms-conf (`areas/finland.json`, `layers/shapes/finland.json`,
-`symbols/converted/symbols/FMI/Weather/Classic/mapping.json`, `superblocks/mappanel.json`), so the
-examples render there.
+The names below exist in wms-conf: `areas/finland.json` and
+`symbols/converted/symbols/FMI/Weather/Classic/mapping.json` in `dali/resources/` (found from any
+customer, section 3), `layers/shapes/finland.json` in the `press` customer. The superblock
+example needs a definition `superblocks/mappanel.json` of your own (8.6).
 
 `group` (8.3):
 

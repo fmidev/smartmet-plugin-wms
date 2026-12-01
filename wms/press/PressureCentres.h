@@ -12,8 +12,7 @@
  * tracked in time (hysteresis, minimum lifetime, isobar slack and hold) and
  * the letter is placed on the plateau of the extremum, smoothed in time.
  *
- * See docs/press-layers.md section 14 and
- * docs/superpowers/specs/2026-11-26-pressure-centres-design.md.
+ * See docs/press-layers.md section 14.
  */
 // ======================================================================
 
