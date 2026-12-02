@@ -3731,34 +3731,6 @@
         {
           "image" : 
           {
-            "height" : 100,
-            "width" : 200
-          },
-          "name" : "legend_symbol_translation",
-          "path" : 
-          [
-            "test",
-            "legend_symbol_translation"
-          ],
-          "producer" : "pal_skandinavia",
-          "projection" : 
-          {
-            "crs" : "data",
-            "xsize" : 200,
-            "ysize" : 100
-          },
-          "time" : 
-          {
-            "default" : "20080809T060000",
-            "origintime" : "20080805T063100",
-            "values" : "20080805T030000/20080809T060000/PT1H"
-          },
-          "title" : "Legend with translated symbol texts",
-          "url_template" : "/dali?customer=test&product=legend_symbol_translation&time={time}"
-        },
-        {
-          "image" : 
-          {
             "height" : 850,
             "width" : 750
           },
@@ -4270,38 +4242,6 @@
           ],
           "title" : "Monitoring",
           "url_template" : "/dali?customer=test&product=monitoring&time={time}"
-        },
-        {
-          "image" : 
-          {
-            "height" : 500,
-            "width" : 500
-          },
-          "name" : "numbers_inside_epsg3067",
-          "path" : 
-          [
-            "test",
-            "numbers_inside_epsg3067"
-          ],
-          "producer" : "pal_skandinavia",
-          "projection" : 
-          {
-            "bboxcrs" : "WGS84",
-            "crs" : "EPSG:3067",
-            "cx" : 25,
-            "cy" : 65,
-            "resolution" : 3,
-            "xsize" : 500,
-            "ysize" : 500
-          },
-          "time" : 
-          {
-            "default" : "20080809T060000",
-            "origintime" : "20080805T063100",
-            "values" : "20080805T030000/20080809T060000/PT1H"
-          },
-          "title" : "Forecast numbers inside and outside Finland and inside warm areas in a projected CRS",
-          "url_template" : "/dali?customer=test&product=numbers_inside_epsg3067&time={time}"
         },
         {
           "image" : 
@@ -4942,32 +4882,6 @@
           },
           "title" : "Temperature observations",
           "url_template" : "/dali?customer=test&product=opendata_temperature_keyword&time={time}"
-        },
-        {
-          "image" : 
-          {
-            "height" : 500,
-            "width" : 500
-          },
-          "name" : "opendata_temperature_keyword_inside_epsg3067",
-          "path" : 
-          [
-            "test",
-            "opendata_temperature_keyword_inside_epsg3067"
-          ],
-          "producer" : "opendata",
-          "projection" : 
-          {
-            "bboxcrs" : "WGS84",
-            "crs" : "EPSG:3067",
-            "cx" : 25,
-            "cy" : 65,
-            "resolution" : 3,
-            "xsize" : 500,
-            "ysize" : 500
-          },
-          "title" : "Temperature observations inside Finland in a projected CRS",
-          "url_template" : "/dali?customer=test&product=opendata_temperature_keyword_inside_epsg3067&time={time}"
         },
         {
           "image" : 
@@ -5696,6 +5610,34 @@
           },
           "title" : "Layers selected by the resolution of a rectangular bounding box",
           "url_template" : "/dali?customer=test&product=resolution_bbox&time={time}"
+        },
+        {
+          "abstract" : "The detailed black borders are drawn when the resolution is finer than 2 km/pixel (maxresolution), the generalized red borders at 2 km/pixel or coarser (minresolution). The resolution is computed from the bounding box and the image size, whose width is derived from the height.",
+          "image" : 
+          {
+            "height" : 500
+          },
+          "name" : "resolution_bbox_ysize",
+          "path" : 
+          [
+            "test",
+            "resolution_bbox_ysize"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "bboxcrs" : "EPSG:3067",
+            "crs" : "EPSG:3067",
+            "ysize" : 500
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Layers selected by the resolution of a rectangular bounding box with only ysize given",
+          "url_template" : "/dali?customer=test&product=resolution_bbox_ysize&time={time}"
         },
         {
           "image" : 
