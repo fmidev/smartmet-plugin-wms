@@ -4,8 +4,8 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
-Version: 26.11.30
-Release: 4%{?dist}.fmi
+Version: 26.12.2
+Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -31,14 +31,14 @@ BuildRequires: smartmet-library-dynlib-devel >= 26.10.16
 BuildRequires: smartmet-library-giza-devel >= 26.10.16
 BuildRequires: smartmet-library-grid-content-devel >= 26.11.21
 BuildRequires: smartmet-library-grid-files-devel >= 26.11.21
-BuildRequires: smartmet-library-macgyver-devel >= 26.11.26
-BuildRequires: smartmet-library-spine-devel >= 26.11.11
-BuildRequires: smartmet-library-timeseries-devel >= 26.11.4
+BuildRequires: smartmet-library-macgyver-devel >= 26.12.2
+BuildRequires: smartmet-library-spine-devel >= 26.12.2
+BuildRequires: smartmet-library-timeseries-devel >= 26.12.2
 %if %{with authentication}
 BuildRequires: smartmet-engine-authentication-devel >= 26.10.16
 %endif
 %if %{with observation}
-BuildRequires: smartmet-engine-observation-devel >= 26.11.5
+BuildRequires: smartmet-engine-observation-devel >= 26.12.2
 %endif
 BuildRequires: smartmet-engine-avi-devel >= 26.10.16
 BuildRequires: smartmet-engine-gis-devel >= 26.10.16
@@ -50,7 +50,7 @@ BuildRequires: smartmet-engine-osm-devel >= 26.10.23
 BuildRequires: smartmet-engine-contour-devel >= 26.11.21
 BuildRequires: smartmet-engine-satellite-devel >= 26.10.16
 BuildRequires: smartmet-library-gis-devel >= 26.11.1
-BuildRequires: smartmet-library-trax-devel >= 26.10.16
+BuildRequires: smartmet-library-trax-devel >= 26.12.2
 BuildRequires: %{smartmet_fmt_devel}
 BuildRequires: ctpp2 >= 2.8.8
 BuildRequires: jsoncpp-devel
@@ -91,17 +91,17 @@ Requires: smartmet-library-dynlib >= 26.10.16
 Requires: smartmet-library-grid-content >= 26.11.21
 Requires: smartmet-library-grid-files >= 26.11.21
 Requires: smartmet-library-gis >= 26.11.1
-Requires: smartmet-library-trax >= 26.11.20
-Requires: smartmet-library-macgyver >= 26.11.26
-Requires: smartmet-library-spine >= 26.11.26
+Requires: smartmet-library-trax >= 26.12.2
+Requires: smartmet-library-macgyver >= 26.12.2
+Requires: smartmet-library-spine >= 26.12.2
 Requires: smartmet-swagger-ui
-Requires: smartmet-library-timeseries >= 26.11.4
+Requires: smartmet-library-timeseries >= 26.12.2
 Requires: smartmet-library-giza >= 26.10.17
 %if %{with authentication}
 Requires: smartmet-engine-authentication >= 26.10.16
 %endif
 %if %{with observation}
-Requires: smartmet-engine-observation >= 26.11.5
+Requires: smartmet-engine-observation >= 26.12.2
 %endif
 Requires: smartmet-engine-avi >= 26.10.17
 Requires: smartmet-engine-querydata >= 26.11.5
@@ -112,7 +112,7 @@ Requires: smartmet-engine-grid >= 26.10.17
 Requires: smartmet-engine-geonames >= 26.10.17
 Requires: smartmet-engine-satellite >= 26.10.17
 Requires: smartmet-server >= 26.10.17
-Requires: smartmet-library-spine >= 26.11.26
+Requires: smartmet-library-spine >= 26.12.2
 Requires: smartmet-fonts
 Requires: %{smartmet_boost}-filesystem
 Requires: %{smartmet_boost}-iostreams
@@ -145,11 +145,11 @@ Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: smartmet-engine-authentication-devel >= 26.10.16
 #TestRequires: smartmet-engine-satellite-devel >= 26.10.16
 #TestRequires: smartmet-library-giza-devel >= 26.10.16
-#TestRequires: smartmet-library-trax-devel >= 26.10.16
-#TestRequires: smartmet-library-newbase-devel >= 26.10.16
-#TestRequires: smartmet-library-macgyver-devel >= 26.11.26
-#TestRequires: smartmet-library-spine-devel >= 26.11.26
-#TestRequires: smartmet-library-timeseries-devel >= 26.11.4
+#TestRequires: smartmet-library-trax-devel >= 26.12.2
+#TestRequires: smartmet-library-newbase-devel >= 26.12.2
+#TestRequires: smartmet-library-macgyver-devel >= 26.12.2
+#TestRequires: smartmet-library-spine-devel >= 26.12.2
+#TestRequires: smartmet-library-timeseries-devel >= 26.12.2
 #TestRequires: smartmet-engine-grid-devel >= 26.10.16
 #TestRequires: smartmet-library-grid-files-test >= 26.10.26
 #TestRequires: smartmet-test-data >= 26.10.26
@@ -165,7 +165,7 @@ Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: cairo-devel
 #TestRequires: valkey
 %if %{with observation}
-#TestRequires: smartmet-engine-observation-devel >= 26.11.5
+#TestRequires: smartmet-engine-observation-devel >= 26.12.2
 %endif
 
 %description
@@ -194,6 +194,26 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/wms/*.c2t
 
 %changelog
+* Wed Dec 2 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.2-1.fmi
+- Fixed a style sheet cache shared between customers using CSS files with the same name
+- Declared the producer query parameter of tile requests in the OpenAPI definitions
+- WMS GetCapabilities accepts FORMAT=text/xml, GetFeatureInfo of OGC API tiles and WMTS accepts
+  TIME, observation symbol layers report the station coordinates in GetFeatureInfo
+- Refuse invalid settings instead of crashing or looping: zero or negative wind rose sectors,
+  line lengths, tic steps and border steps, tile sizes beyond 32 bits, grid layers without
+  gridded data, arrow layers without direction or U and V
+- Fixed isoband labels and legends: string labels, the missing value isoband, fallback language
+  labels and numeric label widths
+- Fixed the circle radius label positions, extrema priority sorting, the last row and column
+  of the grid layer, small grid rasters drawn upside down and styles applied after a layer
+  without a type
+- Fixed PostGIS filters reusing the previous where clause and comparing truncated times
+- Fixed rounding to a negative zero, the last line of colour maps without a newline, escaping
+  of front style classes, the GeoTIFF CRS of PROJ strings, observation stations given only by
+  coordinates, pole locations in the pan-invariant prefilter and the SVG size of projections
+  with only xsize or ysize
+- Copy the querydata producer configuration in Dali capabilities
+
 * Mon Nov 30 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.30-4.fmi
 - GetLegendGraphic, WMTS GetTile and the OGC Tiles tile route now take the default and current
   time from the layer after query string substitutions such as producer=..., invalid layer
