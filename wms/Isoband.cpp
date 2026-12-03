@@ -2,6 +2,7 @@
 #include "Hash.h"
 #include "State.h"
 #include <json/value.h>
+#include <limits>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <vector>
@@ -91,8 +92,10 @@ std::size_t Isoband::hash_value(const State& theState) const
   try
   {
     auto hash = Fmi::hash_value(qid);
-    Fmi::hash_combine(hash, Fmi::hash_value(lolimit));
-    Fmi::hash_combine(hash, Fmi::hash_value(hilimit));
+    // A missing lower limit means -inf and a missing upper limit +inf
+    const auto inf = std::numeric_limits<double>::infinity();
+    Fmi::hash_combine(hash, Fmi::hash_value(lolimit ? *lolimit : -inf));
+    Fmi::hash_combine(hash, Fmi::hash_value(hilimit ? *hilimit : inf));
     Fmi::hash_combine(hash, Dali::hash_value(attributes, theState));
     Fmi::hash_combine(hash, Dali::hash_value(label, theState));
     return hash;

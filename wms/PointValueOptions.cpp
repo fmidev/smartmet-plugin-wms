@@ -235,8 +235,10 @@ bool ConditionalPriorities::accepts(double theValue) const
 std::size_t ConditionalPriorities::hash_value() const
 {
   auto hash = Fmi::hash_value(parameter);
-  Fmi::hash_combine(hash, Fmi::hash_value(lolimit));
-  Fmi::hash_combine(hash, Fmi::hash_value(hilimit));
+  // A missing lower limit means -inf and a missing upper limit +inf
+  const auto inf = std::numeric_limits<double>::infinity();
+  Fmi::hash_combine(hash, Fmi::hash_value(lolimit ? *lolimit : -inf));
+  Fmi::hash_combine(hash, Fmi::hash_value(hilimit ? *hilimit : inf));
   for (auto symbol : priorities)
     Fmi::hash_combine(hash, Fmi::hash_value(symbol));
   return hash;

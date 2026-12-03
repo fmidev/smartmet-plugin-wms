@@ -30,6 +30,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <limits>
 #include <list>
 #include <memory>
 #include <ogr_geometry.h>
@@ -260,8 +261,10 @@ std::size_t hashLabelConfig(const LabelConfig& cfg)
   Fmi::hash_combine(hash, Fmi::hash_value(cfg.country_pgname));
   for (const auto& cls : cfg.classes)
   {
-    if (cls.lolimit) Fmi::hash_combine(hash, Fmi::hash_value(*cls.lolimit));
-    if (cls.hilimit) Fmi::hash_combine(hash, Fmi::hash_value(*cls.hilimit));
+    // A missing lower limit means -inf and a missing upper limit +inf
+    const auto inf = std::numeric_limits<double>::infinity();
+    Fmi::hash_combine(hash, Fmi::hash_value(cls.lolimit ? *cls.lolimit : -inf));
+    Fmi::hash_combine(hash, Fmi::hash_value(cls.hilimit ? *cls.hilimit : inf));
     Fmi::hash_combine(hash, Fmi::hash_value(cls.font_size));
     Fmi::hash_combine(hash, Fmi::hash_value(cls.font_weight));
     Fmi::hash_combine(hash, Fmi::hash_value(cls.fill));
