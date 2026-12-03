@@ -5,7 +5,7 @@
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
 Version: 26.12.3
-Release: 5%{?dist}.fmi
+Release: 6%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -30,7 +30,7 @@ BuildRequires: rpm-build
 BuildRequires: smartmet-library-dynlib-devel >= 26.12.3-2
 BuildRequires: smartmet-library-giza-devel >= 26.12.3-2
 BuildRequires: smartmet-library-grid-content-devel >= 26.12.3
-BuildRequires: smartmet-library-grid-files-devel >= 26.12.3
+BuildRequires: smartmet-library-grid-files-devel >= 26.12.3-2
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
 BuildRequires: smartmet-library-spine-devel >= 26.12.3
 BuildRequires: smartmet-library-timeseries-devel >= 26.12.3
@@ -89,7 +89,7 @@ Requires: protobuf
 Requires: google-roboto-fonts
 Requires: smartmet-library-dynlib >= 26.12.3-2
 Requires: smartmet-library-grid-content >= 26.12.3
-Requires: smartmet-library-grid-files >= 26.12.3
+Requires: smartmet-library-grid-files >= 26.12.3-2
 Requires: smartmet-library-gis >= 26.12.3-2
 Requires: smartmet-library-trax >= 26.12.3-3
 Requires: smartmet-library-macgyver >= 26.12.3
@@ -194,6 +194,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/wms/*.c2t
 
 %changelog
+* Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-6.fmi
+- Rebuilt for the land-sea mask fix of grid-files 26.12.3-2
+
 * Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-5.fmi
 - Weather objects layer fixes for the new dynlib
 - TopoJSON and MVT encoding fixes
