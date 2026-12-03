@@ -5,7 +5,7 @@
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
 Version: 26.12.3
-Release: 1%{?dist}.fmi
+Release: 2%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -27,30 +27,30 @@ BuildRequires: gcc-c++
 BuildRequires: make
 BuildRequires: %{smartmet_boost}-devel
 BuildRequires: rpm-build
-BuildRequires: smartmet-library-dynlib-devel >= 26.10.16
-BuildRequires: smartmet-library-giza-devel >= 26.10.16
-BuildRequires: smartmet-library-grid-content-devel >= 26.11.21
-BuildRequires: smartmet-library-grid-files-devel >= 26.11.21
-BuildRequires: smartmet-library-macgyver-devel >= 26.12.2
-BuildRequires: smartmet-library-spine-devel >= 26.12.2
-BuildRequires: smartmet-library-timeseries-devel >= 26.12.2
+BuildRequires: smartmet-library-dynlib-devel >= 26.12.3
+BuildRequires: smartmet-library-giza-devel >= 26.12.3
+BuildRequires: smartmet-library-grid-content-devel >= 26.12.3
+BuildRequires: smartmet-library-grid-files-devel >= 26.12.3
+BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
+BuildRequires: smartmet-library-spine-devel >= 26.12.3
+BuildRequires: smartmet-library-timeseries-devel >= 26.12.3
 %if %{with authentication}
-BuildRequires: smartmet-engine-authentication-devel >= 26.10.16
+BuildRequires: smartmet-engine-authentication-devel >= 26.12.3
 %endif
 %if %{with observation}
-BuildRequires: smartmet-engine-observation-devel >= 26.12.2
+BuildRequires: smartmet-engine-observation-devel >= 26.12.3
 %endif
-BuildRequires: smartmet-engine-avi-devel >= 26.10.16
-BuildRequires: smartmet-engine-gis-devel >= 26.10.16
-BuildRequires: smartmet-engine-grid-devel >= 26.10.16
-BuildRequires: smartmet-engine-geonames-devel >= 26.10.16
-BuildRequires: smartmet-engine-querydata-devel >= 26.11.5
-BuildRequires: smartmet-engine-satellite-devel >= 26.10.16
-BuildRequires: smartmet-engine-osm-devel >= 26.10.23
-BuildRequires: smartmet-engine-contour-devel >= 26.11.21
-BuildRequires: smartmet-engine-satellite-devel >= 26.10.16
-BuildRequires: smartmet-library-gis-devel >= 26.11.1
-BuildRequires: smartmet-library-trax-devel >= 26.12.2
+BuildRequires: smartmet-engine-avi-devel >= 26.12.3
+BuildRequires: smartmet-engine-gis-devel >= 26.12.3
+BuildRequires: smartmet-engine-grid-devel >= 26.12.3
+BuildRequires: smartmet-engine-geonames-devel >= 26.12.3-2
+BuildRequires: smartmet-engine-querydata-devel >= 26.12.3
+BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
+BuildRequires: smartmet-engine-osm-devel >= 26.12.3
+BuildRequires: smartmet-engine-contour-devel >= 26.12.3-2
+BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
+BuildRequires: smartmet-library-gis-devel >= 26.12.3
+BuildRequires: smartmet-library-trax-devel >= 26.12.3
 BuildRequires: %{smartmet_fmt_devel}
 BuildRequires: ctpp2 >= 2.8.8
 BuildRequires: jsoncpp-devel
@@ -87,32 +87,32 @@ Requires: protobuf
 %endif
 # Default font for some layers:
 Requires: google-roboto-fonts
-Requires: smartmet-library-dynlib >= 26.10.16
-Requires: smartmet-library-grid-content >= 26.11.21
-Requires: smartmet-library-grid-files >= 26.11.21
-Requires: smartmet-library-gis >= 26.11.1
-Requires: smartmet-library-trax >= 26.12.2
-Requires: smartmet-library-macgyver >= 26.12.2
-Requires: smartmet-library-spine >= 26.12.2
+Requires: smartmet-library-dynlib >= 26.12.3
+Requires: smartmet-library-grid-content >= 26.12.3
+Requires: smartmet-library-grid-files >= 26.12.3
+Requires: smartmet-library-gis >= 26.12.3
+Requires: smartmet-library-trax >= 26.12.3
+Requires: smartmet-library-macgyver >= 26.12.3
+Requires: smartmet-library-spine >= 26.12.3
 Requires: smartmet-swagger-ui
-Requires: smartmet-library-timeseries >= 26.12.2
-Requires: smartmet-library-giza >= 26.10.17
+Requires: smartmet-library-timeseries >= 26.12.3
+Requires: smartmet-library-giza >= 26.12.3
 %if %{with authentication}
-Requires: smartmet-engine-authentication >= 26.10.16
+Requires: smartmet-engine-authentication >= 26.12.3
 %endif
 %if %{with observation}
-Requires: smartmet-engine-observation >= 26.12.2
+Requires: smartmet-engine-observation >= 26.12.3
 %endif
-Requires: smartmet-engine-avi >= 26.10.17
-Requires: smartmet-engine-querydata >= 26.11.5
-Requires: smartmet-engine-satellite >= 26.10.17
-Requires: smartmet-engine-contour >= 26.11.21
-Requires: smartmet-engine-gis >= 26.10.17
-Requires: smartmet-engine-grid >= 26.10.17
-Requires: smartmet-engine-geonames >= 26.10.17
-Requires: smartmet-engine-satellite >= 26.10.17
-Requires: smartmet-server >= 26.10.17
-Requires: smartmet-library-spine >= 26.12.2
+Requires: smartmet-engine-avi >= 26.12.3
+Requires: smartmet-engine-querydata >= 26.12.3
+Requires: smartmet-engine-satellite >= 26.12.3
+Requires: smartmet-engine-contour >= 26.12.3-2
+Requires: smartmet-engine-gis >= 26.12.3
+Requires: smartmet-engine-grid >= 26.12.3
+Requires: smartmet-engine-geonames >= 26.12.3-2
+Requires: smartmet-engine-satellite >= 26.12.3
+Requires: smartmet-server >= 26.12.3
+Requires: smartmet-library-spine >= 26.12.3
 Requires: smartmet-fonts
 Requires: %{smartmet_boost}-filesystem
 Requires: %{smartmet_boost}-iostreams
@@ -132,25 +132,25 @@ Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: jq
 #TestRequires: python3-jsonschema
 #TestRequires: python3-pyyaml
-#TestRequires: smartmet-engine-osm-devel >= 26.10.23
+#TestRequires: smartmet-engine-osm-devel >= 26.12.3
 #TestRequires: ImageMagick
 #TestRequires: ImageMagick-perl
 #TestRequires: bc
-#TestRequires: smartmet-engine-avi-devel >= 26.10.16
-#TestRequires: smartmet-engine-contour-devel >= 26.11.21
-#TestRequires: smartmet-engine-geonames-devel >= 26.10.16
-#TestRequires: smartmet-engine-gis-devel >= 26.10.16
-#TestRequires: smartmet-engine-satellite >= 26.10.17
-#TestRequires: smartmet-engine-querydata-devel >= 26.11.5
-#TestRequires: smartmet-engine-authentication-devel >= 26.10.16
-#TestRequires: smartmet-engine-satellite-devel >= 26.10.16
-#TestRequires: smartmet-library-giza-devel >= 26.10.16
-#TestRequires: smartmet-library-trax-devel >= 26.12.2
-#TestRequires: smartmet-library-newbase-devel >= 26.12.2
-#TestRequires: smartmet-library-macgyver-devel >= 26.12.2
-#TestRequires: smartmet-library-spine-devel >= 26.12.2
-#TestRequires: smartmet-library-timeseries-devel >= 26.12.2
-#TestRequires: smartmet-engine-grid-devel >= 26.10.16
+#TestRequires: smartmet-engine-avi-devel >= 26.12.3
+#TestRequires: smartmet-engine-contour-devel >= 26.12.3-2
+#TestRequires: smartmet-engine-geonames-devel >= 26.12.3-2
+#TestRequires: smartmet-engine-gis-devel >= 26.12.3
+#TestRequires: smartmet-engine-satellite >= 26.12.3
+#TestRequires: smartmet-engine-querydata-devel >= 26.12.3
+#TestRequires: smartmet-engine-authentication-devel >= 26.12.3
+#TestRequires: smartmet-engine-satellite-devel >= 26.12.3
+#TestRequires: smartmet-library-giza-devel >= 26.12.3
+#TestRequires: smartmet-library-trax-devel >= 26.12.3
+#TestRequires: smartmet-library-newbase-devel >= 26.12.3
+#TestRequires: smartmet-library-macgyver-devel >= 26.12.3
+#TestRequires: smartmet-library-spine-devel >= 26.12.3
+#TestRequires: smartmet-library-timeseries-devel >= 26.12.3
+#TestRequires: smartmet-engine-grid-devel >= 26.12.3
 #TestRequires: smartmet-library-grid-files-test >= 26.10.26
 #TestRequires: smartmet-test-data >= 26.10.26
 #TestRequires: smartmet-utils-devel >= 26.9.3
@@ -165,7 +165,7 @@ Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: cairo-devel
 #TestRequires: valkey
 %if %{with observation}
-#TestRequires: smartmet-engine-observation-devel >= 26.12.2
+#TestRequires: smartmet-engine-observation-devel >= 26.12.3
 %endif
 
 %description
@@ -194,6 +194,10 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/wms/*.c2t
 
 %changelog
+* Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-2.fmi
+- Reject an unknown time zone name in tz=
+- Repackaged due to the ABI change of the date library in macgyver
+
 * Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-1.fmi
 - Fixed the cache key of location layer label classes to distinguish a lower limit from an equal upper limit
 - Isobands and conditional point value priorities hash a missing limit as -inf or +inf
