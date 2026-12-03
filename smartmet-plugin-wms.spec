@@ -5,7 +5,7 @@
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
 Version: 26.12.3
-Release: 3%{?dist}.fmi
+Release: 4%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -38,13 +38,13 @@ BuildRequires: smartmet-library-timeseries-devel >= 26.12.3
 BuildRequires: smartmet-engine-authentication-devel >= 26.12.3
 %endif
 %if %{with observation}
-BuildRequires: smartmet-engine-observation-devel >= 26.12.3
+BuildRequires: smartmet-engine-observation-devel >= 26.12.3-2
 %endif
 BuildRequires: smartmet-engine-avi-devel >= 26.12.3
 BuildRequires: smartmet-engine-gis-devel >= 26.12.3
 BuildRequires: smartmet-engine-grid-devel >= 26.12.3
 BuildRequires: smartmet-engine-geonames-devel >= 26.12.3-2
-BuildRequires: smartmet-engine-querydata-devel >= 26.12.3
+BuildRequires: smartmet-engine-querydata-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
 BuildRequires: smartmet-engine-osm-devel >= 26.12.3
 BuildRequires: smartmet-engine-contour-devel >= 26.12.3-2
@@ -101,10 +101,10 @@ Requires: smartmet-library-giza >= 26.12.3
 Requires: smartmet-engine-authentication >= 26.12.3
 %endif
 %if %{with observation}
-Requires: smartmet-engine-observation >= 26.12.3
+Requires: smartmet-engine-observation >= 26.12.3-2
 %endif
 Requires: smartmet-engine-avi >= 26.12.3
-Requires: smartmet-engine-querydata >= 26.12.3
+Requires: smartmet-engine-querydata >= 26.12.3-2
 Requires: smartmet-engine-satellite >= 26.12.3
 Requires: smartmet-engine-contour >= 26.12.3-2
 Requires: smartmet-engine-gis >= 26.12.3
@@ -141,7 +141,7 @@ Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: smartmet-engine-geonames-devel >= 26.12.3-2
 #TestRequires: smartmet-engine-gis-devel >= 26.12.3
 #TestRequires: smartmet-engine-satellite >= 26.12.3
-#TestRequires: smartmet-engine-querydata-devel >= 26.12.3
+#TestRequires: smartmet-engine-querydata-devel >= 26.12.3-2
 #TestRequires: smartmet-engine-authentication-devel >= 26.12.3
 #TestRequires: smartmet-engine-satellite-devel >= 26.12.3
 #TestRequires: smartmet-library-giza-devel >= 26.12.3
@@ -165,7 +165,7 @@ Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: cairo-devel
 #TestRequires: valkey
 %if %{with observation}
-#TestRequires: smartmet-engine-observation-devel >= 26.12.3
+#TestRequires: smartmet-engine-observation-devel >= 26.12.3-2
 %endif
 
 %description
@@ -194,6 +194,10 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/wms/*.c2t
 
 %changelog
+* Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-4.fmi
+- Product and layer hashes include the fronts and their styles, inline style sheets, translations, the lines setting of circle and PostGIS layers and the latest observation update time
+- Rebuilt for the engine-querydata API change
+
 * Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-3.fmi
 - Limit the number of positions of a Hovmoeller diagram, the front glyph spacing and the simulated annealing iterations of a location layer
 
