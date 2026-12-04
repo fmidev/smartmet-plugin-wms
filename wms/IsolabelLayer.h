@@ -91,7 +91,9 @@ class IsolabelLayer : public IsolineLayer
 
  private:
   Candidates find_candidates(const std::vector<OGRGeometryPtr>& geoms) const;
-  Candidates select_best_candidates(const Candidates& candidates, const Fmi::Box& box) const;
+  Candidates select_best_candidates(const Candidates& candidates,
+                                    const Fmi::Box& box,
+                                    const State& theState) const;
 
   void fix_orientation_gridEngine(Candidates& candidates,
                                   const Fmi::Box& box,

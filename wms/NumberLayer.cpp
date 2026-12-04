@@ -320,7 +320,7 @@ int NumberLayer::addNumbers(CTPP::CDT& theGlobals,
       value = xmultiplier * value + xoffset;
     }
 
-    std::string txt = label.print(value);
+    std::string txt = label.print(value, theState);
 
     if (!txt.empty())
     {
@@ -936,7 +936,7 @@ void NumberLayer::addMVTLayer(MVTTileBuilder& theBuilder, State& theState)
       std::vector<std::pair<std::string, MVTValue>> attrs;
       attrs.emplace_back("parameter", paraminfo.parameter);
       attrs.emplace_back("value", value);
-      attrs.emplace_back("text", label.print(static_cast<float>(value)));
+      attrs.emplace_back("text", label.print(static_cast<float>(value), theState));
 
       mvtLayer.addFeature(pt, attrs);
     }

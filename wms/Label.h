@@ -26,7 +26,12 @@ class Label
  public:
   void init(Json::Value& theJson, const Config& theConfig);
   std::size_t hash_value(const State& theState) const;
+  // Without a press block a value rounded to zero has no sign. In a product with a press block
+  // the press zero_sign setting decides (on by default: -0 as printf and qdpress print it).
   std::string print(double theValue) const;
+  std::string print(double theValue, const State& theState) const;
+  // theZeroSign: a negative value rounded to zero keeps its sign (-0, -0.0)
+  std::string print(double theValue, bool theZeroSign) const;
 
   // Offset from actual image position
   int dx = 0;

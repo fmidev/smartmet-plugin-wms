@@ -109,7 +109,7 @@ includes): for example `"area": "finland"` reads `customers/<customer>/areas/fin
 | `colour_mode` | string | `"rgb"` | `"rgb"` or `"cmyk"`, else throws | `"cmyk"` converts PDF output (`type: pdf`) to DeviceCMYK. Other output types are unaffected. Throws at render if the server was built without CMYK PDF support. |
 | `palette` | string | `""` (none) | Path relative to the customer directory; absolute paths and `..` throw (checked for every output type) | CMYK palette JSON: an object whose keys are `"#rrggbb"` (case insensitive, unique) and values are arrays of four numbers 0-100 (C,M,Y,K). Palette colours are used as given; other colours go through the ICC profile. Read only for CMYK PDF. |
 | `icc_profile` | string | `""` (server default CMYK profile) | Path relative to the customer directory, same path rules; must be a CMYK profile | ICC profile for the colours not in the palette. |
-| `zero_sign` | bool | `true` | | Default of the number format `zero_sign`: print the sign of zero. |
+| `zero_sign` | bool | `true` | | Default of the number format `zero_sign`: print the sign of zero. Also decides the sign of a label value rounded to zero in the number, isoline label (isolabel) and wind rose labels of the product (the Label structure of `reference.md`): `true` prints `-0` (or `minusprefix` + `0`) for a negative value that rounds to zero, as qdpress; `false`, and a product without a `press` block, print no sign. |
 | `compat` | string | `"none"` | `"none"` or `"qdpress"`, else throws | `"qdpress"` makes the default table local time mode `legacy` (see 9.1). |
 | `tz` | string | `"UTC"` | Time zone name known to the time zone database (checked when used) | The product time zone: defines the product day, the `product` local time mode and the zone of a `timetext` without its own `tz`. A product or view level `tz` (the Dali property) does not change it. |
 | `decimal_separator` | string | `"."` | any string | Default of the number format `decimal_separator`. |
@@ -119,8 +119,8 @@ includes): for example `"area": "finland"` reads `customers/<customer>/areas/fin
 | `number_locale` | bool | `false` | `true` or `false`, else throws | Default of the number format `locale` (9.3): numbers of all cells use the decimal separator, minus sign and digits of the layer language. |
 | `preview` | object | none | Only the key `min_stroke_width`, a number above 0 and at most 100; anything else throws | Screen previews, see 3.2. The hash includes it only when set. |
 
-Which keys reach the layers: `zero_sign`, `decimal_separator` and `number_locale` only as defaults of the number
-format of `table` cells; `names` by every layer that formats times; `tz` and `compat` by `table` and `timetext`; `colour_mode`, `palette` and
+Which keys reach the layers: `zero_sign`, `decimal_separator` and `number_locale` as defaults of the number
+format of `table` cells, and `zero_sign` also by the labels of `number`, `isolabel` and `windrose` layers; `names` by every layer that formats times; `tz` and `compat` by `table` and `timetext`; `colour_mode`, `palette` and
 `icc_profile` only the PDF conversion; `preview` only the svg and png responses; `settings` and `tz` by conditions (9.6). A press layer in a
 product without a `press` block uses the defaults in the table above.
 

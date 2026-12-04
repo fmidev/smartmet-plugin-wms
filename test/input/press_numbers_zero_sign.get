@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=press_numbers_zero_sign&time=201503131200 HTTP/1.0

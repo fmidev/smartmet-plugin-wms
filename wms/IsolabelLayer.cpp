@@ -861,7 +861,7 @@ void assign_weights(Candidates& candidates)
  */
 // ......................................................................
 
-void assign_label_coordinates(Candidates& candidates, const Label& label)
+void assign_label_coordinates(Candidates& candidates, const Label& label, const State& theState)
 {
   const double font_height = 10.0;
   const double char_width = 8.0;
@@ -870,7 +870,7 @@ void assign_label_coordinates(Candidates& candidates, const Label& label)
 
   for (auto& c : candidates)
   {
-    const auto txt = label.print(c.isovalue);
+    const auto txt = label.print(c.isovalue, theState);
     const double n_chars = txt.empty() ? 1.0 : static_cast<double>(txt.length());
     const double w = n_chars * char_width / 2.0;
 
@@ -1081,7 +1081,7 @@ void IsolabelLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Sta
 
     // Select the actual label locations from the candidates
 
-    candidates = select_best_candidates(candidates, box);
+    candidates = select_best_candidates(candidates, box, theState);
 
     // Fix the label orientations so numbers indicate in which direction the values increase.
     // In practise we just rotate the numbers 180 degrees if they seem to point to the wrong
@@ -1115,7 +1115,7 @@ void IsolabelLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Sta
 
     for (const auto& point : candidates)
     {
-      const auto txt = label.print(point.isovalue);
+      const auto txt = label.print(point.isovalue, theState);
 
       if (txt.empty())
         continue;
@@ -1436,7 +1436,8 @@ void IsolabelLayer::fix_orientation_gridEngine(Candidates& candidates,
 // ----------------------------------------------------------------------
 
 Candidates IsolabelLayer::select_best_candidates(const Candidates& candidates,
-                                                 const Fmi::Box& box) const
+                                                 const Fmi::Box& box,
+                                                 const State& theState) const
 {
   Candidates cands = remove_bad_candidates(
       candidates, box, max_angle, min_distance_edge, max_distance_edge, max_curvature);
@@ -1445,7 +1446,7 @@ Candidates IsolabelLayer::select_best_candidates(const Candidates& candidates,
     return cands;
 
   assign_weights(cands);
-  assign_label_coordinates(cands, label);
+  assign_label_coordinates(cands, label, theState);
 
   // We wish to prefer a 10-10 connection. By multiplying the distance between 5-10 edges
   // by 4, we can still get 5's selected between 10's, but if the distances between the 5-10

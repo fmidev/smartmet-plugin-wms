@@ -1,5 +1,7 @@
 #include "Label.h"
 #include "Config.h"
+#include "State.h"
+#include "press/Settings.h"
 #include <boost/locale.hpp>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
@@ -80,6 +82,31 @@ void Label::setLocale(const std::string& theLocale)
 
 std::string Label::print(double theValue) const
 {
+  return print(theValue, false);
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Format the value, the press zero_sign of the product decides the sign of a zero
+ */
+// ----------------------------------------------------------------------
+
+std::string Label::print(double theValue, const State& theState) const
+{
+  const auto* press = theState.pressSettings();
+  return print(theValue, press != nullptr && press->zero_sign);
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Format the value
+ *
+ * With theZeroSign a negative value rounded to zero keeps its sign (-0, -0.0) as with printf.
+ */
+// ----------------------------------------------------------------------
+
+std::string Label::print(double theValue, bool theZeroSign) const
+{
   try
   {
     // TODO(mheiskan): querydata should return NaN for kFloatMissing
@@ -108,7 +135,7 @@ std::string Label::print(double theValue) const
 
         // No sign for a number rounded to zero: -0, -0.0, -0.00 ...
         std::string ret = formatter->str();
-        if (ret[0] == '-' && ret.find_first_not_of("-0.,") == std::string::npos)
+        if (!theZeroSign && ret[0] == '-' && ret.find_first_not_of("-0.,") == std::string::npos)
           ret.erase(0, 1);
 
         ret = (prefix + ret + suffix);
@@ -127,7 +154,7 @@ std::string Label::print(double theValue) const
 
       // A negative number rounded to zero is not negative any more
       std::string ret = formatter->str();
-      if (value < 0 && ret.find_first_not_of("0.,") != std::string::npos)
+      if (value < 0 && (theZeroSign || ret.find_first_not_of("0.,") != std::string::npos))
         return prefix + minusprefix + ret + suffix;
       return prefix + plusprefix + ret + suffix;
     }

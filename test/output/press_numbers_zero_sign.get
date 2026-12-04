@@ -1,0 +1,225 @@
+<svg width="250" height="250" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<title>Press zero sign: label values rounded to zero keep their sign</title>
+<defs>
+<style type="text/css"><![CDATA[
+
+.Number	{ fill: black; font-family: Roboto; font-size: 8px; text-anchor: middle }
+
+ ]]>
+</style>
+
+
+</defs>
+
+<g>
+ <g>
+  <g class="Number">
+  
+  <text x="5" y="5">-0.0</text>
+  <text x="30" y="5">-0.0</text>
+  <text x="55" y="5">-0.0</text>
+  <text x="80" y="5">-0.0</text>
+  <text x="105" y="5">-0.0</text>
+  <text x="130" y="5">-0.0</text>
+  <text x="155" y="5">-0.0</text>
+  <text x="180" y="5">-0.0</text>
+  <text x="205" y="5">-0.0</text>
+  <text x="230" y="5">-0.0</text>
+  <text x="5" y="30">-0.0</text>
+  <text x="30" y="30">-0.0</text>
+  <text x="55" y="30">-0.0</text>
+  <text x="80" y="30">-0.0</text>
+  <text x="105" y="30">-0.0</text>
+  <text x="130" y="30">-0.0</text>
+  <text x="155" y="30">-0.0</text>
+  <text x="180" y="30">-0.0</text>
+  <text x="205" y="30">-0.0</text>
+  <text x="230" y="30">-0.0</text>
+  <text x="5" y="55">-0.0</text>
+  <text x="30" y="55">-0.0</text>
+  <text x="55" y="55">-0.0</text>
+  <text x="80" y="55">-0.0</text>
+  <text x="105" y="55">-0.0</text>
+  <text x="130" y="55">-0.0</text>
+  <text x="155" y="55">-0.0</text>
+  <text x="180" y="55">-0.0</text>
+  <text x="205" y="55">-0.0</text>
+  <text x="230" y="55">-0.0</text>
+  <text x="5" y="80">-0.0</text>
+  <text x="30" y="80">-0.0</text>
+  <text x="55" y="80">-0.0</text>
+  <text x="80" y="80">-0.0</text>
+  <text x="105" y="80">-0.0</text>
+  <text x="130" y="80">-0.0</text>
+  <text x="155" y="80">-0.0</text>
+  <text x="180" y="80">-0.0</text>
+  <text x="205" y="80">0.0</text>
+  <text x="230" y="80">-0.0</text>
+  <text x="5" y="105">-0.0</text>
+  <text x="30" y="105">-0.0</text>
+  <text x="55" y="105">-0.0</text>
+  <text x="80" y="105">-0.0</text>
+  <text x="105" y="105">-0.0</text>
+  <text x="130" y="105">-0.0</text>
+  <text x="155" y="105">-0.0</text>
+  <text x="180" y="105">-0.0</text>
+  <text x="205" y="105">0.0</text>
+  <text x="230" y="105">0.0</text>
+  <text x="5" y="130">-0.0</text>
+  <text x="30" y="130">-0.0</text>
+  <text x="55" y="130">-0.0</text>
+  <text x="80" y="130">-0.0</text>
+  <text x="105" y="130">-0.0</text>
+  <text x="130" y="130">-0.0</text>
+  <text x="155" y="130">-0.0</text>
+  <text x="180" y="130">-0.0</text>
+  <text x="205" y="130">-0.0</text>
+  <text x="230" y="130">-0.0</text>
+  <text x="5" y="155">-0.0</text>
+  <text x="30" y="155">-0.0</text>
+  <text x="55" y="155">-0.0</text>
+  <text x="80" y="155">-0.0</text>
+  <text x="105" y="155">-0.0</text>
+  <text x="130" y="155">-0.0</text>
+  <text x="155" y="155">-0.0</text>
+  <text x="180" y="155">-0.0</text>
+  <text x="205" y="155">-0.0</text>
+  <text x="230" y="155">-0.0</text>
+  <text x="5" y="180">-0.0</text>
+  <text x="30" y="180">-0.0</text>
+  <text x="55" y="180">-0.0</text>
+  <text x="80" y="180">-0.0</text>
+  <text x="105" y="180">-0.0</text>
+  <text x="130" y="180">-0.0</text>
+  <text x="155" y="180">-0.0</text>
+  <text x="180" y="180">-0.0</text>
+  <text x="205" y="180">-0.0</text>
+  <text x="230" y="180">-0.0</text>
+  <text x="5" y="205">-0.0</text>
+  <text x="30" y="205">-0.0</text>
+  <text x="55" y="205">-0.0</text>
+  <text x="80" y="205">-0.0</text>
+  <text x="105" y="205">-0.0</text>
+  <text x="130" y="205">-0.0</text>
+  <text x="155" y="205">-0.0</text>
+  <text x="180" y="205">-0.0</text>
+  <text x="205" y="205">-0.0</text>
+  <text x="230" y="205">-0.0</text>
+  <text x="5" y="230">-0.0</text>
+  <text x="30" y="230">-0.0</text>
+  <text x="55" y="230">-0.0</text>
+  <text x="80" y="230">-0.0</text>
+  <text x="105" y="230">-0.0</text>
+  <text x="130" y="230">-0.0</text>
+  <text x="155" y="230">-0.0</text>
+  <text x="180" y="230">-0.0</text>
+  <text x="205" y="230">-0.0</text>
+  <text x="230" y="230">-0.0</text>
+  </g>
+  <g class="Number">
+  
+  <text x="5" y="17">-0</text>
+  <text x="30" y="17">-0</text>
+  <text x="55" y="17">-0</text>
+  <text x="80" y="17">-0</text>
+  <text x="105" y="17">-0</text>
+  <text x="130" y="17">-0</text>
+  <text x="155" y="17">-0</text>
+  <text x="180" y="17">-0</text>
+  <text x="205" y="17">-0</text>
+  <text x="230" y="17">-0</text>
+  <text x="5" y="42">-0</text>
+  <text x="30" y="42">-0</text>
+  <text x="55" y="42">-0</text>
+  <text x="80" y="42">-0</text>
+  <text x="105" y="42">-0</text>
+  <text x="130" y="42">-0</text>
+  <text x="155" y="42">-0</text>
+  <text x="180" y="42">-0</text>
+  <text x="205" y="42">-0</text>
+  <text x="230" y="42">-0</text>
+  <text x="5" y="67">-0</text>
+  <text x="30" y="67">-0</text>
+  <text x="55" y="67">-0</text>
+  <text x="80" y="67">-0</text>
+  <text x="105" y="67">-0</text>
+  <text x="130" y="67">-0</text>
+  <text x="155" y="67">-0</text>
+  <text x="180" y="67">-0</text>
+  <text x="205" y="67">-0</text>
+  <text x="230" y="67">-0</text>
+  <text x="5" y="92">-0</text>
+  <text x="30" y="92">-0</text>
+  <text x="55" y="92">-0</text>
+  <text x="80" y="92">-0</text>
+  <text x="105" y="92">-0</text>
+  <text x="130" y="92">-0</text>
+  <text x="155" y="92">-0</text>
+  <text x="180" y="92">-0</text>
+  <text x="205" y="92">+0</text>
+  <text x="230" y="92">-0</text>
+  <text x="5" y="117">-0</text>
+  <text x="30" y="117">-0</text>
+  <text x="55" y="117">-0</text>
+  <text x="80" y="117">-0</text>
+  <text x="105" y="117">-0</text>
+  <text x="130" y="117">-0</text>
+  <text x="155" y="117">-0</text>
+  <text x="180" y="117">-0</text>
+  <text x="205" y="117">+0</text>
+  <text x="230" y="117">+0</text>
+  <text x="5" y="142">-0</text>
+  <text x="30" y="142">-0</text>
+  <text x="55" y="142">-0</text>
+  <text x="80" y="142">-0</text>
+  <text x="105" y="142">-0</text>
+  <text x="130" y="142">-0</text>
+  <text x="155" y="142">-0</text>
+  <text x="180" y="142">-0</text>
+  <text x="205" y="142">-0</text>
+  <text x="230" y="142">-0</text>
+  <text x="5" y="167">-0</text>
+  <text x="30" y="167">-0</text>
+  <text x="55" y="167">-0</text>
+  <text x="80" y="167">-0</text>
+  <text x="105" y="167">-0</text>
+  <text x="130" y="167">-0</text>
+  <text x="155" y="167">-0</text>
+  <text x="180" y="167">-0</text>
+  <text x="205" y="167">-0</text>
+  <text x="230" y="167">-0</text>
+  <text x="5" y="192">-0</text>
+  <text x="30" y="192">-0</text>
+  <text x="55" y="192">-0</text>
+  <text x="80" y="192">-0</text>
+  <text x="105" y="192">-0</text>
+  <text x="130" y="192">-0</text>
+  <text x="155" y="192">-0</text>
+  <text x="180" y="192">-0</text>
+  <text x="205" y="192">-0</text>
+  <text x="230" y="192">-0</text>
+  <text x="5" y="217">-0</text>
+  <text x="30" y="217">-0</text>
+  <text x="55" y="217">-0</text>
+  <text x="80" y="217">-0</text>
+  <text x="105" y="217">-0</text>
+  <text x="130" y="217">-0</text>
+  <text x="155" y="217">-0</text>
+  <text x="180" y="217">-0</text>
+  <text x="205" y="217">-0</text>
+  <text x="230" y="217">-0</text>
+  <text x="5" y="242">-0</text>
+  <text x="30" y="242">-0</text>
+  <text x="55" y="242">-0</text>
+  <text x="80" y="242">-0</text>
+  <text x="105" y="242">-0</text>
+  <text x="130" y="242">-0</text>
+  <text x="155" y="242">-0</text>
+  <text x="180" y="242">-0</text>
+  <text x="205" y="242">-0</text>
+  <text x="230" y="242">-0</text>
+  </g>
+ </g>
+</g>
+
+</svg>

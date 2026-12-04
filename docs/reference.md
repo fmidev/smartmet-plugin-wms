@@ -4870,6 +4870,8 @@ The table below contains a list of attributes used in the Label structure.
 
 Note: signed prefixes are needed in aviation charts where negative temperatures are typically shown without a sign. In the exceptional case where positive numbers are actually needed, they are displayed using a plus sign or a "PS"-prefix.
 
+A number that rounds to zero is printed without a sign (`-0.2` with precision 0 is `0`, or `plusprefix` + `0` with signed prefixes). In a product with a `press` block the press setting `zero_sign` (on by default) keeps the sign instead, as printf and qdpress print it: `-0`, `-0.0`, or `minusprefix` + `0`. See `docs/press-layers.md`.
+
 #### LabelConfig structure
 
 The `LabelConfig` structure is used by [LocationLayer](#locationlayer) to place location name labels next to point symbols. See [LabelConfig settings](#labelconfig-settings) for the complete reference including algorithm-specific parameters and the `classes` population-override array.

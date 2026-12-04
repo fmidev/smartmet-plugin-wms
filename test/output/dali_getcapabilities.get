@@ -5538,6 +5538,38 @@
           "url_template" : "/dali?customer=test&product=press_laihian_sanomat&time={time}"
         },
         {
+          "image" : 
+          {
+            "height" : 250,
+            "width" : 250
+          },
+          "name" : "press_numbers_zero_sign",
+          "path" : 
+          [
+            "test",
+            "press_numbers_zero_sign"
+          ],
+          "producer" : "ecmwf_maailma_pinta",
+          "projection" : 
+          {
+            "bboxcrs" : "EPSG:4326",
+            "crs" : "EPSG:2393",
+            "cx" : 25,
+            "cy" : 60,
+            "resolution" : 4,
+            "xsize" : 250,
+            "ysize" : 250
+          },
+          "time" : 
+          {
+            "default" : "20150313T120000",
+            "origintime" : "20150313T000000",
+            "values" : "20150313T120000"
+          },
+          "title" : "Press zero sign: label values rounded to zero keep their sign",
+          "url_template" : "/dali?customer=test&product=press_numbers_zero_sign&time={time}"
+        },
+        {
           "name" : "press_tartan_sombrero",
           "path" : 
           [

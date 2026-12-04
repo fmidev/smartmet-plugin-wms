@@ -530,7 +530,7 @@ void add_observations(std::list<CTPP::CDT>& text_layers,
     CTPP::CDT obs_cdt(CTPP::CDT::HASH_VAL);
     obs_cdt["start"] = "<text";
     obs_cdt["end"] = "</text>";
-    obs_cdt["cdata"] = Fmi::safexmlescape(observation.label.print(value));
+    obs_cdt["cdata"] = Fmi::safexmlescape(observation.label.print(value, theState));
 
     theState.addAttributes(theGlobals, obs_cdt, observation.attributes);
     obs_cdt["attributes"]["x"] = Fmi::to_string(xrose + observation.label.dx);

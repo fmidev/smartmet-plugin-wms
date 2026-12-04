@@ -1,0 +1,57 @@
+{
+    "title": "Press zero sign: label values rounded to zero keep their sign",
+    "producer": "ecmwf_maailma_pinta",
+    "press": {},
+    "projection":
+    {
+	"crs": "EPSG:2393",
+	"bboxcrs": "EPSG:4326",
+	"cx": 25,
+	"cy": 60,
+	"resolution": 4,
+	"xsize": 250,
+	"ysize": 250
+    },
+    "views": [
+	{
+	    "qid": "v1",
+	    "layers": [
+		{
+		    "qid": "l1",
+		    "layer_type": "number",
+		    "css": "numbers/integers.css",
+		    "parameter": "Temperature",
+		    "attributes": {
+			"class": "Number"
+		    },
+		    "label": {
+			"precision": 1,
+			"multiplier": -0.0001
+		    },
+		    "positions": {
+			"layout": "grid", "dx": 25, "dy": 25
+		    }
+		},
+		{
+		    "qid": "l2",
+		    "layer_type": "number",
+		    "css": "numbers/integers.css",
+		    "parameter": "Temperature",
+		    "attributes": {
+			"class": "Number"
+		    },
+		    "label": {
+			"precision": 0,
+			"multiplier": -0.0001,
+			"plusprefix": "+",
+			"minusprefix": "-",
+			"dy": 12
+		    },
+		    "positions": {
+			"layout": "grid", "dx": 25, "dy": 25
+		    }
+		}
+	    ]
+	}
+    ]
+}

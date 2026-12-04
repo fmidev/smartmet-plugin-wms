@@ -10,7 +10,7 @@ PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation 
         test_press_extreme test_press_localextrema test_press_centres test_press_chart test_press_multisymbol \
         test_press_unicodelayout test_press_pangomeasure test_press_hyphenation \
         test_press_paragraph test_press_blocks test_press_repeat test_press_cellfactor test_press_thinning test_press_isolinelabel \
-        test_press_minstroke \
+        test_press_minstroke test_label_zero_sign \
         test_colormap
 ifeq ($(WMS_PRESS_CMYK),1)
 PROGS += press_cmyk_tool test_press_pdfcmyk
@@ -143,6 +143,13 @@ test_press_settings: test_press_settings.cpp $(PRESS_SETTINGS_OBJS)
 	$(CXX) $(CXXFLAGS) $(if $(LIBCONFIG_INC),-I$(LIBCONFIG_INC)) -o $@ $< $(PRESS_SETTINGS_OBJS) \
 	  -lsmartmet-spine -lsmartmet-gis -lsmartmet-macgyver -lsmartmet-newbase \
 	  -lsmartmet-trax -ljsoncpp -lfmt -lpqxx \
+	  $(if $(LIBCONFIG_LIB),-L$(LIBCONFIG_LIB) -Wl$(comma)-rpath$(comma)$(LIBCONFIG_LIB)) -lconfig++ $(LIBS)
+
+# The press zero sign of labels needs Label.o and the press settings objects
+test_label_zero_sign: test_label_zero_sign.cpp ../../obj/Label.o $(PRESS_SETTINGS_OBJS)
+	$(CXX) $(CXXFLAGS) $(if $(LIBCONFIG_INC),-I$(LIBCONFIG_INC)) -o $@ $< ../../obj/Label.o $(PRESS_SETTINGS_OBJS) \
+	  -lsmartmet-spine -lsmartmet-gis -lsmartmet-macgyver -lsmartmet-newbase \
+	  -lsmartmet-trax -ljsoncpp -lfmt -lpqxx -lboost_locale \
 	  $(if $(LIBCONFIG_LIB),-L$(LIBCONFIG_LIB) -Wl$(comma)-rpath$(comma)$(LIBCONFIG_LIB)) -lconfig++ $(LIBS)
 
 # Press number formatting needs press/NumberFormat.o, built by the top-level Makefile
@@ -342,6 +349,7 @@ test: $(PROGS)
 	./test_time_intervals --log_level=message
 	./test_colormap --log_level=message
 	./test_press_settings --log_level=message
+	./test_label_zero_sign --log_level=message
 	./test_press_timewindow --log_level=message
 	./test_press_aggregation --log_level=message
 	./test_press_colour --log_level=message
