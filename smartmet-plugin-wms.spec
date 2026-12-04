@@ -5,7 +5,7 @@
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
 Version: 26.12.4
-Release: 1%{?dist}.fmi
+Release: 2%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -29,7 +29,7 @@ BuildRequires: %{smartmet_boost}-devel
 BuildRequires: rpm-build
 BuildRequires: smartmet-library-dynlib-devel >= 26.12.3-2
 BuildRequires: smartmet-library-giza-devel >= 26.12.3-2
-BuildRequires: smartmet-library-grid-content-devel >= 26.12.4
+BuildRequires: smartmet-library-grid-content-devel >= 26.12.4-3
 BuildRequires: smartmet-library-grid-files-devel >= 26.12.4
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
 BuildRequires: smartmet-library-spine-devel >= 26.12.3
@@ -42,7 +42,7 @@ BuildRequires: smartmet-engine-observation-devel >= 26.12.3-2
 %endif
 BuildRequires: smartmet-engine-avi-devel >= 26.12.3
 BuildRequires: smartmet-engine-gis-devel >= 26.12.3-3
-BuildRequires: smartmet-engine-grid-devel >= 26.12.3
+BuildRequires: smartmet-engine-grid-devel >= 26.12.4-2
 BuildRequires: smartmet-engine-geonames-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-querydata-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
@@ -88,7 +88,7 @@ Requires: protobuf
 # Default font for some layers:
 Requires: google-roboto-fonts
 Requires: smartmet-library-dynlib >= 26.12.3-2
-Requires: smartmet-library-grid-content >= 26.12.4
+Requires: smartmet-library-grid-content >= 26.12.4-3
 Requires: smartmet-library-grid-files >= 26.12.4
 Requires: smartmet-library-gis >= 26.12.3-2
 Requires: smartmet-library-trax >= 26.12.3-3
@@ -108,7 +108,7 @@ Requires: smartmet-engine-querydata >= 26.12.3-2
 Requires: smartmet-engine-satellite >= 26.12.3
 Requires: smartmet-engine-contour >= 26.12.3-4
 Requires: smartmet-engine-gis >= 26.12.3-3
-Requires: smartmet-engine-grid >= 26.12.3
+Requires: smartmet-engine-grid >= 26.12.4-2
 Requires: smartmet-engine-geonames >= 26.12.3-2
 Requires: smartmet-engine-satellite >= 26.12.3
 Requires: smartmet-server >= 26.12.3
@@ -150,7 +150,7 @@ Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: smartmet-library-macgyver-devel >= 26.12.3
 #TestRequires: smartmet-library-spine-devel >= 26.12.3
 #TestRequires: smartmet-library-timeseries-devel >= 26.12.3
-#TestRequires: smartmet-engine-grid-devel >= 26.12.3
+#TestRequires: smartmet-engine-grid-devel >= 26.12.4-2
 #TestRequires: smartmet-library-grid-files-test >= 26.10.26
 #TestRequires: smartmet-test-data >= 26.10.26
 #TestRequires: smartmet-utils-devel >= 26.9.3
@@ -194,6 +194,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/wms/*.c2t
 
 %changelog
+* Fri Dec 4 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.4-2.fmi
+- Rebuilt for the grid-content and grid engine ABI changes
+
 * Fri Dec 4 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.4-1.fmi
 - Repackaged due to grid-files and grid-content ABI changes
 
