@@ -1,0 +1,40 @@
+[
+    {
+        "qid": "art_pop_1_inf_14",
+        "hilimit": 14,
+        "attributes": {
+            "class": "art_pop_1_inf_14"
+        }
+    },
+    {
+        "qid": "art_pop_1_14_19",
+        "lolimit": 14,
+        "hilimit": 19,
+        "attributes": {
+            "class": "art_pop_1_14_19"
+        }
+    },
+    {
+        "qid": "art_pop_1_19_24",
+        "lolimit": 19,
+        "hilimit": 24,
+        "attributes": {
+            "class": "art_pop_1_19_24"
+        }
+    },
+    {
+        "qid": "art_pop_1_24_29",
+        "lolimit": 24,
+        "hilimit": 29,
+        "attributes": {
+            "class": "art_pop_1_24_29"
+        }
+    },
+    {
+        "qid": "art_pop_1_29_inf",
+        "lolimit": 29,
+        "attributes": {
+            "class": "art_pop_1_29_inf"
+        }
+    }
+]

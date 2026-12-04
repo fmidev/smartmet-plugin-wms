@@ -1,0 +1,318 @@
+{
+ "title": "Isotherms, Vibrating: a temperature map in the manner of op art",
+ "producer": "ecmwf_eurooppa_pinta",
+ "language": "en",
+ "press": {
+  "tz": "UTC",
+  "page": {
+   "width": 300,
+   "height": 300,
+   "unit": "mm",
+   "bleed": 3,
+   "crop_marks": true
+  }
+ },
+ "defs": {
+  "layers": [
+   {
+    "tag": "clipPath",
+    "attributes": {
+     "id": "art_op_lens"
+    },
+    "layers": [
+     {
+      "tag": "circle",
+      "attributes": {
+       "cx": "306.14",
+       "cy": "340.16",
+       "r": "204.09"
+      }
+     }
+    ]
+   },
+   {
+    "tag": "clipPath",
+    "attributes": {
+     "id": "art_op_eye"
+    },
+    "layers": [
+     {
+      "tag": "circle",
+      "attributes": {
+       "cx": "620.79",
+       "cy": "595.28",
+       "r": "127.56"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "views": [
+  {
+   "qid": "page",
+   "layers": [
+    {
+     "qid": "paper",
+     "layer_type": "tag",
+     "tag": "path",
+     "attributes": {
+      "d": "M -8.5,-8.5 h 867.4 v 867.4 h -867.4 Z",
+      "fill": "#fbfbf7"
+     }
+    },
+    {
+     "qid": "field",
+     "layer_type": "weathermap",
+     "width": 850.39,
+     "height": 850.39,
+     "clip": false,
+     "area": "art_europe",
+     "contours": [
+      {
+       "parameter": "Temperature",
+       "isobands": "json:isobands/art_op_positive.json",
+       "at": {
+        "day": 0,
+        "hour": 12,
+        "localtime": "utc"
+       }
+      }
+     ]
+    },
+    {
+     "qid": "lens",
+     "layer_type": "group",
+     "attributes": {
+      "clip-path": "url(#art_op_lens)"
+     },
+     "layers": [
+      {
+       "qid": "lens_field",
+       "layer_type": "weathermap",
+       "width": 850.39,
+       "height": 850.39,
+       "clip": false,
+       "area": "art_europe",
+       "contours": [
+        {
+         "parameter": "Temperature",
+         "isobands": "json:isobands/art_op_negative.json",
+         "at": {
+          "day": 0,
+          "hour": 12,
+          "localtime": "utc"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "qid": "eye",
+     "layer_type": "group",
+     "attributes": {
+      "clip-path": "url(#art_op_eye)"
+     },
+     "layers": [
+      {
+       "qid": "eye_field",
+       "layer_type": "weathermap",
+       "width": 850.39,
+       "height": 850.39,
+       "clip": false,
+       "area": "art_europe",
+       "contours": [
+        {
+         "parameter": "Pressure",
+         "isobands": "json:isobands/art_op_pressure.json",
+         "at": {
+          "day": 0,
+          "hour": 12,
+          "localtime": "utc"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "qid": "coast",
+     "layer_type": "weathermap",
+     "width": 850.39,
+     "height": 850.39,
+     "clip": false,
+     "area": "art_europe",
+     "overlay": [
+      {
+       "map": {
+        "schema": "natural_earth",
+        "table": "admin_0_countries",
+        "where": "iso_a2 IN ('IS','IE','GB','IM','PT','ES','AD','FR','BE','NL','LU','DE','CH','AT','IT','DK','NO','SE','PL','CZ','SK','HU','SI','HR','BA','RS','ME','AL','MK','GR','BG','RO','MA','DZ','TN','LI','MC','SM','LT','LV','EE','FI')"
+       },
+       "attributes": {
+        "fill": "none",
+        "stroke": "#e4002b",
+        "stroke-width": "1.6",
+        "stroke-linejoin": "round"
+       }
+      }
+     ]
+    },
+    {
+     "qid": "towns",
+     "layer_type": "weathermap",
+     "width": 850.39,
+     "height": 850.39,
+     "clip": false,
+     "area": "art_europe",
+     "css": "press/art_opart.css",
+     "attributes": {
+      "font-family": "Roboto",
+      "font-size": "15px",
+      "text-anchor": "middle"
+     },
+     "symbols": [
+      {
+       "lolimit": -100,
+       "symbol": "art/disc"
+      }
+     ],
+     "towns": [
+      {
+       "name": "Glasgow",
+       "longitude": -4.25,
+       "latitude": 55.86
+      },
+      {
+       "name": "London",
+       "longitude": -0.12,
+       "latitude": 51.5
+      },
+      {
+       "name": "Paris",
+       "longitude": 2.35,
+       "latitude": 48.86
+      },
+      {
+       "name": "Hamburg",
+       "longitude": 9.99,
+       "latitude": 53.55
+      },
+      {
+       "name": "Vienna",
+       "longitude": 16.37,
+       "latitude": 48.21
+      },
+      {
+       "name": "Milan",
+       "longitude": 9.19,
+       "latitude": 45.46
+      },
+      {
+       "name": "Madrid",
+       "longitude": -3.7,
+       "latitude": 40.42
+      },
+      {
+       "name": "Rome",
+       "longitude": 12.5,
+       "latitude": 41.9
+      },
+      {
+       "name": "Lisbon",
+       "longitude": -9.14,
+       "latitude": 38.72
+      }
+     ],
+     "items": [
+      {
+       "type": "symbol",
+       "parameter": "Temperature",
+       "dx": 0,
+       "dy": 0,
+       "scale": 1,
+       "symbols": [
+        {
+         "lolimit": -100,
+         "symbol": "art/disc"
+        }
+       ]
+      },
+      {
+       "type": "number",
+       "parameter": "Temperature",
+       "class": "degrees",
+       "dx": 0,
+       "dy": 5.5,
+       "format": {
+        "precision": 0
+       }
+      }
+     ],
+     "at": {
+      "day": 0,
+      "hour": 12,
+      "localtime": "utc"
+     }
+    },
+    {
+     "qid": "label",
+     "layer_type": "group",
+     "x": 28,
+     "y": 764.39,
+     "layers": [
+      {
+       "qid": "label_plate",
+       "layer_type": "tag",
+       "tag": "rect",
+       "attributes": {
+        "x": 0,
+        "y": 0,
+        "width": 318,
+        "height": 60,
+        "fill": "#fbfbf7",
+        "stroke": "#0b0b0b",
+        "stroke-width": 3
+       }
+      },
+      {
+       "qid": "label_title",
+       "layer_type": "tag",
+       "tag": "text",
+       "attributes": {
+        "x": 14,
+        "y": 26,
+        "font-family": "Roboto",
+        "font-size": "22px",
+        "font-weight": "900",
+        "fill": "#0b0b0b",
+        "text-anchor": "start",
+        "letter-spacing": "2"
+       },
+       "cdata": "ISOTHERMS, VIBRATING"
+      },
+      {
+       "qid": "label_date",
+       "layer_type": "timetext",
+       "x": 14,
+       "y": 46,
+       "day": 0,
+       "hour": 12,
+       "hour_tz": "UTC",
+       "format": "one band per degree · %-d %B %Y, %H UTC",
+       "language": "en",
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "11.5px",
+        "font-weight": "normal",
+        "fill": "#0b0b0b",
+        "text-anchor": "start"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

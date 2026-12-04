@@ -1,0 +1,32 @@
+[
+    {
+        "qid": "art_constructivist_inf_16",
+        "hilimit": 16,
+        "attributes": {
+            "class": "art_constructivist_inf_16"
+        }
+    },
+    {
+        "qid": "art_constructivist_16_22",
+        "lolimit": 16,
+        "hilimit": 22,
+        "attributes": {
+            "class": "art_constructivist_16_22"
+        }
+    },
+    {
+        "qid": "art_constructivist_22_28",
+        "lolimit": 22,
+        "hilimit": 28,
+        "attributes": {
+            "class": "art_constructivist_22_28"
+        }
+    },
+    {
+        "qid": "art_constructivist_28_inf",
+        "lolimit": 28,
+        "attributes": {
+            "class": "art_constructivist_28_inf"
+        }
+    }
+]

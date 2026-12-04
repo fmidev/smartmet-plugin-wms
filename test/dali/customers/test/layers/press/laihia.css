@@ -1,0 +1,18 @@
+.name { font-weight: bold; fill: black; text-anchor: start; }
+.town { font-weight: bold; fill: black; text-anchor: middle; }
+.home { font-weight: 900; fill: black; text-anchor: middle; }
+.deg { font-weight: 900; fill: black; }
+.low { font-weight: normal; fill: black; }
+.hour { font-weight: bold; fill: black; text-anchor: end; }
+.head { font-weight: 900; fill: black; text-anchor: middle; }
+.day { font-weight: 900; fill: black; text-anchor: start; }
+.resort { font-weight: normal; fill: black; text-anchor: start; }
+.tip { font-weight: normal; fill: black; text-anchor: start; }
+.rule { stroke: black; stroke-width: 0.4; }
+.stripe { fill: none; }
+.tmax { stroke: black; stroke-width: 1.4; }
+.tmin { stroke: black; stroke-width: 0.7; }
+.grid { stroke: black; stroke-width: 0.2; stroke-dasharray: 1 1.5; }
+.frame { stroke: black; stroke-width: 0.5; }
+.x_axis, .y_axis { font-size: 5.5px; fill: black; }
+.isotherm { fill: none; stroke: black; stroke-width: 0.35; }

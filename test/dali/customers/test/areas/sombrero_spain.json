@@ -1,0 +1,11 @@
+{
+    "title": "Spain, ETRS89 / UTM zone 30N",
+    "projection": {
+        "crs": "EPSG:25830",
+        "bboxcrs": "EPSG:25830",
+        "x1": -130000,
+        "y1": 3925000,
+        "x2": 1165000,
+        "y2": 4921000
+    }
+}

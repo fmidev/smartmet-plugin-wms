@@ -1,0 +1,730 @@
+{
+ "title": "A Week, Seen from All Sides: a map in the manner of the cubists",
+ "producer": "ecmwf_eurooppa_pinta",
+ "language": "en",
+ "press": {
+  "tz": "UTC",
+  "page": {
+   "width": 420,
+   "height": 297,
+   "unit": "mm",
+   "bleed": 3,
+   "crop_marks": true
+  }
+ },
+ "defs": {
+  "layers": [
+   {
+    "tag": "clipPath",
+    "attributes": {
+     "id": "art_cubist_facet_0"
+    },
+    "layers": [
+     {
+      "tag": "polygon",
+      "attributes": {
+       "points": "0,0 427.51,0.0 345.21,294.17 0.0,388.05"
+      }
+     }
+    ]
+   },
+   {
+    "tag": "clipPath",
+    "attributes": {
+     "id": "art_cubist_facet_1"
+    },
+    "layers": [
+     {
+      "tag": "polygon",
+      "attributes": {
+       "points": "427.51,0.0 720,0 720.0,3.79 483.84,256.47 345.21,294.17"
+      }
+     }
+    ]
+   },
+   {
+    "tag": "clipPath",
+    "attributes": {
+     "id": "art_cubist_facet_2"
+    },
+    "layers": [
+     {
+      "tag": "polygon",
+      "attributes": {
+       "points": "0.0,649.12 0.0,388.05 349.45,293.02"
+      }
+     }
+    ]
+   },
+   {
+    "tag": "clipPath",
+    "attributes": {
+     "id": "art_cubist_facet_3"
+    },
+    "layers": [
+     {
+      "tag": "polygon",
+      "attributes": {
+       "points": "720.0,3.79 720.0,273.12 284.58,472.49 281.98,472.45"
+      }
+     }
+    ]
+   },
+   {
+    "tag": "clipPath",
+    "attributes": {
+     "id": "art_cubist_facet_4"
+    },
+    "layers": [
+     {
+      "tag": "polygon",
+      "attributes": {
+       "points": "720.0,273.12 720.0,479.22 284.58,472.49"
+      }
+     }
+    ]
+   },
+   {
+    "tag": "clipPath",
+    "attributes": {
+     "id": "art_cubist_facet_5"
+    },
+    "layers": [
+     {
+      "tag": "polygon",
+      "attributes": {
+       "points": "483.84,256.47 50.61,720.0 0,720 0.0,649.12 349.45,293.02"
+      }
+     }
+    ]
+   },
+   {
+    "tag": "clipPath",
+    "attributes": {
+     "id": "art_cubist_facet_6"
+    },
+    "layers": [
+     {
+      "tag": "polygon",
+      "attributes": {
+       "points": "435.92,720.0 50.61,720.0 281.98,472.45 422.43,474.62"
+      }
+     }
+    ]
+   },
+   {
+    "tag": "clipPath",
+    "attributes": {
+     "id": "art_cubist_facet_7"
+    },
+    "layers": [
+     {
+      "tag": "polygon",
+      "attributes": {
+       "points": "720.0,479.22 720,720 435.92,720.0 422.43,474.62"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "views": [
+  {
+   "qid": "page",
+   "layers": [
+    {
+     "qid": "paper",
+     "layer_type": "tag",
+     "tag": "path",
+     "attributes": {
+      "d": "M -8.5,-8.5 h 1207.56 v 858.9 h -1207.56 Z",
+      "fill": "#e9e2d2"
+     }
+    },
+    {
+     "qid": "canvas",
+     "layer_type": "group",
+     "x": 60,
+     "y": 60,
+     "layers": [
+      {
+       "qid": "facets",
+       "layer_type": "repeat",
+       "times": [
+        {
+         "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+         ],
+         "hour": 12,
+         "localtime": "utc"
+        }
+       ],
+       "copies": [
+        {
+         "set": {
+          "facet.attributes.clip-path": "url(#art_cubist_facet_0)",
+          "tilt.attributes.transform": "translate(193.18,170.55) rotate(2.61) scale(1.07) translate(-193.18,-170.55)",
+          "sea.attributes.fill": "#d8d2c2",
+          "map.contours.0.isobands": "json:isobands/art_cubist_1.json",
+          "weekday.x": 193.18,
+          "weekday.y": 176.55,
+          "weekday.attributes.transform": "rotate(-5.22 193.18 170.55)"
+         }
+        },
+        {
+         "set": {
+          "facet.attributes.clip-path": "url(#art_cubist_facet_1)",
+          "tilt.attributes.transform": "translate(539.31,110.88) rotate(-2.8) scale(1.01) translate(-539.31,-110.88)",
+          "sea.attributes.fill": "#cfd3cc",
+          "map.contours.0.isobands": "json:isobands/art_cubist_2.json",
+          "weekday.x": 539.31,
+          "weekday.y": 116.88,
+          "weekday.attributes.transform": "rotate(5.6 539.31 110.88)"
+         }
+        },
+        {
+         "set": {
+          "facet.attributes.clip-path": "url(#art_cubist_facet_2)",
+          "tilt.attributes.transform": "translate(116.48,443.39) rotate(-5.62) scale(1.12) translate(-116.48,-443.39)",
+          "sea.attributes.fill": "#d6cfc7",
+          "map.contours.0.isobands": "json:isobands/art_cubist_3.json",
+          "weekday.x": 116.48,
+          "weekday.y": 449.39,
+          "weekday.attributes.transform": "rotate(11.24 116.48 443.39)"
+         }
+        },
+        {
+         "set": {
+          "facet.attributes.clip-path": "url(#art_cubist_facet_3)",
+          "tilt.attributes.transform": "translate(501.64,305.46) rotate(6.84) scale(1.05) translate(-501.64,-305.46)",
+          "sea.attributes.fill": "#d8d2c2",
+          "map.contours.0.isobands": "json:isobands/art_cubist_1.json",
+          "weekday.x": 501.64,
+          "weekday.y": 311.46,
+          "weekday.attributes.transform": "rotate(-13.69 501.64 305.46)"
+         }
+        },
+        {
+         "set": {
+          "facet.attributes.clip-path": "url(#art_cubist_facet_4)",
+          "tilt.attributes.transform": "translate(574.86,408.27) rotate(-4.06) scale(1.1) translate(-574.86,-408.27)",
+          "sea.attributes.fill": "#cfd3cc",
+          "map.contours.0.isobands": "json:isobands/art_cubist_2.json",
+          "weekday.x": 574.86,
+          "weekday.y": 414.27,
+          "weekday.attributes.transform": "rotate(8.12 574.86 408.27)"
+         }
+        },
+        {
+         "set": {
+          "facet.attributes.clip-path": "url(#art_cubist_facet_5)",
+          "tilt.attributes.transform": "translate(176.78,527.72) rotate(-5.12) scale(1.12) translate(-176.78,-527.72)",
+          "sea.attributes.fill": "#d6cfc7",
+          "map.contours.0.isobands": "json:isobands/art_cubist_3.json",
+          "weekday.x": 176.78,
+          "weekday.y": 533.72,
+          "weekday.attributes.transform": "rotate(10.25 176.78 527.72)"
+         }
+        },
+        {
+         "set": {
+          "facet.attributes.clip-path": "url(#art_cubist_facet_6)",
+          "tilt.attributes.transform": "translate(297.74,596.77) rotate(-4.52) scale(1.08) translate(-297.74,-596.77)",
+          "sea.attributes.fill": "#d8d2c2",
+          "map.contours.0.isobands": "json:isobands/art_cubist_1.json",
+          "weekday.x": 297.74,
+          "weekday.y": 602.77,
+          "weekday.attributes.transform": "rotate(9.03 297.74 596.77)"
+         }
+        },
+        {
+         "set": {
+          "facet.attributes.clip-path": "url(#art_cubist_facet_7)",
+          "tilt.attributes.transform": "translate(574.59,598.46) rotate(-1.97) scale(1.03) translate(-574.59,-598.46)",
+          "sea.attributes.fill": "#cfd3cc",
+          "map.contours.0.isobands": "json:isobands/art_cubist_2.json",
+          "weekday.x": 574.59,
+          "weekday.y": 604.46,
+          "weekday.attributes.transform": "rotate(3.95 574.59 598.46)"
+         }
+        }
+       ],
+       "layers": [
+        {
+         "qid": "facet",
+         "layer_type": "group",
+         "attributes": {
+          "clip-path": "url(#art_cubist_facet_0)"
+         },
+         "layers": [
+          {
+           "qid": "tilt",
+           "layer_type": "group",
+           "attributes": {
+            "transform": "rotate(0)"
+           },
+           "layers": [
+            {
+             "qid": "sea",
+             "layer_type": "tag",
+             "tag": "path",
+             "attributes": {
+              "d": "M -80,-80 h 880 v 880 h -880 Z",
+              "fill": "#d8d2c2"
+             }
+            },
+            {
+             "qid": "map",
+             "layer_type": "weathermap",
+             "width": 720,
+             "height": 720,
+             "clip": false,
+             "css": "press/art_cubist.css",
+             "area": "art_europe",
+             "attributes": {
+              "font-family": "Roboto",
+              "font-size": "13px",
+              "text-anchor": "middle"
+             },
+             "contours": [
+              {
+               "qid": "heat",
+               "parameter": "Temperature",
+               "isobands": "json:isobands/art_cubist_1.json",
+               "inside": {
+                "schema": "natural_earth",
+                "table": "admin_0_countries",
+                "where": "iso_a2 IN ('IS','IE','GB','IM','PT','ES','AD','FR','BE','NL','LU','DE','CH','AT','IT','DK','NO','SE','PL','CZ','SK','HU','SI','HR','BA','RS','ME','AL','MK','GR','BG','RO','MA','DZ','TN','LI','MC','SM','LT','LV','EE','FI')"
+               },
+               "at": {
+                "day": 0,
+                "hour": 12,
+                "localtime": "utc"
+               }
+              }
+             ],
+             "overlay": [
+              {
+               "map": {
+                "schema": "natural_earth",
+                "table": "admin_0_countries",
+                "where": "iso_a2 IN ('IS','IE','GB','IM','PT','ES','AD','FR','BE','NL','LU','DE','CH','AT','IT','DK','NO','SE','PL','CZ','SK','HU','SI','HR','BA','RS','ME','AL','MK','GR','BG','RO','MA','DZ','TN','LI','MC','SM','LT','LV','EE','FI')"
+               },
+               "attributes": {
+                "fill": "none",
+                "stroke": "#2a2420",
+                "stroke-width": "0.9",
+                "stroke-linejoin": "round"
+               }
+              }
+             ],
+             "towns": [
+              {
+               "name": "Glasgow",
+               "longitude": -4.25,
+               "latitude": 55.86
+              },
+              {
+               "name": "London",
+               "longitude": -0.12,
+               "latitude": 51.5
+              },
+              {
+               "name": "Paris",
+               "longitude": 2.35,
+               "latitude": 48.86
+              },
+              {
+               "name": "Hamburg",
+               "longitude": 9.99,
+               "latitude": 53.55
+              },
+              {
+               "name": "Vienna",
+               "longitude": 16.37,
+               "latitude": 48.21
+              },
+              {
+               "name": "Milan",
+               "longitude": 9.19,
+               "latitude": 45.46
+              },
+              {
+               "name": "Madrid",
+               "longitude": -3.7,
+               "latitude": 40.42
+              },
+              {
+               "name": "Rome",
+               "longitude": 12.5,
+               "latitude": 41.9
+              },
+              {
+               "name": "Lisbon",
+               "longitude": -9.14,
+               "latitude": 38.72
+              },
+              {
+               "name": "Warsaw",
+               "longitude": 21.01,
+               "latitude": 52.23
+              },
+              {
+               "name": "Bordeaux",
+               "longitude": -0.58,
+               "latitude": 44.84
+              },
+              {
+               "name": "Copenhagen",
+               "longitude": 12.57,
+               "latitude": 55.68
+              }
+             ],
+             "items": [
+              {
+               "type": "number",
+               "parameter": "Temperature",
+               "class": "deg",
+               "dx": 0,
+               "dy": 4,
+               "format": {
+                "precision": 0
+               }
+              }
+             ],
+             "at": {
+              "day": 0,
+              "hour": 12,
+              "localtime": "utc"
+             }
+            }
+           ]
+          },
+          {
+           "qid": "weekday",
+           "layer_type": "timetext",
+           "x": 0,
+           "y": 0,
+           "day": 0,
+           "hour": 12,
+           "hour_tz": "UTC",
+           "format": "%A",
+           "language": "en",
+           "attributes": {
+            "font-family": "Roboto",
+            "font-size": "30px",
+            "font-weight": "900",
+            "fill": "#2a2420",
+            "text-anchor": "middle",
+            "fill-opacity": "0.34",
+            "letter-spacing": "3",
+            "transform": "rotate(0)"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "qid": "leading",
+       "layer_type": "tag",
+       "attributes": {
+        "fill": "none",
+        "stroke": "#2a2420",
+        "stroke-width": 3,
+        "stroke-linejoin": "round"
+       },
+       "tags": [
+        {
+         "tag": "polygon",
+         "attributes": {
+          "points": "0,0 427.51,0.0 345.21,294.17 0.0,388.05"
+         }
+        },
+        {
+         "tag": "polygon",
+         "attributes": {
+          "points": "427.51,0.0 720,0 720.0,3.79 483.84,256.47 345.21,294.17"
+         }
+        },
+        {
+         "tag": "polygon",
+         "attributes": {
+          "points": "0.0,649.12 0.0,388.05 349.45,293.02"
+         }
+        },
+        {
+         "tag": "polygon",
+         "attributes": {
+          "points": "720.0,3.79 720.0,273.12 284.58,472.49 281.98,472.45"
+         }
+        },
+        {
+         "tag": "polygon",
+         "attributes": {
+          "points": "720.0,273.12 720.0,479.22 284.58,472.49"
+         }
+        },
+        {
+         "tag": "polygon",
+         "attributes": {
+          "points": "483.84,256.47 50.61,720.0 0,720 0.0,649.12 349.45,293.02"
+         }
+        },
+        {
+         "tag": "polygon",
+         "attributes": {
+          "points": "435.92,720.0 50.61,720.0 281.98,472.45 422.43,474.62"
+         }
+        },
+        {
+         "tag": "polygon",
+         "attributes": {
+          "points": "720.0,479.22 720,720 435.92,720.0 422.43,474.62"
+         }
+        }
+       ]
+      },
+      {
+       "qid": "canvas_frame",
+       "layer_type": "tag",
+       "tag": "rect",
+       "attributes": {
+        "x": 0,
+        "y": 0,
+        "width": 720,
+        "height": 720,
+        "fill": "none",
+        "stroke": "#2a2420",
+        "stroke-width": 6
+       }
+      }
+     ]
+    },
+    {
+     "qid": "side",
+     "layer_type": "group",
+     "x": 830,
+     "y": 60,
+     "layers": [
+      {
+       "qid": "side_title_1",
+       "layer_type": "tag",
+       "tag": "text",
+       "attributes": {
+        "x": 0,
+        "y": 44,
+        "font-family": "Roboto",
+        "font-size": "46px",
+        "font-weight": "900",
+        "fill": "#2a2420",
+        "text-anchor": "start"
+       },
+       "cdata": "A WEEK,"
+      },
+      {
+       "qid": "side_title_2",
+       "layer_type": "tag",
+       "tag": "text",
+       "attributes": {
+        "x": 0,
+        "y": 92,
+        "font-family": "Roboto",
+        "font-size": "46px",
+        "font-weight": "900",
+        "fill": "#2a2420",
+        "text-anchor": "start"
+       },
+       "cdata": "SEEN FROM"
+      },
+      {
+       "qid": "side_title_3",
+       "layer_type": "tag",
+       "tag": "text",
+       "attributes": {
+        "x": 0,
+        "y": 140,
+        "font-family": "Roboto",
+        "font-size": "46px",
+        "font-weight": "900",
+        "fill": "#a8703a",
+        "text-anchor": "start"
+       },
+       "cdata": "ALL SIDES"
+      },
+      {
+       "qid": "side_text",
+       "layer_type": "textblock",
+       "x": 0,
+       "y": 174,
+       "width": 300,
+       "language": "en",
+       "text": {
+        "en": "Each facet of the map is another day: read them from the top left as the weekdays say. Where two facets meet, two days meet; the numbers are noon temperatures."
+       },
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "12px",
+        "font-style": "italic",
+        "fill": "#2a2420"
+       }
+      },
+      {
+       "qid": "side_tilt",
+       "layer_type": "group",
+       "x": 6,
+       "y": 290,
+       "attributes": {
+        "transform": "rotate(-3)"
+       },
+       "layers": [
+        {
+         "qid": "side_table",
+         "layer_type": "table",
+         "css": "press/art_cubist.css",
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "13px",
+          "text-anchor": "end"
+         },
+         "x": 0,
+         "y": 0,
+         "locations": [
+          {
+           "name": "Glasgow",
+           "longitude": -4.25,
+           "latitude": 55.86
+          },
+          {
+           "name": "London",
+           "longitude": -0.12,
+           "latitude": 51.5
+          },
+          {
+           "name": "Hamburg",
+           "longitude": 9.99,
+           "latitude": 53.55
+          },
+          {
+           "name": "Paris",
+           "longitude": 2.35,
+           "latitude": 48.86
+          },
+          {
+           "name": "Vienna",
+           "longitude": 16.37,
+           "latitude": 48.21
+          },
+          {
+           "name": "Milan",
+           "longitude": 9.19,
+           "latitude": 45.46
+          },
+          {
+           "name": "Madrid",
+           "longitude": -3.7,
+           "latitude": 40.42
+          },
+          {
+           "name": "Rome",
+           "longitude": 12.5,
+           "latitude": 41.9
+          }
+         ],
+         "times": {
+          "days": [
+           0,
+           1,
+           2,
+           3,
+           4,
+           5
+          ],
+          "hour": 12,
+          "localtime": "utc"
+         },
+         "geometry": {
+          "row_height": 26,
+          "column_width": 34,
+          "header_column_width": 92,
+          "header_row_height": 26
+         },
+         "row_header": {
+          "class": "name",
+          "dx": 0,
+          "dy": 18
+         },
+         "column_header": {
+          "format": "%a",
+          "class": "head",
+          "dx": 17,
+          "dy": 18
+         },
+         "grid": {
+          "vertical": false,
+          "horizontal": true,
+          "class": "rule"
+         },
+         "cells": [
+          {
+           "type": "number",
+           "parameter": "Temperature",
+           "class": "deg",
+           "dx": 28,
+           "dy": 18,
+           "format": {
+            "precision": 0
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "qid": "side_date",
+       "layer_type": "timetext",
+       "x": 0,
+       "y": 590,
+       "day": 0,
+       "hour": 12,
+       "hour_tz": "UTC",
+       "format": "from %A %-d %B %Y",
+       "language": "en",
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "13px",
+        "font-weight": "900",
+        "fill": "#2a2420",
+        "text-anchor": "start",
+        "letter-spacing": "1"
+       }
+      },
+      {
+       "qid": "side_note",
+       "layer_type": "tag",
+       "tag": "text",
+       "attributes": {
+        "x": 0,
+        "y": 610,
+        "font-family": "Roboto",
+        "font-size": "10.5px",
+        "font-weight": "normal",
+        "fill": "#2a2420",
+        "text-anchor": "start",
+        "font-style": "italic"
+       },
+       "cdata": "in three sombre palettes, cut with a seeded dice"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

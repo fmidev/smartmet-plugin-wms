@@ -1,0 +1,11 @@
+{
+    "title": "Western and Central Europe, ETRS89-LAEA",
+    "projection": {
+        "crs": "EPSG:3035",
+        "bboxcrs": "EPSG:3035",
+        "x1": 2450000,
+        "y1": 1500000,
+        "x2": 5050000,
+        "y2": 4100000
+    }
+}

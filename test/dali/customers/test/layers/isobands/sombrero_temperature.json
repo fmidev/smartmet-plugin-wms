@@ -1,0 +1,144 @@
+[
+    {
+        "qid": "sombrero_t_inf_6",
+        "hilimit": 6,
+        "attributes": {
+            "class": "Sombrero_T_inf_6"
+        }
+    },
+    {
+        "qid": "sombrero_t_6_8",
+        "lolimit": 6,
+        "hilimit": 8,
+        "attributes": {
+            "class": "Sombrero_T_6_8"
+        }
+    },
+    {
+        "qid": "sombrero_t_8_10",
+        "lolimit": 8,
+        "hilimit": 10,
+        "attributes": {
+            "class": "Sombrero_T_8_10"
+        }
+    },
+    {
+        "qid": "sombrero_t_10_12",
+        "lolimit": 10,
+        "hilimit": 12,
+        "attributes": {
+            "class": "Sombrero_T_10_12"
+        }
+    },
+    {
+        "qid": "sombrero_t_12_14",
+        "lolimit": 12,
+        "hilimit": 14,
+        "attributes": {
+            "class": "Sombrero_T_12_14"
+        }
+    },
+    {
+        "qid": "sombrero_t_14_16",
+        "lolimit": 14,
+        "hilimit": 16,
+        "attributes": {
+            "class": "Sombrero_T_14_16"
+        }
+    },
+    {
+        "qid": "sombrero_t_16_18",
+        "lolimit": 16,
+        "hilimit": 18,
+        "attributes": {
+            "class": "Sombrero_T_16_18"
+        }
+    },
+    {
+        "qid": "sombrero_t_18_20",
+        "lolimit": 18,
+        "hilimit": 20,
+        "attributes": {
+            "class": "Sombrero_T_18_20"
+        }
+    },
+    {
+        "qid": "sombrero_t_20_22",
+        "lolimit": 20,
+        "hilimit": 22,
+        "attributes": {
+            "class": "Sombrero_T_20_22"
+        }
+    },
+    {
+        "qid": "sombrero_t_22_24",
+        "lolimit": 22,
+        "hilimit": 24,
+        "attributes": {
+            "class": "Sombrero_T_22_24"
+        }
+    },
+    {
+        "qid": "sombrero_t_24_26",
+        "lolimit": 24,
+        "hilimit": 26,
+        "attributes": {
+            "class": "Sombrero_T_24_26"
+        }
+    },
+    {
+        "qid": "sombrero_t_26_28",
+        "lolimit": 26,
+        "hilimit": 28,
+        "attributes": {
+            "class": "Sombrero_T_26_28"
+        }
+    },
+    {
+        "qid": "sombrero_t_28_30",
+        "lolimit": 28,
+        "hilimit": 30,
+        "attributes": {
+            "class": "Sombrero_T_28_30"
+        }
+    },
+    {
+        "qid": "sombrero_t_30_32",
+        "lolimit": 30,
+        "hilimit": 32,
+        "attributes": {
+            "class": "Sombrero_T_30_32"
+        }
+    },
+    {
+        "qid": "sombrero_t_32_34",
+        "lolimit": 32,
+        "hilimit": 34,
+        "attributes": {
+            "class": "Sombrero_T_32_34"
+        }
+    },
+    {
+        "qid": "sombrero_t_34_36",
+        "lolimit": 34,
+        "hilimit": 36,
+        "attributes": {
+            "class": "Sombrero_T_34_36"
+        }
+    },
+    {
+        "qid": "sombrero_t_36_38",
+        "lolimit": 36,
+        "hilimit": 38,
+        "attributes": {
+            "class": "Sombrero_T_36_38"
+        }
+    },
+    {
+        "qid": "sombrero_t_38_inf",
+        "lolimit": 38,
+        "attributes": {
+            "class": "Sombrero_T_38_inf"
+        }
+    }
+]

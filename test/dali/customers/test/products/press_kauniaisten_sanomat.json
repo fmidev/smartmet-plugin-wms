@@ -1,0 +1,2741 @@
+{
+ "title": "Kauniaisten Sanomat: the weather page of a paper that saves on nothing",
+ "producer": "pal_skandinavia",
+ "language": "en",
+ "press": {
+  "tz": "Europe/Helsinki",
+  "page": {
+   "width": 236.25,
+   "height": 352.5,
+   "unit": "mm",
+   "bleed": 3,
+   "crop_marks": true
+  }
+ },
+ "defs": {
+  "layers": [
+   {
+    "tag": "linearGradient",
+    "attributes": {
+     "id": "kauniainen_gold",
+     "x1": "0",
+     "y1": "0",
+     "x2": "1",
+     "y2": "1"
+    },
+    "layers": [
+     {
+      "tag": "stop",
+      "attributes": {
+       "offset": "0",
+       "stop-color": "#8c6a1c"
+      }
+     },
+     {
+      "tag": "stop",
+      "attributes": {
+       "offset": "0.3",
+       "stop-color": "#e9d28a"
+      }
+     },
+     {
+      "tag": "stop",
+      "attributes": {
+       "offset": "0.55",
+       "stop-color": "#b58d2f"
+      }
+     },
+     {
+      "tag": "stop",
+      "attributes": {
+       "offset": "0.8",
+       "stop-color": "#f3e2a6"
+      }
+     },
+     {
+      "tag": "stop",
+      "attributes": {
+       "offset": "1",
+       "stop-color": "#8c6a1c"
+      }
+     }
+    ]
+   },
+   {
+    "tag": "pattern",
+    "attributes": {
+     "id": "kauniainen_waves",
+     "width": "14",
+     "height": "6",
+     "patternUnits": "userSpaceOnUse"
+    },
+    "layers": [
+     {
+      "tag": "path",
+      "attributes": {
+       "d": "M 0,3 q 3.5,-2.4 7,0 t 7,0",
+       "fill": "none",
+       "stroke": "#c3d3d2",
+       "stroke-width": "0.5"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "views": [
+  {
+   "qid": "page",
+   "layers": [
+    {
+     "qid": "sheet",
+     "layer_type": "group",
+     "attributes": {
+      "transform": "scale(0.75)"
+     },
+     "layers": [
+      {
+       "qid": "paper",
+       "layer_type": "tag",
+       "tag": "path",
+       "attributes": {
+        "d": "M -11.34,-11.34 h 915.59 v 1354.96 h -915.59 Z",
+        "fill": "#f8f3e6"
+       }
+      },
+      {
+       "qid": "frame_outer",
+       "layer_type": "tag",
+       "tag": "rect",
+       "attributes": {
+        "x": 20,
+        "y": 20,
+        "width": 852.91,
+        "height": 1292.28,
+        "fill": "none",
+        "stroke": "#a8842c",
+        "stroke-width": 1.6
+       }
+      },
+      {
+       "qid": "frame_inner",
+       "layer_type": "tag",
+       "tag": "rect",
+       "attributes": {
+        "x": 25,
+        "y": 25,
+        "width": 842.91,
+        "height": 1282.28,
+        "fill": "none",
+        "stroke": "#a8842c",
+        "stroke-width": 0.5
+       }
+      },
+      {
+       "qid": "frame_corner_0",
+       "layer_type": "tag",
+       "tag": "path",
+       "attributes": {
+        "d": "M 16.0,22.5 L 22.5,16.0 L 29.0,22.5 L 22.5,29.0 Z",
+        "fill": "#12352b"
+       }
+      },
+      {
+       "qid": "frame_corner_gold_0",
+       "layer_type": "tag",
+       "tag": "path",
+       "attributes": {
+        "d": "M 19.3,22.5 L 22.5,19.3 L 25.7,22.5 L 22.5,25.7 Z",
+        "fill": "#e6c877"
+       }
+      },
+      {
+       "qid": "frame_corner_1",
+       "layer_type": "tag",
+       "tag": "path",
+       "attributes": {
+        "d": "M 863.91,22.5 L 870.41,16.0 L 876.91,22.5 L 870.41,29.0 Z",
+        "fill": "#12352b"
+       }
+      },
+      {
+       "qid": "frame_corner_gold_1",
+       "layer_type": "tag",
+       "tag": "path",
+       "attributes": {
+        "d": "M 867.21,22.5 L 870.41,19.3 L 873.61,22.5 L 870.41,25.7 Z",
+        "fill": "#e6c877"
+       }
+      },
+      {
+       "qid": "frame_corner_2",
+       "layer_type": "tag",
+       "tag": "path",
+       "attributes": {
+        "d": "M 16.0,1309.78 L 22.5,1303.28 L 29.0,1309.78 L 22.5,1316.28 Z",
+        "fill": "#12352b"
+       }
+      },
+      {
+       "qid": "frame_corner_gold_2",
+       "layer_type": "tag",
+       "tag": "path",
+       "attributes": {
+        "d": "M 19.3,1309.78 L 22.5,1306.58 L 25.7,1309.78 L 22.5,1312.98 Z",
+        "fill": "#e6c877"
+       }
+      },
+      {
+       "qid": "frame_corner_3",
+       "layer_type": "tag",
+       "tag": "path",
+       "attributes": {
+        "d": "M 863.91,1309.78 L 870.41,1303.28 L 876.91,1309.78 L 870.41,1316.28 Z",
+        "fill": "#12352b"
+       }
+      },
+      {
+       "qid": "frame_corner_gold_3",
+       "layer_type": "tag",
+       "tag": "path",
+       "attributes": {
+        "d": "M 867.21,1309.78 L 870.41,1306.58 L 873.61,1309.78 L 870.41,1312.98 Z",
+        "fill": "#e6c877"
+       }
+      },
+      {
+       "qid": "masthead",
+       "layer_type": "group",
+       "layers": [
+        {
+         "qid": "masthead_left",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 44.0,
+          "y": 53,
+          "font-family": "Roboto",
+          "font-size": "7.5px",
+          "font-weight": "500",
+          "fill": "#a8842c",
+          "text-anchor": "start",
+          "letter-spacing": "2.6"
+         },
+         "cdata": "THE WEATHER SUPPLEMENT"
+        },
+        {
+         "qid": "masthead_right",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 848.9133858267718,
+          "y": 53,
+          "font-family": "Roboto",
+          "font-size": "7.5px",
+          "font-weight": "500",
+          "fill": "#a8842c",
+          "text-anchor": "end",
+          "letter-spacing": "2.6"
+         },
+         "cdata": "PRINTED IN FIVE COLOURS, ONE OF THEM GOLD"
+        },
+        {
+         "qid": "crest",
+         "layer_type": "tag",
+         "tag": "circle",
+         "attributes": {
+          "cx": 446.46,
+          "cy": 50,
+          "r": 15,
+          "fill": "#12352b",
+          "stroke": "#a8842c",
+          "stroke-width": 1.4
+         }
+        },
+        {
+         "qid": "crest_ring",
+         "layer_type": "tag",
+         "tag": "circle",
+         "attributes": {
+          "cx": 446.46,
+          "cy": 50,
+          "r": 12,
+          "fill": "none",
+          "stroke": "#e6c877",
+          "stroke-width": 0.4
+         }
+        },
+        {
+         "qid": "crest_letters",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 447.26,
+          "y": 54.4,
+          "font-family": "Roboto",
+          "font-size": "12px",
+          "font-weight": "300",
+          "fill": "#e6c877",
+          "text-anchor": "middle",
+          "letter-spacing": "1.6"
+         },
+         "cdata": "KS"
+        },
+        {
+         "qid": "masthead_name",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 449.96,
+          "y": 121,
+          "font-family": "Roboto",
+          "font-size": "54px",
+          "font-weight": "300",
+          "fill": "#12352b",
+          "text-anchor": "middle",
+          "letter-spacing": "7"
+         },
+         "cdata": "KAUNIAISTEN SANOMAT"
+        },
+        {
+         "qid": "masthead_rule_l",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 44.0,141 L 430.46,141",
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 0.8
+         }
+        },
+        {
+         "qid": "masthead_rule_r",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 462.46,141 L 848.91,141",
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 0.8
+         }
+        },
+        {
+         "qid": "masthead_diamond",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 441.96,141 L 446.46,136.5 L 450.96,141 L 446.46,145.5 Z",
+          "fill": "#a8842c"
+         }
+        },
+        {
+         "qid": "masthead_diamond_l",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 433.46,141 L 435.46,139 L 437.46,141 L 435.46,143 Z",
+          "fill": "#a8842c"
+         }
+        },
+        {
+         "qid": "masthead_diamond_r",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 455.46,141 L 457.46,139 L 459.46,141 L 457.46,143 Z",
+          "fill": "#a8842c"
+         }
+        },
+        {
+         "qid": "masthead_fi",
+         "layer_type": "timetext",
+         "x": 44.0,
+         "y": 160,
+         "day": 0,
+         "format": "%^A %-d. %^#B %Y",
+         "language": "fi",
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "9px",
+          "font-weight": "300",
+          "fill": "#12352b",
+          "text-anchor": "start",
+          "letter-spacing": "2.4"
+         },
+         "hour": 12
+        },
+        {
+         "qid": "masthead_en",
+         "layer_type": "timetext",
+         "x": 446.46,
+         "y": 160,
+         "day": 0,
+         "format": "%^A %-d %^B %Y",
+         "language": "en",
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "9px",
+          "font-weight": "500",
+          "fill": "#12352b",
+          "text-anchor": "middle",
+          "letter-spacing": "2.4"
+         },
+         "hour": 12
+        },
+        {
+         "qid": "masthead_sv",
+         "layer_type": "timetext",
+         "x": 848.9133858267718,
+         "y": 160,
+         "day": 0,
+         "format": "%^A %-d %^B %Y",
+         "language": "sv",
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "9px",
+          "font-weight": "300",
+          "fill": "#12352b",
+          "text-anchor": "end",
+          "letter-spacing": "2.4"
+         },
+         "hour": 12
+        },
+        {
+         "qid": "masthead_base_1",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 44.0,171 L 848.91,171",
+          "fill": "none",
+          "stroke": "#12352b",
+          "stroke-width": 1.4
+         }
+        },
+        {
+         "qid": "masthead_base_2",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 44.0,174 L 848.91,174",
+          "fill": "none",
+          "stroke": "#12352b",
+          "stroke-width": 0.4
+         }
+        }
+       ]
+      },
+      {
+       "qid": "coast",
+       "layer_type": "group",
+       "x": 44.0,
+       "y": 192,
+       "layers": [
+        {
+         "qid": "coast_sea",
+         "layer_type": "tag",
+         "tag": "rect",
+         "attributes": {
+          "x": 0,
+          "y": 0,
+          "width": 540,
+          "height": 470,
+          "fill": "#dfe8e6"
+         }
+        },
+        {
+         "qid": "coast_waves",
+         "layer_type": "tag",
+         "tag": "rect",
+         "attributes": {
+          "x": 0,
+          "y": 0,
+          "width": 540,
+          "height": 470,
+          "fill": "url(#kauniainen_waves)"
+         }
+        },
+        {
+         "qid": "map",
+         "layer_type": "weathermap",
+         "width": 540,
+         "height": 470,
+         "css": "press/kauniainen.css",
+         "area": "kauniainen_coast",
+         "symbols": "kauniainen",
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "11px",
+          "text-anchor": "middle"
+         },
+         "contours": [
+          {
+           "qid": "shades",
+           "parameter": "Temperature",
+           "isobands": "json:isobands/kauniainen_temperature.json",
+           "inside": {
+            "schema": "natural_earth",
+            "table": "admin_0_countries",
+            "where": "iso_a2 IN ('FI','EE','SE','RU')"
+           },
+           "at": {
+            "day": 0,
+            "hour": 15,
+            "localtime": "product"
+           }
+          },
+          {
+           "qid": "isobars",
+           "parameter": "Pressure",
+           "isolines": [
+            {
+             "value": 980
+            },
+            {
+             "value": 981
+            },
+            {
+             "value": 982
+            },
+            {
+             "value": 983
+            },
+            {
+             "value": 984
+            },
+            {
+             "value": 985
+            },
+            {
+             "value": 986
+            },
+            {
+             "value": 987
+            },
+            {
+             "value": 988
+            },
+            {
+             "value": 989
+            },
+            {
+             "value": 990
+            },
+            {
+             "value": 991
+            },
+            {
+             "value": 992
+            },
+            {
+             "value": 993
+            },
+            {
+             "value": 994
+            },
+            {
+             "value": 995
+            },
+            {
+             "value": 996
+            },
+            {
+             "value": 997
+            },
+            {
+             "value": 998
+            },
+            {
+             "value": 999
+            },
+            {
+             "value": 1000
+            },
+            {
+             "value": 1001
+            },
+            {
+             "value": 1002
+            },
+            {
+             "value": 1003
+            },
+            {
+             "value": 1004
+            },
+            {
+             "value": 1005
+            },
+            {
+             "value": 1006
+            },
+            {
+             "value": 1007
+            },
+            {
+             "value": 1008
+            },
+            {
+             "value": 1009
+            },
+            {
+             "value": 1010
+            },
+            {
+             "value": 1011
+            },
+            {
+             "value": 1012
+            },
+            {
+             "value": 1013
+            },
+            {
+             "value": 1014
+            },
+            {
+             "value": 1015
+            },
+            {
+             "value": 1016
+            },
+            {
+             "value": 1017
+            },
+            {
+             "value": 1018
+            },
+            {
+             "value": 1019
+            },
+            {
+             "value": 1020
+            },
+            {
+             "value": 1021
+            },
+            {
+             "value": 1022
+            },
+            {
+             "value": 1023
+            },
+            {
+             "value": 1024
+            },
+            {
+             "value": 1025
+            },
+            {
+             "value": 1026
+            },
+            {
+             "value": 1027
+            },
+            {
+             "value": 1028
+            },
+            {
+             "value": 1029
+            },
+            {
+             "value": 1030
+            },
+            {
+             "value": 1031
+            },
+            {
+             "value": 1032
+            },
+            {
+             "value": 1033
+            },
+            {
+             "value": 1034
+            },
+            {
+             "value": 1035
+            },
+            {
+             "value": 1036
+            },
+            {
+             "value": 1037
+            },
+            {
+             "value": 1038
+            },
+            {
+             "value": 1039
+            },
+            {
+             "value": 1040
+            },
+            {
+             "value": 1041
+            },
+            {
+             "value": 1042
+            },
+            {
+             "value": 1043
+            },
+            {
+             "value": 1044
+            },
+            {
+             "value": 1045
+            },
+            {
+             "value": 1046
+            },
+            {
+             "value": 1047
+            },
+            {
+             "value": 1048
+            },
+            {
+             "value": 1049
+            }
+           ],
+           "isoline_attributes": {
+            "class": "isobar"
+           },
+           "css": "press/kauniainen.css",
+           "at": {
+            "day": 0,
+            "hour": 15,
+            "localtime": "product"
+           }
+          }
+         ],
+         "overlay": [
+          {
+           "map": {
+            "schema": "natural_earth",
+            "table": "admin_0_countries",
+            "where": "iso_a2 IN ('FI','EE','SE','RU')"
+           },
+           "attributes": {
+            "fill": "none",
+            "stroke": "#12352b",
+            "stroke-width": "0.8",
+            "stroke-linejoin": "round"
+           }
+          }
+         ],
+         "towns": [
+          {
+           "name": "Kauniainen",
+           "longitude": 24.73,
+           "latitude": 60.21,
+           "place": {
+            "dx": -30,
+            "dy": -16
+           }
+          },
+          {
+           "name": "Hanko",
+           "longitude": 22.97,
+           "latitude": 59.83
+          },
+          {
+           "name": "Turku",
+           "longitude": 22.27,
+           "latitude": 60.45
+          },
+          {
+           "name": "Porvoo",
+           "longitude": 25.66,
+           "latitude": 60.39,
+           "place": {
+            "dx": 14,
+            "dy": 0
+           }
+          },
+          {
+           "name": "Lahti",
+           "longitude": 25.66,
+           "latitude": 60.98
+          },
+          {
+           "name": "Hämeenlinna",
+           "longitude": 24.46,
+           "latitude": 61.0
+          },
+          {
+           "name": "Kotka",
+           "longitude": 26.95,
+           "latitude": 60.47
+          },
+          {
+           "name": "Tallinn",
+           "longitude": 24.75,
+           "latitude": 59.44
+          },
+          {
+           "name": "Tampere",
+           "longitude": 23.76,
+           "latitude": 61.5,
+           "place": {
+            "dx": 0,
+            "dy": 10
+           }
+          }
+         ],
+         "items": [
+          {
+           "type": "symbol",
+           "dx": 0,
+           "dy": 0,
+           "scale": 1.25
+          },
+          {
+           "type": "symbol",
+           "parameter": "Temperature",
+           "dx": 0,
+           "dy": 26,
+           "symbols": [
+            {
+             "lolimit": -100,
+             "symbol": "kauniainen/plate"
+            }
+           ]
+          },
+          {
+           "type": "number",
+           "parameter": "Temperature",
+           "class": "deg",
+           "dx": 0,
+           "dy": 30,
+           "format": {
+            "precision": 1,
+            "suffix": "°"
+           }
+          },
+          {
+           "type": "name",
+           "class": "town",
+           "dx": 0,
+           "dy": -19
+          },
+          {
+           "type": "wind",
+           "dx": 27,
+           "dy": 0,
+           "scale": 1.5,
+           "symbols": [
+            {
+             "lolimit": 0,
+             "symbol": "kauniainen/arrow"
+            }
+           ]
+          }
+         ],
+         "at": {
+          "day": 0,
+          "hour": 15,
+          "localtime": "product"
+         }
+        },
+        {
+         "qid": "coast_frame",
+         "layer_type": "tag",
+         "tag": "rect",
+         "attributes": {
+          "x": 0,
+          "y": 0,
+          "width": 540,
+          "height": 470,
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 1.6
+         }
+        },
+        {
+         "qid": "coast_frame_inner",
+         "layer_type": "tag",
+         "tag": "rect",
+         "attributes": {
+          "x": 4,
+          "y": 4,
+          "width": 532,
+          "height": 462,
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 0.4
+         }
+        },
+        {
+         "qid": "cartouche",
+         "layer_type": "group",
+         "x": 16,
+         "y": 406,
+         "layers": [
+          {
+           "qid": "cartouche_plate",
+           "layer_type": "tag",
+           "tag": "rect",
+           "attributes": {
+            "x": 0,
+            "y": 0,
+            "width": 232,
+            "height": 48,
+            "fill": "#f8f3e6",
+            "stroke": "#a8842c",
+            "stroke-width": 0.8
+           }
+          },
+          {
+           "qid": "cartouche_title",
+           "layer_type": "tag",
+           "tag": "text",
+           "attributes": {
+            "x": 116,
+            "y": 19,
+            "font-family": "Roboto",
+            "font-size": "9.5px",
+            "font-weight": "500",
+            "fill": "#12352b",
+            "text-anchor": "middle",
+            "letter-spacing": "2.4"
+           },
+           "cdata": "THE COAST AT THREE O'CLOCK"
+          },
+          {
+           "qid": "cartouche_note",
+           "layer_type": "tag",
+           "tag": "text",
+           "attributes": {
+            "x": 116,
+            "y": 34,
+            "font-family": "Roboto",
+            "font-size": "6.8px",
+            "font-weight": "300",
+            "fill": "#12352b",
+            "text-anchor": "middle",
+            "font-style": "italic"
+           },
+           "cdata": "a shade for every degree · isobars in gold, one to the hectopascal"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "qid": "hours_title",
+       "layer_type": "group",
+       "layers": [
+        {
+         "qid": "hours_title_text",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 728.46,
+          "y": 201,
+          "font-family": "Roboto",
+          "font-size": "9.5px",
+          "font-weight": "500",
+          "fill": "#12352b",
+          "text-anchor": "middle",
+          "letter-spacing": "3.2"
+         },
+         "cdata": "BY THE HOUR"
+        },
+        {
+         "qid": "hours_title_left",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 608.0,197.8 L 663.42,197.8",
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 0.6
+         }
+        },
+        {
+         "qid": "hours_title_right",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 793.5,197.8 L 848.91,197.8",
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 0.6
+         }
+        },
+        {
+         "qid": "hours_title_d1",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 667.22,197.8 L 669.42,195.6 L 671.62,197.8 L 669.42,200.0 Z",
+          "fill": "#a8842c"
+         }
+        },
+        {
+         "qid": "hours_title_d2",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 785.3,197.8 L 787.5,195.6 L 789.7,197.8 L 787.5,200.0 Z",
+          "fill": "#a8842c"
+         }
+        }
+       ]
+      },
+      {
+       "qid": "hours",
+       "layer_type": "table",
+       "css": "press/kauniainen.css",
+       "x": 608.0,
+       "y": 212,
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "12px",
+        "text-anchor": "end"
+       },
+       "locations": [
+        {
+         "name": "Kauniainen",
+         "longitude": 24.73,
+         "latitude": 60.21
+        }
+       ],
+       "times": {
+        "days": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "hours": [
+         7,
+         9,
+         11,
+         13,
+         15,
+         17,
+         19,
+         21
+        ],
+        "localtime": "product"
+       },
+       "geometry": {
+        "row_height": 30,
+        "column_width": 196.91,
+        "header_column_width": 44,
+        "transpose": true
+       },
+       "row_header": {
+        "format": "%-H.%M",
+        "class": "hour",
+        "dx": 38,
+        "dy": 19.5
+       },
+       "column_header": {
+        "draw": false
+       },
+       "stripes": {
+        "every": 2,
+        "offset": 0,
+        "class": "stripe"
+       },
+       "cells": [
+        {
+         "type": "symbol",
+         "parameter": "WeatherSymbol3",
+         "dx": 22,
+         "dy": 15,
+         "scale": 1.05,
+         "symbols": [
+          {
+           "value": 1,
+           "symbol": "kauniainen/sun"
+          },
+          {
+           "value": 2,
+           "symbol": "kauniainen/partly"
+          },
+          {
+           "value": 3,
+           "symbol": "kauniainen/cloud"
+          },
+          {
+           "value": 21,
+           "symbol": "kauniainen/shower"
+          },
+          {
+           "value": 22,
+           "symbol": "kauniainen/shower"
+          },
+          {
+           "value": 23,
+           "symbol": "kauniainen/shower"
+          },
+          {
+           "value": 31,
+           "symbol": "kauniainen/rain"
+          },
+          {
+           "value": 32,
+           "symbol": "kauniainen/rain"
+          },
+          {
+           "value": 33,
+           "symbol": "kauniainen/rain"
+          },
+          {
+           "value": 41,
+           "symbol": "kauniainen/snow"
+          },
+          {
+           "value": 42,
+           "symbol": "kauniainen/snow"
+          },
+          {
+           "value": 43,
+           "symbol": "kauniainen/snow"
+          },
+          {
+           "value": 51,
+           "symbol": "kauniainen/snow"
+          },
+          {
+           "value": 52,
+           "symbol": "kauniainen/snow"
+          },
+          {
+           "value": 53,
+           "symbol": "kauniainen/snow"
+          },
+          {
+           "value": 61,
+           "symbol": "kauniainen/thunder"
+          },
+          {
+           "value": 62,
+           "symbol": "kauniainen/thunder"
+          },
+          {
+           "value": 63,
+           "symbol": "kauniainen/thunder"
+          },
+          {
+           "value": 64,
+           "symbol": "kauniainen/thunder"
+          },
+          {
+           "value": 71,
+           "symbol": "kauniainen/shower"
+          },
+          {
+           "value": 72,
+           "symbol": "kauniainen/shower"
+          },
+          {
+           "value": 73,
+           "symbol": "kauniainen/shower"
+          },
+          {
+           "value": 81,
+           "symbol": "kauniainen/rain"
+          },
+          {
+           "value": 82,
+           "symbol": "kauniainen/rain"
+          },
+          {
+           "value": 83,
+           "symbol": "kauniainen/rain"
+          },
+          {
+           "value": 91,
+           "symbol": "kauniainen/fog"
+          },
+          {
+           "value": 92,
+           "symbol": "kauniainen/fog"
+          }
+         ]
+        },
+        {
+         "type": "number",
+         "parameter": "Temperature",
+         "class": "deg",
+         "dx": 73,
+         "dy": 19.5,
+         "format": {
+          "precision": 1,
+          "suffix": "°"
+         }
+        },
+        {
+         "type": "symbol",
+         "parameter": "WindSpeedMS",
+         "dx": 87,
+         "dy": 15,
+         "scale": 1.5,
+         "symbols": [
+          {
+           "lolimit": 0,
+           "symbol": "kauniainen/arrow"
+          }
+         ],
+         "rotate": {
+          "parameter": "WindDirection"
+         }
+        },
+        {
+         "type": "number",
+         "parameter": "WindSpeedMS",
+         "class": "soft",
+         "dx": 153,
+         "dy": 19.5,
+         "format": {
+          "precision": 1,
+          "suffix": " m/s"
+         }
+        },
+        {
+         "type": "number",
+         "parameter": "PoP",
+         "class": "soft",
+         "dx": 190.91,
+         "dy": 19.5,
+         "format": {
+          "precision": 0,
+          "suffix": " %"
+         }
+        }
+       ]
+      },
+      {
+       "qid": "hours_note",
+       "layer_type": "tag",
+       "tag": "text",
+       "attributes": {
+        "x": 728.46,
+        "y": 465,
+        "font-family": "Roboto",
+        "font-size": "7px",
+        "font-weight": "300",
+        "fill": "#12352b",
+        "text-anchor": "middle",
+        "font-style": "italic"
+       },
+       "cdata": "Kauniainen · hour · sky · temperature · wind · chance of rain"
+      },
+      {
+       "qid": "sun_title",
+       "layer_type": "group",
+       "layers": [
+        {
+         "qid": "sun_title_text",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 728.46,
+          "y": 498,
+          "font-family": "Roboto",
+          "font-size": "9.5px",
+          "font-weight": "500",
+          "fill": "#12352b",
+          "text-anchor": "middle",
+          "letter-spacing": "3.2"
+         },
+         "cdata": "THE SUN ATTENDS"
+        },
+        {
+         "qid": "sun_title_left",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 608.0,494.8 L 644.86,494.8",
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 0.6
+         }
+        },
+        {
+         "qid": "sun_title_right",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 812.06,494.8 L 848.91,494.8",
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 0.6
+         }
+        },
+        {
+         "qid": "sun_title_d1",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 648.66,494.8 L 650.86,492.6 L 653.06,494.8 L 650.86,497.0 Z",
+          "fill": "#a8842c"
+         }
+        },
+        {
+         "qid": "sun_title_d2",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 803.86,494.8 L 806.06,492.6 L 808.26,494.8 L 806.06,497.0 Z",
+          "fill": "#a8842c"
+         }
+        }
+       ]
+      },
+      {
+       "qid": "sun",
+       "layer_type": "group",
+       "x": 728.46,
+       "y": 498,
+       "layers": [
+        {
+         "qid": "sun_up",
+         "layer_type": "timetext",
+         "x": -12,
+         "y": 40,
+         "day": 0,
+         "format": "%-H.%M",
+         "language": "en",
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "30px",
+          "font-weight": "300",
+          "fill": "#12352b",
+          "text-anchor": "end"
+         },
+         "kind": "sunrise",
+         "longitude": 24.73,
+         "latitude": 60.21
+        },
+        {
+         "qid": "sun_dash",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M -7,30 L 7,30",
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 1
+         }
+        },
+        {
+         "qid": "sun_down",
+         "layer_type": "timetext",
+         "x": 12,
+         "y": 40,
+         "day": 0,
+         "format": "%-H.%M",
+         "language": "en",
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "30px",
+          "font-weight": "300",
+          "fill": "#12352b",
+          "text-anchor": "start"
+         },
+         "kind": "sunset",
+         "longitude": 24.73,
+         "latitude": 60.21
+        },
+        {
+         "qid": "sun_note",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 0,
+          "y": 56,
+          "font-family": "Roboto",
+          "font-size": "7.5px",
+          "font-weight": "300",
+          "fill": "#12352b",
+          "text-anchor": "middle",
+          "font-style": "italic"
+         },
+         "cdata": "at Kauniainen, cloud permitting"
+        }
+       ]
+      },
+      {
+       "qid": "extremes_title",
+       "layer_type": "group",
+       "layers": [
+        {
+         "qid": "extremes_title_text",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 728.46,
+          "y": 582,
+          "font-family": "Roboto",
+          "font-size": "9.5px",
+          "font-weight": "500",
+          "fill": "#12352b",
+          "text-anchor": "middle",
+          "letter-spacing": "3.2"
+         },
+         "cdata": "OF NOTE TODAY"
+        },
+        {
+         "qid": "extremes_title_left",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 608.0,578.8 L 654.14,578.8",
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 0.6
+         }
+        },
+        {
+         "qid": "extremes_title_right",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 802.78,578.8 L 848.91,578.8",
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 0.6
+         }
+        },
+        {
+         "qid": "extremes_title_d1",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 657.94,578.8 L 660.14,576.6 L 662.34,578.8 L 660.14,581.0 Z",
+          "fill": "#a8842c"
+         }
+        },
+        {
+         "qid": "extremes_title_d2",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 794.58,578.8 L 796.78,576.6 L 798.98,578.8 L 796.78,581.0 Z",
+          "fill": "#a8842c"
+         }
+        }
+       ]
+      },
+      {
+       "qid": "warmest",
+       "layer_type": "extreme",
+       "parameter": "Temperature",
+       "function": "max",
+       "locations": [
+        {
+         "name": "Kauniainen",
+         "longitude": 24.73,
+         "latitude": 60.21
+        },
+        {
+         "name": "Helsinki",
+         "longitude": 24.94,
+         "latitude": 60.17
+        },
+        {
+         "name": "Hanko",
+         "longitude": 22.97,
+         "latitude": 59.83
+        },
+        {
+         "name": "Turku",
+         "longitude": 22.27,
+         "latitude": 60.45
+        },
+        {
+         "name": "Porvoo",
+         "longitude": 25.66,
+         "latitude": 60.39
+        },
+        {
+         "name": "Lahti",
+         "longitude": 25.66,
+         "latitude": 60.98
+        },
+        {
+         "name": "Hämeenlinna",
+         "longitude": 24.46,
+         "latitude": 61.0
+        },
+        {
+         "name": "Kotka",
+         "longitude": 26.95,
+         "latitude": 60.47
+        },
+        {
+         "name": "Tampere",
+         "longitude": 23.76,
+         "latitude": 61.5
+        },
+        {
+         "name": "Naantali",
+         "longitude": 22.03,
+         "latitude": 60.47
+        }
+       ],
+       "at": {
+        "day": 0,
+        "hour": 15,
+        "localtime": "product"
+       },
+       "aggregate": {
+        "function": "max",
+        "hours": [
+         0,
+         23
+        ],
+        "allow_missing": true
+       },
+       "text": "Warmest: {place}, {value}°",
+       "format": {
+        "precision": 1
+       },
+       "x": 728.46,
+       "y": 604,
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "11px",
+        "font-weight": "300",
+        "fill": "#12352b",
+        "text-anchor": "middle"
+       }
+      },
+      {
+       "qid": "coolest",
+       "layer_type": "extreme",
+       "parameter": "Temperature",
+       "function": "min",
+       "locations": [
+        {
+         "name": "Kauniainen",
+         "longitude": 24.73,
+         "latitude": 60.21
+        },
+        {
+         "name": "Helsinki",
+         "longitude": 24.94,
+         "latitude": 60.17
+        },
+        {
+         "name": "Hanko",
+         "longitude": 22.97,
+         "latitude": 59.83
+        },
+        {
+         "name": "Turku",
+         "longitude": 22.27,
+         "latitude": 60.45
+        },
+        {
+         "name": "Porvoo",
+         "longitude": 25.66,
+         "latitude": 60.39
+        },
+        {
+         "name": "Lahti",
+         "longitude": 25.66,
+         "latitude": 60.98
+        },
+        {
+         "name": "Hämeenlinna",
+         "longitude": 24.46,
+         "latitude": 61.0
+        },
+        {
+         "name": "Kotka",
+         "longitude": 26.95,
+         "latitude": 60.47
+        },
+        {
+         "name": "Tampere",
+         "longitude": 23.76,
+         "latitude": 61.5
+        },
+        {
+         "name": "Naantali",
+         "longitude": 22.03,
+         "latitude": 60.47
+        }
+       ],
+       "at": {
+        "day": 0,
+        "hour": 15,
+        "localtime": "product"
+       },
+       "aggregate": {
+        "function": "min",
+        "hours": [
+         0,
+         23
+        ],
+        "allow_missing": true
+       },
+       "text": "Coolest: {place}, {value}°",
+       "format": {
+        "precision": 1
+       },
+       "x": 728.46,
+       "y": 622,
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "11px",
+        "font-weight": "300",
+        "fill": "#12352b",
+        "text-anchor": "middle"
+       }
+      },
+      {
+       "qid": "extremes_note",
+       "layer_type": "textblock",
+       "x": 614.0,
+       "y": 642,
+       "width": 228.9133858267718,
+       "language": "en",
+       "text": {
+        "en": "Readers at their summer residences will find them under The Other Addresses, below."
+       },
+       "align": "left",
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "7.5px",
+        "font-weight": "300",
+        "fill": "#12352b",
+        "font-style": "italic"
+       },
+       "line_height": 10
+      },
+      {
+       "qid": "week",
+       "layer_type": "group",
+       "x": 44.0,
+       "y": 684,
+       "layers": [
+        {
+         "qid": "week_ground",
+         "layer_type": "tag",
+         "tag": "rect",
+         "attributes": {
+          "x": 0,
+          "y": 0,
+          "width": 804.91,
+          "height": 172,
+          "fill": "#12352b"
+         }
+        },
+        {
+         "qid": "week_edge",
+         "layer_type": "tag",
+         "tag": "rect",
+         "attributes": {
+          "x": 4,
+          "y": 4,
+          "width": 796.91,
+          "height": 164,
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 0.6
+         }
+        },
+        {
+         "qid": "week_title",
+         "layer_type": "group",
+         "layers": [
+          {
+           "qid": "week_title_text",
+           "layer_type": "tag",
+           "tag": "text",
+           "attributes": {
+            "x": 402.46,
+            "y": 23,
+            "font-family": "Roboto",
+            "font-size": "9.5px",
+            "font-weight": "500",
+            "fill": "#e6c877",
+            "text-anchor": "middle",
+            "letter-spacing": "3.2"
+           },
+           "cdata": "THE WEEK AHEAD · VIIKON SÄÄ · VECKANS VÄDER"
+          },
+          {
+           "qid": "week_title_left",
+           "layer_type": "tag",
+           "tag": "path",
+           "attributes": {
+            "d": "M 30,19.8 L 188.94,19.8",
+            "fill": "none",
+            "stroke": "#a8842c",
+            "stroke-width": 0.6
+           }
+          },
+          {
+           "qid": "week_title_right",
+           "layer_type": "tag",
+           "tag": "path",
+           "attributes": {
+            "d": "M 615.98,19.8 L 774.91,19.8",
+            "fill": "none",
+            "stroke": "#a8842c",
+            "stroke-width": 0.6
+           }
+          },
+          {
+           "qid": "week_title_d1",
+           "layer_type": "tag",
+           "tag": "path",
+           "attributes": {
+            "d": "M 192.74,19.8 L 194.94,17.6 L 197.14,19.8 L 194.94,22.0 Z",
+            "fill": "#a8842c"
+           }
+          },
+          {
+           "qid": "week_title_d2",
+           "layer_type": "tag",
+           "tag": "path",
+           "attributes": {
+            "d": "M 607.78,19.8 L 609.98,17.6 L 612.18,19.8 L 609.98,22.0 Z",
+            "fill": "#a8842c"
+           }
+          }
+         ]
+        },
+        {
+         "qid": "week_table",
+         "layer_type": "table",
+         "css": "press/kauniainen.css",
+         "producer": "ecmwf_eurooppa_pinta",
+         "language": "fi",
+         "x": 0,
+         "y": 30,
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "11px"
+         },
+         "locations": [
+          {
+           "name": "Kauniainen",
+           "longitude": 24.73,
+           "latitude": 60.21
+          }
+         ],
+         "times": {
+          "days": [
+           0,
+           1,
+           2,
+           3,
+           4,
+           5,
+           6
+          ],
+          "hour": 15,
+          "localtime": "product"
+         },
+         "geometry": {
+          "row_height": 112,
+          "column_width": 114.99,
+          "header_row_height": 22
+         },
+         "column_header": {
+          "format": "%^A",
+          "class": "week_day",
+          "dx": 57.49,
+          "dy": 18
+         },
+         "row_header": {
+          "draw": false
+         },
+         "grid": {
+          "vertical": true,
+          "horizontal": false,
+          "class": "week_rule"
+         },
+         "cells": [
+          {
+           "type": "time",
+           "format": "%A",
+           "language": "sv",
+           "class": "week_sv",
+           "dx": 57.49,
+           "dy": 10
+          },
+          {
+           "type": "symbol",
+           "parameter": "WeatherSymbol3",
+           "dx": 57.49,
+           "dy": 42,
+           "scale": 2.0,
+           "symbols": [
+            {
+             "value": 1,
+             "symbol": "kauniainen/sun"
+            },
+            {
+             "value": 2,
+             "symbol": "kauniainen/partly"
+            },
+            {
+             "value": 3,
+             "symbol": "kauniainen/cloud"
+            },
+            {
+             "value": 21,
+             "symbol": "kauniainen/shower"
+            },
+            {
+             "value": 22,
+             "symbol": "kauniainen/shower"
+            },
+            {
+             "value": 23,
+             "symbol": "kauniainen/shower"
+            },
+            {
+             "value": 31,
+             "symbol": "kauniainen/rain"
+            },
+            {
+             "value": 32,
+             "symbol": "kauniainen/rain"
+            },
+            {
+             "value": 33,
+             "symbol": "kauniainen/rain"
+            },
+            {
+             "value": 41,
+             "symbol": "kauniainen/snow"
+            },
+            {
+             "value": 42,
+             "symbol": "kauniainen/snow"
+            },
+            {
+             "value": 43,
+             "symbol": "kauniainen/snow"
+            },
+            {
+             "value": 51,
+             "symbol": "kauniainen/snow"
+            },
+            {
+             "value": 52,
+             "symbol": "kauniainen/snow"
+            },
+            {
+             "value": 53,
+             "symbol": "kauniainen/snow"
+            },
+            {
+             "value": 61,
+             "symbol": "kauniainen/thunder"
+            },
+            {
+             "value": 62,
+             "symbol": "kauniainen/thunder"
+            },
+            {
+             "value": 63,
+             "symbol": "kauniainen/thunder"
+            },
+            {
+             "value": 64,
+             "symbol": "kauniainen/thunder"
+            },
+            {
+             "value": 71,
+             "symbol": "kauniainen/shower"
+            },
+            {
+             "value": 72,
+             "symbol": "kauniainen/shower"
+            },
+            {
+             "value": 73,
+             "symbol": "kauniainen/shower"
+            },
+            {
+             "value": 81,
+             "symbol": "kauniainen/rain"
+            },
+            {
+             "value": 82,
+             "symbol": "kauniainen/rain"
+            },
+            {
+             "value": 83,
+             "symbol": "kauniainen/rain"
+            },
+            {
+             "value": 91,
+             "symbol": "kauniainen/fog"
+            },
+            {
+             "value": 92,
+             "symbol": "kauniainen/fog"
+            }
+           ]
+          },
+          {
+           "type": "number",
+           "parameter": "Temperature",
+           "class": "week_high",
+           "dx": 61.49,
+           "dy": 91,
+           "format": {
+            "precision": 1,
+            "suffix": "°"
+           },
+           "aggregate": {
+            "function": "max",
+            "hours": [
+             0,
+             23
+            ],
+            "allow_missing": true
+           }
+          },
+          {
+           "type": "number",
+           "parameter": "Temperature",
+           "class": "week_low",
+           "dx": 59.49,
+           "dy": 106,
+           "format": {
+            "precision": 1,
+            "suffix": "°",
+            "prefix": "night "
+           },
+           "aggregate": {
+            "function": "min",
+            "hours": [
+             0,
+             23
+            ],
+            "allow_missing": true
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "qid": "addresses_title",
+       "layer_type": "group",
+       "layers": [
+        {
+         "qid": "addresses_title_text",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 264.0,
+          "y": 890,
+          "font-family": "Roboto",
+          "font-size": "9.5px",
+          "font-weight": "500",
+          "fill": "#12352b",
+          "text-anchor": "middle",
+          "letter-spacing": "3.2"
+         },
+         "cdata": "THE OTHER ADDRESSES"
+        },
+        {
+         "qid": "addresses_title_left",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 44.0,886.8 L 161.84,886.8",
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 0.6
+         }
+        },
+        {
+         "qid": "addresses_title_right",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 366.16,886.8 L 484.0,886.8",
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 0.6
+         }
+        },
+        {
+         "qid": "addresses_title_d1",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 165.64,886.8 L 167.84,884.6 L 170.04,886.8 L 167.84,889.0 Z",
+          "fill": "#a8842c"
+         }
+        },
+        {
+         "qid": "addresses_title_d2",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 357.96,886.8 L 360.16,884.6 L 362.36,886.8 L 360.16,889.0 Z",
+          "fill": "#a8842c"
+         }
+        }
+       ]
+      },
+      {
+       "qid": "addresses",
+       "layer_type": "table",
+       "css": "press/kauniainen.css",
+       "producer": "ecmwf_eurooppa_pinta",
+       "x": 44.0,
+       "y": 898,
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "11px",
+        "text-anchor": "end"
+       },
+       "locations": [
+        {
+         "name": "Hanko · the villa",
+         "longitude": 22.97,
+         "latitude": 59.83
+        },
+        {
+         "name": "Mariehamn · the boat",
+         "longitude": 19.94,
+         "latitude": 60.1
+        },
+        {
+         "name": "Levi · the cabin",
+         "longitude": 24.81,
+         "latitude": 67.8
+        },
+        {
+         "name": "Stockholm · the opera",
+         "longitude": 18.07,
+         "latitude": 59.33
+        },
+        {
+         "name": "London · the office",
+         "longitude": -0.12,
+         "latitude": 51.5
+        },
+        {
+         "name": "St. Moritz · the chalet",
+         "longitude": 9.84,
+         "latitude": 46.5
+        },
+        {
+         "name": "Nice · the apartment",
+         "longitude": 7.26,
+         "latitude": 43.7
+        },
+        {
+         "name": "Marbella · the links",
+         "longitude": -4.88,
+         "latitude": 36.51
+        }
+       ],
+       "times": {
+        "days": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "hour": 15,
+        "localtime": "product"
+       },
+       "geometry": {
+        "row_height": 23,
+        "column_width": 58.0,
+        "header_column_width": 150,
+        "header_row_height": 20
+       },
+       "row_header": {
+        "class": "name",
+        "dx": 6,
+        "dy": 15.5
+       },
+       "column_header": {
+        "format": "%^a",
+        "class": "head",
+        "dx": 29.0,
+        "dy": 13
+       },
+       "stripes": {
+        "every": 2,
+        "offset": 0,
+        "class": "stripe"
+       },
+       "cells": [
+        {
+         "type": "symbol",
+         "parameter": "WeatherSymbol3",
+         "dx": 15,
+         "dy": 11.5,
+         "scale": 0.8,
+         "symbols": [
+          {
+           "value": 1,
+           "symbol": "kauniainen/sun"
+          },
+          {
+           "value": 2,
+           "symbol": "kauniainen/partly"
+          },
+          {
+           "value": 3,
+           "symbol": "kauniainen/cloud"
+          },
+          {
+           "value": 21,
+           "symbol": "kauniainen/shower"
+          },
+          {
+           "value": 22,
+           "symbol": "kauniainen/shower"
+          },
+          {
+           "value": 23,
+           "symbol": "kauniainen/shower"
+          },
+          {
+           "value": 31,
+           "symbol": "kauniainen/rain"
+          },
+          {
+           "value": 32,
+           "symbol": "kauniainen/rain"
+          },
+          {
+           "value": 33,
+           "symbol": "kauniainen/rain"
+          },
+          {
+           "value": 41,
+           "symbol": "kauniainen/snow"
+          },
+          {
+           "value": 42,
+           "symbol": "kauniainen/snow"
+          },
+          {
+           "value": 43,
+           "symbol": "kauniainen/snow"
+          },
+          {
+           "value": 51,
+           "symbol": "kauniainen/snow"
+          },
+          {
+           "value": 52,
+           "symbol": "kauniainen/snow"
+          },
+          {
+           "value": 53,
+           "symbol": "kauniainen/snow"
+          },
+          {
+           "value": 61,
+           "symbol": "kauniainen/thunder"
+          },
+          {
+           "value": 62,
+           "symbol": "kauniainen/thunder"
+          },
+          {
+           "value": 63,
+           "symbol": "kauniainen/thunder"
+          },
+          {
+           "value": 64,
+           "symbol": "kauniainen/thunder"
+          },
+          {
+           "value": 71,
+           "symbol": "kauniainen/shower"
+          },
+          {
+           "value": 72,
+           "symbol": "kauniainen/shower"
+          },
+          {
+           "value": 73,
+           "symbol": "kauniainen/shower"
+          },
+          {
+           "value": 81,
+           "symbol": "kauniainen/rain"
+          },
+          {
+           "value": 82,
+           "symbol": "kauniainen/rain"
+          },
+          {
+           "value": 83,
+           "symbol": "kauniainen/rain"
+          },
+          {
+           "value": 91,
+           "symbol": "kauniainen/fog"
+          },
+          {
+           "value": 92,
+           "symbol": "kauniainen/fog"
+          }
+         ]
+        },
+        {
+         "type": "number",
+         "parameter": "Temperature",
+         "class": "deg",
+         "dx": 53.0,
+         "dy": 15.5,
+         "format": {
+          "precision": 0,
+          "suffix": "°"
+         },
+         "aggregate": {
+          "function": "max",
+          "hours": [
+           0,
+           23
+          ],
+          "allow_missing": true
+         }
+        }
+       ]
+      },
+      {
+       "qid": "engagements_title",
+       "layer_type": "group",
+       "layers": [
+        {
+         "qid": "engagements_title_text",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 681.46,
+          "y": 890,
+          "font-family": "Roboto",
+          "font-size": "9.5px",
+          "font-weight": "500",
+          "fill": "#12352b",
+          "text-anchor": "middle",
+          "letter-spacing": "3.2"
+         },
+         "cdata": "THE ENGAGEMENTS"
+        },
+        {
+         "qid": "engagements_title_left",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 514.0,886.8 L 597.86,886.8",
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 0.6
+         }
+        },
+        {
+         "qid": "engagements_title_right",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 765.06,886.8 L 848.91,886.8",
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 0.6
+         }
+        },
+        {
+         "qid": "engagements_title_d1",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 601.66,886.8 L 603.86,884.6 L 606.06,886.8 L 603.86,889.0 Z",
+          "fill": "#a8842c"
+         }
+        },
+        {
+         "qid": "engagements_title_d2",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 756.86,886.8 L 759.06,884.6 L 761.26,886.8 L 759.06,889.0 Z",
+          "fill": "#a8842c"
+         }
+        }
+       ]
+      },
+      {
+       "qid": "engagements",
+       "layer_type": "table",
+       "css": "press/kauniainen.css",
+       "x": 514.0,
+       "y": 898,
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "8.2px"
+       },
+       "locations": [
+        {
+         "name": "TERRACE",
+         "longitude": 24.73,
+         "latitude": 60.21
+        },
+        {
+         "name": "TENNIS",
+         "longitude": 24.73,
+         "latitude": 60.21
+        },
+        {
+         "name": "YACHT",
+         "longitude": 22.97,
+         "latitude": 59.83
+        },
+        {
+         "name": "GARDEN",
+         "longitude": 24.73,
+         "latitude": 60.21
+        }
+       ],
+       "times": {
+        "days": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "hour": 15,
+        "localtime": "product"
+       },
+       "geometry": {
+        "row_height": 34,
+        "column_width": 72.73,
+        "header_column_width": 44,
+        "header_row_height": 20,
+        "transpose": true
+       },
+       "row_header": {
+        "format": "%^a",
+        "class": "head",
+        "dx": 22,
+        "dy": 21
+       },
+       "column_header": {
+        "class": "head",
+        "dx": 36.36,
+        "dy": 13
+       },
+       "stripes": {
+        "every": 2,
+        "offset": 0,
+        "class": "stripe"
+       },
+       "cells": [
+        {
+         "type": "text",
+         "parameter": "Temperature",
+         "class": "tip",
+         "dx": 36.36,
+         "dy": 21,
+         "active_columns": [
+          0
+         ],
+         "texts": [
+          {
+           "hilimit": 17,
+           "text": "A shawl is advised"
+          },
+          {
+           "lolimit": 17,
+           "hilimit": 20,
+           "text": "Luncheon outdoors"
+          },
+          {
+           "lolimit": 20,
+           "text": "Rosé, with parasol"
+          }
+         ],
+         "aggregate": {
+          "function": "max",
+          "hours": [
+           0,
+           23
+          ],
+          "allow_missing": true
+         }
+        },
+        {
+         "type": "text",
+         "parameter": "Precipitation1h",
+         "class": "tip",
+         "dx": 36.36,
+         "dy": 21,
+         "active_columns": [
+          1
+         ],
+         "texts": [
+          {
+           "hilimit": 0.3,
+           "text": "Clay courts dry"
+          },
+          {
+           "lolimit": 0.3,
+           "text": "The indoor hall"
+          }
+         ],
+         "aggregate": {
+          "function": "sum",
+          "hours": [
+           0,
+           23
+          ],
+          "allow_missing": true
+         }
+        },
+        {
+         "type": "text",
+         "parameter": "WindSpeedMS",
+         "class": "tip",
+         "dx": 36.36,
+         "dy": 21,
+         "active_columns": [
+          2
+         ],
+         "texts": [
+          {
+           "hilimit": 3,
+           "text": "Motor, regrettably"
+          },
+          {
+           "lolimit": 3,
+           "hilimit": 8,
+           "text": "Full sail"
+          },
+          {
+           "lolimit": 8,
+           "text": "A reef in the main"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "parameter": "Precipitation1h",
+         "class": "tip",
+         "dx": 36.36,
+         "dy": 21,
+         "active_columns": [
+          3
+         ],
+         "texts": [
+          {
+           "hilimit": 1,
+           "text": "Sprinklers at six"
+          },
+          {
+           "lolimit": 1,
+           "text": "Nature obliges"
+          }
+         ],
+         "aggregate": {
+          "function": "sum",
+          "hours": [
+           0,
+           23
+          ],
+          "allow_missing": true
+         }
+        }
+       ]
+      },
+      {
+       "qid": "engagements_note",
+       "layer_type": "textblock",
+       "x": 520.0,
+       "y": 1070,
+       "width": 322.9133858267718,
+       "language": "en",
+       "text": {
+        "en": "Chosen each day from the forecast: the terrace by the day's high, the court and the garden by its rain, the yacht by the afternoon wind off Hanko."
+       },
+       "align": "left",
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "7.5px",
+        "font-weight": "300",
+        "fill": "#12352b",
+        "font-style": "italic"
+       },
+       "line_height": 10
+      },
+      {
+       "qid": "ten_title",
+       "layer_type": "group",
+       "layers": [
+        {
+         "qid": "ten_title_text",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 264.0,
+          "y": 1140,
+          "font-family": "Roboto",
+          "font-size": "9.5px",
+          "font-weight": "500",
+          "fill": "#12352b",
+          "text-anchor": "middle",
+          "letter-spacing": "3.2"
+         },
+         "cdata": "TEN DAYS, TO THE DECIMAL"
+        },
+        {
+         "qid": "ten_title_left",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 44.0,1136.8 L 138.64,1136.8",
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 0.6
+         }
+        },
+        {
+         "qid": "ten_title_right",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 389.36,1136.8 L 484.0,1136.8",
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 0.6
+         }
+        },
+        {
+         "qid": "ten_title_d1",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 142.44,1136.8 L 144.64,1134.6 L 146.84,1136.8 L 144.64,1139.0 Z",
+          "fill": "#a8842c"
+         }
+        },
+        {
+         "qid": "ten_title_d2",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 381.16,1136.8 L 383.36,1134.6 L 385.56,1136.8 L 383.36,1139.0 Z",
+          "fill": "#a8842c"
+         }
+        }
+       ]
+      },
+      {
+       "qid": "ten",
+       "layer_type": "chart",
+       "css": "press/kauniainen.css",
+       "producer": "ecmwf_eurooppa_pinta",
+       "x": 44.0,
+       "y": 1150,
+       "width": 440,
+       "height": 112,
+       "attributes": {
+        "font-family": "Roboto"
+       },
+       "margins": {
+        "left": 34,
+        "right": 6,
+        "top": 6,
+        "bottom": 16
+       },
+       "location": {
+        "name": "Kauniainen",
+        "longitude": 24.73,
+        "latitude": 60.21
+       },
+       "period": {
+        "from": {
+         "day": 0
+        },
+        "to": {
+         "day": 9
+        }
+       },
+       "series": [
+        {
+         "type": "line",
+         "parameter": "Temperature",
+         "class": "tmax",
+         "aggregate": {
+          "function": "max",
+          "hours": [
+           0,
+           23
+          ],
+          "allow_missing": true
+         }
+        },
+        {
+         "type": "line",
+         "parameter": "Temperature",
+         "class": "tmin",
+         "aggregate": {
+          "function": "min",
+          "hours": [
+           0,
+           23
+          ],
+          "allow_missing": true
+         }
+        }
+       ],
+       "x_axis": {
+        "format": "%a %-d.",
+        "every": 1,
+        "dy": 11
+       },
+       "y_axis": {
+        "max_ticks": 6,
+        "dx": -5,
+        "dy": 2.6,
+        "format": {
+         "precision": 1,
+         "suffix": "°"
+        }
+       },
+       "grid": {
+        "class": "grid"
+       }
+      },
+      {
+       "qid": "ten_key",
+       "layer_type": "tag",
+       "tag": "text",
+       "attributes": {
+        "x": 264.0,
+        "y": 1273,
+        "font-family": "Roboto",
+        "font-size": "7.5px",
+        "font-weight": "300",
+        "fill": "#12352b",
+        "text-anchor": "middle",
+        "font-style": "italic"
+       },
+       "cdata": "Kauniainen · in claret the day's high, in green the night's low"
+      },
+      {
+       "qid": "colophon_title",
+       "layer_type": "group",
+       "layers": [
+        {
+         "qid": "colophon_title_text",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 681.46,
+          "y": 1140,
+          "font-family": "Roboto",
+          "font-size": "9.5px",
+          "font-weight": "500",
+          "fill": "#12352b",
+          "text-anchor": "middle",
+          "letter-spacing": "3.2"
+         },
+         "cdata": "COLOPHON"
+        },
+        {
+         "qid": "colophon_title_left",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 514.0,1136.8 L 630.34,1136.8",
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 0.6
+         }
+        },
+        {
+         "qid": "colophon_title_right",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 732.58,1136.8 L 848.91,1136.8",
+          "fill": "none",
+          "stroke": "#a8842c",
+          "stroke-width": 0.6
+         }
+        },
+        {
+         "qid": "colophon_title_d1",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 634.14,1136.8 L 636.34,1134.6 L 638.54,1136.8 L 636.34,1139.0 Z",
+          "fill": "#a8842c"
+         }
+        },
+        {
+         "qid": "colophon_title_d2",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 724.38,1136.8 L 726.58,1134.6 L 728.78,1136.8 L 726.58,1139.0 Z",
+          "fill": "#a8842c"
+         }
+        }
+       ]
+      },
+      {
+       "qid": "colophon",
+       "layer_type": "textblock",
+       "x": 520.0,
+       "y": 1166,
+       "width": 322.9133858267718,
+       "language": "en",
+       "text": {
+        "en": "No expense has been spared on this page. Temperatures are given to the decimal, the isobars are drawn in gold, the weekdays appear in three languages and every degree has been given a shade of its own.\n\nReaders who require a second decimal are asked to apply to the editor in writing.\n\nThe weather itself, we are pleased to report, remains the same for everyone."
+       },
+       "align": "justify",
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "9.2px",
+        "font-weight": "300",
+        "fill": "#12352b"
+       },
+       "line_height": 13.5
+      },
+      {
+       "qid": "footer",
+       "layer_type": "tag",
+       "tag": "text",
+       "attributes": {
+        "x": 446.46,
+        "y": 1295.28,
+        "font-family": "Roboto",
+        "font-size": "6.5px",
+        "font-weight": "500",
+        "fill": "#a8842c",
+        "text-anchor": "middle",
+        "letter-spacing": "2.4"
+       },
+       "cdata": "KAUNIAISTEN SANOMAT · GRANKULLA · A FICTIONAL NEWSPAPER, FOR TESTING AND TRAINING"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+    "title": "Ostrobothnia and its neighbours, ETRS-TM35FIN",
+    "projection": {
+        "crs": "EPSG:3067",
+        "bboxcrs": "EPSG:3067",
+        "x1": 150000,
+        "y1": 6795000,
+        "x2": 470000,
+        "y2": 7115000
+    }
+}

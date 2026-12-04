@@ -1,0 +1,1752 @@
+{
+ "title": "Laihian Sanomat: the weather box of a paper that saves on everything",
+ "producer": "pal_skandinavia",
+ "language": "en",
+ "press": {
+  "tz": "Europe/Helsinki",
+  "page": {
+   "width": 75.0,
+   "height": 165.75,
+   "unit": "mm"
+  }
+ },
+ "defs": {
+  "layers": [
+   {
+    "tag": "pattern",
+    "attributes": {
+     "id": "laihia_sea",
+     "width": "3",
+     "height": "3",
+     "patternUnits": "userSpaceOnUse"
+    },
+    "layers": [
+     {
+      "tag": "circle",
+      "attributes": {
+       "cx": "1.5",
+       "cy": "1.5",
+       "r": "0.28",
+       "fill": "black"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "views": [
+  {
+   "qid": "page",
+   "layers": [
+    {
+     "qid": "sheet",
+     "layer_type": "group",
+     "attributes": {
+      "transform": "scale(0.75)"
+     },
+     "layers": [
+      {
+       "qid": "paper",
+       "layer_type": "tag",
+       "tag": "rect",
+       "attributes": {
+        "x": 0,
+        "y": 0,
+        "width": 283.46,
+        "height": 626.46,
+        "fill": "white"
+       }
+      },
+      {
+       "qid": "box",
+       "layer_type": "tag",
+       "tag": "rect",
+       "attributes": {
+        "x": 2,
+        "y": 2,
+        "width": 279.46,
+        "height": 622.46,
+        "fill": "none",
+        "stroke": "black",
+        "stroke-width": 0.5
+       }
+      },
+      {
+       "qid": "masthead",
+       "layer_type": "group",
+       "layers": [
+        {
+         "qid": "masthead_top",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 8,9 L 275.46,9",
+          "fill": "none",
+          "stroke": "black",
+          "stroke-width": 3
+         }
+        },
+        {
+         "qid": "masthead_name",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 8,
+          "y": 31,
+          "font-family": "Roboto",
+          "font-size": "22.5px",
+          "font-weight": "900",
+          "fill": "black",
+          "text-anchor": "start",
+          "letter-spacing": "-0.2"
+         },
+         "cdata": "LAIHIAN SANOMAT"
+        },
+        {
+         "qid": "masthead_weather",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 275.46456692913387,
+          "y": 31,
+          "font-family": "Roboto",
+          "font-size": "9px",
+          "font-weight": "900",
+          "fill": "black",
+          "text-anchor": "end",
+          "letter-spacing": "1"
+         },
+         "cdata": "WEATHER"
+        },
+        {
+         "qid": "masthead_date",
+         "layer_type": "timetext",
+         "x": 8,
+         "y": 41,
+         "day": 0,
+         "format": "%a %-d.%-m.%Y",
+         "language": "en",
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "6.5px",
+          "font-weight": "bold",
+          "fill": "black",
+          "text-anchor": "start"
+         },
+         "hour": 12
+        },
+        {
+         "qid": "masthead_motto",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 275.46456692913387,
+          "y": 41,
+          "font-family": "Roboto",
+          "font-size": "6.2px",
+          "font-weight": "normal",
+          "fill": "black",
+          "text-anchor": "end",
+          "font-style": "italic"
+         },
+         "cdata": "The weather comes free with the paper."
+        }
+       ]
+      },
+      {
+       "qid": "region",
+       "layer_type": "group",
+       "x": 8,
+       "y": 50,
+       "layers": [
+        {
+         "qid": "region_sea",
+         "layer_type": "tag",
+         "tag": "rect",
+         "attributes": {
+          "x": 0,
+          "y": 0,
+          "width": 168,
+          "height": 168,
+          "fill": "url(#laihia_sea)"
+         }
+        },
+        {
+         "qid": "map",
+         "layer_type": "weathermap",
+         "width": 168,
+         "height": 168,
+         "css": "press/laihia.css",
+         "area": "laihia_region",
+         "symbols": "laihia",
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "7px",
+          "text-anchor": "middle"
+         },
+         "background": {
+          "map": {
+           "schema": "natural_earth",
+           "table": "admin_0_countries",
+           "where": "iso_a2 IN ('FI','SE')"
+          },
+          "attributes": {
+           "fill": "white",
+           "stroke": "none"
+          }
+         },
+         "contours": [
+          {
+           "qid": "isotherms",
+           "parameter": "Temperature",
+           "isolines": [
+            {
+             "value": 0
+            },
+            {
+             "value": 1
+            },
+            {
+             "value": 2
+            },
+            {
+             "value": 3
+            },
+            {
+             "value": 4
+            },
+            {
+             "value": 5
+            },
+            {
+             "value": 6
+            },
+            {
+             "value": 7
+            },
+            {
+             "value": 8
+            },
+            {
+             "value": 9
+            },
+            {
+             "value": 10
+            },
+            {
+             "value": 11
+            },
+            {
+             "value": 12
+            },
+            {
+             "value": 13
+            },
+            {
+             "value": 14
+            },
+            {
+             "value": 15
+            },
+            {
+             "value": 16
+            },
+            {
+             "value": 17
+            },
+            {
+             "value": 18
+            },
+            {
+             "value": 19
+            },
+            {
+             "value": 20
+            },
+            {
+             "value": 21
+            },
+            {
+             "value": 22
+            },
+            {
+             "value": 23
+            },
+            {
+             "value": 24
+            },
+            {
+             "value": 25
+            },
+            {
+             "value": 26
+            },
+            {
+             "value": 27
+            },
+            {
+             "value": 28
+            },
+            {
+             "value": 29
+            },
+            {
+             "value": 30
+            },
+            {
+             "value": 31
+            },
+            {
+             "value": 32
+            },
+            {
+             "value": 33
+            },
+            {
+             "value": 34
+            },
+            {
+             "value": 35
+            }
+           ],
+           "isoline_attributes": {
+            "class": "isotherm"
+           },
+           "css": "press/laihia.css",
+           "at": {
+            "day": 0,
+            "hour": 15,
+            "localtime": "product"
+           }
+          }
+         ],
+         "overlay": [
+          {
+           "map": {
+            "schema": "natural_earth",
+            "table": "admin_0_countries",
+            "where": "iso_a2 IN ('FI','SE')"
+           },
+           "attributes": {
+            "fill": "none",
+            "stroke": "black",
+            "stroke-width": "0.9",
+            "stroke-linejoin": "round"
+           }
+          }
+         ],
+         "towns": [
+          {
+           "name": "Laihia",
+           "longitude": 22.01,
+           "latitude": 62.98
+          },
+          {
+           "name": "Seinäjoki",
+           "longitude": 22.84,
+           "latitude": 62.79,
+           "place": {
+            "dx": 10,
+            "dy": 8
+           }
+          },
+          {
+           "name": "Kokkola",
+           "longitude": 23.13,
+           "latitude": 63.84,
+           "place": {
+            "dx": 0,
+            "dy": 6
+           }
+          },
+          {
+           "name": "Pori",
+           "longitude": 21.8,
+           "latitude": 61.49,
+           "place": {
+            "dx": 12,
+            "dy": 0
+           }
+          },
+          {
+           "name": "Tampere",
+           "longitude": 23.76,
+           "latitude": 61.5
+          },
+          {
+           "name": "Jyväskylä",
+           "longitude": 25.75,
+           "latitude": 62.24,
+           "place": {
+            "dx": -14,
+            "dy": 0
+           }
+          },
+          {
+           "name": "Kauhajoki",
+           "longitude": 22.18,
+           "latitude": 62.43,
+           "place": {
+            "dx": 0,
+            "dy": 6
+           }
+          }
+         ],
+         "items": [
+          {
+           "type": "symbol",
+           "dx": 0,
+           "dy": 0,
+           "scale": 0.62
+          },
+          {
+           "type": "number",
+           "parameter": "Temperature",
+           "class": "deg",
+           "dx": 13,
+           "dy": 3,
+           "format": {
+            "precision": 0,
+            "suffix": "°"
+           }
+          },
+          {
+           "type": "name",
+           "class": "town",
+           "dx": 0,
+           "dy": -9
+          }
+         ],
+         "at": {
+          "day": 0,
+          "hour": 15,
+          "localtime": "product"
+         }
+        },
+        {
+         "qid": "region_frame",
+         "layer_type": "tag",
+         "tag": "rect",
+         "attributes": {
+          "x": 0,
+          "y": 0,
+          "width": 168,
+          "height": 168,
+          "fill": "none",
+          "stroke": "black",
+          "stroke-width": 0.8
+         }
+        },
+        {
+         "qid": "region_note_plate",
+         "layer_type": "tag",
+         "tag": "rect",
+         "attributes": {
+          "x": 0.4,
+          "y": 158,
+          "width": 97,
+          "height": 9.6,
+          "fill": "white"
+         }
+        },
+        {
+         "qid": "region_note",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 3,
+          "y": 164.5,
+          "font-family": "Roboto",
+          "font-size": "5.6px",
+          "font-weight": "normal",
+          "fill": "black",
+          "text-anchor": "start",
+          "font-style": "italic"
+         },
+         "cdata": "3 pm. Isotherms left unfilled: ink."
+        }
+       ]
+      },
+      {
+       "qid": "today",
+       "layer_type": "group",
+       "x": 183,
+       "y": 50,
+       "layers": [
+        {
+         "qid": "today_title",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 0,
+          "y": 6.5,
+          "font-family": "Roboto",
+          "font-size": "7.5px",
+          "font-weight": "900",
+          "fill": "black",
+          "text-anchor": "start",
+          "letter-spacing": "0.6"
+         },
+         "cdata": "LAIHIA TODAY"
+        },
+        {
+         "qid": "today_rule",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 0,10 L 92.46,10",
+          "fill": "none",
+          "stroke": "black",
+          "stroke-width": 1.2
+         }
+        },
+        {
+         "qid": "today_table",
+         "layer_type": "table",
+         "css": "press/laihia.css",
+         "x": 0,
+         "y": 11,
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "8.5px",
+          "text-anchor": "end"
+         },
+         "locations": [
+          {
+           "name": "Laihia",
+           "longitude": 22.01,
+           "latitude": 62.98
+          }
+         ],
+         "times": {
+          "days": [
+           0,
+           0,
+           0,
+           0,
+           0,
+           0
+          ],
+          "hours": [
+           6,
+           9,
+           12,
+           15,
+           18,
+           21
+          ],
+          "localtime": "product"
+         },
+         "geometry": {
+          "row_height": 24.4,
+          "column_width": 77.46,
+          "header_column_width": 15,
+          "transpose": true
+         },
+         "row_header": {
+          "format": "%-H",
+          "class": "hour",
+          "dx": 12,
+          "dy": 15.5
+         },
+         "column_header": {
+          "draw": false
+         },
+         "grid": {
+          "horizontal": true,
+          "vertical": false,
+          "class": "rule"
+         },
+         "cells": [
+          {
+           "type": "symbol",
+           "parameter": "WeatherSymbol3",
+           "dx": 15,
+           "dy": 12,
+           "scale": 0.72,
+           "symbols": [
+            {
+             "value": 1,
+             "symbol": "laihia/sun"
+            },
+            {
+             "value": 2,
+             "symbol": "laihia/partly"
+            },
+            {
+             "value": 3,
+             "symbol": "laihia/cloud"
+            },
+            {
+             "value": 21,
+             "symbol": "laihia/shower"
+            },
+            {
+             "value": 22,
+             "symbol": "laihia/shower"
+            },
+            {
+             "value": 23,
+             "symbol": "laihia/shower"
+            },
+            {
+             "value": 31,
+             "symbol": "laihia/rain"
+            },
+            {
+             "value": 32,
+             "symbol": "laihia/rain"
+            },
+            {
+             "value": 33,
+             "symbol": "laihia/rain"
+            },
+            {
+             "value": 41,
+             "symbol": "laihia/snow"
+            },
+            {
+             "value": 42,
+             "symbol": "laihia/snow"
+            },
+            {
+             "value": 43,
+             "symbol": "laihia/snow"
+            },
+            {
+             "value": 51,
+             "symbol": "laihia/snow"
+            },
+            {
+             "value": 52,
+             "symbol": "laihia/snow"
+            },
+            {
+             "value": 53,
+             "symbol": "laihia/snow"
+            },
+            {
+             "value": 61,
+             "symbol": "laihia/thunder"
+            },
+            {
+             "value": 62,
+             "symbol": "laihia/thunder"
+            },
+            {
+             "value": 63,
+             "symbol": "laihia/thunder"
+            },
+            {
+             "value": 64,
+             "symbol": "laihia/thunder"
+            },
+            {
+             "value": 71,
+             "symbol": "laihia/shower"
+            },
+            {
+             "value": 72,
+             "symbol": "laihia/shower"
+            },
+            {
+             "value": 73,
+             "symbol": "laihia/shower"
+            },
+            {
+             "value": 81,
+             "symbol": "laihia/rain"
+            },
+            {
+             "value": 82,
+             "symbol": "laihia/rain"
+            },
+            {
+             "value": 83,
+             "symbol": "laihia/rain"
+            },
+            {
+             "value": 91,
+             "symbol": "laihia/fog"
+            },
+            {
+             "value": 92,
+             "symbol": "laihia/fog"
+            }
+           ]
+          },
+          {
+           "type": "number",
+           "parameter": "Temperature",
+           "class": "deg",
+           "dx": 47,
+           "dy": 15.5,
+           "format": {
+            "precision": 0,
+            "suffix": "°"
+           }
+          },
+          {
+           "type": "symbol",
+           "parameter": "WindSpeedMS",
+           "dx": 56,
+           "dy": 12.5,
+           "symbols": [
+            {
+             "lolimit": 0,
+             "symbol": "laihia/arrow"
+            }
+           ],
+           "rotate": {
+            "parameter": "WindDirection"
+           }
+          },
+          {
+           "type": "number",
+           "parameter": "WindSpeedMS",
+           "class": "low",
+           "dx": 77.46456692913387,
+           "dy": 15.5,
+           "format": {
+            "precision": 0
+           }
+          }
+         ]
+        },
+        {
+         "qid": "today_note",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 92.46456692913387,
+          "y": 165,
+          "font-family": "Roboto",
+          "font-size": "5.2px",
+          "font-weight": "normal",
+          "fill": "black",
+          "text-anchor": "end",
+          "font-style": "italic"
+         },
+         "cdata": "hour · sky · °C · wind m/s"
+        }
+       ]
+      },
+      {
+       "qid": "days_title_rule",
+       "layer_type": "tag",
+       "tag": "path",
+       "attributes": {
+        "d": "M 8,229.5 L 275.46,229.5",
+        "fill": "none",
+        "stroke": "black",
+        "stroke-width": 1.2
+       }
+      },
+      {
+       "qid": "days_title",
+       "layer_type": "tag",
+       "tag": "text",
+       "attributes": {
+        "x": 8,
+        "y": 238,
+        "font-family": "Roboto",
+        "font-size": "7.5px",
+        "font-weight": "900",
+        "fill": "black",
+        "text-anchor": "start",
+        "letter-spacing": "0.6"
+       },
+       "cdata": "FOUR DAYS IN ONE PAPER"
+      },
+      {
+       "qid": "days_title_note",
+       "layer_type": "tag",
+       "tag": "text",
+       "attributes": {
+        "x": 275.46456692913387,
+        "y": 238,
+        "font-family": "Roboto",
+        "font-size": "5.8px",
+        "font-weight": "normal",
+        "fill": "black",
+        "text-anchor": "end",
+        "font-style": "italic"
+       },
+       "cdata": "highs and lows; decimals cost extra"
+      },
+      {
+       "qid": "days",
+       "layer_type": "table",
+       "css": "press/laihia.css",
+       "x": 8,
+       "y": 241,
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "8.5px",
+        "text-anchor": "end"
+       },
+       "locations": [
+        {
+         "name": "Laihia",
+         "longitude": 22.01,
+         "latitude": 62.98
+        },
+        {
+         "name": "Vaasa",
+         "longitude": 21.62,
+         "latitude": 63.1
+        },
+        {
+         "name": "Seinäjoki",
+         "longitude": 22.84,
+         "latitude": 62.79
+        },
+        {
+         "name": "Kokkola",
+         "longitude": 23.13,
+         "latitude": 63.84
+        },
+        {
+         "name": "Pori",
+         "longitude": 21.8,
+         "latitude": 61.49
+        }
+       ],
+       "times": {
+        "days": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "hour": 15,
+        "localtime": "product"
+       },
+       "geometry": {
+        "row_height": 17,
+        "column_width": 52.37,
+        "header_column_width": 58,
+        "header_row_height": 11
+       },
+       "row_header": {
+        "class": "name",
+        "dx": 1,
+        "dy": 12
+       },
+       "column_header": {
+        "format": "%^a",
+        "class": "head",
+        "dx": 26.18,
+        "dy": 8.5
+       },
+       "grid": {
+        "horizontal": true,
+        "vertical": false,
+        "class": "rule"
+       },
+       "cells": [
+        {
+         "type": "symbol",
+         "parameter": "WeatherSymbol3",
+         "dx": 12,
+         "dy": 8.5,
+         "scale": 0.6,
+         "symbols": [
+          {
+           "value": 1,
+           "symbol": "laihia/sun"
+          },
+          {
+           "value": 2,
+           "symbol": "laihia/partly"
+          },
+          {
+           "value": 3,
+           "symbol": "laihia/cloud"
+          },
+          {
+           "value": 21,
+           "symbol": "laihia/shower"
+          },
+          {
+           "value": 22,
+           "symbol": "laihia/shower"
+          },
+          {
+           "value": 23,
+           "symbol": "laihia/shower"
+          },
+          {
+           "value": 31,
+           "symbol": "laihia/rain"
+          },
+          {
+           "value": 32,
+           "symbol": "laihia/rain"
+          },
+          {
+           "value": 33,
+           "symbol": "laihia/rain"
+          },
+          {
+           "value": 41,
+           "symbol": "laihia/snow"
+          },
+          {
+           "value": 42,
+           "symbol": "laihia/snow"
+          },
+          {
+           "value": 43,
+           "symbol": "laihia/snow"
+          },
+          {
+           "value": 51,
+           "symbol": "laihia/snow"
+          },
+          {
+           "value": 52,
+           "symbol": "laihia/snow"
+          },
+          {
+           "value": 53,
+           "symbol": "laihia/snow"
+          },
+          {
+           "value": 61,
+           "symbol": "laihia/thunder"
+          },
+          {
+           "value": 62,
+           "symbol": "laihia/thunder"
+          },
+          {
+           "value": 63,
+           "symbol": "laihia/thunder"
+          },
+          {
+           "value": 64,
+           "symbol": "laihia/thunder"
+          },
+          {
+           "value": 71,
+           "symbol": "laihia/shower"
+          },
+          {
+           "value": 72,
+           "symbol": "laihia/shower"
+          },
+          {
+           "value": 73,
+           "symbol": "laihia/shower"
+          },
+          {
+           "value": 81,
+           "symbol": "laihia/rain"
+          },
+          {
+           "value": 82,
+           "symbol": "laihia/rain"
+          },
+          {
+           "value": 83,
+           "symbol": "laihia/rain"
+          },
+          {
+           "value": 91,
+           "symbol": "laihia/fog"
+          },
+          {
+           "value": 92,
+           "symbol": "laihia/fog"
+          }
+         ]
+        },
+        {
+         "type": "number",
+         "parameter": "Temperature",
+         "class": "deg",
+         "dx": 37,
+         "dy": 12,
+         "format": {
+          "precision": 0,
+          "suffix": "°"
+         },
+         "aggregate": {
+          "function": "max",
+          "hours": [
+           0,
+           23
+          ],
+          "allow_missing": true
+         }
+        },
+        {
+         "type": "number",
+         "parameter": "Temperature",
+         "class": "low",
+         "dx": 50.37,
+         "dy": 12,
+         "format": {
+          "precision": 0,
+          "suffix": "°"
+         },
+         "aggregate": {
+          "function": "min",
+          "hours": [
+           0,
+           23
+          ],
+          "allow_missing": true
+         }
+        }
+       ]
+      },
+      {
+       "qid": "thrift_title_rule",
+       "layer_type": "tag",
+       "tag": "path",
+       "attributes": {
+        "d": "M 8,347.5 L 275.46,347.5",
+        "fill": "none",
+        "stroke": "black",
+        "stroke-width": 1.2
+       }
+      },
+      {
+       "qid": "thrift_title",
+       "layer_type": "tag",
+       "tag": "text",
+       "attributes": {
+        "x": 8,
+        "y": 356,
+        "font-family": "Roboto",
+        "font-size": "7.5px",
+        "font-weight": "900",
+        "fill": "black",
+        "text-anchor": "start",
+        "letter-spacing": "0.6"
+       },
+       "cdata": "THE THRIFT FORECAST"
+      },
+      {
+       "qid": "thrift_title_note",
+       "layer_type": "tag",
+       "tag": "text",
+       "attributes": {
+        "x": 275.46456692913387,
+        "y": 356,
+        "font-family": "Roboto",
+        "font-size": "5.8px",
+        "font-weight": "normal",
+        "fill": "black",
+        "text-anchor": "end",
+        "font-style": "italic"
+       },
+       "cdata": "for Laihia; the advice is free"
+      },
+      {
+       "qid": "thrift",
+       "layer_type": "table",
+       "css": "press/laihia.css",
+       "x": 8,
+       "y": 359,
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "6.8px"
+       },
+       "locations": [
+        {
+         "name": "Laihia",
+         "longitude": 22.01,
+         "latitude": 62.98
+        }
+       ],
+       "times": {
+        "days": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "hour": 15,
+        "localtime": "product"
+       },
+       "geometry": {
+        "row_height": 10.5,
+        "column_width": 247.46,
+        "header_column_width": 20,
+        "transpose": true
+       },
+       "row_header": {
+        "format": "%^a",
+        "class": "day",
+        "dx": 1,
+        "dy": 7.8
+       },
+       "column_header": {
+        "draw": false
+       },
+       "grid": {
+        "horizontal": true,
+        "vertical": false,
+        "class": "rule"
+       },
+       "cells": [
+        {
+         "type": "text",
+         "parameter": "Precipitation1h",
+         "class": "tip",
+         "dx": 0,
+         "dy": 7.8,
+         "aggregate": {
+          "function": "sum",
+          "hours": [
+           0,
+           23
+          ],
+          "allow_missing": true
+         },
+         "texts": [
+          {
+           "hilimit": 0.3,
+           "text": "Dry: laundry on the line."
+          },
+          {
+           "lolimit": 0.3,
+           "hilimit": 3,
+           "text": "Showers: barrels under the eaves."
+          },
+          {
+           "lolimit": 3,
+           "text": "Rain: the garden is watered free."
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "parameter": "Temperature",
+         "class": "tip",
+         "dx": 126,
+         "dy": 7.8,
+         "aggregate": {
+          "function": "max",
+          "hours": [
+           0,
+           23
+          ],
+          "allow_missing": true
+         },
+         "texts": [
+          {
+           "hilimit": 18,
+           "text": "Cool: a second jumper, no firewood."
+          },
+          {
+           "lolimit": 18,
+           "hilimit": 22,
+           "text": "Mild: one jumper will do."
+          },
+          {
+           "lolimit": 22,
+           "text": "Warm: the stove rests."
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "qid": "resorts_title_rule",
+       "layer_type": "tag",
+       "tag": "path",
+       "attributes": {
+        "d": "M 8,411.5 L 275.46,411.5",
+        "fill": "none",
+        "stroke": "black",
+        "stroke-width": 1.2
+       }
+      },
+      {
+       "qid": "resorts_title",
+       "layer_type": "tag",
+       "tag": "text",
+       "attributes": {
+        "x": 8,
+        "y": 420.0,
+        "font-family": "Roboto",
+        "font-size": "7.5px",
+        "font-weight": "900",
+        "fill": "black",
+        "text-anchor": "start",
+        "letter-spacing": "0.6"
+       },
+       "cdata": "HOLIDAY DESTINATIONS"
+      },
+      {
+       "qid": "resorts_title_note",
+       "layer_type": "tag",
+       "tag": "text",
+       "attributes": {
+        "x": 275.46456692913387,
+        "y": 420.0,
+        "font-family": "Roboto",
+        "font-size": "5.8px",
+        "font-weight": "normal",
+        "fill": "black",
+        "text-anchor": "end",
+        "font-style": "italic"
+       },
+       "cdata": "as the crow flies; none abroad"
+      },
+      {
+       "qid": "resorts",
+       "layer_type": "table",
+       "css": "press/laihia.css",
+       "x": 8,
+       "y": 423.0,
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "7.5px",
+        "text-anchor": "end"
+       },
+       "locations": [
+        {
+         "name": "Own yard, 0 km",
+         "longitude": 22.01,
+         "latitude": 62.98
+        },
+        {
+         "name": "Tervajoki, 8 km",
+         "longitude": 22.17,
+         "latitude": 63.0
+        },
+        {
+         "name": "Vähäkyrö, 10 km",
+         "longitude": 22.1,
+         "latitude": 63.06
+        },
+        {
+         "name": "Isokyrö, 16 km",
+         "longitude": 22.33,
+         "latitude": 63.0
+        },
+        {
+         "name": "Vaasa market square, 24 km",
+         "longitude": 21.62,
+         "latitude": 63.1
+        },
+        {
+         "name": "Jurva, 33 km",
+         "longitude": 21.98,
+         "latitude": 62.68
+        },
+        {
+         "name": "Raippaluoto, by the bridge, 40 km",
+         "longitude": 21.43,
+         "latitude": 63.22
+        }
+       ],
+       "times": {
+        "days": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "hour": 15,
+        "localtime": "product"
+       },
+       "geometry": {
+        "row_height": 12.5,
+        "column_width": 37.37,
+        "header_column_width": 118,
+        "header_row_height": 10
+       },
+       "row_header": {
+        "class": "resort",
+        "dx": 1,
+        "dy": 9.2
+       },
+       "column_header": {
+        "format": "%^a",
+        "class": "head",
+        "dx": 18.68,
+        "dy": 7.8
+       },
+       "grid": {
+        "horizontal": true,
+        "vertical": false,
+        "class": "rule"
+       },
+       "cells": [
+        {
+         "type": "symbol",
+         "parameter": "WeatherSymbol3",
+         "dx": 11,
+         "dy": 6.3,
+         "scale": 0.46,
+         "symbols": [
+          {
+           "value": 1,
+           "symbol": "laihia/sun"
+          },
+          {
+           "value": 2,
+           "symbol": "laihia/partly"
+          },
+          {
+           "value": 3,
+           "symbol": "laihia/cloud"
+          },
+          {
+           "value": 21,
+           "symbol": "laihia/shower"
+          },
+          {
+           "value": 22,
+           "symbol": "laihia/shower"
+          },
+          {
+           "value": 23,
+           "symbol": "laihia/shower"
+          },
+          {
+           "value": 31,
+           "symbol": "laihia/rain"
+          },
+          {
+           "value": 32,
+           "symbol": "laihia/rain"
+          },
+          {
+           "value": 33,
+           "symbol": "laihia/rain"
+          },
+          {
+           "value": 41,
+           "symbol": "laihia/snow"
+          },
+          {
+           "value": 42,
+           "symbol": "laihia/snow"
+          },
+          {
+           "value": 43,
+           "symbol": "laihia/snow"
+          },
+          {
+           "value": 51,
+           "symbol": "laihia/snow"
+          },
+          {
+           "value": 52,
+           "symbol": "laihia/snow"
+          },
+          {
+           "value": 53,
+           "symbol": "laihia/snow"
+          },
+          {
+           "value": 61,
+           "symbol": "laihia/thunder"
+          },
+          {
+           "value": 62,
+           "symbol": "laihia/thunder"
+          },
+          {
+           "value": 63,
+           "symbol": "laihia/thunder"
+          },
+          {
+           "value": 64,
+           "symbol": "laihia/thunder"
+          },
+          {
+           "value": 71,
+           "symbol": "laihia/shower"
+          },
+          {
+           "value": 72,
+           "symbol": "laihia/shower"
+          },
+          {
+           "value": 73,
+           "symbol": "laihia/shower"
+          },
+          {
+           "value": 81,
+           "symbol": "laihia/rain"
+          },
+          {
+           "value": 82,
+           "symbol": "laihia/rain"
+          },
+          {
+           "value": 83,
+           "symbol": "laihia/rain"
+          },
+          {
+           "value": 91,
+           "symbol": "laihia/fog"
+          },
+          {
+           "value": 92,
+           "symbol": "laihia/fog"
+          }
+         ]
+        },
+        {
+         "type": "number",
+         "parameter": "Temperature",
+         "class": "deg",
+         "dx": 33,
+         "dy": 9.2,
+         "format": {
+          "precision": 0,
+          "suffix": "°"
+         },
+         "aggregate": {
+          "function": "max",
+          "hours": [
+           0,
+           23
+          ],
+          "allow_missing": true
+         }
+        }
+       ]
+      },
+      {
+       "qid": "long_title_rule",
+       "layer_type": "tag",
+       "tag": "path",
+       "attributes": {
+        "d": "M 8,531.0 L 275.46,531.0",
+        "fill": "none",
+        "stroke": "black",
+        "stroke-width": 1.2
+       }
+      },
+      {
+       "qid": "long_title",
+       "layer_type": "tag",
+       "tag": "text",
+       "attributes": {
+        "x": 8,
+        "y": 539.5,
+        "font-family": "Roboto",
+        "font-size": "7.5px",
+        "font-weight": "900",
+        "fill": "black",
+        "text-anchor": "start",
+        "letter-spacing": "0.6"
+       },
+       "cdata": "NINE DAYS FOR THE PRICE OF ONE"
+      },
+      {
+       "qid": "nine",
+       "layer_type": "chart",
+       "css": "press/laihia.css",
+       "producer": "ecmwf_eurooppa_pinta",
+       "x": 8,
+       "y": 543.5,
+       "width": 150,
+       "height": 50,
+       "attributes": {
+        "font-family": "Roboto"
+       },
+       "margins": {
+        "left": 13,
+        "right": 2,
+        "top": 3,
+        "bottom": 9
+       },
+       "location": {
+        "name": "Laihia",
+        "longitude": 22.01,
+        "latitude": 62.98
+       },
+       "period": {
+        "from": {
+         "day": 0
+        },
+        "to": {
+         "day": 8
+        }
+       },
+       "series": [
+        {
+         "type": "line",
+         "parameter": "Temperature",
+         "class": "tmax",
+         "aggregate": {
+          "function": "max",
+          "hours": [
+           0,
+           23
+          ],
+          "allow_missing": true
+         }
+        },
+        {
+         "type": "line",
+         "parameter": "Temperature",
+         "class": "tmin",
+         "dash": [
+          2,
+          1.2
+         ],
+         "aggregate": {
+          "function": "min",
+          "hours": [
+           0,
+           23
+          ],
+          "allow_missing": true
+         }
+        }
+       ],
+       "x_axis": {
+        "format": "%a",
+        "every": 1,
+        "dy": 7
+       },
+       "y_axis": {
+        "max_ticks": 4,
+        "dx": -2,
+        "dy": 2,
+        "format": {
+         "suffix": "°"
+        }
+       },
+       "grid": {
+        "class": "grid"
+       }
+      },
+      {
+       "qid": "extras",
+       "layer_type": "group",
+       "x": 166,
+       "y": 543.5,
+       "layers": [
+        {
+         "qid": "sun_label",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 0,
+          "y": 8,
+          "font-family": "Roboto",
+          "font-size": "6px",
+          "font-weight": "900",
+          "fill": "black",
+          "text-anchor": "start",
+          "letter-spacing": "0.5"
+         },
+         "cdata": "FREE DAYLIGHT"
+        },
+        {
+         "qid": "sun_up",
+         "layer_type": "timetext",
+         "x": 31,
+         "y": 19,
+         "day": 0,
+         "format": "%-H.%M–",
+         "language": "en",
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "10.5px",
+          "font-weight": "900",
+          "fill": "black",
+          "text-anchor": "end"
+         },
+         "kind": "sunrise",
+         "longitude": 22.01,
+         "latitude": 62.98
+        },
+        {
+         "qid": "sun_down",
+         "layer_type": "timetext",
+         "x": 32,
+         "y": 19,
+         "day": 0,
+         "format": "%-H.%M",
+         "language": "en",
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "10.5px",
+          "font-weight": "900",
+          "fill": "black",
+          "text-anchor": "start"
+         },
+         "kind": "sunset",
+         "longitude": 22.01,
+         "latitude": 62.98
+        },
+        {
+         "qid": "sun_note",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 0,
+          "y": 26.5,
+          "font-family": "Roboto",
+          "font-size": "5.8px",
+          "font-weight": "normal",
+          "fill": "black",
+          "text-anchor": "start",
+          "font-style": "italic"
+         },
+         "cdata": "Lamps off between these."
+        },
+        {
+         "qid": "warm_label",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 0,
+          "y": 37,
+          "font-family": "Roboto",
+          "font-size": "6px",
+          "font-weight": "900",
+          "fill": "black",
+          "text-anchor": "start",
+          "letter-spacing": "0.5"
+         },
+         "cdata": "WARMEST NEARBY"
+        },
+        {
+         "qid": "warmest",
+         "layer_type": "extreme",
+         "parameter": "Temperature",
+         "function": "max",
+         "locations": [
+          {
+           "name": "Laihia",
+           "longitude": 22.01,
+           "latitude": 62.98
+          },
+          {
+           "name": "Vaasa",
+           "longitude": 21.62,
+           "latitude": 63.1
+          },
+          {
+           "name": "Seinäjoki",
+           "longitude": 22.84,
+           "latitude": 62.79
+          },
+          {
+           "name": "Kokkola",
+           "longitude": 23.13,
+           "latitude": 63.84
+          },
+          {
+           "name": "Pori",
+           "longitude": 21.8,
+           "latitude": 61.49
+          },
+          {
+           "name": "Tampere",
+           "longitude": 23.76,
+           "latitude": 61.5
+          },
+          {
+           "name": "Jyväskylä",
+           "longitude": 25.75,
+           "latitude": 62.24
+          },
+          {
+           "name": "Kauhajoki",
+           "longitude": 22.18,
+           "latitude": 62.43
+          }
+         ],
+         "at": {
+          "day": 0,
+          "hour": 15,
+          "localtime": "product"
+         },
+         "aggregate": {
+          "function": "max",
+          "hours": [
+           0,
+           23
+          ],
+          "allow_missing": true
+         },
+         "text": "{place} {value}°",
+         "format": {
+          "precision": 0
+         },
+         "x": 0,
+         "y": 46.5,
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "8.5px",
+          "font-weight": "900"
+         }
+        }
+       ]
+      },
+      {
+       "qid": "nine_key",
+       "layer_type": "tag",
+       "tag": "text",
+       "attributes": {
+        "x": 21,
+        "y": 600.0,
+        "font-family": "Roboto",
+        "font-size": "5.2px",
+        "font-weight": "normal",
+        "fill": "black",
+        "text-anchor": "start",
+        "font-style": "italic"
+       },
+       "cdata": "solid: high · dashed: low · Laihia"
+      },
+      {
+       "qid": "smallprint",
+       "layer_type": "group",
+       "layers": [
+        {
+         "qid": "cut",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 8,605.46 L 275.46,605.46",
+          "fill": "none",
+          "stroke": "black",
+          "stroke-width": 0.5,
+          "stroke-dasharray": "3 2"
+         }
+        },
+        {
+         "qid": "smallprint_text",
+         "layer_type": "textblock",
+         "x": 8,
+         "y": 612.9566929133858,
+         "width": 267.46456692913387,
+         "language": "en",
+         "text": {
+          "en": "Printed in one ink. Weekdays are abbreviated and decimals left out to save it. Cut out and keep: the box is good until Friday, so the next three papers need not be bought for the weather."
+         },
+         "align": "left",
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "5.6px",
+          "font-weight": "normal",
+          "fill": "black",
+          "font-style": "italic"
+         },
+         "line_height": 6.6
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+.name { font-weight: 300; fill: #12352b; text-anchor: start; letter-spacing: 0.4px; }
+.town { font-weight: 500; fill: #12352b; text-anchor: middle; letter-spacing: 0.6px; }
+.deg { font-weight: 500; fill: #12352b; }
+.soft { font-weight: 300; fill: #12352b; }
+.hour { font-weight: 300; fill: #12352b; text-anchor: end; }
+.head { font-weight: 500; fill: #a8842c; text-anchor: middle; letter-spacing: 2px; }
+.tip { font-weight: 300; font-style: italic; fill: #12352b; text-anchor: middle; }
+.rule { stroke: #a8842c; stroke-width: 0.4; }
+.stripe { fill: #f1e9d3; }
+.week_day { font-weight: 500; fill: #e6c877; text-anchor: middle; letter-spacing: 2.5px; font-size: 10px; }
+.week_sv { font-weight: 300; font-style: italic; fill: #f8f3e6; text-anchor: middle; font-size: 9px; }
+.week_high { font-weight: 300; fill: #f8f3e6; text-anchor: middle; font-size: 25px; }
+.week_low { font-weight: 300; fill: #e6c877; text-anchor: middle; font-size: 11px; }
+.week_rule { stroke: #a8842c; stroke-width: 0.5; }
+.tmax { stroke: #7a2331; stroke-width: 1.6; }
+.tmin { stroke: #12352b; stroke-width: 1.2; }
+.grid { stroke: #a8842c; stroke-width: 0.3; }
+.frame { stroke: #a8842c; stroke-width: 0.8; }
+.x_axis, .y_axis { font-size: 7.5px; font-weight: 300; fill: #12352b; }
+.isobar { fill: none; stroke: #a8842c; stroke-width: 0.9; }

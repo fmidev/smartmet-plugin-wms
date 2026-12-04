@@ -1,0 +1,160 @@
+[
+    {
+        "qid": "kauniainen_temperature_inf_8",
+        "hilimit": 8,
+        "attributes": {
+            "class": "kauniainen_temperature_inf_8"
+        }
+    },
+    {
+        "qid": "kauniainen_temperature_8_9",
+        "lolimit": 8,
+        "hilimit": 9,
+        "attributes": {
+            "class": "kauniainen_temperature_8_9"
+        }
+    },
+    {
+        "qid": "kauniainen_temperature_9_10",
+        "lolimit": 9,
+        "hilimit": 10,
+        "attributes": {
+            "class": "kauniainen_temperature_9_10"
+        }
+    },
+    {
+        "qid": "kauniainen_temperature_10_11",
+        "lolimit": 10,
+        "hilimit": 11,
+        "attributes": {
+            "class": "kauniainen_temperature_10_11"
+        }
+    },
+    {
+        "qid": "kauniainen_temperature_11_12",
+        "lolimit": 11,
+        "hilimit": 12,
+        "attributes": {
+            "class": "kauniainen_temperature_11_12"
+        }
+    },
+    {
+        "qid": "kauniainen_temperature_12_13",
+        "lolimit": 12,
+        "hilimit": 13,
+        "attributes": {
+            "class": "kauniainen_temperature_12_13"
+        }
+    },
+    {
+        "qid": "kauniainen_temperature_13_14",
+        "lolimit": 13,
+        "hilimit": 14,
+        "attributes": {
+            "class": "kauniainen_temperature_13_14"
+        }
+    },
+    {
+        "qid": "kauniainen_temperature_14_15",
+        "lolimit": 14,
+        "hilimit": 15,
+        "attributes": {
+            "class": "kauniainen_temperature_14_15"
+        }
+    },
+    {
+        "qid": "kauniainen_temperature_15_16",
+        "lolimit": 15,
+        "hilimit": 16,
+        "attributes": {
+            "class": "kauniainen_temperature_15_16"
+        }
+    },
+    {
+        "qid": "kauniainen_temperature_16_17",
+        "lolimit": 16,
+        "hilimit": 17,
+        "attributes": {
+            "class": "kauniainen_temperature_16_17"
+        }
+    },
+    {
+        "qid": "kauniainen_temperature_17_18",
+        "lolimit": 17,
+        "hilimit": 18,
+        "attributes": {
+            "class": "kauniainen_temperature_17_18"
+        }
+    },
+    {
+        "qid": "kauniainen_temperature_18_19",
+        "lolimit": 18,
+        "hilimit": 19,
+        "attributes": {
+            "class": "kauniainen_temperature_18_19"
+        }
+    },
+    {
+        "qid": "kauniainen_temperature_19_20",
+        "lolimit": 19,
+        "hilimit": 20,
+        "attributes": {
+            "class": "kauniainen_temperature_19_20"
+        }
+    },
+    {
+        "qid": "kauniainen_temperature_20_21",
+        "lolimit": 20,
+        "hilimit": 21,
+        "attributes": {
+            "class": "kauniainen_temperature_20_21"
+        }
+    },
+    {
+        "qid": "kauniainen_temperature_21_22",
+        "lolimit": 21,
+        "hilimit": 22,
+        "attributes": {
+            "class": "kauniainen_temperature_21_22"
+        }
+    },
+    {
+        "qid": "kauniainen_temperature_22_23",
+        "lolimit": 22,
+        "hilimit": 23,
+        "attributes": {
+            "class": "kauniainen_temperature_22_23"
+        }
+    },
+    {
+        "qid": "kauniainen_temperature_23_24",
+        "lolimit": 23,
+        "hilimit": 24,
+        "attributes": {
+            "class": "kauniainen_temperature_23_24"
+        }
+    },
+    {
+        "qid": "kauniainen_temperature_24_25",
+        "lolimit": 24,
+        "hilimit": 25,
+        "attributes": {
+            "class": "kauniainen_temperature_24_25"
+        }
+    },
+    {
+        "qid": "kauniainen_temperature_25_26",
+        "lolimit": 25,
+        "hilimit": 26,
+        "attributes": {
+            "class": "kauniainen_temperature_25_26"
+        }
+    },
+    {
+        "qid": "kauniainen_temperature_26_inf",
+        "lolimit": 26,
+        "attributes": {
+            "class": "kauniainen_temperature_26_inf"
+        }
+    }
+]

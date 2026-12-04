@@ -1,0 +1,48 @@
+[
+    {
+        "qid": "art_cubist_2_inf_14",
+        "hilimit": 14,
+        "attributes": {
+            "class": "art_cubist_2_inf_14"
+        }
+    },
+    {
+        "qid": "art_cubist_2_14_18",
+        "lolimit": 14,
+        "hilimit": 18,
+        "attributes": {
+            "class": "art_cubist_2_14_18"
+        }
+    },
+    {
+        "qid": "art_cubist_2_18_22",
+        "lolimit": 18,
+        "hilimit": 22,
+        "attributes": {
+            "class": "art_cubist_2_18_22"
+        }
+    },
+    {
+        "qid": "art_cubist_2_22_26",
+        "lolimit": 22,
+        "hilimit": 26,
+        "attributes": {
+            "class": "art_cubist_2_22_26"
+        }
+    },
+    {
+        "qid": "art_cubist_2_26_30",
+        "lolimit": 26,
+        "hilimit": 30,
+        "attributes": {
+            "class": "art_cubist_2_26_30"
+        }
+    },
+    {
+        "qid": "art_cubist_2_30_inf",
+        "lolimit": 30,
+        "attributes": {
+            "class": "art_cubist_2_30_inf"
+        }
+    }
+]

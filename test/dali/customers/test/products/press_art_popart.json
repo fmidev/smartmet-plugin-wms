@@ -1,0 +1,585 @@
+{
+ "title": "Weather! Weather! Weather! Six days in the manner of pop art",
+ "producer": "ecmwf_eurooppa_pinta",
+ "language": "en",
+ "press": {
+  "tz": "UTC",
+  "page": {
+   "width": 420,
+   "height": 297,
+   "unit": "mm",
+   "bleed": 3,
+   "crop_marks": true
+  }
+ },
+ "defs": {
+  "layers": [
+   {
+    "tag": "pattern",
+    "attributes": {
+     "id": "art_pop_dots",
+     "width": "7",
+     "height": "7",
+     "patternUnits": "userSpaceOnUse",
+     "patternTransform": "rotate(45)"
+    },
+    "layers": [
+     {
+      "tag": "circle",
+      "attributes": {
+       "cx": "3.5",
+       "cy": "3.5",
+       "r": "2.1",
+       "fill": "#111111"
+      }
+     }
+    ]
+   },
+   {
+    "tag": "pattern",
+    "attributes": {
+     "id": "art_pop_title_dots",
+     "width": "12",
+     "height": "12",
+     "patternUnits": "userSpaceOnUse",
+     "patternTransform": "rotate(45)"
+    },
+    "layers": [
+     {
+      "tag": "circle",
+      "attributes": {
+       "cx": "6",
+       "cy": "6",
+       "r": "3.4",
+       "fill": "#f72585"
+      }
+     }
+    ]
+   },
+   {
+    "tag": "clipPath",
+    "attributes": {
+     "id": "art_pop_panel"
+    },
+    "layers": [
+     {
+      "tag": "rect",
+      "attributes": {
+       "x": "0",
+       "y": "0",
+       "width": "352",
+       "height": "318"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "views": [
+  {
+   "qid": "page",
+   "layers": [
+    {
+     "qid": "paper",
+     "layer_type": "tag",
+     "tag": "path",
+     "attributes": {
+      "d": "M -8.5,-8.5 h 1207.56 v 858.9 h -1207.56 Z",
+      "fill": "#ffffff"
+     }
+    },
+    {
+     "qid": "title_dots",
+     "layer_type": "tag",
+     "tag": "rect",
+     "attributes": {
+      "x": 0,
+      "y": 0,
+      "width": 1190.55,
+      "height": 128,
+      "fill": "url(#art_pop_title_dots)"
+     }
+    },
+    {
+     "qid": "title_band",
+     "layer_type": "tag",
+     "tag": "path",
+     "attributes": {
+      "d": "M 26,24 L 1150.55,14 L 1164.55,112 L 40,120 Z",
+      "fill": "#ffee32",
+      "stroke": "#111111",
+      "stroke-width": 5,
+      "stroke-linejoin": "round"
+     }
+    },
+    {
+     "qid": "title",
+     "layer_type": "tag",
+     "tag": "text",
+     "attributes": {
+      "x": 62,
+      "y": 96,
+      "font-family": "Roboto",
+      "font-size": "68px",
+      "font-weight": "900",
+      "fill": "#111111",
+      "text-anchor": "start",
+      "font-style": "italic",
+      "letter-spacing": "1"
+     },
+     "cdata": "WEATHER! WEATHER! WEATHER!"
+    },
+    {
+     "qid": "subtitle",
+     "layer_type": "tag",
+     "tag": "text",
+     "attributes": {
+      "x": 595.28,
+      "y": 831.89,
+      "font-family": "Roboto",
+      "font-size": "12px",
+      "font-weight": "900",
+      "fill": "#111111",
+      "text-anchor": "middle",
+      "letter-spacing": "2"
+     },
+     "cdata": "SIX DAYS AT NOON · THE HOTTEST SPOT IN THE BUBBLE · DOTS MEAN CLOUD"
+    },
+    {
+     "qid": "panels",
+     "layer_type": "repeat",
+     "times": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "hour": 12,
+       "localtime": "utc"
+      }
+     ],
+     "copies": [
+      {
+       "x": 40,
+       "y": 150,
+       "set": {
+        "sea.attributes.fill": "#00b7eb",
+        "map.contours.0.isobands": "json:isobands/art_pop_1.json"
+       }
+      },
+      {
+       "x": 418,
+       "y": 150,
+       "set": {
+        "sea.attributes.fill": "#ffee32",
+        "map.contours.0.isobands": "json:isobands/art_pop_2.json"
+       }
+      },
+      {
+       "x": 796,
+       "y": 150,
+       "set": {
+        "sea.attributes.fill": "#f72585",
+        "map.contours.0.isobands": "json:isobands/art_pop_3.json"
+       }
+      },
+      {
+       "x": 40,
+       "y": 494,
+       "set": {
+        "sea.attributes.fill": "#06d6a0",
+        "map.contours.0.isobands": "json:isobands/art_pop_4.json"
+       }
+      },
+      {
+       "x": 418,
+       "y": 494,
+       "set": {
+        "sea.attributes.fill": "#ff9e00",
+        "map.contours.0.isobands": "json:isobands/art_pop_5.json"
+       }
+      },
+      {
+       "x": 796,
+       "y": 494,
+       "set": {
+        "sea.attributes.fill": "#3a0ca3",
+        "map.contours.0.isobands": "json:isobands/art_pop_6.json"
+       }
+      }
+     ],
+     "layers": [
+      {
+       "qid": "panel",
+       "layer_type": "group",
+       "layers": [
+        {
+         "qid": "shadow",
+         "layer_type": "tag",
+         "tag": "rect",
+         "attributes": {
+          "x": 9,
+          "y": 9,
+          "width": 352,
+          "height": 318,
+          "fill": "#111111"
+         }
+        },
+        {
+         "qid": "sea",
+         "layer_type": "tag",
+         "tag": "rect",
+         "attributes": {
+          "x": 0,
+          "y": 0,
+          "width": 352,
+          "height": 318,
+          "fill": "#00b7eb"
+         }
+        },
+        {
+         "qid": "screen",
+         "layer_type": "group",
+         "attributes": {
+          "clip-path": "url(#art_pop_panel)"
+         },
+         "layers": [
+          {
+           "qid": "map",
+           "layer_type": "weathermap",
+           "width": 352,
+           "height": 352,
+           "y": -18,
+           "clip": false,
+           "css": "press/art_popart.css",
+           "attributes": {
+            "font-family": "Roboto",
+            "font-size": "15px",
+            "text-anchor": "middle"
+           },
+           "area": "art_europe",
+           "contours": [
+            {
+             "qid": "heat",
+             "parameter": "Temperature",
+             "isobands": "json:isobands/art_pop_1.json",
+             "inside": {
+              "schema": "natural_earth",
+              "table": "admin_0_countries",
+              "where": "iso_a2 IN ('IS','IE','GB','IM','PT','ES','AD','FR','BE','NL','LU','DE','CH','AT','IT','DK','NO','SE','PL','CZ','SK','HU','SI','HR','BA','RS','ME','AL','MK','GR','BG','RO','MA','DZ','TN','LI','MC','SM','LT','LV','EE','FI')"
+             },
+             "at": {
+              "day": 0,
+              "hour": 12,
+              "localtime": "utc"
+             }
+            },
+            {
+             "qid": "cloud",
+             "parameter": "TotalCloudCover",
+             "isobands": [
+              {
+               "qid": "art_pop_cloud",
+               "lolimit": 70
+              }
+             ],
+             "isoband_attributes": {
+              "fill": "url(#art_pop_dots)",
+              "stroke": "none"
+             },
+             "inside": {
+              "schema": "natural_earth",
+              "table": "admin_0_countries",
+              "where": "iso_a2 IN ('IS','IE','GB','IM','PT','ES','AD','FR','BE','NL','LU','DE','CH','AT','IT','DK','NO','SE','PL','CZ','SK','HU','SI','HR','BA','RS','ME','AL','MK','GR','BG','RO','MA','DZ','TN','LI','MC','SM','LT','LV','EE','FI')"
+             },
+             "at": {
+              "day": 0,
+              "hour": 12,
+              "localtime": "utc"
+             }
+            }
+           ],
+           "overlay": [
+            {
+             "map": {
+              "schema": "natural_earth",
+              "table": "admin_0_countries",
+              "where": "iso_a2 IN ('IS','IE','GB','IM','PT','ES','AD','FR','BE','NL','LU','DE','CH','AT','IT','DK','NO','SE','PL','CZ','SK','HU','SI','HR','BA','RS','ME','AL','MK','GR','BG','RO','MA','DZ','TN','LI','MC','SM','LT','LV','EE','FI')"
+             },
+             "attributes": {
+              "fill": "none",
+              "stroke": "#111111",
+              "stroke-width": "2.2",
+              "stroke-linejoin": "round"
+             }
+            }
+           ],
+           "towns": [
+            {
+             "name": "Glasgow",
+             "longitude": -4.25,
+             "latitude": 55.86
+            },
+            {
+             "name": "London",
+             "longitude": -0.12,
+             "latitude": 51.5
+            },
+            {
+             "name": "Paris",
+             "longitude": 2.35,
+             "latitude": 48.86
+            },
+            {
+             "name": "Hamburg",
+             "longitude": 9.99,
+             "latitude": 53.55
+            },
+            {
+             "name": "Vienna",
+             "longitude": 16.37,
+             "latitude": 48.21
+            },
+            {
+             "name": "Milan",
+             "longitude": 9.19,
+             "latitude": 45.46
+            },
+            {
+             "name": "Madrid",
+             "longitude": -3.7,
+             "latitude": 40.42
+            },
+            {
+             "name": "Rome",
+             "longitude": 12.5,
+             "latitude": 41.9
+            }
+           ],
+           "items": [
+            {
+             "type": "symbol",
+             "parameter": "Temperature",
+             "dx": 0,
+             "dy": 0,
+             "scale": 1,
+             "symbols": [
+              {
+               "lolimit": -100,
+               "symbol": "art/badge"
+              }
+             ]
+            },
+            {
+             "type": "number",
+             "parameter": "Temperature",
+             "class": "degrees",
+             "dx": 0,
+             "dy": 6,
+             "format": {
+              "precision": 0
+             }
+            }
+           ],
+           "at": {
+            "day": 0,
+            "hour": 12,
+            "localtime": "utc"
+           }
+          }
+         ]
+        },
+        {
+         "qid": "frame",
+         "layer_type": "tag",
+         "tag": "rect",
+         "attributes": {
+          "x": 0,
+          "y": 0,
+          "width": 352,
+          "height": 318,
+          "fill": "none",
+          "stroke": "#111111",
+          "stroke-width": 5
+         }
+        },
+        {
+         "qid": "caption",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M -8,-12 h 132 v 34 h -132 Z",
+          "fill": "#ffee32",
+          "stroke": "#111111",
+          "stroke-width": 3,
+          "transform": "rotate(-3)"
+         }
+        },
+        {
+         "qid": "day",
+         "layer_type": "timetext",
+         "x": 58,
+         "y": 12,
+         "day": 0,
+         "hour": 12,
+         "hour_tz": "UTC",
+         "format": "%A",
+         "language": "en",
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "19px",
+          "font-weight": "900",
+          "fill": "#111111",
+          "text-anchor": "middle",
+          "font-style": "italic",
+          "transform": "rotate(-3)"
+         }
+        },
+        {
+         "qid": "bubble",
+         "layer_type": "tag",
+         "tag": "path",
+         "attributes": {
+          "d": "M 138,274 h 222 v 34 h -150 l -22,16 l 4,-16 h -54 Z",
+          "fill": "#ffffff",
+          "stroke": "#111111",
+          "stroke-width": 3,
+          "stroke-linejoin": "round"
+         }
+        },
+        {
+         "qid": "pow",
+         "layer_type": "extreme",
+         "parameter": "Temperature",
+         "function": "max",
+         "locations": [
+          {
+           "name": "Reykjavik",
+           "longitude": -21.94,
+           "latitude": 64.15
+          },
+          {
+           "name": "Glasgow",
+           "longitude": -4.25,
+           "latitude": 55.86
+          },
+          {
+           "name": "Dublin",
+           "longitude": -6.26,
+           "latitude": 53.35
+          },
+          {
+           "name": "Hamburg",
+           "longitude": 9.99,
+           "latitude": 53.55
+          },
+          {
+           "name": "London",
+           "longitude": -0.12,
+           "latitude": 51.5
+          },
+          {
+           "name": "Paris",
+           "longitude": 2.35,
+           "latitude": 48.86
+          },
+          {
+           "name": "Munich",
+           "longitude": 11.58,
+           "latitude": 48.14
+          },
+          {
+           "name": "Vienna",
+           "longitude": 16.37,
+           "latitude": 48.21
+          },
+          {
+           "name": "Milan",
+           "longitude": 9.19,
+           "latitude": 45.46
+          },
+          {
+           "name": "Bordeaux",
+           "longitude": -0.58,
+           "latitude": 44.84
+          },
+          {
+           "name": "Barcelona",
+           "longitude": 2.17,
+           "latitude": 41.39
+          },
+          {
+           "name": "Rome",
+           "longitude": 12.5,
+           "latitude": 41.9
+          },
+          {
+           "name": "Madrid",
+           "longitude": -3.7,
+           "latitude": 40.42
+          },
+          {
+           "name": "Lisbon",
+           "longitude": -9.14,
+           "latitude": 38.72
+          },
+          {
+           "name": "Seville",
+           "longitude": -5.98,
+           "latitude": 37.39
+          },
+          {
+           "name": "Warsaw",
+           "longitude": 21.01,
+           "latitude": 52.23
+          },
+          {
+           "name": "Copenhagen",
+           "longitude": 12.57,
+           "latitude": 55.68
+          },
+          {
+           "name": "Oslo",
+           "longitude": 10.75,
+           "latitude": 59.91
+          }
+         ],
+         "at": {
+          "day": 0,
+          "hour": 12,
+          "localtime": "utc"
+         },
+         "aggregate": {
+          "function": "max",
+          "hours": [
+           0,
+           23
+          ],
+          "allow_missing": true
+         },
+         "text": "{place}: {value}°!",
+         "format": {
+          "precision": 0
+         },
+         "css": "press/art_popart.css",
+         "class": "pow",
+         "x": 249,
+         "y": 297,
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "16px",
+          "text-anchor": "middle"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

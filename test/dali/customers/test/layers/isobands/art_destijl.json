@@ -1,0 +1,40 @@
+[
+    {
+        "qid": "art_destijl_inf_13",
+        "hilimit": 13,
+        "attributes": {
+            "class": "art_destijl_inf_13"
+        }
+    },
+    {
+        "qid": "art_destijl_13_18",
+        "lolimit": 13,
+        "hilimit": 18,
+        "attributes": {
+            "class": "art_destijl_13_18"
+        }
+    },
+    {
+        "qid": "art_destijl_18_23",
+        "lolimit": 18,
+        "hilimit": 23,
+        "attributes": {
+            "class": "art_destijl_18_23"
+        }
+    },
+    {
+        "qid": "art_destijl_23_28",
+        "lolimit": 23,
+        "hilimit": 28,
+        "attributes": {
+            "class": "art_destijl_23_28"
+        }
+    },
+    {
+        "qid": "art_destijl_28_inf",
+        "lolimit": 28,
+        "attributes": {
+            "class": "art_destijl_28_inf"
+        }
+    }
+]

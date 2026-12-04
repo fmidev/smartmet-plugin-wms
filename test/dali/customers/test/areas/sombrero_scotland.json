@@ -1,0 +1,11 @@
+{
+    "title": "Scotland, British National Grid",
+    "projection": {
+        "crs": "EPSG:27700",
+        "bboxcrs": "EPSG:27700",
+        "x1": 40000,
+        "y1": 525000,
+        "x2": 480000,
+        "y2": 965000
+    }
+}

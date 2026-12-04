@@ -5419,6 +5419,142 @@
           "url_template" : "/dali?customer=test&product=precipitation_warm&time={time}"
         },
         {
+          "name" : "press_art_constructivist",
+          "path" : 
+          [
+            "test",
+            "press_art_constructivist"
+          ],
+          "producer" : "ecmwf_eurooppa_pinta",
+          "time" : 
+          {
+            "default" : "20080814T120000",
+            "origintime" : "20080804T120000",
+            "values" : "20080804T120000/20080809T120000/PT3H,20080809T180000/20080814T120000/PT6H"
+          },
+          "title" : "Weather for All: a poster in the manner of the constructivists",
+          "url_template" : "/dali?customer=test&product=press_art_constructivist&time={time}"
+        },
+        {
+          "name" : "press_art_cubist",
+          "path" : 
+          [
+            "test",
+            "press_art_cubist"
+          ],
+          "producer" : "ecmwf_eurooppa_pinta",
+          "time" : 
+          {
+            "default" : "20080814T120000",
+            "origintime" : "20080804T120000",
+            "values" : "20080804T120000/20080809T120000/PT3H,20080809T180000/20080814T120000/PT6H"
+          },
+          "title" : "A Week, Seen from All Sides: a map in the manner of the cubists",
+          "url_template" : "/dali?customer=test&product=press_art_cubist&time={time}"
+        },
+        {
+          "name" : "press_art_destijl",
+          "path" : 
+          [
+            "test",
+            "press_art_destijl"
+          ],
+          "producer" : "ecmwf_eurooppa_pinta",
+          "time" : 
+          {
+            "default" : "20080814T120000",
+            "origintime" : "20080804T120000",
+            "values" : "20080804T120000/20080809T120000/PT3H,20080809T180000/20080814T120000/PT6H"
+          },
+          "title" : "Composition with Weather: a forecast table in the manner of De Stijl",
+          "url_template" : "/dali?customer=test&product=press_art_destijl&time={time}"
+        },
+        {
+          "name" : "press_art_opart",
+          "path" : 
+          [
+            "test",
+            "press_art_opart"
+          ],
+          "producer" : "ecmwf_eurooppa_pinta",
+          "time" : 
+          {
+            "default" : "20080814T120000",
+            "origintime" : "20080804T120000",
+            "values" : "20080804T120000/20080809T120000/PT3H,20080809T180000/20080814T120000/PT6H"
+          },
+          "title" : "Isotherms, Vibrating: a temperature map in the manner of op art",
+          "url_template" : "/dali?customer=test&product=press_art_opart&time={time}"
+        },
+        {
+          "name" : "press_art_popart",
+          "path" : 
+          [
+            "test",
+            "press_art_popart"
+          ],
+          "producer" : "ecmwf_eurooppa_pinta",
+          "time" : 
+          {
+            "default" : "20080814T120000",
+            "origintime" : "20080804T120000",
+            "values" : "20080804T120000/20080809T120000/PT3H,20080809T180000/20080814T120000/PT6H"
+          },
+          "title" : "Weather! Weather! Weather! Six days in the manner of pop art",
+          "url_template" : "/dali?customer=test&product=press_art_popart&time={time}"
+        },
+        {
+          "name" : "press_kauniaisten_sanomat",
+          "path" : 
+          [
+            "test",
+            "press_kauniaisten_sanomat"
+          ],
+          "producer" : "pal_skandinavia",
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Kauniaisten Sanomat: the weather page of a paper that saves on nothing",
+          "url_template" : "/dali?customer=test&product=press_kauniaisten_sanomat&time={time}"
+        },
+        {
+          "name" : "press_laihian_sanomat",
+          "path" : 
+          [
+            "test",
+            "press_laihian_sanomat"
+          ],
+          "producer" : "pal_skandinavia",
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Laihian Sanomat: the weather box of a paper that saves on everything",
+          "url_template" : "/dali?customer=test&product=press_laihian_sanomat&time={time}"
+        },
+        {
+          "name" : "press_tartan_sombrero",
+          "path" : 
+          [
+            "test",
+            "press_tartan_sombrero"
+          ],
+          "producer" : "ecmwf_eurooppa_pinta",
+          "time" : 
+          {
+            "default" : "20080814T120000",
+            "origintime" : "20080804T120000",
+            "values" : "20080804T120000/20080809T120000/PT3H,20080809T180000/20080814T120000/PT6H"
+          },
+          "title" : "The Tartan Sombrero: a fictional holiday weather page",
+          "url_template" : "/dali?customer=test&product=press_tartan_sombrero&time={time}"
+        },
+        {
           "image" : 
           {
             "height" : 800,

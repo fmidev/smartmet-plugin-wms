@@ -1,0 +1,8 @@
+.scot { fill: #6d4f9c; }
+.spain { fill: #c8553d; }
+.temp { font-weight: bold; fill: #2b2140; }
+.town { fill: #2b2140; font-style: italic; }
+.high { fill: #c8553d; font-weight: 900; }
+.low { fill: #6d4f9c; font-weight: 900; }
+.centrevalue { font-size: 9px; font-weight: bold; fill: #2b2140; }
+.missing { fill: #9a8f80; }

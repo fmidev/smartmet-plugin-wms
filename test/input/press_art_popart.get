@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=press_art_popart&time=200808051200 HTTP/1.0

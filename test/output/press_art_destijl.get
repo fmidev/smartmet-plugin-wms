@@ -1,0 +1,1021 @@
+<svg width="858.8976" height="1207.5591" viewBox="0 0 858.8976 1207.5591" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<title>Composition with Weather: a forecast table in the manner of De Stijl</title>
+<defs>
+<style type="text/css"><![CDATA[
+
+.art_destijl_inf_13 { stroke: none; fill: #1d3f94; }
+.art_destijl_13_18 { stroke: none; fill: #d9d8d0; }
+.art_destijl_18_23 { stroke: none; fill: #f7f5ee; }
+.art_destijl_23_28 { stroke: none; fill: #f6d32b; }
+.art_destijl_28_inf { stroke: none; fill: #d5281f; }
+.degrees { font-weight: 900; fill: #111111; }
+.city { font-weight: 900; fill: #111111; letter-spacing: 1px; }
+
+ ]]>
+</style>
+
+<path id="barcelona_d0_colour.contour1.isobands.art_destijl_28_inf" d="M0 148.9 199 148.9 199 0 0 0Z"/>
+<path id="barcelona_d1_colour.contour1.isobands.art_destijl_28_inf" d="M0 148.9 145.8 148.9 145.8 0 0 0Z"/>
+<path id="barcelona_d2_colour.contour1.isobands.art_destijl_28_inf" d="M0 148.9 116.8 148.9 116.8 0 0 0Z"/>
+<path id="barcelona_d3_colour.contour1.isobands.art_destijl_23_28" d="M0 148.9 94.2 148.9 94.2 0 0 0Z"/>
+<path id="barcelona_d4_colour.contour1.isobands.art_destijl_23_28" d="M0 148.9 76.2 148.9 76.2 0 0 0Z"/>
+<path id="glasgow_d0_colour.contour1.isobands.art_destijl_18_23" d="M0 137.8 199 137.8 199 0 0 0Z"/>
+<path id="glasgow_d1_colour.contour1.isobands.art_destijl_13_18" d="M0 137.8 145.8 137.8 145.8 0 0 0Z"/>
+<path id="glasgow_d2_colour.contour1.isobands.art_destijl_18_23" d="M0 137.8 116.8 137.8 116.8 0 0 0Z"/>
+<path id="glasgow_d3_colour.contour1.isobands.art_destijl_inf_13" d="M0 137.8 94.2 137.8 94.2 0 0 0Z"/>
+<path id="glasgow_d4_colour.contour1.isobands.art_destijl_13_18" d="M0 137.8 76.2 137.8 76.2 0 0 0Z"/>
+<path id="hamburg_d0_colour.contour1.isobands.art_destijl_18_23" d="M0 88.2 199 88.2 199 0 0 0Z"/>
+<path id="hamburg_d1_colour.contour1.isobands.art_destijl_18_23" d="M0 88.2 145.8 88.2 145.8 0 0 0Z"/>
+<path id="hamburg_d2_colour.contour1.isobands.art_destijl_23_28" d="M0 88.2 116.8 88.2 116.8 0 0 0Z"/>
+<path id="hamburg_d3_colour.contour1.isobands.art_destijl_18_23" d="M0 88.2 94.2 88.2 94.2 0 0 0Z"/>
+<path id="hamburg_d4_colour.contour1.isobands.art_destijl_13_18" d="M0 88.2 76.2 88.2 76.2 0 0 0Z"/>
+<path id="london_d0_colour.contour1.isobands.art_destijl_13_18" d="M0 164.9 199 164.9 199 0 0 0Z"/>
+<path id="london_d1_colour.contour1.isobands.art_destijl_23_28" d="M0 164.9 145.8 164.9 145.8 0 0 0Z"/>
+<path id="london_d2_colour.contour1.isobands.art_destijl_18_23" d="M0 164.9 116.8 164.9 116.8 0 0 0Z"/>
+<path id="london_d3_colour.contour1.isobands.art_destijl_18_23" d="M0 164.9 94.2 164.9 94.2 0 0 0Z"/>
+<path id="london_d4_colour.contour1.isobands.art_destijl_18_23" d="M0 164.9 76.2 164.9 76.2 0 0 0Z"/>
+<path id="milan_d0_colour.contour1.isobands.art_destijl_28_inf" d="M0 94.2 199 94.2 199 0 0 0Z"/>
+<path id="milan_d1_colour.contour1.isobands.art_destijl_23_28" d="M0 94.2 145.8 94.2 145.8 0 0 0Z"/>
+<path id="milan_d2_colour.contour1.isobands.art_destijl_28_inf" d="M0 94.2 116.8 94.2 116.8 0 0 0Z"/>
+<path id="milan_d3_colour.contour1.isobands.art_destijl_23_28" d="M0 94.2 94.2 94.2 94.2 0 0 0Z"/>
+<path id="milan_d4_colour.contour1.isobands.art_destijl_23_28" d="M0 94.2 76.2 94.2 76.2 0 0 0Z"/>
+<path id="paris_d0_colour.contour1.isobands.art_destijl_23_28" d="M0 109.8 199 109.8 199 0 0 0Z"/>
+<path id="paris_d1_colour.contour1.isobands.art_destijl_28_inf" d="M0 109.8 145.8 109.8 145.8 0 0 0Z"/>
+<path id="paris_d2_colour.contour1.isobands.art_destijl_18_23" d="M0 109.8 116.8 109.8 116.8 0 0 0Z"/>
+<path id="paris_d3_colour.contour1.isobands.art_destijl_18_23" d="M0 109.8 94.2 109.8 94.2 0 0 0Z"/>
+<path id="paris_d4_colour.contour1.isobands.art_destijl_18_23" d="M0 109.8 76.2 109.8 76.2 0 0 0Z"/>
+<path id="reykjavik_d0_colour.contour1.isobands.art_destijl_inf_13" d="M0 109.8 199 109.8 199 0 0 0Z"/>
+<path id="reykjavik_d1_colour.contour1.isobands.art_destijl_inf_13" d="M0 109.8 145.8 109.8 145.8 0 0 0Z"/>
+<path id="reykjavik_d2_colour.contour1.isobands.art_destijl_inf_13" d="M0 109.8 116.8 109.8 116.8 0 0 0Z"/>
+<path id="reykjavik_d3_colour.contour1.isobands.art_destijl_inf_13" d="M0 109.8 94.2 109.8 94.2 0 0 0Z"/>
+<path id="reykjavik_d4_colour.contour1.isobands.art_destijl_inf_13" d="M0 109.8 76.2 109.8 76.2 0 0 0Z"/>
+<path id="seville_d0_colour.contour1.isobands.art_destijl_28_inf" d="M0 126.8 199 126.8 199 0 0 0Z"/>
+<path id="seville_d1_colour.contour1.isobands.art_destijl_28_inf" d="M0 126.8 145.8 126.8 145.8 0 0 0Z"/>
+<path id="seville_d2_colour.contour1.isobands.art_destijl_28_inf" d="M0 126.8 116.8 126.8 116.8 0 0 0Z"/>
+<path id="seville_d3_colour.contour1.isobands.art_destijl_28_inf" d="M0 126.8 94.2 126.8 94.2 0 0 0Z"/>
+<path id="seville_d4_colour.contour1.isobands.art_destijl_28_inf" d="M0 126.8 76.2 126.8 76.2 0 0 0Z"/>
+
+</defs>
+
+<g><g transform="translate(8.5039,8.5039)">
+ <g>
+   <path d="M -8.5,-8.5 h 858.9 v 1207.56 h -858.9 Z" style="fill:#111111"/>
+  
+  <g>
+  
+   <rect height="150" style="fill:#f7f5ee" width="684.89" x="0" y="0"/>
+  
+   <rect height="150" style="fill:#d5281f" width="150" x="691.89" y="0"/>
+  
+  <text font-family="Roboto" font-size="40px" font-weight="900" style="fill:#111111; letter-spacing:1; text-anchor:start" x="22" y="62">COMPOSITION WITH WEATHER</text>
+  <text font-family="Roboto" font-size="15px" font-weight="normal" style="fill:#111111; text-anchor:start" x="24" y="92">in red, yellow and blue: five days, eight towns, noon</text>
+  <text font-family="Roboto" font-size="17px" font-weight="bold" style="fill:#111111; text-anchor:start" x="24" y="128">Tuesday 5 August 2008</text>
+  <text font-family="Roboto" font-size="54px" font-weight="900" style="fill:#f7f5ee; text-anchor:middle" x="766.89" y="104">N° 5</text>
+  </g>
+  <g>
+  
+   <rect height="110.62" style="fill:#f7f5ee" width="172" x="0" y="157"/>
+  
+  <text font-family="Roboto" font-size="19px" font-weight="900" style="fill:#111111; letter-spacing:1; text-anchor:start" x="16" y="219.31">REYKJAVIK</text>
+   <rect height="138.28" style="fill:#f7f5ee" width="172" x="0" y="274.62"/>
+  
+  <text font-family="Roboto" font-size="19px" font-weight="900" style="fill:#111111; letter-spacing:1; text-anchor:start" x="16" y="350.76">GLASGOW</text>
+   <rect height="88.5" style="fill:#f7f5ee" width="172" x="0" y="419.9"/>
+  
+  <text font-family="Roboto" font-size="19px" font-weight="900" style="fill:#111111; letter-spacing:1; text-anchor:start" x="16" y="471.15">HAMBURG</text>
+   <rect height="165.94" style="fill:#f7f5ee" width="172" x="0" y="515.4"/>
+  
+  <text font-family="Roboto" font-size="19px" font-weight="900" style="fill:#111111; letter-spacing:1; text-anchor:start" x="16" y="605.37">LONDON</text>
+   <rect height="110.62" style="fill:#f7f5ee" width="172" x="0" y="688.34"/>
+  
+  <text font-family="Roboto" font-size="19px" font-weight="900" style="fill:#111111; letter-spacing:1; text-anchor:start" x="16" y="750.65">PARIS</text>
+   <rect height="94.03" style="fill:#f7f5ee" width="172" x="0" y="805.96"/>
+  
+  <text font-family="Roboto" font-size="19px" font-weight="900" style="fill:#111111; letter-spacing:1; text-anchor:start" x="16" y="859.98">MILAN</text>
+   <rect height="149.34" style="fill:#f7f5ee" width="172" x="0" y="906.99"/>
+  
+  <text font-family="Roboto" font-size="19px" font-weight="900" style="fill:#111111; letter-spacing:1; text-anchor:start" x="16" y="988.66">BARCELONA</text>
+   <rect height="127.22" style="fill:#f7f5ee" width="172" x="0" y="1063.33"/>
+  
+  <text font-family="Roboto" font-size="19px" font-weight="900" style="fill:#111111; letter-spacing:1; text-anchor:start" x="16" y="1133.94">SEVILLE</text>
+  </g>
+  <g>
+  
+  <g transform="translate(179,157)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_inf_13" xlink:href="#reykjavik_d0_colour.contour1.isobands.art_destijl_inf_13"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="149.87" y="76.62"/>
+  
+   <path d="M 149.87,110.62 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="reykjavik_d0_degrees.towns">
+   <text class="degrees" x="175.87" y="101.62">12</text>
+  </g>
+  </g>
+   <rect height="32" style="fill:#f7f5ee" width="58" x="0" y="0"/>
+  
+   <path d="M 58,0 v 32 h -58" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <text font-family="Roboto" font-size="18px" font-weight="900" style="fill:#111111; letter-spacing:1; text-anchor:start" x="9" y="23">Tue</text>
+  </g>
+  <g transform="translate(179,274.62)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_18_23" xlink:href="#glasgow_d0_colour.contour1.isobands.art_destijl_18_23"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="149.87" y="104.28"/>
+  
+   <path d="M 149.87,138.28 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="glasgow_d0_degrees.towns">
+   <text class="degrees" x="175.87" y="129.28">18</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(179,419.9)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_18_23" xlink:href="#hamburg_d0_colour.contour1.isobands.art_destijl_18_23"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="149.87" y="54.5"/>
+  
+   <path d="M 149.87,88.5 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="hamburg_d0_degrees.towns">
+   <text class="degrees" x="175.87" y="79.5">21</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(179,515.4)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_13_18" xlink:href="#london_d0_colour.contour1.isobands.art_destijl_13_18"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="149.87" y="131.94"/>
+  
+   <path d="M 149.87,165.94 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="london_d0_degrees.towns">
+   <text class="degrees" x="175.87" y="156.94">16</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(179,688.34)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_23_28" xlink:href="#paris_d0_colour.contour1.isobands.art_destijl_23_28"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="149.87" y="76.62"/>
+  
+   <path d="M 149.87,110.62 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="paris_d0_degrees.towns">
+   <text class="degrees" x="175.87" y="101.62">25</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(179,805.96)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_28_inf" xlink:href="#milan_d0_colour.contour1.isobands.art_destijl_28_inf"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="149.87" y="60.03"/>
+  
+   <path d="M 149.87,94.03 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="milan_d0_degrees.towns">
+   <text class="degrees" x="175.87" y="85.03">31</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(179,906.99)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_28_inf" xlink:href="#barcelona_d0_colour.contour1.isobands.art_destijl_28_inf"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="149.87" y="115.34"/>
+  
+   <path d="M 149.87,149.34 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="barcelona_d0_degrees.towns">
+   <text class="degrees" x="175.87" y="140.34">28</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(179,1063.33)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_28_inf" xlink:href="#seville_d0_colour.contour1.isobands.art_destijl_28_inf"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="149.87" y="93.22"/>
+  
+   <path d="M 149.87,127.22 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="seville_d0_degrees.towns">
+   <text class="degrees" x="175.87" y="118.22">35</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(385.87,157)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_inf_13" xlink:href="#reykjavik_d1_colour.contour1.isobands.art_destijl_inf_13"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="96.97" y="76.62"/>
+  
+   <path d="M 96.97,110.62 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="reykjavik_d1_degrees.towns">
+   <text class="degrees" x="122.97" y="101.62">12</text>
+  </g>
+  </g>
+   <rect height="32" style="fill:#f7f5ee" width="58" x="0" y="0"/>
+  
+   <path d="M 58,0 v 32 h -58" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <text font-family="Roboto" font-size="18px" font-weight="900" style="fill:#111111; letter-spacing:1; text-anchor:start" x="9" y="23">Wed</text>
+  </g>
+  <g transform="translate(385.87,274.62)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_13_18" xlink:href="#glasgow_d1_colour.contour1.isobands.art_destijl_13_18"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="96.97" y="104.28"/>
+  
+   <path d="M 96.97,138.28 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="glasgow_d1_degrees.towns">
+   <text class="degrees" x="122.97" y="129.28">18</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(385.87,419.9)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_18_23" xlink:href="#hamburg_d1_colour.contour1.isobands.art_destijl_18_23"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="96.97" y="54.5"/>
+  
+   <path d="M 96.97,88.5 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="hamburg_d1_degrees.towns">
+   <text class="degrees" x="122.97" y="79.5">18</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(385.87,515.4)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_23_28" xlink:href="#london_d1_colour.contour1.isobands.art_destijl_23_28"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="96.97" y="131.94"/>
+  
+   <path d="M 96.97,165.94 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="london_d1_degrees.towns">
+   <text class="degrees" x="122.97" y="156.94">24</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(385.87,688.34)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_28_inf" xlink:href="#paris_d1_colour.contour1.isobands.art_destijl_28_inf"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="96.97" y="76.62"/>
+  
+   <path d="M 96.97,110.62 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="paris_d1_degrees.towns">
+   <text class="degrees" x="122.97" y="101.62">30</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(385.87,805.96)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_23_28" xlink:href="#milan_d1_colour.contour1.isobands.art_destijl_23_28"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="96.97" y="60.03"/>
+  
+   <path d="M 96.97,94.03 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="milan_d1_degrees.towns">
+   <text class="degrees" x="122.97" y="85.03">28</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(385.87,906.99)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_28_inf" xlink:href="#barcelona_d1_colour.contour1.isobands.art_destijl_28_inf"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="96.97" y="115.34"/>
+  
+   <path d="M 96.97,149.34 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="barcelona_d1_degrees.towns">
+   <text class="degrees" x="122.97" y="140.34">29</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(385.87,1063.33)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_28_inf" xlink:href="#seville_d1_colour.contour1.isobands.art_destijl_28_inf"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="96.97" y="93.22"/>
+  
+   <path d="M 96.97,127.22 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="seville_d1_degrees.towns">
+   <text class="degrees" x="122.97" y="118.22">32</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(539.84,157)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_inf_13" xlink:href="#reykjavik_d2_colour.contour1.isobands.art_destijl_inf_13"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="67.57" y="76.62"/>
+  
+   <path d="M 67.57,110.62 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="reykjavik_d2_degrees.towns">
+   <text class="degrees" x="93.57" y="101.62">12</text>
+  </g>
+  </g>
+   <rect height="32" style="fill:#f7f5ee" width="58" x="0" y="0"/>
+  
+   <path d="M 58,0 v 32 h -58" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <text font-family="Roboto" font-size="18px" font-weight="900" style="fill:#111111; letter-spacing:1; text-anchor:start" x="9" y="23">Thu</text>
+  </g>
+  <g transform="translate(539.84,274.62)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_18_23" xlink:href="#glasgow_d2_colour.contour1.isobands.art_destijl_18_23"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="67.57" y="104.28"/>
+  
+   <path d="M 67.57,138.28 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="glasgow_d2_degrees.towns">
+   <text class="degrees" x="93.57" y="129.28">18</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(539.84,419.9)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_23_28" xlink:href="#hamburg_d2_colour.contour1.isobands.art_destijl_23_28"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="67.57" y="54.5"/>
+  
+   <path d="M 67.57,88.5 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="hamburg_d2_degrees.towns">
+   <text class="degrees" x="93.57" y="79.5">26</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(539.84,515.4)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_18_23" xlink:href="#london_d2_colour.contour1.isobands.art_destijl_18_23"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="67.57" y="131.94"/>
+  
+   <path d="M 67.57,165.94 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="london_d2_degrees.towns">
+   <text class="degrees" x="93.57" y="156.94">20</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(539.84,688.34)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_18_23" xlink:href="#paris_d2_colour.contour1.isobands.art_destijl_18_23"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="67.57" y="76.62"/>
+  
+   <path d="M 67.57,110.62 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="paris_d2_degrees.towns">
+   <text class="degrees" x="93.57" y="101.62">23</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(539.84,805.96)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_28_inf" xlink:href="#milan_d2_colour.contour1.isobands.art_destijl_28_inf"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="67.57" y="60.03"/>
+  
+   <path d="M 67.57,94.03 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="milan_d2_degrees.towns">
+   <text class="degrees" x="93.57" y="85.03">29</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(539.84,906.99)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_28_inf" xlink:href="#barcelona_d2_colour.contour1.isobands.art_destijl_28_inf"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="67.57" y="115.34"/>
+  
+   <path d="M 67.57,149.34 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="barcelona_d2_degrees.towns">
+   <text class="degrees" x="93.57" y="140.34">29</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(539.84,1063.33)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_28_inf" xlink:href="#seville_d2_colour.contour1.isobands.art_destijl_28_inf"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="67.57" y="93.22"/>
+  
+   <path d="M 67.57,127.22 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="seville_d2_degrees.towns">
+   <text class="degrees" x="93.57" y="118.22">32</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(664.41,157)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_inf_13" xlink:href="#reykjavik_d3_colour.contour1.isobands.art_destijl_inf_13"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="44.06" y="76.62"/>
+  
+   <path d="M 44.06,110.62 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="reykjavik_d3_degrees.towns">
+   <text class="degrees" x="70.06" y="101.62">12</text>
+  </g>
+  </g>
+   <rect height="32" style="fill:#f7f5ee" width="58" x="0" y="0"/>
+  
+   <path d="M 58,0 v 32 h -58" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <text font-family="Roboto" font-size="18px" font-weight="900" style="fill:#111111; letter-spacing:1; text-anchor:start" x="9" y="23">Fri</text>
+  </g>
+  <g transform="translate(664.41,274.62)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_inf_13" xlink:href="#glasgow_d3_colour.contour1.isobands.art_destijl_inf_13"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="44.06" y="104.28"/>
+  
+   <path d="M 44.06,138.28 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="glasgow_d3_degrees.towns">
+   <text class="degrees" x="70.06" y="129.28">12</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(664.41,419.9)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_18_23" xlink:href="#hamburg_d3_colour.contour1.isobands.art_destijl_18_23"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="44.06" y="54.5"/>
+  
+   <path d="M 44.06,88.5 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="hamburg_d3_degrees.towns">
+   <text class="degrees" x="70.06" y="79.5">20</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(664.41,515.4)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_18_23" xlink:href="#london_d3_colour.contour1.isobands.art_destijl_18_23"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="44.06" y="131.94"/>
+  
+   <path d="M 44.06,165.94 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="london_d3_degrees.towns">
+   <text class="degrees" x="70.06" y="156.94">19</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(664.41,688.34)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_18_23" xlink:href="#paris_d3_colour.contour1.isobands.art_destijl_18_23"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="44.06" y="76.62"/>
+  
+   <path d="M 44.06,110.62 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="paris_d3_degrees.towns">
+   <text class="degrees" x="70.06" y="101.62">21</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(664.41,805.96)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_23_28" xlink:href="#milan_d3_colour.contour1.isobands.art_destijl_23_28"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="44.06" y="60.03"/>
+  
+   <path d="M 44.06,94.03 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="milan_d3_degrees.towns">
+   <text class="degrees" x="70.06" y="85.03">27</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(664.41,906.99)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_23_28" xlink:href="#barcelona_d3_colour.contour1.isobands.art_destijl_23_28"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="44.06" y="115.34"/>
+  
+   <path d="M 44.06,149.34 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="barcelona_d3_degrees.towns">
+   <text class="degrees" x="70.06" y="140.34">27</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(664.41,1063.33)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_28_inf" xlink:href="#seville_d3_colour.contour1.isobands.art_destijl_28_inf"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="44.06" y="93.22"/>
+  
+   <path d="M 44.06,127.22 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="seville_d3_degrees.towns">
+   <text class="degrees" x="70.06" y="118.22">34</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(765.47,157)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_inf_13" xlink:href="#reykjavik_d4_colour.contour1.isobands.art_destijl_inf_13"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="26.42" y="76.62"/>
+  
+   <path d="M 26.42,110.62 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="reykjavik_d4_degrees.towns">
+   <text class="degrees" x="52.42" y="101.62">11</text>
+  </g>
+  </g>
+   <rect height="32" style="fill:#f7f5ee" width="58" x="0" y="0"/>
+  
+   <path d="M 58,0 v 32 h -58" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <text font-family="Roboto" font-size="18px" font-weight="900" style="fill:#111111; letter-spacing:1; text-anchor:start" x="9" y="23">Sat</text>
+  </g>
+  <g transform="translate(765.47,274.62)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_13_18" xlink:href="#glasgow_d4_colour.contour1.isobands.art_destijl_13_18"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="26.42" y="104.28"/>
+  
+   <path d="M 26.42,138.28 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="glasgow_d4_degrees.towns">
+   <text class="degrees" x="52.42" y="129.28">15</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(765.47,419.9)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_13_18" xlink:href="#hamburg_d4_colour.contour1.isobands.art_destijl_13_18"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="26.42" y="54.5"/>
+  
+   <path d="M 26.42,88.5 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="hamburg_d4_degrees.towns">
+   <text class="degrees" x="52.42" y="79.5">16</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(765.47,515.4)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_18_23" xlink:href="#london_d4_colour.contour1.isobands.art_destijl_18_23"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="26.42" y="131.94"/>
+  
+   <path d="M 26.42,165.94 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="london_d4_degrees.towns">
+   <text class="degrees" x="52.42" y="156.94">19</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(765.47,688.34)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_18_23" xlink:href="#paris_d4_colour.contour1.isobands.art_destijl_18_23"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="26.42" y="76.62"/>
+  
+   <path d="M 26.42,110.62 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="paris_d4_degrees.towns">
+   <text class="degrees" x="52.42" y="101.62">20</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(765.47,805.96)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_23_28" xlink:href="#milan_d4_colour.contour1.isobands.art_destijl_23_28"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="26.42" y="60.03"/>
+  
+   <path d="M 26.42,94.03 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="milan_d4_degrees.towns">
+   <text class="degrees" x="52.42" y="85.03">25</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(765.47,906.99)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_23_28" xlink:href="#barcelona_d4_colour.contour1.isobands.art_destijl_23_28"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="26.42" y="115.34"/>
+  
+   <path d="M 26.42,149.34 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="barcelona_d4_degrees.towns">
+   <text class="degrees" x="52.42" y="140.34">24</text>
+  </g>
+  </g>
+  </g>
+  <g transform="translate(765.47,1063.33)">
+  
+  <g>
+  
+  <g>
+  
+  <g>
+   <use class="art_destijl_28_inf" xlink:href="#seville_d4_colour.contour1.isobands.art_destijl_28_inf"/>
+  </g>
+  </g>
+  </g>
+   <rect height="34" style="fill:#f7f5ee" width="50" x="26.42" y="93.22"/>
+  
+   <path d="M 26.42,127.22 v -34 h 50" style="fill:none; stroke:#111111; stroke-width:4"/>
+  
+  <g font-family="Roboto" font-size="20px" style="text-anchor:middle">
+  
+  <g id="seville_d4_degrees.towns">
+   <text class="degrees" x="52.42" y="118.22">34</text>
+  </g>
+  </g>
+  </g>
+  </g>
+ </g></g>
+</g><line x1="5.6693" y1="8.5039" x2="-2.8346" y2="8.5039" stroke="black" stroke-width="0.25"/>
+<line x1="8.5039" y1="5.6693" x2="8.5039" y2="-2.8346" stroke="black" stroke-width="0.25"/>
+<line x1="5.6693" y1="1199.0551" x2="-2.8346" y2="1199.0551" stroke="black" stroke-width="0.25"/>
+<line x1="8.5039" y1="1201.8898" x2="8.5039" y2="1210.3937" stroke="black" stroke-width="0.25"/>
+<line x1="853.2283" y1="8.5039" x2="861.7323" y2="8.5039" stroke="black" stroke-width="0.25"/>
+<line x1="850.3937" y1="5.6693" x2="850.3937" y2="-2.8346" stroke="black" stroke-width="0.25"/>
+<line x1="853.2283" y1="1199.0551" x2="861.7323" y2="1199.0551" stroke="black" stroke-width="0.25"/>
+<line x1="850.3937" y1="1201.8898" x2="850.3937" y2="1210.3937" stroke="black" stroke-width="0.25"/>
+
+
+</svg>

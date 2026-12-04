@@ -1,0 +1,8 @@
+.head { font-weight: 900; fill: #efe6d0; text-anchor: middle; }
+.name { font-weight: 900; fill: #141414; text-anchor: start; letter-spacing: 1px; }
+.deg { font-weight: 900; fill: #141414; }
+.hot { fill: #c8102e; }
+.stripe { fill: #e2d6ba; }
+.rule { stroke: #141414; stroke-width: 2; }
+.high { font-weight: 900; fill: #141414; }
+.low { font-weight: 900; fill: #efe6d0; }

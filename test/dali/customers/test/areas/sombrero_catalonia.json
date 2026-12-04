@@ -1,0 +1,11 @@
+{
+    "title": "Catalonia, ETRS89 / UTM zone 31N",
+    "projection": {
+        "crs": "EPSG:25831",
+        "bboxcrs": "EPSG:25831",
+        "x1": 235000,
+        "y1": 4470000,
+        "x2": 555000,
+        "y2": 4790000
+    }
+}

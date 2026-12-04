@@ -1,0 +1,11 @@
+{
+    "title": "The south coast of Finland, ETRS-TM35FIN",
+    "projection": {
+        "crs": "EPSG:3067",
+        "bboxcrs": "EPSG:3067",
+        "x1": 180000,
+        "y1": 6540000,
+        "x2": 560000,
+        "y2": 6870700
+    }
+}

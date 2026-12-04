@@ -1,0 +1,4260 @@
+{
+ "title": "The Tartan Sombrero: a fictional holiday weather page",
+ "producer": "ecmwf_eurooppa_pinta",
+ "language": "en",
+ "press": {
+  "tz": "Europe/London",
+  "page": {
+   "width": 420,
+   "height": 297,
+   "unit": "mm",
+   "bleed": 3,
+   "crop_marks": true
+  }
+ },
+ "defs": {
+  "layers": [
+   {
+    "tag": "clipPath",
+    "attributes": {
+     "id": "sombrero_porthole"
+    },
+    "layers": [
+     {
+      "tag": "circle",
+      "attributes": {
+       "cx": "54",
+       "cy": "54",
+       "r": "54"
+      }
+     }
+    ]
+   },
+   {
+    "tag": "clipPath",
+    "attributes": {
+     "id": "sombrero_gb_clip"
+    },
+    "layers": [
+     {
+      "tag": "rect",
+      "attributes": {
+       "x": "0",
+       "y": "0",
+       "width": "300",
+       "height": "400",
+       "rx": "36"
+      }
+     }
+    ]
+   },
+   {
+    "tag": "clipPath",
+    "attributes": {
+     "id": "sombrero_spain_clip"
+    },
+    "layers": [
+     {
+      "tag": "ellipse",
+      "attributes": {
+       "cx": "195.0",
+       "cy": "150.0",
+       "rx": "195.0",
+       "ry": "150.0"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "views": [
+  {
+   "qid": "page",
+   "layers": [
+    {
+     "qid": "paper",
+     "layer_type": "tag",
+     "tag": "path",
+     "attributes": {
+      "d": "M -8.5,-8.5 h 1207.56 v 858.9 h -1207.56 Z",
+      "fill": "#f4ead5"
+     }
+    },
+    {
+     "qid": "flightpath",
+     "layer_type": "tag",
+     "tag": "path",
+     "attributes": {
+      "d": "M 366,222 C 391.67,213.67 470.33,171.33 520,172 C 569.67,172.67 636.67,197.17 664,226 C 691.33,254.83 701.33,310.67 684,345 C 666.67,379.33 602.67,402.83 560,432 C 517.33,461.17 434.67,487.33 428,520 C 421.33,552.67 478.0,606.0 520,628 C 562.0,650.0 638.33,650.0 680,652 C 721.67,654.0 755.0,642.0 770,640",
+      "fill": "none",
+      "stroke": "#2b2140",
+      "stroke-width": 1.6,
+      "stroke-dasharray": "1,7",
+      "stroke-linecap": "round"
+     }
+    },
+    {
+     "qid": "britain",
+     "layer_type": "group",
+     "x": 46,
+     "y": 48,
+     "attributes": {
+      "transform": "rotate(-5 150.0 200.0)"
+     },
+     "layers": [
+      {
+       "qid": "britain_shadow",
+       "layer_type": "tag",
+       "tag": "rect",
+       "attributes": {
+        "x": 7,
+        "y": 9,
+        "width": 300,
+        "height": 400,
+        "rx": 36,
+        "fill": "#2b2140",
+        "fill-opacity": 0.25
+       }
+      },
+      {
+       "qid": "britain_sea",
+       "layer_type": "tag",
+       "tag": "rect",
+       "attributes": {
+        "x": 0,
+        "y": 0,
+        "width": 300,
+        "height": 400,
+        "rx": 36,
+        "fill": "#cfe1e4"
+       }
+      },
+      {
+       "qid": "britain_glass",
+       "layer_type": "group",
+       "attributes": {
+        "clip-path": "url(#sombrero_gb_clip)"
+       },
+       "layers": [
+        {
+         "qid": "britain_map",
+         "layer_type": "weathermap",
+         "width": 300,
+         "height": 400,
+         "clip": false,
+         "css": "press/tartan_sombrero.css",
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "10px",
+          "text-anchor": "middle"
+         },
+         "area": "sombrero_britain",
+         "background": {
+          "map": {
+           "schema": "natural_earth",
+           "table": "admin_0_countries",
+           "where": "iso_a2 IN ('GB','IE','IM','FR','BE','NL')"
+          },
+          "attributes": {
+           "fill": "#e9e2cf",
+           "stroke": "none"
+          }
+         },
+         "contours": [
+          {
+           "qid": "temperature",
+           "parameter": "Temperature",
+           "isobands": "json:isobands/sombrero_temperature.json",
+           "inside": {
+            "schema": "natural_earth",
+            "table": "admin_0_countries",
+            "where": "iso_a2 IN ('GB','IE','IM','FR','BE','NL')"
+           },
+           "at": {
+            "day": 0,
+            "hour": 12,
+            "localtime": "utc"
+           }
+          },
+          {
+           "qid": "isobars",
+           "parameter": "Pressure",
+           "isolines": [
+            {
+             "value": 980
+            },
+            {
+             "value": 982
+            },
+            {
+             "value": 984
+            },
+            {
+             "value": 986
+            },
+            {
+             "value": 988
+            },
+            {
+             "value": 990
+            },
+            {
+             "value": 992
+            },
+            {
+             "value": 994
+            },
+            {
+             "value": 996
+            },
+            {
+             "value": 998
+            },
+            {
+             "value": 1000
+            },
+            {
+             "value": 1002
+            },
+            {
+             "value": 1004
+            },
+            {
+             "value": 1006
+            },
+            {
+             "value": 1008
+            },
+            {
+             "value": 1010
+            },
+            {
+             "value": 1012
+            },
+            {
+             "value": 1014
+            },
+            {
+             "value": 1016
+            },
+            {
+             "value": 1018
+            },
+            {
+             "value": 1020
+            },
+            {
+             "value": 1022
+            },
+            {
+             "value": 1024
+            },
+            {
+             "value": 1026
+            },
+            {
+             "value": 1028
+            },
+            {
+             "value": 1030
+            },
+            {
+             "value": 1032
+            },
+            {
+             "value": 1034
+            },
+            {
+             "value": 1036
+            },
+            {
+             "value": 1038
+            }
+           ],
+           "isoline_attributes": {
+            "fill": "none",
+            "stroke": "#2b2140",
+            "stroke-width": "0.7",
+            "stroke-opacity": "0.7"
+           },
+           "at": {
+            "day": 0,
+            "hour": 12,
+            "localtime": "utc"
+           }
+          }
+         ],
+         "overlay": [
+          {
+           "map": {
+            "schema": "natural_earth",
+            "table": "admin_states_provinces_lines"
+           },
+           "attributes": {
+            "fill": "none",
+            "stroke": "#2b2140",
+            "stroke-width": "0.35",
+            "stroke-opacity": "0.5",
+            "stroke-dasharray": "2,1.2"
+           }
+          },
+          {
+           "map": {
+            "schema": "natural_earth",
+            "table": "admin_0_countries",
+            "where": "iso_a2 IN ('GB','IE','IM','FR','BE','NL')"
+           },
+           "attributes": {
+            "fill": "none",
+            "stroke": "#6d4f9c",
+            "stroke-width": "1.0499999999999998",
+            "stroke-linejoin": "round"
+           }
+          }
+         ],
+         "symbols": "weather/1_II",
+         "towns": [
+          {
+           "name": "Inverness",
+           "longitude": -4.22,
+           "latitude": 57.48
+          },
+          {
+           "name": "Aberdeen",
+           "longitude": -2.1,
+           "latitude": 57.15,
+           "place": {
+            "dx": 8,
+            "dy": 0
+           }
+          },
+          {
+           "name": "Glasgow",
+           "longitude": -4.25,
+           "latitude": 55.86,
+           "place": {
+            "dx": -16,
+            "dy": 6
+           }
+          },
+          {
+           "name": "Edinburgh",
+           "longitude": -3.19,
+           "latitude": 55.95,
+           "place": {
+            "dx": 18,
+            "dy": -4
+           }
+          },
+          {
+           "name": "Belfast",
+           "longitude": -5.93,
+           "latitude": 54.6
+          },
+          {
+           "name": "Newcastle",
+           "longitude": -1.61,
+           "latitude": 54.98,
+           "place": {
+            "dx": 6,
+            "dy": 0
+           }
+          },
+          {
+           "name": "Manchester",
+           "longitude": -2.24,
+           "latitude": 53.48
+          },
+          {
+           "name": "Birmingham",
+           "longitude": -1.9,
+           "latitude": 52.48,
+           "place": {
+            "dx": 0,
+            "dy": 4
+           }
+          },
+          {
+           "name": "Cardiff",
+           "longitude": -3.18,
+           "latitude": 51.48,
+           "place": {
+            "dx": -6,
+            "dy": 0
+           }
+          },
+          {
+           "name": "London",
+           "longitude": -0.12,
+           "latitude": 51.5,
+           "place": {
+            "dx": 6,
+            "dy": 0
+           }
+          },
+          {
+           "name": "Plymouth",
+           "longitude": -4.14,
+           "latitude": 50.37,
+           "place": {
+            "dx": 0,
+            "dy": -6
+           }
+          }
+         ],
+         "items": [
+          {
+           "type": "symbol",
+           "parameter": "WeatherSymbol3",
+           "scale": 0.3,
+           "dx": 0,
+           "dy": -9.0
+          },
+          {
+           "type": "number",
+           "parameter": "Temperature",
+           "class": "temp",
+           "dx": 0,
+           "dy": 12.5,
+           "format": {
+            "precision": 0,
+            "suffix": "°"
+           }
+          },
+          {
+           "type": "name",
+           "class": "town",
+           "dx": 0,
+           "dy": 23.0
+          }
+         ],
+         "at": {
+          "day": 0,
+          "hour": 12,
+          "localtime": "utc"
+         }
+        },
+        {
+         "qid": "britain_centres",
+         "layer_type": "centres",
+         "parameter": "Pressure",
+         "projection": {
+          "crs": "EPSG:27700",
+          "bboxcrs": "EPSG:27700",
+          "x1": -265000,
+          "y1": -45000,
+          "x2": 715000,
+          "y2": 1262000,
+          "xsize": 300,
+          "ysize": 400
+         },
+         "css": "press/tartan_sombrero.css",
+         "at": {
+          "day": 0,
+          "hour": 12,
+          "localtime": "utc"
+         },
+         "radius": 6,
+         "min_prominence": 3,
+         "high": {
+          "text": "H",
+          "class": "high"
+         },
+         "low": {
+          "text": "L",
+          "class": "low"
+         },
+         "value": {
+          "format": {
+           "precision": 0
+          },
+          "dy": 10,
+          "class": "centrevalue"
+         },
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "22px",
+          "text-anchor": "middle"
+         }
+        }
+       ]
+      },
+      {
+       "qid": "britain_frame",
+       "layer_type": "tag",
+       "tag": "rect",
+       "attributes": {
+        "x": 0,
+        "y": 0,
+        "width": 300,
+        "height": 400,
+        "rx": 36,
+        "fill": "none",
+        "stroke": "#6d4f9c",
+        "stroke-width": 5
+       }
+      },
+      {
+       "qid": "britain_title",
+       "layer_type": "tag",
+       "tag": "text",
+       "attributes": {
+        "x": 26,
+        "y": 44,
+        "font-family": "Roboto",
+        "font-size": "20px",
+        "font-weight": "900",
+        "fill": "#6d4f9c",
+        "letter-spacing": "2"
+       },
+       "css": "press/tartan_sombrero.css",
+       "cdata": "GREAT BRITAIN"
+      },
+      {
+       "qid": "britain_time",
+       "layer_type": "timetext",
+       "x": 27,
+       "y": 58,
+       "day": 0,
+       "hour": 12,
+       "hour_tz": "UTC",
+       "format": "%A %-d %B, %H:%M",
+       "language": "en",
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "9px",
+        "fill": "#2b2140"
+       }
+      }
+     ]
+    },
+    {
+     "qid": "spain",
+     "layer_type": "group",
+     "x": 764,
+     "y": 506,
+     "attributes": {
+      "transform": "rotate(4 195.0 150.0)"
+     },
+     "layers": [
+      {
+       "qid": "spain_shadow",
+       "layer_type": "tag",
+       "tag": "ellipse",
+       "attributes": {
+        "cx": 202.0,
+        "cy": 159.0,
+        "rx": 195.0,
+        "ry": 150.0,
+        "fill": "#2b2140",
+        "fill-opacity": 0.25
+       }
+      },
+      {
+       "qid": "spain_sea",
+       "layer_type": "tag",
+       "tag": "ellipse",
+       "attributes": {
+        "cx": 195.0,
+        "cy": 150.0,
+        "rx": 195.0,
+        "ry": 150.0,
+        "fill": "#cfe1e4"
+       }
+      },
+      {
+       "qid": "spain_glass",
+       "layer_type": "group",
+       "attributes": {
+        "clip-path": "url(#sombrero_spain_clip)"
+       },
+       "layers": [
+        {
+         "qid": "spain_map",
+         "layer_type": "weathermap",
+         "width": 390,
+         "height": 300,
+         "clip": false,
+         "css": "press/tartan_sombrero.css",
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "10px",
+          "text-anchor": "middle"
+         },
+         "area": "sombrero_spain",
+         "background": {
+          "map": {
+           "schema": "natural_earth",
+           "table": "admin_0_countries",
+           "where": "iso_a2 IN ('ES','PT','FR','AD','MA','DZ')"
+          },
+          "attributes": {
+           "fill": "#e9e2cf",
+           "stroke": "none"
+          }
+         },
+         "contours": [
+          {
+           "qid": "temperature",
+           "parameter": "Temperature",
+           "isobands": "json:isobands/sombrero_temperature.json",
+           "inside": {
+            "schema": "natural_earth",
+            "table": "admin_0_countries",
+            "where": "iso_a2 IN ('ES','PT','FR','AD','MA','DZ')"
+           },
+           "at": {
+            "day": 0,
+            "hour": 12,
+            "localtime": "utc"
+           }
+          }
+         ],
+         "overlay": [
+          {
+           "map": {
+            "schema": "natural_earth",
+            "table": "admin_states_provinces_lines"
+           },
+           "attributes": {
+            "fill": "none",
+            "stroke": "#2b2140",
+            "stroke-width": "0.35",
+            "stroke-opacity": "0.5",
+            "stroke-dasharray": "2,1.2"
+           }
+          },
+          {
+           "map": {
+            "schema": "natural_earth",
+            "table": "admin_0_countries",
+            "where": "iso_a2 IN ('ES','PT','FR','AD','MA','DZ')"
+           },
+           "attributes": {
+            "fill": "none",
+            "stroke": "#c8553d",
+            "stroke-width": "1.0499999999999998",
+            "stroke-linejoin": "round"
+           }
+          }
+         ],
+         "symbols": "weather/1_II",
+         "towns": [
+          {
+           "name": "Barcelona",
+           "longitude": 2.17,
+           "latitude": 41.39,
+           "place": {
+            "dx": 4,
+            "dy": 0
+           }
+          },
+          {
+           "name": "Madrid",
+           "longitude": -3.7,
+           "latitude": 40.42
+          },
+          {
+           "name": "Bilbao",
+           "longitude": -2.93,
+           "latitude": 43.26
+          },
+          {
+           "name": "Vigo",
+           "longitude": -8.72,
+           "latitude": 42.24,
+           "place": {
+            "dx": 10,
+            "dy": 0
+           }
+          },
+          {
+           "name": "Zaragoza",
+           "longitude": -0.88,
+           "latitude": 41.65
+          },
+          {
+           "name": "Valencia",
+           "longitude": -0.38,
+           "latitude": 39.47,
+           "place": {
+            "dx": 4,
+            "dy": 0
+           }
+          },
+          {
+           "name": "Seville",
+           "longitude": -5.98,
+           "latitude": 37.39
+          },
+          {
+           "name": "Málaga",
+           "longitude": -4.42,
+           "latitude": 36.72,
+           "place": {
+            "dx": 8,
+            "dy": 4
+           }
+          },
+          {
+           "name": "Palma",
+           "longitude": 2.65,
+           "latitude": 39.57
+          }
+         ],
+         "items": [
+          {
+           "type": "symbol",
+           "parameter": "WeatherSymbol3",
+           "scale": 0.3,
+           "dx": 0,
+           "dy": -9.0
+          },
+          {
+           "type": "number",
+           "parameter": "Temperature",
+           "class": "temp",
+           "dx": 0,
+           "dy": 12.5,
+           "format": {
+            "precision": 0,
+            "suffix": "°"
+           }
+          },
+          {
+           "type": "name",
+           "class": "town",
+           "dx": 0,
+           "dy": 23.0
+          }
+         ],
+         "at": {
+          "day": 0,
+          "hour": 12,
+          "localtime": "utc"
+         }
+        }
+       ]
+      },
+      {
+       "qid": "spain_frame",
+       "layer_type": "tag",
+       "tag": "ellipse",
+       "attributes": {
+        "cx": 195.0,
+        "cy": 150.0,
+        "rx": 195.0,
+        "ry": 150.0,
+        "fill": "none",
+        "stroke": "#c8553d",
+        "stroke-width": 5
+       }
+      },
+      {
+       "qid": "spain_title",
+       "layer_type": "tag",
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "20px",
+        "font-weight": "900",
+        "text-anchor": "middle",
+        "fill": "#c8553d"
+       },
+       "tags": [
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(105.45,305.95) rotate(379.08)"
+         },
+         "cdata": "E"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(118.66,310.15) rotate(376.18)"
+         },
+         "cdata": "S"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(132.95,313.88) rotate(373.09)"
+         },
+         "cdata": "P"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(147.97,316.93) rotate(369.88)"
+         },
+         "cdata": "A"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(163.63,319.2) rotate(366.57)"
+         },
+         "cdata": "Ñ"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(179.41,320.56) rotate(363.26)"
+         },
+         "cdata": "A"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(205.38,320.8) rotate(357.83)"
+         },
+         "cdata": "·"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(230.72,318.66) rotate(352.51)"
+         },
+         "cdata": "S"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(245.31,316.34) rotate(349.42)"
+         },
+         "cdata": "P"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(260.28,313.11) rotate(346.22)"
+         },
+         "cdata": "A"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(271.71,310.04) rotate(343.74)"
+         },
+         "cdata": "I"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(283.2,306.42) rotate(341.22)"
+         },
+         "cdata": "N"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "qid": "scotland_days",
+     "layer_type": "repeat",
+     "times": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "hour": 12,
+       "localtime": "utc"
+      }
+     ],
+     "copies": [
+      {
+       "x": 374.71,
+       "y": 141.75,
+       "set": {
+        "porthole.attributes.transform": "scale(1.0)"
+       }
+      },
+      {
+       "x": 495.05,
+       "y": 127.16,
+       "set": {
+        "porthole.attributes.transform": "scale(0.86)"
+       }
+      },
+      {
+       "x": 596.48,
+       "y": 165.46,
+       "set": {
+        "porthole.attributes.transform": "scale(0.73)"
+       }
+      },
+      {
+       "x": 654.14,
+       "y": 236.19,
+       "set": {
+        "porthole.attributes.transform": "scale(0.62)"
+       }
+      },
+      {
+       "x": 657.79,
+       "y": 312.89,
+       "set": {
+        "porthole.attributes.transform": "scale(0.52)"
+       }
+      }
+     ],
+     "layers": [
+      {
+       "qid": "porthole",
+       "layer_type": "group",
+       "attributes": {
+        "transform": "scale(1)"
+       },
+       "layers": [
+        {
+         "qid": "sea",
+         "layer_type": "tag",
+         "tag": "circle",
+         "attributes": {
+          "cx": 54,
+          "cy": 54,
+          "r": 54,
+          "fill": "#cfe1e4"
+         }
+        },
+        {
+         "qid": "glass",
+         "layer_type": "group",
+         "attributes": {
+          "clip-path": "url(#sombrero_porthole)"
+         },
+         "layers": [
+          {
+           "qid": "map",
+           "layer_type": "weathermap",
+           "width": 108,
+           "height": 108,
+           "clip": false,
+           "css": "press/tartan_sombrero.css",
+           "attributes": {
+            "font-family": "Roboto",
+            "font-size": "8px",
+            "text-anchor": "middle"
+           },
+           "area": "sombrero_scotland",
+           "background": {
+            "map": {
+             "schema": "natural_earth",
+             "table": "admin_0_countries",
+             "where": "iso_a2 IN ('GB','IE','IM')"
+            },
+            "attributes": {
+             "fill": "#e9e2cf",
+             "stroke": "none"
+            }
+           },
+           "contours": [
+            {
+             "qid": "temperature",
+             "parameter": "Temperature",
+             "isobands": "json:isobands/sombrero_temperature.json",
+             "inside": {
+              "schema": "natural_earth",
+              "table": "admin_0_countries",
+              "where": "iso_a2 IN ('GB','IE','IM')"
+             },
+             "at": {
+              "day": 0,
+              "hour": 12,
+              "localtime": "utc"
+             }
+            }
+           ],
+           "overlay": [
+            {
+             "map": {
+              "schema": "natural_earth",
+              "table": "admin_states_provinces_lines"
+             },
+             "attributes": {
+              "fill": "none",
+              "stroke": "#2b2140",
+              "stroke-width": "0.3",
+              "stroke-opacity": "0.5",
+              "stroke-dasharray": "2,1.2"
+             }
+            },
+            {
+             "map": {
+              "schema": "natural_earth",
+              "table": "admin_0_countries",
+              "where": "iso_a2 IN ('GB','IE','IM')"
+             },
+             "attributes": {
+              "fill": "none",
+              "stroke": "#6d4f9c",
+              "stroke-width": "0.8999999999999999",
+              "stroke-linejoin": "round"
+             }
+            }
+           ],
+           "symbols": "weather/1_II",
+           "towns": [
+            {
+             "name": "Inverness",
+             "longitude": -4.22,
+             "latitude": 57.48
+            },
+            {
+             "name": "Aberdeen",
+             "longitude": -2.1,
+             "latitude": 57.15,
+             "place": {
+              "dx": -4,
+              "dy": 0
+             }
+            },
+            {
+             "name": "Oban",
+             "longitude": -5.47,
+             "latitude": 56.41
+            },
+            {
+             "name": "Glasgow",
+             "longitude": -4.25,
+             "latitude": 55.86,
+             "place": {
+              "dx": -6,
+              "dy": 6
+             }
+            },
+            {
+             "name": "Edinburgh",
+             "longitude": -3.19,
+             "latitude": 55.95,
+             "place": {
+              "dx": 14,
+              "dy": -4
+             }
+            }
+           ],
+           "items": [
+            {
+             "type": "symbol",
+             "parameter": "WeatherSymbol3",
+             "scale": 0.26,
+             "dx": 0,
+             "dy": -7.2
+            },
+            {
+             "type": "number",
+             "parameter": "Temperature",
+             "class": "temp",
+             "dx": 0,
+             "dy": 10.0,
+             "format": {
+              "precision": 0,
+              "suffix": "°"
+             }
+            },
+            {
+             "type": "name",
+             "class": "town",
+             "dx": 0,
+             "dy": 18.4
+            }
+           ],
+           "at": {
+            "day": 0,
+            "hour": 12,
+            "localtime": "utc"
+           }
+          }
+         ]
+        },
+        {
+         "qid": "rim",
+         "layer_type": "tag",
+         "tag": "circle",
+         "attributes": {
+          "cx": 54,
+          "cy": 54,
+          "r": 54,
+          "fill": "none",
+          "stroke": "#6d4f9c",
+          "stroke-width": 4
+         }
+        },
+        {
+         "qid": "rim_inner",
+         "layer_type": "tag",
+         "tag": "circle",
+         "attributes": {
+          "cx": 54,
+          "cy": 54,
+          "r": 50.5,
+          "fill": "none",
+          "stroke": "#f4ead5",
+          "stroke-width": 1
+         }
+        },
+        {
+         "qid": "plate",
+         "layer_type": "tag",
+         "tag": "rect",
+         "attributes": {
+          "x": 22,
+          "y": 100,
+          "width": 64,
+          "height": 16,
+          "rx": 8,
+          "fill": "#6d4f9c"
+         }
+        },
+        {
+         "qid": "day",
+         "layer_type": "timetext",
+         "x": 54,
+         "y": 111.5,
+         "day": 0,
+         "hour": 12,
+         "hour_tz": "UTC",
+         "tz": "Europe/London",
+         "format": "%a %-d %b",
+         "language": "en",
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "10px",
+          "font-weight": "bold",
+          "text-anchor": "middle",
+          "fill": "#f4ead5"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "qid": "catalonia_days",
+     "layer_type": "repeat",
+     "times": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "hour": 12,
+       "localtime": "utc"
+      }
+     ],
+     "copies": [
+      {
+       "x": 651.1,
+       "y": 597.63,
+       "set": {
+        "porthole.attributes.transform": "scale(1.0)"
+       }
+      },
+      {
+       "x": 542.45,
+       "y": 599.79,
+       "set": {
+        "porthole.attributes.transform": "scale(0.86)"
+       }
+      },
+      {
+       "x": 456.45,
+       "y": 573.61,
+       "set": {
+        "porthole.attributes.transform": "scale(0.73)"
+       }
+      },
+      {
+       "x": 402.91,
+       "y": 519.07,
+       "set": {
+        "porthole.attributes.transform": "scale(0.62)"
+       }
+      },
+      {
+       "x": 424.17,
+       "y": 463.41,
+       "set": {
+        "porthole.attributes.transform": "scale(0.52)"
+       }
+      }
+     ],
+     "layers": [
+      {
+       "qid": "porthole",
+       "layer_type": "group",
+       "attributes": {
+        "transform": "scale(1)"
+       },
+       "layers": [
+        {
+         "qid": "sea",
+         "layer_type": "tag",
+         "tag": "circle",
+         "attributes": {
+          "cx": 54,
+          "cy": 54,
+          "r": 54,
+          "fill": "#cfe1e4"
+         }
+        },
+        {
+         "qid": "glass",
+         "layer_type": "group",
+         "attributes": {
+          "clip-path": "url(#sombrero_porthole)"
+         },
+         "layers": [
+          {
+           "qid": "map",
+           "layer_type": "weathermap",
+           "width": 108,
+           "height": 108,
+           "clip": false,
+           "css": "press/tartan_sombrero.css",
+           "attributes": {
+            "font-family": "Roboto",
+            "font-size": "8px",
+            "text-anchor": "middle"
+           },
+           "area": "sombrero_catalonia",
+           "background": {
+            "map": {
+             "schema": "natural_earth",
+             "table": "admin_0_countries",
+             "where": "iso_a2 IN ('ES','FR','AD')"
+            },
+            "attributes": {
+             "fill": "#e9e2cf",
+             "stroke": "none"
+            }
+           },
+           "contours": [
+            {
+             "qid": "temperature",
+             "parameter": "Temperature",
+             "isobands": "json:isobands/sombrero_temperature.json",
+             "inside": {
+              "schema": "natural_earth",
+              "table": "admin_0_countries",
+              "where": "iso_a2 IN ('ES','FR','AD')"
+             },
+             "at": {
+              "day": 0,
+              "hour": 12,
+              "localtime": "utc"
+             }
+            }
+           ],
+           "overlay": [
+            {
+             "map": {
+              "schema": "natural_earth",
+              "table": "admin_states_provinces_lines"
+             },
+             "attributes": {
+              "fill": "none",
+              "stroke": "#2b2140",
+              "stroke-width": "0.3",
+              "stroke-opacity": "0.5",
+              "stroke-dasharray": "2,1.2"
+             }
+            },
+            {
+             "map": {
+              "schema": "natural_earth",
+              "table": "admin_0_countries",
+              "where": "iso_a2 IN ('ES','FR','AD')"
+             },
+             "attributes": {
+              "fill": "none",
+              "stroke": "#c8553d",
+              "stroke-width": "0.8999999999999999",
+              "stroke-linejoin": "round"
+             }
+            }
+           ],
+           "symbols": "weather/1_II",
+           "towns": [
+            {
+             "name": "Girona",
+             "longitude": 2.82,
+             "latitude": 41.98
+            },
+            {
+             "name": "Lleida",
+             "longitude": 0.62,
+             "latitude": 41.62
+            },
+            {
+             "name": "Barcelona",
+             "longitude": 2.17,
+             "latitude": 41.39,
+             "place": {
+              "dx": 4,
+              "dy": 0
+             }
+            },
+            {
+             "name": "Tarragona",
+             "longitude": 1.25,
+             "latitude": 41.12,
+             "place": {
+              "dx": 0,
+              "dy": 4
+             }
+            },
+            {
+             "name": "Vielha",
+             "longitude": 0.8,
+             "latitude": 42.7
+            },
+            {
+             "name": "Tortosa",
+             "longitude": 0.52,
+             "latitude": 40.81
+            }
+           ],
+           "items": [
+            {
+             "type": "symbol",
+             "parameter": "WeatherSymbol3",
+             "scale": 0.26,
+             "dx": 0,
+             "dy": -7.2
+            },
+            {
+             "type": "number",
+             "parameter": "Temperature",
+             "class": "temp",
+             "dx": 0,
+             "dy": 10.0,
+             "format": {
+              "precision": 0,
+              "suffix": "°"
+             }
+            },
+            {
+             "type": "name",
+             "class": "town",
+             "dx": 0,
+             "dy": 18.4
+            }
+           ],
+           "at": {
+            "day": 0,
+            "hour": 12,
+            "localtime": "utc"
+           }
+          }
+         ]
+        },
+        {
+         "qid": "rim",
+         "layer_type": "tag",
+         "tag": "circle",
+         "attributes": {
+          "cx": 54,
+          "cy": 54,
+          "r": 54,
+          "fill": "none",
+          "stroke": "#c8553d",
+          "stroke-width": 4
+         }
+        },
+        {
+         "qid": "rim_inner",
+         "layer_type": "tag",
+         "tag": "circle",
+         "attributes": {
+          "cx": 54,
+          "cy": 54,
+          "r": 50.5,
+          "fill": "none",
+          "stroke": "#f4ead5",
+          "stroke-width": 1
+         }
+        },
+        {
+         "qid": "plate",
+         "layer_type": "tag",
+         "tag": "rect",
+         "attributes": {
+          "x": 22,
+          "y": 100,
+          "width": 64,
+          "height": 16,
+          "rx": 8,
+          "fill": "#c8553d"
+         }
+        },
+        {
+         "qid": "day",
+         "layer_type": "timetext",
+         "x": 54,
+         "y": 111.5,
+         "day": 0,
+         "hour": 12,
+         "hour_tz": "UTC",
+         "tz": "Europe/Madrid",
+         "format": "%a %-d %b",
+         "language": "en",
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "10px",
+          "font-weight": "bold",
+          "text-anchor": "middle",
+          "fill": "#f4ead5"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "qid": "scotland_label",
+     "layer_type": "tag",
+     "attributes": {
+      "font-family": "Roboto",
+      "font-size": "12px",
+      "font-weight": "900",
+      "text-anchor": "middle",
+      "fill": "#6d4f9c"
+     },
+     "tags": [
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(482.16,117.94) rotate(-11.33)"
+       },
+       "cdata": "S"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(494.1,115.87) rotate(-8.45)"
+       },
+       "cdata": "C"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(507.93,114.38) rotate(-4.16)"
+       },
+       "cdata": "O"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(523.15,114.05) rotate(1.57)"
+       },
+       "cdata": "T"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(534.21,114.59) rotate(4.08)"
+       },
+       "cdata": "L"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(545.74,115.68) rotate(6.79)"
+       },
+       "cdata": "A"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(557.92,117.39) rotate(9.25)"
+       },
+       "cdata": "N"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(569.63,119.51) rotate(11.54)"
+       },
+       "cdata": "D"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(577.91,121.3) rotate(12.99)"
+       },
+       "cdata": ","
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(591.12,124.61) rotate(15.09)"
+       },
+       "cdata": "D"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(602.21,127.83) rotate(17.15)"
+       },
+       "cdata": "A"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(613.07,131.38) rotate(19.2)"
+       },
+       "cdata": "Y"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(628.49,137.13) rotate(21.99)"
+       },
+       "cdata": "B"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(638.62,141.4) rotate(23.82)"
+       },
+       "cdata": "Y"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(654.18,148.82) rotate(27.38)"
+       },
+       "cdata": "D"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(664.86,154.63) rotate(30.03)"
+       },
+       "cdata": "A"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(675.41,161.08) rotate(33.01)"
+       },
+       "cdata": "Y"
+      }
+     ]
+    },
+    {
+     "qid": "catalonia_label",
+     "layer_type": "tag",
+     "attributes": {
+      "font-family": "Roboto",
+      "font-size": "12px",
+      "font-weight": "900",
+      "text-anchor": "middle",
+      "fill": "#c8553d"
+     },
+     "tags": [
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(451.76,662.57) rotate(36.49)"
+       },
+       "cdata": "C"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(461.21,669.34) rotate(34.67)"
+       },
+       "cdata": "A"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(471.26,675.98) rotate(32.35)"
+       },
+       "cdata": "T"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(481.81,682.32) rotate(29.8)"
+       },
+       "cdata": "A"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(493.06,688.33) rotate(26.39)"
+       },
+       "cdata": "L"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(505.73,693.96) rotate(21.94)"
+       },
+       "cdata": "U"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(519.44,698.9) rotate(17.71)"
+       },
+       "cdata": "N"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(531.31,702.4) rotate(15.2)"
+       },
+       "cdata": "Y"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(543.25,705.34) rotate(12.64)"
+       },
+       "cdata": "A"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(551.96,707.17) rotate(11.17)"
+       },
+       "cdata": ","
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(565.76,709.61) rotate(8.97)"
+       },
+       "cdata": "D"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(576.64,711.19) rotate(7.65)"
+       },
+       "cdata": "A"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(587.23,712.5) rotate(6.51)"
+       },
+       "cdata": "Y"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(602.53,714.02) rotate(4.99)"
+       },
+       "cdata": "B"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(612.52,714.82) rotate(4.23)"
+       },
+       "cdata": "Y"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(627.25,715.77) rotate(3.25)"
+       },
+       "cdata": "D"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(637.31,716.29) rotate(2.72)"
+       },
+       "cdata": "A"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(647.02,716.72) rotate(2.41)"
+       },
+       "cdata": "Y"
+      }
+     ]
+    },
+    {
+     "qid": "plane",
+     "layer_type": "tag",
+     "tag": "path",
+     "attributes": {
+      "d": "M 16,0 L -12,-10 L -6,0 L -12,10 Z",
+      "transform": "translate(574.44,422.75) rotate(148.75)",
+      "fill": "#f2b134",
+      "stroke": "#2b2140",
+      "stroke-width": 1.2,
+      "stroke-linejoin": "round"
+     }
+    },
+    {
+     "qid": "masthead",
+     "layer_type": "tag",
+     "attributes": {
+      "font-family": "Roboto",
+      "font-size": "37px",
+      "font-weight": "900",
+      "text-anchor": "middle",
+      "fill": "#2b2140"
+     },
+     "tags": [
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(327.72,97.65) rotate(-23.18)"
+       },
+       "cdata": "T"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(352.94,87.53) rotate(-20.55)"
+       },
+       "cdata": "H"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(377.33,78.99) rotate(-18.04)"
+       },
+       "cdata": "E"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(412.11,68.83) rotate(-14.52)"
+       },
+       "cdata": "T"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(438.18,62.71) rotate(-11.92)"
+       },
+       "cdata": "A"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(464.88,57.72) rotate(-9.28)"
+       },
+       "cdata": "R"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(490.86,54.07) rotate(-6.73)"
+       },
+       "cdata": "T"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(517.51,51.53) rotate(-4.13)"
+       },
+       "cdata": "A"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(545.57,50.18) rotate(-1.4)"
+       },
+       "cdata": "N"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(584.34,50.5) rotate(2.36)"
+       },
+       "cdata": "S"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(611.14,52.22) rotate(4.97)"
+       },
+       "cdata": "O"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(642.42,55.79) rotate(8.03)"
+       },
+       "cdata": "M"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(672.65,60.85) rotate(11.01)"
+       },
+       "cdata": "B"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(698.55,66.5) rotate(13.58)"
+       },
+       "cdata": "R"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(722.65,72.86) rotate(16.0)"
+       },
+       "cdata": "E"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(746.45,80.23) rotate(18.42)"
+       },
+       "cdata": "R"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(772.18,89.47) rotate(21.08)"
+       },
+       "cdata": "O"
+      }
+     ]
+    },
+    {
+     "qid": "strapline",
+     "layer_type": "tag",
+     "attributes": {
+      "font-family": "Roboto",
+      "font-size": "11.5px",
+      "font-weight": "normal",
+      "text-anchor": "middle",
+      "fill": "#c8553d",
+      "font-style": "italic"
+     },
+     "tags": [
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(392.68,94.06) rotate(-17.04)"
+       },
+       "cdata": "F"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(398.02,92.46) rotate(-16.48)"
+       },
+       "cdata": "r"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(403.32,90.92) rotate(-15.93)"
+       },
+       "cdata": "a"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(409.67,89.14) rotate(-15.26)"
+       },
+       "cdata": "e"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(418.18,86.89) rotate(-14.38)"
+       },
+       "cdata": "t"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(423.51,85.55) rotate(-13.83)"
+       },
+       "cdata": "h"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(429.96,84.0) rotate(-13.16)"
+       },
+       "cdata": "e"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(440.31,81.68) rotate(-12.1)"
+       },
+       "cdata": "C"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(445.78,80.54) rotate(-11.54)"
+       },
+       "cdata": "l"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(450.29,79.64) rotate(-11.08)"
+       },
+       "cdata": "y"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(456.56,78.45) rotate(-10.44)"
+       },
+       "cdata": "d"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(463.16,77.27) rotate(-9.76)"
+       },
+       "cdata": "e"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(471.85,75.85) rotate(-8.88)"
+       },
+       "cdata": "t"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(477.24,75.03) rotate(-8.33)"
+       },
+       "cdata": "a"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(483.77,74.11) rotate(-7.67)"
+       },
+       "cdata": "e"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(492.51,73.0) rotate(-6.79)"
+       },
+       "cdata": "t"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(497.97,72.38) rotate(-6.24)"
+       },
+       "cdata": "h"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(504.56,71.7) rotate(-5.57)"
+       },
+       "cdata": "e"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(515.13,70.77) rotate(-4.51)"
+       },
+       "cdata": "C"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(522.52,70.23) rotate(-3.76)"
+       },
+       "cdata": "o"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(529.17,69.83) rotate(-3.1)"
+       },
+       "cdata": "s"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(534.47,69.57) rotate(-2.56)"
+       },
+       "cdata": "t"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(539.92,69.35) rotate(-2.02)"
+       },
+       "cdata": "a"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(551.86,69.06) rotate(-0.82)"
+       },
+       "cdata": "·"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(562.59,69.01) rotate(0.26)"
+       },
+       "cdata": "t"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(568.09,69.06) rotate(0.81)"
+       },
+       "cdata": "h"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(574.71,69.19) rotate(1.48)"
+       },
+       "cdata": "e"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(584.76,69.54) rotate(2.49)"
+       },
+       "cdata": "h"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(591.6,69.88) rotate(3.17)"
+       },
+       "cdata": "o"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(596.73,70.18) rotate(3.69)"
+       },
+       "cdata": "l"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(600.04,70.41) rotate(4.02)"
+       },
+       "cdata": "i"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(605.12,70.79) rotate(4.53)"
+       },
+       "cdata": "d"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(611.88,71.36) rotate(5.21)"
+       },
+       "cdata": "a"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(618.12,71.97) rotate(5.84)"
+       },
+       "cdata": "y"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(628.91,73.17) rotate(6.93)"
+       },
+       "cdata": "w"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(636.6,74.16) rotate(7.71)"
+       },
+       "cdata": "e"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(643.12,75.08) rotate(8.37)"
+       },
+       "cdata": "a"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(648.52,75.9) rotate(8.92)"
+       },
+       "cdata": "t"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(653.95,76.78) rotate(9.47)"
+       },
+       "cdata": "h"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(660.48,77.91) rotate(10.13)"
+       },
+       "cdata": "e"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(665.83,78.89) rotate(10.68)"
+       },
+       "cdata": "r"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(674.71,80.64) rotate(11.59)"
+       },
+       "cdata": "g"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(681.33,82.04) rotate(12.27)"
+       },
+       "cdata": "a"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(687.58,83.44) rotate(12.91)"
+       },
+       "cdata": "z"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(693.74,84.88) rotate(13.55)"
+       },
+       "cdata": "e"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(698.96,86.17) rotate(14.09)"
+       },
+       "cdata": "t"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(703.08,87.22) rotate(14.51)"
+       },
+       "cdata": "t"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(708.29,88.59) rotate(15.05)"
+       },
+       "cdata": "e"
+      }
+     ]
+    },
+    {
+     "qid": "dial",
+     "layer_type": "group",
+     "layers": [
+      {
+       "qid": "dial_face",
+       "layer_type": "tag",
+       "tag": "ellipse",
+       "attributes": {
+        "cx": 975,
+        "cy": 205,
+        "rx": 192.64,
+        "ry": 143.36,
+        "fill": "#fbf5e6",
+        "stroke": "#f2b134",
+        "stroke-width": 3
+       }
+      },
+      {
+       "qid": "dial_night",
+       "layer_type": "tag",
+       "tag": "path",
+       "attributes": {
+        "d": "M 1111.22,306.37 A 192.64,143.36 0 0 1 788.92,167.9",
+        "fill": "none",
+        "stroke": "#2b2140",
+        "stroke-width": 9
+       }
+      },
+      {
+       "qid": "dial_inner",
+       "layer_type": "tag",
+       "tag": "ellipse",
+       "attributes": {
+        "cx": 975,
+        "cy": 205,
+        "rx": 96.32,
+        "ry": 71.68,
+        "fill": "none",
+        "stroke": "#6d4f9c",
+        "stroke-width": 1,
+        "stroke-dasharray": "3,3"
+       }
+      },
+      {
+       "qid": "dial_outer",
+       "layer_type": "tag",
+       "tag": "ellipse",
+       "attributes": {
+        "cx": 975,
+        "cy": 205,
+        "rx": 172,
+        "ry": 128,
+        "fill": "none",
+        "stroke": "#c8553d",
+        "stroke-width": 1,
+        "stroke-dasharray": "3,3"
+       }
+      },
+      {
+       "qid": "dial_stops",
+       "layer_type": "repeat",
+       "times": [
+        {
+         "from": {
+          "day": 1,
+          "hour": 0
+         },
+         "every": 3,
+         "count": 8,
+         "localtime": "utc"
+        }
+       ],
+       "copies": [
+        {
+         "x": 889.0,
+         "y": 315.85,
+         "set": {
+          "stop.towns.1.place.x": 37.84,
+          "stop.towns.1.place.y": -48.77,
+          "hour.x": -20.64,
+          "hour.y": 30.6
+         }
+        },
+        {
+         "x": 808.86,
+         "y": 238.13,
+         "set": {
+          "stop.towns.1.place.x": 73.1,
+          "stop.towns.1.place.y": -14.58,
+          "hour.x": -39.87,
+          "hour.y": 11.95
+         }
+        },
+        {
+         "x": 826.04,
+         "y": 141.0,
+         "set": {
+          "stop.towns.1.place.x": 65.54,
+          "stop.towns.1.place.y": 28.16,
+          "hour.x": -35.75,
+          "hour.y": -11.36
+         }
+        },
+        {
+         "x": 930.48,
+         "y": 81.36,
+         "set": {
+          "stop.towns.1.place.x": 19.59,
+          "stop.towns.1.place.y": 54.4,
+          "hour.x": -10.68,
+          "hour.y": -25.67
+         }
+        },
+        {
+         "x": 1061.0,
+         "y": 94.15,
+         "set": {
+          "stop.towns.1.place.x": -37.84,
+          "stop.towns.1.place.y": 48.77,
+          "hour.x": 20.64,
+          "hour.y": -22.6
+         }
+        },
+        {
+         "x": 1141.14,
+         "y": 171.87,
+         "set": {
+          "stop.towns.1.place.x": -73.1,
+          "stop.towns.1.place.y": 14.58,
+          "hour.x": 39.87,
+          "hour.y": -3.95
+         }
+        },
+        {
+         "x": 1123.96,
+         "y": 269.0,
+         "set": {
+          "stop.towns.1.place.x": -65.54,
+          "stop.towns.1.place.y": -28.16,
+          "hour.x": 35.75,
+          "hour.y": 19.36
+         }
+        },
+        {
+         "x": 1019.52,
+         "y": 328.64,
+         "set": {
+          "stop.towns.1.place.x": -19.59,
+          "stop.towns.1.place.y": -54.4,
+          "hour.x": 10.68,
+          "hour.y": 33.67
+         }
+        }
+       ],
+       "layers": [
+        {
+         "qid": "disc",
+         "layer_type": "tag",
+         "tags": [
+          {
+           "tag": "circle",
+           "attributes": {
+            "cx": 0,
+            "cy": -2,
+            "r": 19,
+            "fill": "#fbf5e6",
+            "stroke": "#c8553d",
+            "stroke-width": 1.5
+           }
+          }
+         ]
+        },
+        {
+         "qid": "stop",
+         "layer_type": "weathermap",
+         "css": "press/tartan_sombrero.css",
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "10px",
+          "text-anchor": "middle"
+         },
+         "symbols": "weather/1_II",
+         "towns": [
+          {
+           "name": "Barcelona",
+           "longitude": 2.17,
+           "latitude": 41.39,
+           "place": {
+            "x": 0,
+            "y": 0
+           }
+          },
+          {
+           "name": "Glasgow",
+           "longitude": -4.25,
+           "latitude": 55.86,
+           "place": {
+            "x": 0,
+            "y": 40
+           }
+          }
+         ],
+         "items": [
+          {
+           "type": "symbol",
+           "parameter": "WeatherSymbol3",
+           "scale": 0.3,
+           "dx": 0,
+           "dy": -7,
+           "active_rows": [
+            0
+           ]
+          },
+          {
+           "type": "number",
+           "parameter": "Temperature",
+           "class": "temp spain",
+           "dx": 0,
+           "dy": 13,
+           "format": {
+            "precision": 0,
+            "suffix": "°"
+           },
+           "active_rows": [
+            0
+           ]
+          },
+          {
+           "type": "symbol",
+           "parameter": "WeatherSymbol3",
+           "scale": 0.2,
+           "dx": 0,
+           "dy": -5,
+           "active_rows": [
+            1
+           ]
+          },
+          {
+           "type": "number",
+           "parameter": "Temperature",
+           "class": "temp scot",
+           "dx": 0,
+           "dy": 10,
+           "format": {
+            "precision": 0,
+            "suffix": "°"
+           },
+           "active_rows": [
+            1
+           ]
+          }
+         ],
+         "at": {
+          "day": 1,
+          "hour": 0,
+          "localtime": "utc"
+         }
+        },
+        {
+         "qid": "hour",
+         "layer_type": "timetext",
+         "x": 0,
+         "y": -30,
+         "day": 1,
+         "hour": 0,
+         "hour_tz": "UTC",
+         "tz": "Europe/Madrid",
+         "format": "%H",
+         "language": "en",
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "11px",
+          "font-weight": "900",
+          "text-anchor": "middle",
+          "fill": "#2b2140"
+         }
+        }
+       ]
+      },
+      {
+       "qid": "dial_title",
+       "layer_type": "tag",
+       "attributes": {
+        "font-family": "Roboto",
+        "text-anchor": "middle"
+       },
+       "tags": [
+        {
+         "tag": "text",
+         "attributes": {
+          "x": 975,
+          "y": 193,
+          "font-size": "9px",
+          "fill": "#2b2140",
+          "letter-spacing": "1"
+         },
+         "cdata": "TOMORROW ROUND THE CLOCK"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "x": 975,
+          "y": 209,
+          "font-size": "13px",
+          "font-weight": "900",
+          "fill": "#c8553d"
+         },
+         "cdata": "BARCELONA"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "x": 975,
+          "y": 222,
+          "font-size": "9.5px",
+          "font-weight": "bold",
+          "fill": "#6d4f9c"
+         },
+         "cdata": "inner ring: Glasgow"
+        }
+       ]
+      },
+      {
+       "qid": "dial_caption",
+       "layer_type": "tag",
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "9px",
+        "font-weight": "bold",
+        "text-anchor": "middle",
+        "fill": "#2b2140"
+       },
+       "tags": [
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(847.33,363.4) rotate(376.89)"
+         },
+         "cdata": "S"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(853.92,365.35) rotate(376.0)"
+         },
+         "cdata": "P"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(860.8,367.26) rotate(375.07)"
+         },
+         "cdata": "A"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(867.97,369.12) rotate(374.1)"
+         },
+         "cdata": "N"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(873.5,370.47) rotate(373.36)"
+         },
+         "cdata": "I"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(878.64,371.66) rotate(372.67)"
+         },
+         "cdata": "S"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(885.63,373.17) rotate(371.74)"
+         },
+         "cdata": "H"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(896.04,375.21) rotate(370.35)"
+         },
+         "cdata": "T"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(901.26,376.13) rotate(369.66)"
+         },
+         "cdata": "I"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(907.63,377.16) rotate(368.82)"
+         },
+         "cdata": "M"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(915.22,378.27) rotate(367.82)"
+         },
+         "cdata": "E"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(927.1,379.74) rotate(366.26)"
+         },
+         "cdata": "·"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(939.66,380.94) rotate(364.61)"
+         },
+         "cdata": "N"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(947.13,381.48) rotate(363.64)"
+         },
+         "cdata": "O"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(954.53,381.88) rotate(362.67)"
+         },
+         "cdata": "O"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(962.01,382.17) rotate(361.69)"
+         },
+         "cdata": "N"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(972.94,382.36) rotate(360.27)"
+         },
+         "cdata": "O"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(980.42,382.33) rotate(359.29)"
+         },
+         "cdata": "N"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(991.02,382.07) rotate(357.91)"
+         },
+         "cdata": "T"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(998.11,381.75) rotate(356.99)"
+         },
+         "cdata": "O"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(1005.31,381.31) rotate(356.04)"
+         },
+         "cdata": "P"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(1010.5,380.92) rotate(355.37)"
+         },
+         "cdata": ","
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(1020.14,380.03) rotate(354.1)"
+         },
+         "cdata": "M"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(1026.56,379.32) rotate(353.26)"
+         },
+         "cdata": "I"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(1031.96,378.65) rotate(352.55)"
+         },
+         "cdata": "D"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(1039.19,377.65) rotate(351.6)"
+         },
+         "cdata": "N"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(1044.82,376.78) rotate(350.86)"
+         },
+         "cdata": "I"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(1050.32,375.86) rotate(350.13)"
+         },
+         "cdata": "G"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(1057.65,374.52) rotate(349.16)"
+         },
+         "cdata": "H"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(1064.67,373.11) rotate(348.22)"
+         },
+         "cdata": "T"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(1074.73,370.89) rotate(346.88)"
+         },
+         "cdata": "B"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(1081.15,369.34) rotate(346.02)"
+         },
+         "cdata": "E"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(1087.12,367.81) rotate(345.21)"
+         },
+         "cdata": "L"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(1093.63,366.04) rotate(344.34)"
+         },
+         "cdata": "O"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(1101.55,363.74) rotate(343.26)"
+         },
+         "cdata": "W"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "qid": "suntimes",
+     "layer_type": "group",
+     "x": 975,
+     "y": 410.36,
+     "layers": [
+      {
+       "qid": "sun_bcn_up",
+       "layer_type": "timetext",
+       "kind": "sunrise",
+       "x": -62,
+       "y": 0,
+       "day": 1,
+       "longitude": 2.17,
+       "latitude": 41.39,
+       "tz": "Europe/Madrid",
+       "format": "Barcelona sun up %H:%M",
+       "language": "en",
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "10px",
+        "font-weight": "bold",
+        "text-anchor": "middle",
+        "fill": "#c8553d"
+       }
+      },
+      {
+       "qid": "sun_bcn_down",
+       "layer_type": "timetext",
+       "kind": "sunset",
+       "x": 62,
+       "y": 0,
+       "day": 1,
+       "longitude": 2.17,
+       "latitude": 41.39,
+       "tz": "Europe/Madrid",
+       "format": "down %H:%M",
+       "language": "en",
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "10px",
+        "font-weight": "bold",
+        "text-anchor": "middle",
+        "fill": "#c8553d"
+       }
+      },
+      {
+       "qid": "sun_gla_up",
+       "layer_type": "timetext",
+       "kind": "sunrise",
+       "x": -62,
+       "y": 14,
+       "day": 1,
+       "longitude": -4.25,
+       "latitude": 55.86,
+       "tz": "Europe/London",
+       "format": "Glasgow sun up %H:%M",
+       "language": "en",
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "10px",
+        "font-weight": "bold",
+        "text-anchor": "middle",
+        "fill": "#6d4f9c"
+       }
+      },
+      {
+       "qid": "sun_gla_down",
+       "layer_type": "timetext",
+       "kind": "sunset",
+       "x": 62,
+       "y": 14,
+       "day": 1,
+       "longitude": -4.25,
+       "latitude": 55.86,
+       "tz": "Europe/London",
+       "format": "down %H:%M",
+       "language": "en",
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "10px",
+        "font-weight": "bold",
+        "text-anchor": "middle",
+        "fill": "#6d4f9c"
+       }
+      }
+     ]
+    },
+    {
+     "qid": "snail",
+     "layer_type": "group",
+     "layers": [
+      {
+       "qid": "snail_track",
+       "layer_type": "tag",
+       "tag": "path",
+       "attributes": {
+        "d": "M 99.41,638.12 L 102.11,631.67 L 105.24,625.47 L 108.77,619.55 L 112.68,613.94 L 116.95,608.65 L 121.55,603.71 L 126.45,599.14 L 131.62,594.96 L 137.03,591.18 L 142.66,587.82 L 148.46,584.88 L 154.41,582.38 L 160.48,580.33 L 166.63,578.71 L 172.84,577.55 L 179.06,576.83 L 185.26,576.56 L 191.43,576.72 L 197.51,577.31 L 203.5,578.33 L 209.34,579.75 L 215.03,581.57 L 220.53,583.77 L 225.82,586.33 L 230.87,589.23 L 235.66,592.46 L 240.17,595.98 L 244.39,599.79 L 248.29,603.85 L 251.86,608.14 L 255.09,612.63 L 257.97,617.3 L 260.49,622.12 L 262.65,627.06 L 264.43,632.09 L 265.83,637.19 L 266.86,642.34 L 267.52,647.49 L 267.8,652.63 L 267.73,657.72 L 267.29,662.76 L 266.5,667.69 L 265.38,672.52 L 263.93,677.2 L 262.17,681.73 L 260.11,686.07 L 257.77,690.22 L 255.16,694.14 L 252.32,697.84 L 249.24,701.28 L 245.97,704.47 L 242.51,707.38 L 238.9,710.0 L 235.14,712.34 L 231.27,714.38 L 227.31,716.12 L 223.28,717.55 L 219.21,718.68 L 215.11,719.5 L 211.01,720.02 L 206.93,720.25 L 202.9,720.18 L 198.93,719.82 L 195.04,719.19 L 191.25,718.29 L 187.58,717.14 L 184.06,715.74 L 180.68,714.11 L 177.47,712.27 L 174.45,710.22 L 171.61,707.99 L 168.99,705.6 L 166.57,703.05 L 164.38,700.38 L 162.41,697.59 L 160.68,694.7 L 159.18,691.74 L 157.92,688.73 L 156.9,685.67 L 156.12,682.6 L 155.58,679.52 L 155.26,676.46 L 155.17,673.43 L 155.31,670.45 L 155.65,667.53 L 156.21,664.69 L 156.95,661.95 L 157.89,659.32 L 158.99,656.81 L 160.26,654.42 L 161.68,652.18 L 163.23,650.09 L 164.9,648.16 L 166.68,646.39 L 168.56,644.79 L 170.51,643.36 L 172.52,642.11 L 174.59,641.04 L 176.68,640.14 L 178.79,639.43 L 180.91,638.88",
+        "fill": "none",
+        "stroke": "#3f7f6b",
+        "stroke-width": 20,
+        "stroke-opacity": 0.16,
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+       }
+      },
+      {
+       "qid": "snail_days",
+       "layer_type": "repeat",
+       "times": [
+        {
+         "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+         ],
+         "hour": 12,
+         "localtime": "utc"
+        }
+       ],
+       "copies": [
+        {
+         "x": 119.31,
+         "y": 606.03,
+         "set": {
+          "shell.attributes.transform": "scale(1.0)"
+         }
+        },
+        {
+         "x": 178.64,
+         "y": 576.87,
+         "set": {
+          "shell.attributes.transform": "scale(0.93)"
+         }
+        },
+        {
+         "x": 237.64,
+         "y": 593.95,
+         "set": {
+          "shell.attributes.transform": "scale(0.86)"
+         }
+        },
+        {
+         "x": 266.9,
+         "y": 642.56,
+         "set": {
+          "shell.attributes.transform": "scale(0.79)"
+         }
+        },
+        {
+         "x": 255.7,
+         "y": 693.39,
+         "set": {
+          "shell.attributes.transform": "scale(0.72)"
+         }
+        },
+        {
+         "x": 216.09,
+         "y": 719.33,
+         "set": {
+          "shell.attributes.transform": "scale(0.65)"
+         }
+        },
+        {
+         "x": 174.44,
+         "y": 710.22,
+         "set": {
+          "shell.attributes.transform": "scale(0.58)"
+         }
+        },
+        {
+         "x": 155.34,
+         "y": 677.49,
+         "set": {
+          "shell.attributes.transform": "scale(0.51)"
+         }
+        },
+        {
+         "x": 166.7,
+         "y": 646.38,
+         "set": {
+          "shell.attributes.transform": "scale(0.44)"
+         }
+        }
+       ],
+       "layers": [
+        {
+         "qid": "shell",
+         "layer_type": "group",
+         "attributes": {
+          "transform": "scale(1)"
+         },
+         "layers": [
+          {
+           "qid": "pebble",
+           "layer_type": "tag",
+           "tag": "circle",
+           "attributes": {
+            "cx": 0,
+            "cy": 0,
+            "r": 32,
+            "fill": "#fbf5e6",
+            "stroke": "#3f7f6b",
+            "stroke-width": 1.5
+           }
+          },
+          {
+           "qid": "pair",
+           "layer_type": "weathermap",
+           "css": "press/tartan_sombrero.css",
+           "attributes": {
+            "font-family": "Roboto",
+            "font-size": "11px",
+            "text-anchor": "middle"
+           },
+           "symbols": "weather/1_II",
+           "towns": [
+            {
+             "name": "Glasgow",
+             "longitude": -4.25,
+             "latitude": 55.86,
+             "place": {
+              "x": -13,
+              "y": 3
+             }
+            },
+            {
+             "name": "Barcelona",
+             "longitude": 2.17,
+             "latitude": 41.39,
+             "place": {
+              "x": 13,
+              "y": 3
+             }
+            }
+           ],
+           "items": [
+            {
+             "type": "symbol",
+             "parameter": "WeatherSymbol3",
+             "scale": 0.2,
+             "dx": 0,
+             "dy": -4
+            },
+            {
+             "type": "number",
+             "parameter": "Temperature",
+             "class": "temp scot",
+             "dx": 0,
+             "dy": 14,
+             "format": {
+              "precision": 0
+             },
+             "aggregate": {
+              "function": "max",
+              "hours": [
+               0,
+               23
+              ],
+              "allow_missing": true
+             },
+             "active_rows": [
+              0
+             ]
+            },
+            {
+             "type": "number",
+             "parameter": "Temperature",
+             "class": "temp spain",
+             "dx": 0,
+             "dy": 14,
+             "format": {
+              "precision": 0
+             },
+             "aggregate": {
+              "function": "max",
+              "hours": [
+               0,
+               23
+              ],
+              "allow_missing": true
+             },
+             "active_rows": [
+              1
+             ]
+            }
+           ],
+           "at": {
+            "day": 0,
+            "hour": 12,
+            "localtime": "utc"
+           }
+          },
+          {
+           "qid": "weekday",
+           "layer_type": "timetext",
+           "x": 0,
+           "y": -17,
+           "day": 0,
+           "hour": 12,
+           "hour_tz": "UTC",
+           "format": "%a",
+           "language": "en",
+           "attributes": {
+            "font-family": "Roboto",
+            "font-size": "8.5px",
+            "font-weight": "900",
+            "text-anchor": "middle",
+            "fill": "#2b2140"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "qid": "snail_title",
+       "layer_type": "tag",
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "20px",
+        "font-weight": "900",
+        "text-anchor": "middle",
+        "fill": "#3f7f6b"
+       },
+       "tags": [
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(54.66,613.78) rotate(-70.44)"
+         },
+         "cdata": "T"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(60.52,599.61) rotate(-64.58)"
+         },
+         "cdata": "H"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(67.43,586.73) rotate(-59.0)"
+         },
+         "cdata": "E"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(78.84,570.33) rotate(-51.36)"
+         },
+         "cdata": "L"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(88.31,559.59) rotate(-45.89)"
+         },
+         "cdata": "O"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(99.98,548.76) rotate(-39.8)"
+         },
+         "cdata": "N"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(112.66,539.28) rotate(-33.75)"
+         },
+         "cdata": "G"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(132.15,528.27) rotate(-25.19)"
+         },
+         "cdata": "V"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(142.86,523.73) rotate(-20.75)"
+         },
+         "cdata": "I"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(152.91,520.32) rotate(-16.69)"
+         },
+         "cdata": "E"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(168.74,516.5) rotate(-10.47)"
+         },
+         "cdata": "W"
+        }
+       ]
+      },
+      {
+       "qid": "snail_caption",
+       "layer_type": "tag",
+       "attributes": {
+        "font-family": "Roboto",
+        "font-size": "9.5px",
+        "font-weight": "normal",
+        "text-anchor": "middle",
+        "fill": "#2b2140",
+        "font-style": "italic"
+       },
+       "tags": [
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(50.32,673.61) rotate(446.23)"
+         },
+         "cdata": "t"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(50.7,678.24) rotate(444.4)"
+         },
+         "cdata": "h"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(51.35,683.78) rotate(442.21)"
+         },
+         "cdata": "e"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(52.57,691.26) rotate(439.24)"
+         },
+         "cdata": "f"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(53.53,695.9) rotate(437.38)"
+         },
+         "cdata": "u"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(54.63,700.47) rotate(435.53)"
+         },
+         "cdata": "r"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(55.59,704.01) rotate(434.09)"
+         },
+         "cdata": "t"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(56.93,708.46) rotate(432.27)"
+         },
+         "cdata": "h"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(58.73,713.74) rotate(430.08)"
+         },
+         "cdata": "e"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(60.37,718.04) rotate(428.28)"
+         },
+         "cdata": "r"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(63.77,725.89) rotate(424.92)"
+         },
+         "cdata": "w"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(66.66,731.72) rotate(422.36)"
+         },
+         "cdata": "e"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(70.85,739.19) rotate(419.0)"
+         },
+         "cdata": "p"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(73.84,743.96) rotate(416.79)"
+         },
+         "cdata": "e"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(76.93,748.49) rotate(414.64)"
+         },
+         "cdata": "e"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(79.65,752.2) rotate(412.84)"
+         },
+         "cdata": "r"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(81.53,754.62) rotate(411.63)"
+         },
+         "cdata": ","
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(85.32,759.21) rotate(409.3)"
+         },
+         "cdata": "t"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(88.4,762.68) rotate(407.47)"
+         },
+         "cdata": "h"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(92.25,766.72) rotate(405.28)"
+         },
+         "cdata": "e"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(98.29,772.49) rotate(402.01)"
+         },
+         "cdata": "s"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(103.62,777.06) rotate(399.25)"
+         },
+         "cdata": "m"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(109.26,781.44) rotate(396.45)"
+         },
+         "cdata": "a"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(112.7,783.9) rotate(394.79)"
+         },
+         "cdata": "l"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(115.05,785.5) rotate(393.67)"
+         },
+         "cdata": "l"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(118.54,787.76) rotate(392.04)"
+         },
+         "cdata": "e"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(122.48,790.14) rotate(390.23)"
+         },
+         "cdata": "r"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(130.0,794.23) rotate(386.88)"
+         },
+         "cdata": "w"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(135.86,797.04) rotate(384.32)"
+         },
+         "cdata": "e"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(143.78,800.34) rotate(380.96)"
+         },
+         "cdata": "d"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(149.14,802.28) rotate(378.72)"
+         },
+         "cdata": "a"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(153.59,803.7) rotate(376.89)"
+         },
+         "cdata": "r"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(158.01,804.97) rotate(375.08)"
+         },
+         "cdata": "e"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(165.28,806.73) rotate(372.15)"
+         },
+         "cdata": "t"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(169.93,807.65) rotate(370.29)"
+         },
+         "cdata": "o"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(178.58,808.96) rotate(366.85)"
+         },
+         "cdata": "p"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(183.3,809.45) rotate(364.99)"
+         },
+         "cdata": "r"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(186.57,809.7) rotate(363.7)"
+         },
+         "cdata": "i"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(190.83,809.91) rotate(362.03)"
+         },
+         "cdata": "n"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(195.48,810.0) rotate(360.2)"
+         },
+         "cdata": "t"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(201.64,809.89) rotate(357.78)"
+         },
+         "cdata": "i"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(204.87,809.73) rotate(356.52)"
+         },
+         "cdata": "t"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(214.0,808.89) rotate(352.92)"
+         },
+         "cdata": "·"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(224.14,807.26) rotate(348.89)"
+         },
+         "cdata": "d"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(229.72,806.05) rotate(346.65)"
+         },
+         "cdata": "a"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(234.84,804.74) rotate(344.57)"
+         },
+         "cdata": "y"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(238.28,803.74) rotate(343.17)"
+         },
+         "cdata": "'"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(241.89,802.6) rotate(341.68)"
+         },
+         "cdata": "s"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(249.83,799.72) rotate(338.37)"
+         },
+         "cdata": "h"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(253.76,798.09) rotate(336.7)"
+         },
+         "cdata": "i"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(257.69,796.33) rotate(335.0)"
+         },
+         "cdata": "g"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(262.83,793.81) rotate(332.76)"
+         },
+         "cdata": "h"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(269.14,790.36) rotate(329.94)"
+         },
+         "cdata": "i"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(272.8,788.17) rotate(328.26)"
+         },
+         "cdata": "n"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(280.48,783.08) rotate(324.65)"
+         },
+         "cdata": "G"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(284.39,780.2) rotate(322.74)"
+         },
+         "cdata": "l"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(287.72,777.59) rotate(321.08)"
+         },
+         "cdata": "a"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(291.92,774.07) rotate(318.93)"
+         },
+         "cdata": "s"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(296.05,770.33) rotate(316.74)"
+         },
+         "cdata": "g"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(300.2,766.26) rotate(314.46)"
+         },
+         "cdata": "o"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(304.78,761.38) rotate(311.84)"
+         },
+         "cdata": "w"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(310.88,754.1) rotate(308.11)"
+         },
+         "cdata": "a"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(314.28,749.59) rotate(305.89)"
+         },
+         "cdata": "n"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(317.56,744.87) rotate(303.63)"
+         },
+         "cdata": "d"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(322.31,737.23) rotate(300.1)"
+         },
+         "cdata": "B"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(325.2,731.99) rotate(297.76)"
+         },
+         "cdata": "a"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(327.31,727.83) rotate(295.92)"
+         },
+         "cdata": "r"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(329.24,723.68) rotate(294.13)"
+         },
+         "cdata": "c"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(331.38,718.67) rotate(291.99)"
+         },
+         "cdata": "e"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(332.88,714.78) rotate(290.36)"
+         },
+         "cdata": "l"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(334.33,710.69) rotate(288.65)"
+         },
+         "cdata": "o"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(336.07,705.18) rotate(286.38)"
+         },
+         "cdata": "n"
+        },
+        {
+         "tag": "text",
+         "attributes": {
+          "transform": "translate(337.56,699.73) rotate(284.17)"
+         },
+         "cdata": "a"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "qid": "verdict",
+     "layer_type": "group",
+     "x": 384,
+     "y": 290,
+     "attributes": {
+      "transform": "rotate(-4)"
+     },
+     "layers": [
+      {
+       "qid": "ticket",
+       "layer_type": "tag",
+       "tag": "rect",
+       "attributes": {
+        "x": 0,
+        "y": 0,
+        "width": 212,
+        "height": 130,
+        "rx": 6,
+        "fill": "#fbf5e6",
+        "stroke": "#2b2140",
+        "stroke-width": 1,
+        "stroke-dasharray": "5,3"
+       }
+      },
+      {
+       "qid": "ticket_text",
+       "layer_type": "group",
+       "x": 14,
+       "y": 22,
+       "layers": [
+        {
+         "qid": "ticket_title",
+         "layer_type": "tag",
+         "tag": "text",
+         "attributes": {
+          "x": 0,
+          "y": 0,
+          "font-family": "Roboto",
+          "font-size": "15px",
+          "font-weight": "900",
+          "fill": "#2b2140",
+          "letter-spacing": "1"
+         },
+         "cdata": "KILT OR SHORTS?"
+        },
+        {
+         "qid": "scot_warmest",
+         "layer_type": "extreme",
+         "parameter": "Temperature",
+         "function": "max",
+         "locations": [
+          {
+           "name": "Inverness",
+           "longitude": -4.22,
+           "latitude": 57.48
+          },
+          {
+           "name": "Aberdeen",
+           "longitude": -2.1,
+           "latitude": 57.15
+          },
+          {
+           "name": "Oban",
+           "longitude": -5.47,
+           "latitude": 56.41
+          },
+          {
+           "name": "Dundee",
+           "longitude": -2.97,
+           "latitude": 56.46
+          },
+          {
+           "name": "Glasgow",
+           "longitude": -4.25,
+           "latitude": 55.86
+          },
+          {
+           "name": "Edinburgh",
+           "longitude": -3.19,
+           "latitude": 55.95
+          },
+          {
+           "name": "Dumfries",
+           "longitude": -3.61,
+           "latitude": 55.07
+          },
+          {
+           "name": "Stornoway",
+           "longitude": -6.39,
+           "latitude": 58.21
+          }
+         ],
+         "at": {
+          "day": 0,
+          "hour": 12,
+          "localtime": "utc"
+         },
+         "aggregate": {
+          "function": "max",
+          "hours": [
+           0,
+           23
+          ],
+          "allow_missing": true
+         },
+         "text": "Scotland's warmest: {place} {value}°",
+         "format": {
+          "precision": 0
+         },
+         "x": 0,
+         "y": 20,
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "10px",
+          "font-weight": "bold",
+          "fill": "#6d4f9c"
+         }
+        },
+        {
+         "qid": "scot_coolest",
+         "layer_type": "extreme",
+         "parameter": "Temperature",
+         "function": "min",
+         "locations": [
+          {
+           "name": "Inverness",
+           "longitude": -4.22,
+           "latitude": 57.48
+          },
+          {
+           "name": "Aberdeen",
+           "longitude": -2.1,
+           "latitude": 57.15
+          },
+          {
+           "name": "Oban",
+           "longitude": -5.47,
+           "latitude": 56.41
+          },
+          {
+           "name": "Dundee",
+           "longitude": -2.97,
+           "latitude": 56.46
+          },
+          {
+           "name": "Glasgow",
+           "longitude": -4.25,
+           "latitude": 55.86
+          },
+          {
+           "name": "Edinburgh",
+           "longitude": -3.19,
+           "latitude": 55.95
+          },
+          {
+           "name": "Dumfries",
+           "longitude": -3.61,
+           "latitude": 55.07
+          },
+          {
+           "name": "Stornoway",
+           "longitude": -6.39,
+           "latitude": 58.21
+          }
+         ],
+         "at": {
+          "day": 0,
+          "hour": 12,
+          "localtime": "utc"
+         },
+         "aggregate": {
+          "function": "max",
+          "hours": [
+           0,
+           23
+          ],
+          "allow_missing": true
+         },
+         "text": "…and coolest: {place} {value}°",
+         "format": {
+          "precision": 0
+         },
+         "x": 0,
+         "y": 34,
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "10px",
+          "font-weight": "bold",
+          "fill": "#6d4f9c"
+         }
+        },
+        {
+         "qid": "spain_warmest",
+         "layer_type": "extreme",
+         "parameter": "Temperature",
+         "function": "max",
+         "locations": [
+          {
+           "name": "Barcelona",
+           "longitude": 2.17,
+           "latitude": 41.39
+          },
+          {
+           "name": "Madrid",
+           "longitude": -3.7,
+           "latitude": 40.42
+          },
+          {
+           "name": "Bilbao",
+           "longitude": -2.93,
+           "latitude": 43.26
+          },
+          {
+           "name": "Vigo",
+           "longitude": -8.72,
+           "latitude": 42.24
+          },
+          {
+           "name": "Zaragoza",
+           "longitude": -0.88,
+           "latitude": 41.65
+          },
+          {
+           "name": "Valencia",
+           "longitude": -0.38,
+           "latitude": 39.47
+          },
+          {
+           "name": "Seville",
+           "longitude": -5.98,
+           "latitude": 37.39
+          },
+          {
+           "name": "Málaga",
+           "longitude": -4.42,
+           "latitude": 36.72
+          },
+          {
+           "name": "Palma",
+           "longitude": 2.65,
+           "latitude": 39.57
+          }
+         ],
+         "at": {
+          "day": 0,
+          "hour": 12,
+          "localtime": "utc"
+         },
+         "aggregate": {
+          "function": "max",
+          "hours": [
+           0,
+           23
+          ],
+          "allow_missing": true
+         },
+         "text": "Spain's furnace: {place} {value}°",
+         "format": {
+          "precision": 0
+         },
+         "x": 0,
+         "y": 50,
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "10px",
+          "font-weight": "bold",
+          "fill": "#c8553d"
+         }
+        },
+        {
+         "qid": "spain_coolest",
+         "layer_type": "extreme",
+         "parameter": "Temperature",
+         "function": "min",
+         "locations": [
+          {
+           "name": "Barcelona",
+           "longitude": 2.17,
+           "latitude": 41.39
+          },
+          {
+           "name": "Madrid",
+           "longitude": -3.7,
+           "latitude": 40.42
+          },
+          {
+           "name": "Bilbao",
+           "longitude": -2.93,
+           "latitude": 43.26
+          },
+          {
+           "name": "Vigo",
+           "longitude": -8.72,
+           "latitude": 42.24
+          },
+          {
+           "name": "Zaragoza",
+           "longitude": -0.88,
+           "latitude": 41.65
+          },
+          {
+           "name": "Valencia",
+           "longitude": -0.38,
+           "latitude": 39.47
+          },
+          {
+           "name": "Seville",
+           "longitude": -5.98,
+           "latitude": 37.39
+          },
+          {
+           "name": "Málaga",
+           "longitude": -4.42,
+           "latitude": 36.72
+          },
+          {
+           "name": "Palma",
+           "longitude": 2.65,
+           "latitude": 39.57
+          }
+         ],
+         "at": {
+          "day": 0,
+          "hour": 12,
+          "localtime": "utc"
+         },
+         "aggregate": {
+          "function": "max",
+          "hours": [
+           0,
+           23
+          ],
+          "allow_missing": true
+         },
+         "text": "Spain's fridge: {place} {value}°",
+         "format": {
+          "precision": 0
+         },
+         "x": 0,
+         "y": 64,
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "10px",
+          "font-weight": "bold",
+          "fill": "#c8553d"
+         }
+        },
+        {
+         "qid": "advice",
+         "layer_type": "textblock",
+         "x": 0,
+         "y": 80,
+         "width": 186,
+         "language": "en",
+         "text": {
+          "en": "Brolly for the taxi to the airport, factor fifty for the other end. Kilts fly well; mind the sea breeze on landing."
+         },
+         "attributes": {
+          "font-family": "Roboto",
+          "font-size": "9px",
+          "font-style": "italic",
+          "fill": "#2b2140"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "qid": "legend",
+     "layer_type": "tag",
+     "tags": [
+      {
+       "tag": "polygon",
+       "attributes": {
+        "points": "823.92,488.19 839.27,483.78 842.38,495.37 827.43,499.66",
+        "fill": "#595689"
+       }
+      },
+      {
+       "tag": "polygon",
+       "attributes": {
+        "points": "838.65,483.95 854.13,480.06 856.85,491.75 841.77,495.54",
+        "fill": "#556d88"
+       }
+      },
+      {
+       "tag": "polygon",
+       "attributes": {
+        "points": "853.5,480.21 869.11,476.83 871.44,488.6 856.24,491.89",
+        "fill": "#518487"
+       }
+      },
+      {
+       "tag": "polygon",
+       "attributes": {
+        "points": "868.47,476.96 884.18,474.1 886.12,485.94 870.82,488.72",
+        "fill": "#5f9880"
+       }
+      },
+      {
+       "tag": "polygon",
+       "attributes": {
+        "points": "883.54,474.2 899.34,471.87 900.89,483.77 885.5,486.04",
+        "fill": "#7ea975"
+       }
+      },
+      {
+       "tag": "polygon",
+       "attributes": {
+        "points": "898.7,471.95 914.56,470.14 915.71,482.09 900.26,483.85",
+        "fill": "#9dbb6a"
+       }
+      },
+      {
+       "tag": "polygon",
+       "attributes": {
+        "points": "913.92,470.2 929.83,468.92 930.59,480.9 915.09,482.15",
+        "fill": "#bfc977"
+       }
+      },
+      {
+       "tag": "polygon",
+       "attributes": {
+        "points": "929.19,468.96 945.13,468.21 945.49,480.2 929.96,480.94",
+        "fill": "#e2d884"
+       }
+      },
+      {
+       "tag": "polygon",
+       "attributes": {
+        "points": "944.49,468.23 960.45,468.0 960.41,480.0 944.87,480.22",
+        "fill": "#f3d679"
+       }
+      },
+      {
+       "tag": "polygon",
+       "attributes": {
+        "points": "959.81,468.0 975.77,468.3 975.33,480.3 959.79,480.0",
+        "fill": "#f2c356"
+       }
+      },
+      {
+       "tag": "polygon",
+       "attributes": {
+        "points": "975.12,468.28 991.07,469.11 990.23,481.09 974.7,480.27",
+        "fill": "#f2b134"
+       }
+      },
+      {
+       "tag": "polygon",
+       "attributes": {
+        "points": "990.42,469.07 1006.33,470.43 1005.1,482.37 989.61,481.04",
+        "fill": "#e99837"
+       }
+      },
+      {
+       "tag": "polygon",
+       "attributes": {
+        "points": "1005.69,470.37 1021.54,472.25 1019.92,484.14 1004.48,482.3",
+        "fill": "#e17f39"
+       }
+      },
+      {
+       "tag": "polygon",
+       "attributes": {
+        "points": "1020.9,472.17 1036.68,474.58 1034.67,486.41 1019.29,484.06",
+        "fill": "#d8663c"
+       }
+      },
+      {
+       "tag": "polygon",
+       "attributes": {
+        "points": "1036.05,474.47 1051.74,477.4 1049.33,489.16 1034.05,486.3",
+        "fill": "#c3563b"
+       }
+      },
+      {
+       "tag": "polygon",
+       "attributes": {
+        "points": "1051.11,477.27 1066.69,480.73 1063.9,492.4 1048.72,489.03",
+        "fill": "#ae453b"
+       }
+      },
+      {
+       "tag": "polygon",
+       "attributes": {
+        "points": "1066.07,480.58 1081.53,484.55 1078.35,496.12 1063.29,492.25",
+        "fill": "#99353a"
+       }
+      },
+      {
+       "tag": "polygon",
+       "attributes": {
+        "points": "1080.91,484.37 1096.23,488.85 1092.67,500.31 1077.74,495.95",
+        "fill": "#8f2d3a"
+       }
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(867.69,473.03) rotate(-11.3)",
+        "font-size": "8px",
+        "text-anchor": "middle",
+        "font-family": "Roboto",
+        "fill": "#2b2140"
+       },
+       "cdata": "10°"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(944.36,464.23) rotate(-1.8)",
+        "font-size": "8px",
+        "text-anchor": "middle",
+        "font-family": "Roboto",
+        "fill": "#2b2140"
+       },
+       "cdata": "20°"
+      },
+      {
+       "tag": "text",
+       "attributes": {
+        "transform": "translate(1021.44,468.2) rotate(7.7)",
+        "font-size": "8px",
+        "text-anchor": "middle",
+        "font-family": "Roboto",
+        "fill": "#2b2140"
+       },
+       "cdata": "30°"
+      }
+     ]
+    },
+    {
+     "qid": "footer",
+     "layer_type": "tag",
+     "tag": "text",
+     "attributes": {
+      "x": 595.28,
+      "y": 829.89,
+      "font-family": "Roboto",
+      "font-size": "7.5px",
+      "text-anchor": "middle",
+      "fill": "#2b2140",
+      "fill-opacity": 0.7
+     },
+     "cdata": "A fictional test page. Any resemblance to a real newspaper, living or folded, is purely coincidental."
+    }
+   ]
+  }
+ ]
+}

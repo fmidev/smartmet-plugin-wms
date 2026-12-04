@@ -1,0 +1,344 @@
+[
+    {
+        "qid": "art_op_negative_inf_2",
+        "hilimit": 2,
+        "attributes": {
+            "class": "art_op_negative_inf_2"
+        }
+    },
+    {
+        "qid": "art_op_negative_2_3",
+        "lolimit": 2,
+        "hilimit": 3,
+        "attributes": {
+            "class": "art_op_negative_2_3"
+        }
+    },
+    {
+        "qid": "art_op_negative_3_4",
+        "lolimit": 3,
+        "hilimit": 4,
+        "attributes": {
+            "class": "art_op_negative_3_4"
+        }
+    },
+    {
+        "qid": "art_op_negative_4_5",
+        "lolimit": 4,
+        "hilimit": 5,
+        "attributes": {
+            "class": "art_op_negative_4_5"
+        }
+    },
+    {
+        "qid": "art_op_negative_5_6",
+        "lolimit": 5,
+        "hilimit": 6,
+        "attributes": {
+            "class": "art_op_negative_5_6"
+        }
+    },
+    {
+        "qid": "art_op_negative_6_7",
+        "lolimit": 6,
+        "hilimit": 7,
+        "attributes": {
+            "class": "art_op_negative_6_7"
+        }
+    },
+    {
+        "qid": "art_op_negative_7_8",
+        "lolimit": 7,
+        "hilimit": 8,
+        "attributes": {
+            "class": "art_op_negative_7_8"
+        }
+    },
+    {
+        "qid": "art_op_negative_8_9",
+        "lolimit": 8,
+        "hilimit": 9,
+        "attributes": {
+            "class": "art_op_negative_8_9"
+        }
+    },
+    {
+        "qid": "art_op_negative_9_10",
+        "lolimit": 9,
+        "hilimit": 10,
+        "attributes": {
+            "class": "art_op_negative_9_10"
+        }
+    },
+    {
+        "qid": "art_op_negative_10_11",
+        "lolimit": 10,
+        "hilimit": 11,
+        "attributes": {
+            "class": "art_op_negative_10_11"
+        }
+    },
+    {
+        "qid": "art_op_negative_11_12",
+        "lolimit": 11,
+        "hilimit": 12,
+        "attributes": {
+            "class": "art_op_negative_11_12"
+        }
+    },
+    {
+        "qid": "art_op_negative_12_13",
+        "lolimit": 12,
+        "hilimit": 13,
+        "attributes": {
+            "class": "art_op_negative_12_13"
+        }
+    },
+    {
+        "qid": "art_op_negative_13_14",
+        "lolimit": 13,
+        "hilimit": 14,
+        "attributes": {
+            "class": "art_op_negative_13_14"
+        }
+    },
+    {
+        "qid": "art_op_negative_14_15",
+        "lolimit": 14,
+        "hilimit": 15,
+        "attributes": {
+            "class": "art_op_negative_14_15"
+        }
+    },
+    {
+        "qid": "art_op_negative_15_16",
+        "lolimit": 15,
+        "hilimit": 16,
+        "attributes": {
+            "class": "art_op_negative_15_16"
+        }
+    },
+    {
+        "qid": "art_op_negative_16_17",
+        "lolimit": 16,
+        "hilimit": 17,
+        "attributes": {
+            "class": "art_op_negative_16_17"
+        }
+    },
+    {
+        "qid": "art_op_negative_17_18",
+        "lolimit": 17,
+        "hilimit": 18,
+        "attributes": {
+            "class": "art_op_negative_17_18"
+        }
+    },
+    {
+        "qid": "art_op_negative_18_19",
+        "lolimit": 18,
+        "hilimit": 19,
+        "attributes": {
+            "class": "art_op_negative_18_19"
+        }
+    },
+    {
+        "qid": "art_op_negative_19_20",
+        "lolimit": 19,
+        "hilimit": 20,
+        "attributes": {
+            "class": "art_op_negative_19_20"
+        }
+    },
+    {
+        "qid": "art_op_negative_20_21",
+        "lolimit": 20,
+        "hilimit": 21,
+        "attributes": {
+            "class": "art_op_negative_20_21"
+        }
+    },
+    {
+        "qid": "art_op_negative_21_22",
+        "lolimit": 21,
+        "hilimit": 22,
+        "attributes": {
+            "class": "art_op_negative_21_22"
+        }
+    },
+    {
+        "qid": "art_op_negative_22_23",
+        "lolimit": 22,
+        "hilimit": 23,
+        "attributes": {
+            "class": "art_op_negative_22_23"
+        }
+    },
+    {
+        "qid": "art_op_negative_23_24",
+        "lolimit": 23,
+        "hilimit": 24,
+        "attributes": {
+            "class": "art_op_negative_23_24"
+        }
+    },
+    {
+        "qid": "art_op_negative_24_25",
+        "lolimit": 24,
+        "hilimit": 25,
+        "attributes": {
+            "class": "art_op_negative_24_25"
+        }
+    },
+    {
+        "qid": "art_op_negative_25_26",
+        "lolimit": 25,
+        "hilimit": 26,
+        "attributes": {
+            "class": "art_op_negative_25_26"
+        }
+    },
+    {
+        "qid": "art_op_negative_26_27",
+        "lolimit": 26,
+        "hilimit": 27,
+        "attributes": {
+            "class": "art_op_negative_26_27"
+        }
+    },
+    {
+        "qid": "art_op_negative_27_28",
+        "lolimit": 27,
+        "hilimit": 28,
+        "attributes": {
+            "class": "art_op_negative_27_28"
+        }
+    },
+    {
+        "qid": "art_op_negative_28_29",
+        "lolimit": 28,
+        "hilimit": 29,
+        "attributes": {
+            "class": "art_op_negative_28_29"
+        }
+    },
+    {
+        "qid": "art_op_negative_29_30",
+        "lolimit": 29,
+        "hilimit": 30,
+        "attributes": {
+            "class": "art_op_negative_29_30"
+        }
+    },
+    {
+        "qid": "art_op_negative_30_31",
+        "lolimit": 30,
+        "hilimit": 31,
+        "attributes": {
+            "class": "art_op_negative_30_31"
+        }
+    },
+    {
+        "qid": "art_op_negative_31_32",
+        "lolimit": 31,
+        "hilimit": 32,
+        "attributes": {
+            "class": "art_op_negative_31_32"
+        }
+    },
+    {
+        "qid": "art_op_negative_32_33",
+        "lolimit": 32,
+        "hilimit": 33,
+        "attributes": {
+            "class": "art_op_negative_32_33"
+        }
+    },
+    {
+        "qid": "art_op_negative_33_34",
+        "lolimit": 33,
+        "hilimit": 34,
+        "attributes": {
+            "class": "art_op_negative_33_34"
+        }
+    },
+    {
+        "qid": "art_op_negative_34_35",
+        "lolimit": 34,
+        "hilimit": 35,
+        "attributes": {
+            "class": "art_op_negative_34_35"
+        }
+    },
+    {
+        "qid": "art_op_negative_35_36",
+        "lolimit": 35,
+        "hilimit": 36,
+        "attributes": {
+            "class": "art_op_negative_35_36"
+        }
+    },
+    {
+        "qid": "art_op_negative_36_37",
+        "lolimit": 36,
+        "hilimit": 37,
+        "attributes": {
+            "class": "art_op_negative_36_37"
+        }
+    },
+    {
+        "qid": "art_op_negative_37_38",
+        "lolimit": 37,
+        "hilimit": 38,
+        "attributes": {
+            "class": "art_op_negative_37_38"
+        }
+    },
+    {
+        "qid": "art_op_negative_38_39",
+        "lolimit": 38,
+        "hilimit": 39,
+        "attributes": {
+            "class": "art_op_negative_38_39"
+        }
+    },
+    {
+        "qid": "art_op_negative_39_40",
+        "lolimit": 39,
+        "hilimit": 40,
+        "attributes": {
+            "class": "art_op_negative_39_40"
+        }
+    },
+    {
+        "qid": "art_op_negative_40_41",
+        "lolimit": 40,
+        "hilimit": 41,
+        "attributes": {
+            "class": "art_op_negative_40_41"
+        }
+    },
+    {
+        "qid": "art_op_negative_41_42",
+        "lolimit": 41,
+        "hilimit": 42,
+        "attributes": {
+            "class": "art_op_negative_41_42"
+        }
+    },
+    {
+        "qid": "art_op_negative_42_43",
+        "lolimit": 42,
+        "hilimit": 43,
+        "attributes": {
+            "class": "art_op_negative_42_43"
+        }
+    },
+    {
+        "qid": "art_op_negative_43_inf",
+        "lolimit": 43,
+        "attributes": {
+            "class": "art_op_negative_43_inf"
+        }
+    }
+]
