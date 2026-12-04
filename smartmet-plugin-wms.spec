@@ -5,7 +5,7 @@
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
 Version: 26.12.4
-Release: 3%{?dist}.fmi
+Release: 4%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -41,7 +41,7 @@ BuildRequires: smartmet-engine-authentication-devel >= 26.12.3
 BuildRequires: smartmet-engine-observation-devel >= 26.12.3-2
 %endif
 BuildRequires: smartmet-engine-avi-devel >= 26.12.3
-BuildRequires: smartmet-engine-gis-devel >= 26.12.3-3
+BuildRequires: smartmet-engine-gis-devel >= 26.12.4-1
 BuildRequires: smartmet-engine-grid-devel >= 26.12.4-2
 BuildRequires: smartmet-engine-geonames-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-querydata-devel >= 26.12.3-2
@@ -129,7 +129,7 @@ Requires: smartmet-engine-avi >= 26.12.3
 Requires: smartmet-engine-querydata >= 26.12.3-2
 Requires: smartmet-engine-satellite >= 26.12.3
 Requires: smartmet-engine-contour >= 26.12.3-4
-Requires: smartmet-engine-gis >= 26.12.3-3
+Requires: smartmet-engine-gis >= 26.12.4-1
 Requires: smartmet-engine-grid >= 26.12.4-2
 Requires: smartmet-engine-geonames >= 26.12.3-2
 Requires: smartmet-engine-satellite >= 26.12.3
@@ -161,7 +161,7 @@ Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: smartmet-engine-avi-devel >= 26.12.3
 #TestRequires: smartmet-engine-contour-devel >= 26.12.3-4
 #TestRequires: smartmet-engine-geonames-devel >= 26.12.3-2
-#TestRequires: smartmet-engine-gis-devel >= 26.12.3-3
+#TestRequires: smartmet-engine-gis-devel >= 26.12.4-1
 #TestRequires: smartmet-engine-satellite >= 26.12.3
 #TestRequires: smartmet-engine-querydata-devel >= 26.12.3-2
 #TestRequires: smartmet-engine-authentication-devel >= 26.12.3
@@ -225,6 +225,18 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/wms/*.c2t
 
 %changelog
+* Fri Dec 04 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.4-4.fmi
+- Press products for print (Dali, enabled by press.enabled): CMYK PDF output, page size, bleed and crop marks
+- Press layers table, timetext, textblock, image, pointgrid, extreme, centres, chart, repeat and group,
+  the blocks weathermap and superblock, area presets and symbol-set mappings
+- qdpress-compatible aggregation, number and time formatting, conditions, switches and dayshift
+- Languages through ICU and Unicode text layout for all scripts, with qdpress hyphenation
+- Press customer files fall back to the shared resources
+- Map "coverage": a region's polygons are simplified together (needs smartmet-engine-gis 26.12.4)
+- Opt-in data-qid attributes (qidattributes=1) for editor previews, also on WMS GetMap
+- isoband time_aggregate sum over interval_start; the tag layer accepts an array of tags
+- Fictional press showcase test products, documented in docs/press-layers.md section 18
+
 * Fri Dec 04 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.4-3.fmi
 - Color maps are parsed without a line buffer of fixed size
 

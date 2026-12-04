@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "comment": "Knowledge base of the editor suggestions (design: docs/superpowers/specs/2026-11-26-editor-suggestions-design.md). Basis labels: 'printed style' = reproduces the qdpress/shape2ps look (measured as mean/p95/max pixel distance between contour boundaries), NOT accuracy against the true field; 'convention' = what the existing products use; 'heuristic' = rule of thumb.",
+  "comment": "Knowledge base of the editor suggestions. Basis labels: 'printed style' = reproduces the qdpress/shape2ps look (measured as mean/p95/max pixel distance between contour boundaries), NOT accuracy against the true field; 'convention' = what the existing products use; 'heuristic' = rule of thumb.",
   "parameter_classes": {
     "temperature": {
       "parameters": [
