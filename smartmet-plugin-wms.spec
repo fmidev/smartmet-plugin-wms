@@ -4,8 +4,8 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
-Version: 26.12.3
-Release: 6%{?dist}.fmi
+Version: 26.12.4
+Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -29,8 +29,8 @@ BuildRequires: %{smartmet_boost}-devel
 BuildRequires: rpm-build
 BuildRequires: smartmet-library-dynlib-devel >= 26.12.3-2
 BuildRequires: smartmet-library-giza-devel >= 26.12.3-2
-BuildRequires: smartmet-library-grid-content-devel >= 26.12.3
-BuildRequires: smartmet-library-grid-files-devel >= 26.12.3-2
+BuildRequires: smartmet-library-grid-content-devel >= 26.12.4
+BuildRequires: smartmet-library-grid-files-devel >= 26.12.4
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
 BuildRequires: smartmet-library-spine-devel >= 26.12.3
 BuildRequires: smartmet-library-timeseries-devel >= 26.12.3
@@ -88,8 +88,8 @@ Requires: protobuf
 # Default font for some layers:
 Requires: google-roboto-fonts
 Requires: smartmet-library-dynlib >= 26.12.3-2
-Requires: smartmet-library-grid-content >= 26.12.3
-Requires: smartmet-library-grid-files >= 26.12.3-2
+Requires: smartmet-library-grid-content >= 26.12.4
+Requires: smartmet-library-grid-files >= 26.12.4
 Requires: smartmet-library-gis >= 26.12.3-2
 Requires: smartmet-library-trax >= 26.12.3-3
 Requires: smartmet-library-macgyver >= 26.12.3
@@ -194,6 +194,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/wms/*.c2t
 
 %changelog
+* Fri Dec 4 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.4-1.fmi
+- Repackaged due to grid-files and grid-content ABI changes
+
 * Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-6.fmi
 - Rebuilt for the land-sea mask fix of grid-files 26.12.3-2
 
