@@ -1,0 +1,1460 @@
+{
+  "schema": "smartmet-config-schema/1",
+  "module": "plugins.wms",
+  "package": "smartmet-plugin-wms",
+  "format": "libconfig",
+  "doc": "WMS/Dali plugin: Dali products, WMS, WMTS and OGC API - Tiles, legend graphics and gridded observations. The layer and product JSON files under root and wms.root are not part of this schema.",
+  "defs": {
+    "scalar": {
+      "type": "oneOf",
+      "doc": "Copied to the GetCapabilities response as is; any scalar type is accepted.",
+      "options": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "int"
+        },
+        {
+          "type": "int64"
+        },
+        {
+          "type": "float"
+        },
+        {
+          "type": "bool"
+        }
+      ]
+    },
+    "requiredScalar": {
+      "$ref": "scalar",
+      "mandatory": true
+    },
+    "number": {
+      "type": "oneOf",
+      "doc": "A number written as an integer or a decimal.",
+      "options": [
+        {
+          "type": "int"
+        },
+        {
+          "type": "int64"
+        },
+        {
+          "type": "float"
+        }
+      ]
+    },
+    "positiveKm": {
+      "type": "oneOf",
+      "doc": "Kilometres as an integer or a decimal; must be positive.",
+      "options": [
+        {
+          "type": "int",
+          "min": 0,
+          "rangeLevel": "error",
+          "unit": "km"
+        },
+        {
+          "type": "int64",
+          "min": 0,
+          "rangeLevel": "error",
+          "unit": "km"
+        },
+        {
+          "type": "float",
+          "min": 0,
+          "rangeLevel": "error",
+          "unit": "km"
+        }
+      ]
+    },
+    "minutes": {
+      "type": "oneOf",
+      "doc": "Minutes as an integer or a decimal, truncated to whole minutes; must not be negative.",
+      "options": [
+        {
+          "type": "int",
+          "min": 0,
+          "rangeLevel": "error",
+          "unit": "minutes"
+        },
+        {
+          "type": "int64",
+          "min": 0,
+          "rangeLevel": "error",
+          "unit": "minutes"
+        },
+        {
+          "type": "float",
+          "min": 0,
+          "rangeLevel": "error",
+          "unit": "minutes"
+        }
+      ]
+    },
+    "positiveNumber": {
+      "type": "oneOf",
+      "doc": "An integer or a decimal; must be positive.",
+      "options": [
+        {
+          "type": "int",
+          "min": 0,
+          "rangeLevel": "error"
+        },
+        {
+          "type": "int64",
+          "min": 0,
+          "rangeLevel": "error"
+        },
+        {
+          "type": "float",
+          "min": 0,
+          "rangeLevel": "error"
+        }
+      ]
+    },
+    "kmArray": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "positiveKm"
+      },
+      "doc": "A nonempty array of positive kilometres (integers are accepted too)."
+    },
+    "translations": {
+      "type": "group",
+      "doc": "Translations by language code; other names are ignored.",
+      "map": {
+        "node": {
+          "type": "string"
+        },
+        "keyPattern": "^[a-z]{2}(-Hans|-Hant)?$"
+      }
+    },
+    "stringArray": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "onlineResource": {
+      "type": "group",
+      "settings": {
+        "online_resource": {
+          "$ref": "requiredScalar"
+        }
+      }
+    },
+    "dcptype": {
+      "type": "list",
+      "doc": "A list of { http: { get: { online_resource = ...; }; post: { ... }; } } groups.",
+      "mandatory": true,
+      "items": {
+        "type": "group",
+        "settings": {
+          "http": {
+            "type": "group",
+            "mandatory": true,
+            "settings": {
+              "get": {
+                "$ref": "onlineResource",
+                "mandatory": true
+              },
+              "post": {
+                "$ref": "onlineResource"
+              }
+            }
+          }
+        }
+      }
+    },
+    "request": {
+      "type": "group",
+      "settings": {
+        "format": {
+          "$ref": "stringArray",
+          "mandatory": true,
+          "doc": "Supported output formats."
+        },
+        "dcptype": {
+          "$ref": "dcptype"
+        }
+      }
+    },
+    "postgisLayer": {
+      "type": "group",
+      "doc": "How to find the latest update time of PostGIS layers with this pgname and schema.",
+      "settings": {
+        "update_interval": {
+          "type": "int",
+          "min": 0,
+          "unit": "seconds",
+          "defaultDoc": "get_capabilities.update_interval",
+          "doc": "Update interval of the matching PostGIS layers."
+        },
+        "pgname": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "table": {
+          "type": "string",
+          "doc": "Table to query for the latest update time."
+        },
+        "field": {
+          "type": "string",
+          "doc": "Time field to fetch."
+        },
+        "where": {
+          "type": "string",
+          "doc": "Condition of the query."
+        }
+      }
+    },
+    "openapi": {
+      "type": "group",
+      "doc": "OpenAPI definitions and their documentation pages (spine OpenAPI settings).",
+      "settings": {
+        "enabled": {
+          "type": "bool",
+          "default": true
+        },
+        "ui": {
+          "type": "bool",
+          "default": true,
+          "doc": "Serve the documentation page .../api/docs."
+        },
+        "expand_collections": {
+          "type": "bool",
+          "default": true,
+          "doc": "Per-collection paths with exact enumerations."
+        },
+        "max_enum": {
+          "type": "int",
+          "default": 1000,
+          "min": 0,
+          "rangeLevel": "error",
+          "doc": "Larger value sets are not enumerated."
+        },
+        "swagger_ui_dir": {
+          "type": "string",
+          "default": "/usr/share/smartmet/swagger-ui",
+          "doc": "Directory of the Swagger UI files."
+        },
+        "map_tiles": {
+          "type": "string",
+          "default": "",
+          "doc": "Web Mercator tile URL template ({z}/{x}/{y}) of the location maps: a path or an http(s) URL. Empty for no background."
+        },
+        "map_tile_size": {
+          "type": "int",
+          "default": 256,
+          "min": 64,
+          "max": 4096,
+          "rangeLevel": "error"
+        },
+        "map_attribution": {
+          "type": "string",
+          "default": ""
+        },
+        "contact": {
+          "type": "group",
+          "doc": "OpenAPI contact object.",
+          "settings": {
+            "name": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            }
+          }
+        },
+        "license": {
+          "type": "group",
+          "doc": "OpenAPI license object.",
+          "settings": {
+            "name": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "byteSize": {
+      "type": "oneOf",
+      "hostOverride": true,
+      "doc": "Bytes: an integer, or a string with an optional unit such as \"100M\".",
+      "options": [
+        {
+          "type": "int",
+          "min": 0,
+          "rangeLevel": "error"
+        },
+        {
+          "type": "int64",
+          "min": 0,
+          "rangeLevel": "error"
+        },
+        {
+          "type": "string",
+          "format": "size"
+        }
+      ]
+    },
+    "griddingOptions": {
+      "type": "group",
+      "settings": {
+        "name": {
+          "type": "string",
+          "mandatory": true,
+          "doc": "Newbase name of the gridded parameter."
+        },
+        "source": {
+          "type": "string",
+          "defaultDoc": "name",
+          "doc": "Name of the source parameter."
+        },
+        "method": {
+          "type": "string",
+          "default": "terrain",
+          "enum": [
+            "terrain",
+            "barnes"
+          ],
+          "doc": "terrain: height and topographic position regression, for temperatures. barnes: multi-scale Barnes interpolation without terrain dependency, for smooth fields such as pressure."
+        },
+        "qc": {
+          "type": "bool",
+          "default": true,
+          "doc": "Reject gross errors."
+        },
+        "qc_threshold": {
+          "$ref": "number",
+          "default": 6.0,
+          "doc": "Minimum rejection threshold of the quality control in the units of the value."
+        },
+        "damping": {
+          "$ref": "number",
+          "default": 0.25,
+          "doc": "Barnes damping in station equivalents."
+        },
+        "prior_lapse_rate": {
+          "$ref": "number",
+          "default": -6.5,
+          "unit": "K/km"
+        },
+        "local_sigma": {
+          "$ref": "positiveKm",
+          "default": 150
+        },
+        "regional_sigma": {
+          "$ref": "positiveKm",
+          "default": 600
+        },
+        "lolimit": {
+          "$ref": "number",
+          "doc": "Lower physical limit of the value; must be below hilimit."
+        },
+        "hilimit": {
+          "$ref": "number",
+          "doc": "Upper physical limit of the value."
+        },
+        "bilateral_sigma_h": {
+          "$ref": "number",
+          "unit": "m",
+          "defaultDoc": "300 for terrain, none for barnes",
+          "doc": "Height scale of the bilateral residual analysis; 0 or less disables it."
+        },
+        "oi_sigma_h": {
+          "$ref": "number",
+          "unit": "m",
+          "defaultDoc": "500 for terrain, none for barnes",
+          "doc": "Height scale of the optimal interpolation; 0 or less disables it."
+        },
+        "residuals": {
+          "type": "string",
+          "enum": [
+            "oi",
+            "barnes"
+          ],
+          "defaultDoc": "oi for terrain, barnes for barnes",
+          "doc": "Residual analysis."
+        },
+        "residual_sigmas": {
+          "$ref": "kmArray",
+          "defaultDoc": "[60.0, 25.0]",
+          "doc": "Scales of the Barnes residual passes in km."
+        },
+        "oi_scales": {
+          "$ref": "kmArray",
+          "defaultDoc": "[120.0, 50.0]",
+          "doc": "Scales of the optimal interpolation in km."
+        },
+        "oi_error_ratio": {
+          "$ref": "positiveNumber",
+          "default": 0.5,
+          "doc": "Observation error variance relative to the residual variance; must be positive."
+        },
+        "use_sea_fraction": {
+          "type": "bool",
+          "defaultDoc": "true for terrain, false for barnes",
+          "doc": "Use the sea fraction of the producer as a covariate."
+        },
+        "background": {
+          "type": "group",
+          "doc": "A model forecast corrected with the observations.",
+          "settings": {
+            "producer": {
+              "type": "string",
+              "mandatory": true,
+              "refersTo": {
+                "module": "engines.querydata",
+                "names": "producers"
+              },
+              "doc": "Querydata producer of the background (aliases are not resolved)."
+            },
+            "parameter": {
+              "type": "string",
+              "defaultDoc": "the gridded parameter"
+            },
+            "orography": {
+              "type": "string",
+              "doc": "Parameter of the model orography; the background is moved to the actual heights with the lapse rate."
+            },
+            "lapse_rate": {
+              "$ref": "number",
+              "unit": "K/km",
+              "defaultDoc": "-6.5 for terrain, 0 for barnes"
+            },
+            "weight": {
+              "type": "oneOf",
+              "default": 0.7,
+              "doc": "Weight of the corrected background among the stations, in (0,1].",
+              "options": [
+                {
+                  "type": "int",
+                  "min": 0,
+                  "max": 1,
+                  "rangeLevel": "error"
+                },
+                {
+                  "type": "int64",
+                  "min": 0,
+                  "max": 1,
+                  "rangeLevel": "error"
+                },
+                {
+                  "type": "float",
+                  "min": 0,
+                  "max": 1,
+                  "rangeLevel": "error"
+                }
+              ]
+            },
+            "taper": {
+              "$ref": "positiveKm",
+              "default": 50,
+              "doc": "Distance over which the background weight fades out at the edges of its data."
+            }
+          }
+        }
+      }
+    },
+    "griddingArea": {
+      "type": "group",
+      "doc": "A gridding area for the definition files of gridding.directory, named by the group.",
+      "settings": {
+        "dem": {
+          "type": "string",
+          "mandatory": true,
+          "doc": "Terrain heights as a north-up raster with square cells; it defines the grid."
+        },
+        "tpi_sigma": {
+          "$ref": "positiveKm",
+          "default": 10
+        },
+        "sea_fraction": {
+          "type": "string",
+          "default": "",
+          "doc": "Optional raster of the sea fraction (0-1) used as a covariate."
+        },
+        "sea_sigma": {
+          "$ref": "positiveKm",
+          "default": 10
+        },
+        "station_elevations": {
+          "type": "string",
+          "default": "",
+          "doc": "CSV file of id,elevation for point querydata stations."
+        },
+        "elevation_stationtype": {
+          "type": "string",
+          "default": "",
+          "doc": "Observation station type giving the elevations of point querydata stations."
+        }
+      }
+    },
+    "griddingProducer": {
+      "type": "group",
+      "doc": "One gridded producer, named by the group. It has an area of its own with the same name, which must not be the name of an area in gridding.areas.",
+      "settings": {
+        "source": {
+          "type": "string",
+          "mandatory": true,
+          "enum": [
+            "observations",
+            "querydata"
+          ]
+        },
+        "producer": {
+          "type": "string",
+          "mandatory": true,
+          "doc": "Observation station type or querydata producer of the observations."
+        },
+        "dem": {
+          "type": "string",
+          "mandatory": true,
+          "doc": "Terrain heights as a north-up raster with square cells; it defines the grid."
+        },
+        "tpi_sigma": {
+          "$ref": "positiveKm",
+          "default": 10
+        },
+        "sea_fraction": {
+          "type": "string",
+          "default": "",
+          "doc": "Optional raster of the sea fraction (0-1) used as a covariate."
+        },
+        "sea_sigma": {
+          "$ref": "positiveKm",
+          "default": 10
+        },
+        "station_elevations": {
+          "type": "string",
+          "default": "",
+          "doc": "CSV file of id,elevation for point querydata stations."
+        },
+        "elevation_stationtype": {
+          "type": "string",
+          "default": "",
+          "doc": "Observation station type giving the elevations of point querydata stations."
+        },
+        "timestep": {
+          "type": "oneOf",
+          "default": 60,
+          "doc": "Minutes, truncated to whole minutes; must be positive.",
+          "options": [
+            {
+              "type": "int",
+              "min": 1,
+              "rangeLevel": "error",
+              "unit": "minutes"
+            },
+            {
+              "type": "int64",
+              "min": 1,
+              "rangeLevel": "error",
+              "unit": "minutes"
+            },
+            {
+              "type": "float",
+              "min": 1,
+              "rangeLevel": "error",
+              "unit": "minutes"
+            }
+          ]
+        },
+        "delay": {
+          "$ref": "minutes",
+          "default": 10,
+          "doc": "Truncated to whole minutes."
+        },
+        "history": {
+          "$ref": "minutes",
+          "default": 1440,
+          "doc": "Truncated to whole minutes."
+        },
+        "time_tolerance": {
+          "$ref": "minutes",
+          "default": 0,
+          "doc": "How far an observation may be from the requested time, truncated to whole minutes."
+        },
+        "max_times": {
+          "type": "oneOf",
+          "default": 24,
+          "doc": "Maximum number of times gridded for one request (truncated to an integer).",
+          "options": [
+            {
+              "type": "int",
+              "min": 1,
+              "rangeLevel": "error"
+            },
+            {
+              "type": "int64",
+              "min": 1,
+              "rangeLevel": "error"
+            },
+            {
+              "type": "float",
+              "min": 1,
+              "rangeLevel": "error"
+            }
+          ]
+        },
+        "parameters": {
+          "type": "list",
+          "mandatory": true,
+          "minItems": 1,
+          "items": {
+            "$ref": "griddingOptions"
+          }
+        }
+      }
+    },
+    "optionalRequest": {
+      "type": "group",
+      "settings": {
+        "format": {
+          "$ref": "stringArray",
+          "doc": "Supported output formats. Required when the group is given."
+        },
+        "dcptype": {
+          "$ref": "dcptype",
+          "mandatory": false,
+          "doc": "Required when the group is given."
+        }
+      }
+    }
+  },
+  "root": {
+    "type": "group",
+    "settings": {
+      "root": {
+        "type": "string",
+        "mandatory": true,
+        "doc": "Root directory of the Dali customers and their products."
+      },
+      "url": {
+        "type": "string",
+        "default": "/dali",
+        "doc": "URL of the Dali handler."
+      },
+      "model": {
+        "type": "string",
+        "default": "pal_skandinavia",
+        "doc": "Default producer."
+      },
+      "language": {
+        "type": "string",
+        "default": "en"
+      },
+      "languages": {
+        "type": "string",
+        "defaultDoc": "language",
+        "doc": "Comma separated list of supported languages; the default language is always included."
+      },
+      "primaryForecastSource": {
+        "type": "string",
+        "default": "querydata",
+        "doc": "Default data source of parameters: querydata or grid. An empty value chooses grid unless the producer is a querydata producer."
+      },
+      "template": {
+        "type": "string",
+        "default": "svg",
+        "doc": "Default CTPP2 template."
+      },
+      "templatedir": {
+        "type": "string",
+        "default": "/usr/share/smartmet/wms"
+      },
+      "customer": {
+        "type": "string",
+        "default": "fmi",
+        "doc": "Default customer."
+      },
+      "css_cache_size": {
+        "type": "int",
+        "default": 1000,
+        "min": 0
+      },
+      "flash_expiration_seconds": {
+        "type": "int",
+        "default": 30,
+        "min": 0,
+        "unit": "seconds",
+        "doc": "Expiration time of frames with open flash time windows."
+      },
+      "flash_data_latency_seconds": {
+        "type": "int",
+        "default": 120,
+        "min": 0,
+        "unit": "seconds",
+        "doc": "Flash time windows ending earlier than this are considered closed."
+      },
+      "cache": {
+        "type": "group",
+        "settings": {
+          "directory": {
+            "type": "string",
+            "default": "/var/smartmet/imagecache",
+            "doc": "Directory of the filesystem image cache."
+          },
+          "memory_bytes": {
+            "$ref": "byteSize",
+            "default": 104857600
+          },
+          "filesystem_bytes": {
+            "$ref": "byteSize",
+            "default": 209715200
+          }
+        }
+      },
+      "max_image_size": {
+        "type": "int",
+        "default": 20971520,
+        "min": 0,
+        "unit": "pixels",
+        "doc": "Largest image width*height."
+      },
+      "max_animation_frames": {
+        "type": "int",
+        "default": 400,
+        "min": 0
+      },
+      "heatmap": {
+        "type": "group",
+        "settings": {
+          "max_points": {
+            "type": "int",
+            "default": 4000000,
+            "min": 0
+          }
+        }
+      },
+      "contour": {
+        "type": "group",
+        "settings": {
+          "worker_threads": {
+            "type": "oneOf",
+            "default": 0,
+            "doc": "Trax contouring worker threads: a count or a percentage of the CPUs such as \"50%\", at most the number of CPUs. 0 disables the pool.",
+            "options": [
+              {
+                "type": "int",
+                "min": 0
+              },
+              {
+                "type": "string",
+                "format": "threads"
+              }
+            ]
+          }
+        }
+      },
+      "featureinfo": {
+        "type": "group",
+        "settings": {
+          "location_search_radius": {
+            "type": "float",
+            "default": 50.0,
+            "min": 0,
+            "unit": "km",
+            "doc": "Search radius of the place name of GetFeatureInfo; 0 disables the lookup."
+          }
+        }
+      },
+      "wmts": {
+        "type": "group",
+        "settings": {
+          "url": {
+            "type": "string",
+            "default": "/wmts"
+          },
+          "tile_width": {
+            "type": "int",
+            "default": 1024,
+            "min": 1
+          },
+          "tile_height": {
+            "type": "int",
+            "default": 1024,
+            "min": 1
+          }
+        }
+      },
+      "tiles": {
+        "type": "group",
+        "doc": "OGC API - Tiles.",
+        "settings": {
+          "url": {
+            "type": "string",
+            "default": "/tiles"
+          }
+        }
+      },
+      "authenticate": {
+        "type": "bool",
+        "default": true,
+        "doc": "Use the authentication engine for apikey based layer access."
+      },
+      "observation_disabled": {
+        "type": "bool",
+        "default": false,
+        "doc": "Do not use the observation engine."
+      },
+      "gridengine_disabled": {
+        "type": "bool",
+        "default": false
+      },
+      "templates": {
+        "type": "group",
+        "mandatory": true,
+        "doc": "Default template by output format; 'default' applies to the others (svg if not set).",
+        "map": {
+          "node": {
+            "type": "string"
+          }
+        }
+      },
+      "precision": {
+        "type": "group",
+        "doc": "Default SVG path precisions by layer type, layer name, or 'default' (1.0 if not set).",
+        "map": {
+          "node": {
+            "type": "float"
+          }
+        }
+      },
+      "unit_conversion": {
+        "type": "group",
+        "doc": "Unit conversions by name: value*multiplier+offset.",
+        "map": {
+          "node": {
+            "type": "group",
+            "settings": {
+              "multiplier": {
+                "type": "float",
+                "default": 1.0
+              },
+              "offset": {
+                "type": "float",
+                "default": 0.0
+              }
+            }
+          }
+        }
+      },
+      "regular_attributes": {
+        "$ref": "stringArray",
+        "mandatory": true,
+        "doc": "SVG regular attribute names accepted in layer attributes."
+      },
+      "presentation_attributes": {
+        "$ref": "stringArray",
+        "mandatory": true,
+        "doc": "SVG presentation attribute names accepted in layer attributes."
+      },
+      "openapi": {
+        "$ref": "openapi"
+      },
+      "gridding": {
+        "type": "group",
+        "doc": "Gridded observations served as in-memory querydata. Enabled by the presence of the group.",
+        "settings": {
+          "cache_size": {
+            "type": "int",
+            "default": 50,
+            "min": 1,
+            "rangeLevel": "error",
+            "doc": "Gridded fields kept in memory."
+          },
+          "threads": {
+            "type": "int",
+            "default": 0,
+            "min": 0,
+            "rangeLevel": "error"
+          },
+          "max_concurrent": {
+            "type": "int",
+            "default": 10,
+            "min": 1,
+            "rangeLevel": "error",
+            "doc": "Maximum number of concurrent griddings."
+          },
+          "observation_cache_seconds": {
+            "type": "int",
+            "default": 10,
+            "min": 0,
+            "rangeLevel": "error",
+            "unit": "seconds"
+          },
+          "directory": {
+            "type": "string",
+            "default": "",
+            "since": "26.11.20",
+            "doc": "Directory of the gridded producer definition files <name>.json, read again when they change; empty for none. A relative path is relative to the working directory of the server."
+          },
+          "max_parameters": {
+            "type": "int",
+            "default": 20,
+            "min": 1,
+            "rangeLevel": "error",
+            "since": "26.11.20",
+            "doc": "Maximum number of parameters in a definition file."
+          },
+          "allowed_sources": {
+            "$ref": "stringArray",
+            "since": "26.11.20",
+            "defaultDoc": "any",
+            "doc": "Station types and querydata producers the definition files may use."
+          },
+          "areas": {
+            "type": "group",
+            "since": "26.11.20",
+            "doc": "Areas of the definition files by name.",
+            "map": {
+              "node": {
+                "$ref": "griddingArea"
+              }
+            }
+          },
+          "producers": {
+            "type": "group",
+            "doc": "Gridded producers by name.",
+            "map": {
+              "node": {
+                "$ref": "griddingProducer"
+              }
+            }
+          }
+        }
+      },
+      "press": {
+        "type": "group",
+        "doc": "Press (newspaper) products.",
+        "settings": {
+          "enabled": {
+            "type": "bool",
+            "default": false,
+            "doc": "Serve press products; without it they are not served."
+          },
+          "texts": {
+            "type": "group",
+            "doc": "Named server-side texts for press textblock layers.",
+            "map": {
+              "node": {
+                "type": "group",
+                "settings": {
+                  "path": {
+                    "type": "string",
+                    "mandatory": true,
+                    "format": "path",
+                    "pathBase": "file-dir",
+                    "doc": "The text file; a relative path is relative to this configuration file. The plugin does not start without it."
+                  },
+                  "encoding": {
+                    "type": "string",
+                    "default": "UTF-8",
+                    "enum": [
+                      "UTF-8",
+                      "ISO-8859-1"
+                    ],
+                    "doc": "The file's encoding; the plugin does not start with any other value."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "wms": {
+        "type": "group",
+        "mandatory": true,
+        "settings": {
+          "root": {
+            "type": "string",
+            "mandatory": true,
+            "doc": "Root directory of the WMS layer definitions."
+          },
+          "url": {
+            "type": "string",
+            "default": "/wms"
+          },
+          "quiet": {
+            "type": "bool",
+            "default": false
+          },
+          "max_layers": {
+            "type": "int",
+            "default": 10,
+            "min": 0,
+            "doc": "Maximum number of layers in one GetMap request."
+          },
+          "margin": {
+            "type": "int",
+            "default": 0,
+            "unit": "pixels",
+            "doc": "Default margin of WMS layers so that symbols of adjacent tiles are not clipped."
+          },
+          "report_metadata_updates": {
+            "type": "bool",
+            "default": true
+          },
+          "supported_versions": {
+            "type": "string",
+            "mandatory": true,
+            "doc": "Comma separated list of WMS versions."
+          },
+          "supported_references": {
+            "type": "group",
+            "mandatory": true,
+            "settings": {
+              "units": {
+                "type": "list",
+                "defaultDoc": "metres only",
+                "doc": "Length units of AUTO2 references.",
+                "items": {
+                  "type": "group",
+                  "settings": {
+                    "unit": {
+                      "type": "string",
+                      "mandatory": true
+                    },
+                    "scale": {
+                      "type": "float",
+                      "mandatory": true,
+                      "doc": "Metres per unit."
+                    },
+                    "name": {
+                      "type": "string",
+                      "doc": "Documentation only, not read."
+                    }
+                  }
+                }
+              },
+              "epsg": {
+                "type": "array",
+                "mandatory": true,
+                "items": {
+                  "type": "int"
+                },
+                "doc": "EPSG codes offered as EPSG:<code>."
+              },
+              "crs": {
+                "type": "list",
+                "mandatory": true,
+                "doc": "References offered as CRS:<id>.",
+                "items": {
+                  "type": "group",
+                  "settings": {
+                    "id": {
+                      "type": "string",
+                      "mandatory": true
+                    },
+                    "proj": {
+                      "type": "string",
+                      "mandatory": true
+                    },
+                    "bbox": {
+                      "type": "array",
+                      "mandatory": true,
+                      "minItems": 4,
+                      "maxItems": 4,
+                      "items": {
+                        "type": "float"
+                      },
+                      "doc": "[west, east, south, north]"
+                    },
+                    "enabled": {
+                      "type": "bool",
+                      "default": true
+                    }
+                  }
+                }
+              },
+              "auto2": {
+                "type": "list",
+                "doc": "References offered as AUTO2:<id>.",
+                "items": {
+                  "type": "group",
+                  "settings": {
+                    "id": {
+                      "type": "int",
+                      "mandatory": true
+                    },
+                    "proj": {
+                      "type": "string",
+                      "mandatory": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "get_legend_graphic": {
+            "type": "group",
+            "settings": {
+              "symbols_to_ignore": {
+                "type": "string",
+                "doc": "Comma separated list of symbols not shown in legends."
+              },
+              "expire": {
+                "type": "int",
+                "default": -1,
+                "unit": "seconds",
+                "doc": "Expiration time of legend graphics; -1 for no caching."
+              },
+              "parameters": {
+                "type": "list",
+                "items": {
+                  "type": "group",
+                  "settings": {
+                    "data_name": {
+                      "type": "string",
+                      "doc": "Comma separated list of parameter names in the data."
+                    },
+                    "name": {
+                      "type": "string",
+                      "doc": "Name shown in the legend."
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "hide_title": {
+                      "type": "bool",
+                      "default": false
+                    },
+                    "translation": {
+                      "$ref": "translations"
+                    }
+                  }
+                }
+              },
+              "symbols": {
+                "type": "list",
+                "items": {
+                  "type": "group",
+                  "settings": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "translation": {
+                      "$ref": "translations"
+                    }
+                  }
+                }
+              },
+              "layout": {
+                "type": "group",
+                "settings": {
+                  "param_name_xoffset": {
+                    "type": "int"
+                  },
+                  "param_name_yoffset": {
+                    "type": "int"
+                  },
+                  "param_unit_xoffset": {
+                    "type": "int"
+                  },
+                  "param_unit_yoffset": {
+                    "type": "int"
+                  },
+                  "legend_xoffset": {
+                    "type": "int"
+                  },
+                  "legend_yoffset": {
+                    "type": "int"
+                  },
+                  "legend_width": {
+                    "type": "int",
+                    "min": 0
+                  },
+                  "symbol_group_x_padding": {
+                    "type": "int",
+                    "min": 0
+                  },
+                  "symbol_group_y_padding": {
+                    "type": "int",
+                    "min": 0
+                  },
+                  "symbol_text_xoffset": {
+                    "type": "int",
+                    "min": 0
+                  },
+                  "symbol_text_yoffset": {
+                    "type": "int",
+                    "min": 0
+                  },
+                  "output_document_width": {
+                    "type": "int",
+                    "min": 0
+                  },
+                  "output_document_height": {
+                    "type": "int",
+                    "min": 0
+                  }
+                }
+              }
+            }
+          },
+          "get_capabilities": {
+            "type": "group",
+            "mandatory": true,
+            "settings": {
+              "version": {
+                "$ref": "requiredScalar"
+              },
+              "headers": {
+                "$ref": "scalar",
+                "doc": "Attributes of the root element."
+              },
+              "disable_updates": {
+                "type": "bool",
+                "default": false,
+                "doc": "Scan the layers only once at startup."
+              },
+              "update_interval": {
+                "type": "int",
+                "default": 5,
+                "min": 0,
+                "unit": "seconds",
+                "doc": "Scan interval of the layer metadata."
+              },
+              "expiration_time": {
+                "type": "int",
+                "default": 60,
+                "unit": "seconds",
+                "doc": "Expiration time of GetCapabilities responses."
+              },
+              "max_namespace_length": {
+                "type": "int",
+                "default": 0,
+                "min": 0,
+                "rangeLevel": "error",
+                "doc": "Maximum length of a namespace pattern; 0 allows listing every layer."
+              },
+              "layout": {
+                "type": "string",
+                "default": "flat",
+                "enum": [
+                  "flat",
+                  "recursive",
+                  "recursivetimes"
+                ],
+                "doc": "Layer hierarchy of the response."
+              },
+              "enableintervals": {
+                "type": "bool",
+                "default": false,
+                "doc": "Allow multiple time intervals in time dimensions."
+              },
+              "postgis_layer": {
+                "type": "oneOf",
+                "doc": "Update times of PostGIS layers: a list of groups, or a single group for backward compatibility.",
+                "options": [
+                  {
+                    "type": "list",
+                    "items": {
+                      "$ref": "postgisLayer"
+                    }
+                  },
+                  {
+                    "$ref": "postgisLayer"
+                  }
+                ]
+              },
+              "service": {
+                "type": "group",
+                "mandatory": true,
+                "settings": {
+                  "title": {
+                    "$ref": "requiredScalar"
+                  },
+                  "abstract": {
+                    "$ref": "scalar"
+                  },
+                  "keywords": {
+                    "$ref": "stringArray"
+                  },
+                  "online_resource": {
+                    "$ref": "requiredScalar"
+                  },
+                  "contact_information": {
+                    "type": "group",
+                    "settings": {
+                      "contact_person_primary": {
+                        "type": "group",
+                        "settings": {
+                          "contact_person": {
+                            "$ref": "scalar",
+                            "doc": "Required when the group is given."
+                          },
+                          "contact_organization": {
+                            "$ref": "scalar",
+                            "doc": "Required when the group is given."
+                          }
+                        }
+                      },
+                      "contact_position": {
+                        "$ref": "scalar"
+                      },
+                      "contact_address": {
+                        "type": "group",
+                        "settings": {
+                          "address_type": {
+                            "$ref": "scalar",
+                            "doc": "Required when the group is given."
+                          },
+                          "address": {
+                            "$ref": "scalar",
+                            "doc": "Required when the group is given."
+                          },
+                          "city": {
+                            "$ref": "scalar",
+                            "doc": "Required when the group is given."
+                          },
+                          "state_or_province": {
+                            "$ref": "scalar",
+                            "doc": "Required when the group is given."
+                          },
+                          "post_code": {
+                            "$ref": "scalar",
+                            "doc": "Required when the group is given."
+                          },
+                          "country": {
+                            "$ref": "scalar",
+                            "doc": "Required when the group is given."
+                          }
+                        }
+                      },
+                      "contact_voice_telephone": {
+                        "$ref": "scalar"
+                      },
+                      "contact_facsimile_telephone": {
+                        "$ref": "scalar"
+                      },
+                      "contact_electronic_mail_address": {
+                        "$ref": "scalar"
+                      }
+                    }
+                  },
+                  "fees": {
+                    "$ref": "scalar"
+                  },
+                  "access_constraints": {
+                    "$ref": "scalar"
+                  },
+                  "layer_limit": {
+                    "$ref": "scalar"
+                  },
+                  "max_width": {
+                    "$ref": "scalar"
+                  },
+                  "max_height": {
+                    "$ref": "scalar"
+                  }
+                }
+              },
+              "capability": {
+                "type": "group",
+                "mandatory": true,
+                "settings": {
+                  "request": {
+                    "type": "group",
+                    "mandatory": true,
+                    "settings": {
+                      "getcapabilities": {
+                        "$ref": "request",
+                        "mandatory": true
+                      },
+                      "getmap": {
+                        "$ref": "request",
+                        "mandatory": true
+                      },
+                      "getfeatureinfo": {
+                        "$ref": "optionalRequest"
+                      }
+                    }
+                  },
+                  "exception": {
+                    "$ref": "stringArray",
+                    "mandatory": true,
+                    "doc": "Supported exception formats."
+                  },
+                  "extended_capabilities": {
+                    "type": "group",
+                    "settings": {
+                      "inspire": {
+                        "type": "group",
+                        "settings": {
+                          "metadata_url": {
+                            "$ref": "scalar",
+                            "doc": "Required when the group is given."
+                          },
+                          "default_language": {
+                            "$ref": "scalar",
+                            "doc": "Required when the group is given."
+                          },
+                          "supported_language": {
+                            "$ref": "scalar",
+                            "doc": "Required when the group is given."
+                          },
+                          "response_language": {
+                            "$ref": "scalar",
+                            "doc": "Required when the group is given."
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "master_layer": {
+                    "type": "group",
+                    "mandatory": true,
+                    "settings": {
+                      "title": {
+                        "$ref": "requiredScalar"
+                      },
+                      "abstract": {
+                        "$ref": "scalar"
+                      },
+                      "queryable": {
+                        "$ref": "scalar"
+                      },
+                      "opaque": {
+                        "$ref": "scalar"
+                      },
+                      "cascaded": {
+                        "$ref": "scalar"
+                      },
+                      "no_subsets": {
+                        "$ref": "scalar"
+                      },
+                      "fixed_width": {
+                        "$ref": "scalar"
+                      },
+                      "fixed_height": {
+                        "$ref": "scalar"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "overrides": {
+        "type": "overrides",
+        "doc": "Host specific values of cache.memory_bytes and cache.filesystem_bytes."
+      }
+    }
+  }
+}

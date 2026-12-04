@@ -184,6 +184,8 @@ install:
 	@list=`ls -1 tmpl/*.c2t`; \
 	echo $(INSTALL_DATA) $$list "$(datadir)/smartmet/wms"; \
         $(INSTALL_DATA) $$list "$(datadir)/smartmet/wms";
+	@mkdir -p $(datadir)/smartmet/config-schema
+	$(INSTALL_DATA) cnf/config-schema.json $(datadir)/smartmet/config-schema/plugins.wms.json
 
 test: configtest
 	cd test && make test

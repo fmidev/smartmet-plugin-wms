@@ -5,7 +5,7 @@
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
 Version: 26.12.4
-Release: 4%{?dist}.fmi
+Release: 5%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -223,8 +223,13 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/plugins/wms.so
 %defattr(0664,root,root,0775)
 %{_datadir}/smartmet/wms/*.c2t
+%dir %{_datadir}/smartmet/config-schema
+%{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Fri Dec 04 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.4-5.fmi
+- Added a schema of the configuration settings, installed as /usr/share/smartmet/config-schema/plugins.wms.json
+
 * Fri Dec 04 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.4-4.fmi
 - Press products for print (Dali, enabled by press.enabled): CMYK PDF output, page size, bleed and crop marks
 - Press layers table, timetext, textblock, image, pointgrid, extreme, centres, chart, repeat and group,
