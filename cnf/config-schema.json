@@ -46,19 +46,79 @@
       ]
     },
     "positiveKm": {
-      "$ref": "number",
-      "unit": "km",
-      "min": 0,
-      "rangeLevel": "error",
-      "doc": "Kilometres, must be positive."
+      "type": "oneOf",
+      "doc": "Kilometres as an integer or a decimal; must be positive.",
+      "options": [
+        {
+          "type": "int",
+          "min": 0,
+          "rangeLevel": "error",
+          "unit": "km"
+        },
+        {
+          "type": "int64",
+          "min": 0,
+          "rangeLevel": "error",
+          "unit": "km"
+        },
+        {
+          "type": "float",
+          "min": 0,
+          "rangeLevel": "error",
+          "unit": "km"
+        }
+      ]
+    },
+    "minutes": {
+      "type": "oneOf",
+      "doc": "Minutes as an integer or a decimal, truncated to whole minutes; must not be negative.",
+      "options": [
+        {
+          "type": "int",
+          "min": 0,
+          "rangeLevel": "error",
+          "unit": "minutes"
+        },
+        {
+          "type": "int64",
+          "min": 0,
+          "rangeLevel": "error",
+          "unit": "minutes"
+        },
+        {
+          "type": "float",
+          "min": 0,
+          "rangeLevel": "error",
+          "unit": "minutes"
+        }
+      ]
+    },
+    "positiveNumber": {
+      "type": "oneOf",
+      "doc": "An integer or a decimal; must be positive.",
+      "options": [
+        {
+          "type": "int",
+          "min": 0,
+          "rangeLevel": "error"
+        },
+        {
+          "type": "int64",
+          "min": 0,
+          "rangeLevel": "error"
+        },
+        {
+          "type": "float",
+          "min": 0,
+          "rangeLevel": "error"
+        }
+      ]
     },
     "kmArray": {
       "type": "array",
       "minItems": 1,
       "items": {
-        "$ref": "number",
-        "min": 0,
-        "unit": "km"
+        "$ref": "positiveKm"
       },
       "doc": "A nonempty array of positive kilometres (integers are accepted too)."
     },
@@ -339,10 +399,8 @@
           "doc": "Scales of the optimal interpolation in km."
         },
         "oi_error_ratio": {
-          "$ref": "number",
+          "$ref": "positiveNumber",
           "default": 0.5,
-          "min": 0,
-          "rangeLevel": "error",
           "doc": "Observation error variance relative to the residual variance; must be positive."
         },
         "use_sea_fraction": {
@@ -356,7 +414,12 @@
           "settings": {
             "producer": {
               "type": "string",
-              "doc": "Querydata producer of the background. Required."
+              "mandatory": true,
+              "refersTo": {
+                "module": "engines.querydata",
+                "names": "producers"
+              },
+              "doc": "Querydata producer of the background (aliases are not resolved)."
             },
             "parameter": {
               "type": "string",
@@ -372,12 +435,29 @@
               "defaultDoc": "-6.5 for terrain, 0 for barnes"
             },
             "weight": {
-              "$ref": "number",
+              "type": "oneOf",
               "default": 0.7,
-              "min": 0,
-              "max": 1,
-              "rangeLevel": "error",
-              "doc": "Weight of the corrected background among the stations, in (0,1]."
+              "doc": "Weight of the corrected background among the stations, in (0,1].",
+              "options": [
+                {
+                  "type": "int",
+                  "min": 0,
+                  "max": 1,
+                  "rangeLevel": "error"
+                },
+                {
+                  "type": "int64",
+                  "min": 0,
+                  "max": 1,
+                  "rangeLevel": "error"
+                },
+                {
+                  "type": "float",
+                  "min": 0,
+                  "max": 1,
+                  "rangeLevel": "error"
+                }
+              ]
             },
             "taper": {
               "$ref": "positiveKm",
@@ -388,9 +468,43 @@
         }
       }
     },
+    "griddingArea": {
+      "type": "group",
+      "doc": "A gridding area for the definition files of gridding.directory, named by the group.",
+      "settings": {
+        "dem": {
+          "type": "string",
+          "mandatory": true,
+          "doc": "Terrain heights as a north-up raster with square cells; it defines the grid."
+        },
+        "tpi_sigma": {
+          "$ref": "positiveKm",
+          "default": 10
+        },
+        "sea_fraction": {
+          "type": "string",
+          "default": "",
+          "doc": "Optional raster of the sea fraction (0-1) used as a covariate."
+        },
+        "sea_sigma": {
+          "$ref": "positiveKm",
+          "default": 10
+        },
+        "station_elevations": {
+          "type": "string",
+          "default": "",
+          "doc": "CSV file of id,elevation for point querydata stations."
+        },
+        "elevation_stationtype": {
+          "type": "string",
+          "default": "",
+          "doc": "Observation station type giving the elevations of point querydata stations."
+        }
+      }
+    },
     "griddingProducer": {
       "type": "group",
-      "doc": "One gridded producer, named by the group.",
+      "doc": "One gridded producer, named by the group. It has an area of its own with the same name, which must not be the name of an area in gridding.areas.",
       "settings": {
         "source": {
           "type": "string",
@@ -434,40 +548,66 @@
           "doc": "Observation station type giving the elevations of point querydata stations."
         },
         "timestep": {
-          "type": "int",
+          "type": "oneOf",
           "default": 60,
-          "min": 1,
-          "rangeLevel": "error",
-          "unit": "minutes"
+          "doc": "Minutes, truncated to whole minutes; must be positive.",
+          "options": [
+            {
+              "type": "int",
+              "min": 1,
+              "rangeLevel": "error",
+              "unit": "minutes"
+            },
+            {
+              "type": "int64",
+              "min": 1,
+              "rangeLevel": "error",
+              "unit": "minutes"
+            },
+            {
+              "type": "float",
+              "min": 1,
+              "rangeLevel": "error",
+              "unit": "minutes"
+            }
+          ]
         },
         "delay": {
-          "type": "int",
+          "$ref": "minutes",
           "default": 10,
-          "min": 0,
-          "rangeLevel": "error",
-          "unit": "minutes"
+          "doc": "Truncated to whole minutes."
         },
         "history": {
-          "type": "int",
+          "$ref": "minutes",
           "default": 1440,
-          "min": 0,
-          "rangeLevel": "error",
-          "unit": "minutes"
+          "doc": "Truncated to whole minutes."
         },
         "time_tolerance": {
-          "type": "int",
+          "$ref": "minutes",
           "default": 0,
-          "min": 0,
-          "rangeLevel": "error",
-          "unit": "minutes",
-          "doc": "How far an observation may be from the requested time."
+          "doc": "How far an observation may be from the requested time, truncated to whole minutes."
         },
         "max_times": {
-          "type": "int",
+          "type": "oneOf",
           "default": 24,
-          "min": 1,
-          "rangeLevel": "error",
-          "doc": "Maximum number of times gridded for one request."
+          "doc": "Maximum number of times gridded for one request (truncated to an integer).",
+          "options": [
+            {
+              "type": "int",
+              "min": 1,
+              "rangeLevel": "error"
+            },
+            {
+              "type": "int64",
+              "min": 1,
+              "rangeLevel": "error"
+            },
+            {
+              "type": "float",
+              "min": 1,
+              "rangeLevel": "error"
+            }
+          ]
         },
         "parameters": {
           "type": "list",
@@ -756,12 +896,80 @@
             "rangeLevel": "error",
             "unit": "seconds"
           },
+          "directory": {
+            "type": "string",
+            "default": "",
+            "since": "26.11.20",
+            "doc": "Directory of the gridded producer definition files <name>.json, read again when they change; empty for none. A relative path is relative to the working directory of the server."
+          },
+          "max_parameters": {
+            "type": "int",
+            "default": 20,
+            "min": 1,
+            "rangeLevel": "error",
+            "since": "26.11.20",
+            "doc": "Maximum number of parameters in a definition file."
+          },
+          "allowed_sources": {
+            "$ref": "stringArray",
+            "since": "26.11.20",
+            "defaultDoc": "any",
+            "doc": "Station types and querydata producers the definition files may use."
+          },
+          "areas": {
+            "type": "group",
+            "since": "26.11.20",
+            "doc": "Areas of the definition files by name.",
+            "map": {
+              "node": {
+                "$ref": "griddingArea"
+              }
+            }
+          },
           "producers": {
             "type": "group",
             "doc": "Gridded producers by name.",
             "map": {
               "node": {
                 "$ref": "griddingProducer"
+              }
+            }
+          }
+        }
+      },
+      "press": {
+        "type": "group",
+        "doc": "Press (newspaper) products.",
+        "settings": {
+          "enabled": {
+            "type": "bool",
+            "default": false,
+            "doc": "Serve press products; without it they are not served."
+          },
+          "texts": {
+            "type": "group",
+            "doc": "Named server-side texts for press textblock layers.",
+            "map": {
+              "node": {
+                "type": "group",
+                "settings": {
+                  "path": {
+                    "type": "string",
+                    "mandatory": true,
+                    "format": "path",
+                    "pathBase": "file-dir",
+                    "doc": "The text file; a relative path is relative to this configuration file. The plugin does not start without it."
+                  },
+                  "encoding": {
+                    "type": "string",
+                    "default": "UTF-8",
+                    "enum": [
+                      "UTF-8",
+                      "ISO-8859-1"
+                    ],
+                    "doc": "The file's encoding; the plugin does not start with any other value."
+                  }
+                }
               }
             }
           }
