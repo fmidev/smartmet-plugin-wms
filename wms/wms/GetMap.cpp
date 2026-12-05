@@ -734,9 +734,10 @@ void GetMap::addIntervalParameters(Spine::HTTP::Request& theRequest,
     theRequest.addParameter("interval_start", Fmi::to_string(abs(interval_start)));
     theRequest.addParameter("interval_end", Fmi::to_string(abs(interval_end)));
   }
-  else
+  else if (itsParameters.map_info_vector.size() == 1)
   {
-    // Else check if layer has default interval configured
+    // Else check if layer has default interval configured. In multi-layer requests
+    // each layer gets its own default in Handler::wmsPreprocessLayers.
     auto default_interval = itsConfig.getDefaultInterval(layerName);
     auto interval_start = default_interval.first;
     auto interval_end = default_interval.second;
@@ -801,7 +802,7 @@ void GetMap::resolveTime(Spine::HTTP::Request& theRequest,
 }
 
 void GetMap::parseHTTPRequest(const Engine::Querydata::Engine& theQEngine,
-                                 Spine::HTTP::Request& theRequest)
+                              Spine::HTTP::Request& theRequest)
 {
   try
   {

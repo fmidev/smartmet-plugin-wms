@@ -61,6 +61,7 @@
 #include <iterator>
 #include <list>
 #include <memory>
+#include <optional>
 #include <set>
 #include <unistd.h>
 #include <utility>
@@ -92,7 +93,7 @@ namespace
  */
 // ----------------------------------------------------------------------
 
-void replace_nan_with_null(CTPP::CDT &theData)
+void replace_nan_with_null(CTPP::CDT& theData)
 {
   switch (theData.GetType())
   {
@@ -270,35 +271,6 @@ std::string get_json_element_value(const Json::Value& json, const std::string& k
   return ret;
 }
 
-void rename_json_element(const Json::Value& json,
-                         const std::string& keyStr,
-                         const std::string& postfix)
-{
-  std::vector<std::string> keys;
-
-  boost::algorithm::split(keys, keyStr, boost::is_any_of("."), boost::token_compress_on);
-
-  Json::Value nulljson;
-  const Json::Value* to = &json;
-  bool found = false;
-  for (const auto& key : keys)
-  {
-    found = false;
-    if (to->isMember(key))
-    {
-      Json::Value::Members members = to->getMemberNames();
-      to = &((*to)[key]);
-      found = true;
-    }
-  }
-
-  if (found)
-  {
-    auto* tototo = const_cast<Json::Value*>(to);
-    *tototo = Json::Value(to->asString() + postfix);
-  }
-}
-
 void relocate_producer_to_view(const std::string& /* layername */, Json::Value& root)
 {
   // settings which should not be at the top level if different layers are merged
@@ -313,7 +285,9 @@ void relocate_producer_to_view(const std::string& /* layername */, Json::Value& 
                                          "elevation_unit",
                                          "pressure",
                                          "levelId",
-                                         "timestep"};
+                                         "timestep",
+                                         "interval_start",
+                                         "interval_end"};
 
   // Nothing to do? Looks like invalid config but we let other code do the checks
 
@@ -343,31 +317,81 @@ void relocate_producer_to_view(const std::string& /* layername */, Json::Value& 
   }
 }
 
-// Add the suffix to the qid and id settings of the view and its layers and sublayers
-void rename_view_ids(const Json::Value& view, const std::string& suffixString)
+// Append the suffix to a string valued member, returning the old value if it was renamed
+std::optional<std::string> rename_member(Json::Value& json,
+                                         const char* name,
+                                         const std::string& suffix)
 {
-  rename_json_element(view, "qid", suffixString);
-  rename_json_element(view, "attributes.id", suffixString);
+  if (!json.isObject() || !json.isMember(name) || !json[name].isString())
+    return std::nullopt;
+  auto old_value = json[name].asString();
+  json[name] = old_value + suffix;
+  return old_value;
+}
 
-  const auto& viewlayers = view["layers"];
-  if (viewlayers.isNull() || !viewlayers.isArray())
+// Add the suffix to the qid and id settings of the layer and its sublayers at any depth,
+// collecting the renamed ids
+void rename_layer_tree_ids(Json::Value& layer,
+                           const std::string& suffix,
+                           std::set<std::string>& renamed_ids)
+{
+  if (!layer.isObject())
     return;
 
-  for (const auto& viewlayer : viewlayers)
-  {
-    rename_json_element(viewlayer, "qid", suffixString);
-    rename_json_element(viewlayer, "attributes.id", suffixString);
+  rename_member(layer, "qid", suffix);
 
-    const auto& viewsublayers = viewlayer["layers"];
-    if (!viewsublayers.isNull() && viewsublayers.isArray())
-    {
-      for (const auto& viewsublayer : viewsublayers)
-      {
-        rename_json_element(viewsublayer, "qid", suffixString);
-        rename_json_element(viewsublayer, "attributes.id", suffixString);
-      }
-    }
+  if (layer.isMember("attributes"))
+  {
+    if (auto old_id = rename_member(layer["attributes"], "id", suffix))
+      renamed_ids.insert(*old_id);
   }
+
+  if (layer.isMember("layers") && layer["layers"].isArray())
+  {
+    for (auto& sublayer : layer["layers"])
+      rename_layer_tree_ids(sublayer, suffix, renamed_ids);
+  }
+}
+
+// Update references to renamed ids such as "#id" in xlink:href or "url(#id)" in mask,
+// filter, clip-path or fill attributes
+void rename_id_references(Json::Value& json,
+                          const std::set<std::string>& renamed_ids,
+                          const std::string& suffix)
+{
+  if (json.isString())
+  {
+    const auto value = json.asString();
+    if (value.find('#') == std::string::npos)
+      return;
+
+    if (value.size() > 1 && value[0] == '#' && renamed_ids.count(value.substr(1)) > 0)
+    {
+      json = value + suffix;
+      return;
+    }
+
+    auto result = value;
+    for (const auto& id : renamed_ids)
+      boost::algorithm::replace_all(result, "url(#" + id + ")", "url(#" + id + suffix + ")");
+    if (result != value)
+      json = result;
+  }
+  else if (json.isArray() || json.isObject())
+  {
+    for (auto& member : json)
+      rename_id_references(member, renamed_ids, suffix);
+  }
+}
+
+// Add the suffix to the qid and id settings of the view and its layers and sublayers, and
+// to the references to the renamed ids so that masks, filters etc remain intact
+void rename_view_ids(Json::Value& view, const std::string& suffix)
+{
+  std::set<std::string> renamed_ids;
+  rename_layer_tree_ids(view, suffix, renamed_ids);
+  if (!renamed_ids.empty())
+    rename_id_references(view, renamed_ids, suffix);
 }
 
 // Merge defs: arrays are appended, objects are merged (first-seen wins), scalars use first-seen
@@ -395,16 +419,15 @@ void merge_defs(Json::Value& retDefs, const Json::Value& fromDefs)
 }
 
 // Add unique suffixes to the qid and id settings of the views of all the layers
-void rename_layer_ids(const std::vector<Json::Value>& layers)
+void rename_layer_ids(std::vector<Json::Value>& layers)
 {
   unsigned int suffix = 1;
 
-  for (const auto& layer : layers)
+  for (auto& layer : layers)
   {
-    const auto& views = layer["views"];
-    if (!views.isNull() && views.isArray())
+    if (layer.isMember("views") && layer["views"].isArray())
     {
-      for (const auto& view : views)
+      for (auto& view : layer["views"])
       {
         std::string suffixString = "_" + Fmi::to_string(suffix);
 
@@ -415,7 +438,7 @@ void rename_layer_ids(const std::vector<Json::Value>& layers)
   }
 }
 
-Json::Value merge_layers(const std::vector<Json::Value>& layers)
+Json::Value merge_layers(std::vector<Json::Value>& layers)
 {
   Json::Value nulljson;
 
@@ -1594,8 +1617,8 @@ QueryStatus Handler::wmsGenerateFeatureInfo(Dali::State& theState,
 
     // The point must be inside the image (WMS 1.3.0 section 7.4.3.7). GetMap parsing has
     // converted WIDTH and HEIGHT into the projection size.
-    const auto width = Fmi::stod(Spine::required_string(
-        theRequest.getParameter("projection.xsize"), "Image width is not known"));
+    const auto width = Fmi::stod(Spine::required_string(theRequest.getParameter("projection.xsize"),
+                                                        "Image width is not known"));
     const auto height = Fmi::stod(Spine::required_string(
         theRequest.getParameter("projection.ysize"), "Image height is not known"));
     if (!(pixel_i >= 0 && pixel_i < width && pixel_j >= 0 && pixel_j < height))
@@ -1836,13 +1859,39 @@ void Handler::wmsPreprocessLayers(Dali::State& theState,
 {
   const auto layer_names = theGetMap.layerNames();
 
+  // Merged layers may have different default intervals, for example 5 minutes for local
+  // observations and 3 hours for foreign ones. Unless an interval was requested, each layer
+  // gets its own default, which relocate_producer_to_view keeps in the views of the layer.
+  const bool per_layer_intervals = (theJsons.size() > 1 && !theGetMap.hasRequestedInterval());
+
   std::vector<OGC::SharedLayer> layers;
   for (auto i = 0UL; i < theJsons.size(); i++)
   {
     auto& json = theJsons.at(i);
     bool dimensions_changed = false;
-    wmsPreprocessJSON(
-        theState, theRequest, theNames.at(i), json, isCnfRequest, theStage, &dimensions_changed);
+
+    if (!per_layer_intervals)
+      wmsPreprocessJSON(
+          theState, theRequest, theNames.at(i), json, isCnfRequest, theStage, &dimensions_changed);
+    else
+    {
+      auto layer_request = theRequest;
+      const auto default_interval = itsWMSConfig->getDefaultInterval(layer_names.at(i));
+      if (!default_interval.first.empty() || !default_interval.second.empty())
+      {
+        layer_request.addParameter("interval_start",
+                                   default_interval.first.empty() ? "0" : default_interval.first);
+        layer_request.addParameter("interval_end",
+                                   default_interval.second.empty() ? "0" : default_interval.second);
+      }
+      wmsPreprocessJSON(theState,
+                        layer_request,
+                        theNames.at(i),
+                        json,
+                        isCnfRequest,
+                        theStage,
+                        &dimensions_changed);
+    }
     layers.push_back(itsWMSConfig->effectiveLayer(layer_names.at(i), json, dimensions_changed));
   }
 

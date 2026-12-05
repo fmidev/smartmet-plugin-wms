@@ -4,8 +4,8 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
-Version: 26.12.23
-Release: 2%{?dist}.fmi
+Version: 26.12.25
+Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -230,6 +230,12 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Fri Dec 25 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.25-1.fmi
+- Fixed multi-layer GetMap requests (LAYERS=a,b) to rename references to the ids made unique
+  when merging the layers, masks such as isolabel masks broke and hid the masked isolines
+- Fixed multi-layer GetMap requests to use the default interval of each layer instead of the
+  default of the last layer for all of them
+
 * Wed Dec 23 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.23-2.fmi
 - New layer type "pictorial": engraved wave trains where the waves are high and curled wind marks where the wind is strong, drawn from the data
 

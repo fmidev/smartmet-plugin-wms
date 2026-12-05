@@ -82,6 +82,13 @@ class GetMap
   std::vector<std::string> styles() const;
   std::vector<std::string> layerNames() const;
 
+  // True if DIM_INTERVAL_START or DIM_INTERVAL_END was given. Otherwise each layer of a
+  // multi-layer request gets its own default interval (see Handler::wmsPreprocessLayers)
+  bool hasRequestedInterval() const
+  {
+    return itsParameters.interval_start || itsParameters.interval_end;
+  }
+
   // Validate the time, reference time and elevation and resolve the current time. Must be called
   // after query string substitutions with the layers whose dimensions apply to the expanded
   // products, one for each requested layer.
