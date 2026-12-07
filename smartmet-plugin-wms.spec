@@ -229,6 +229,7 @@ rm -rf $RPM_BUILD_ROOT
 %changelog
 * Mon Dec 7 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.7-1.fmi
 - The shared directory /usr/share/smartmet/config-schema is always packaged with mode 0755: the packages disagreed on the mode and could not be installed together
+- Fixed the RHEL8 build: pango_context_set_round_glyph_positions requires pango 1.44
 
 * Sun Dec 6 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.6-1.fmi
 - New osm layer setting sources gives the datasets of the style sources, for example

@@ -55,7 +55,9 @@ struct ThreadContext
     cairo_font_options_set_hint_style(options.get(), CAIRO_HINT_STYLE_NONE);
     pango_cairo_context_set_font_options(context.get(), options.get());
     pango_cairo_context_set_resolution(context.get(), 96);
+#if PANGO_VERSION_CHECK(1, 44, 0)
     pango_context_set_round_glyph_positions(context.get(), FALSE);
+#endif
   }
 };
 
