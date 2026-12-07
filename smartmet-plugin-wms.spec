@@ -4,7 +4,7 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
-Version: 26.12.6
+Version: 26.12.7
 Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
@@ -223,10 +223,13 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/plugins/wms.so
 %defattr(0664,root,root,0775)
 %{_datadir}/smartmet/wms/*.c2t
-%dir %{_datadir}/smartmet/config-schema
+%dir %attr(0755,root,root) %{_datadir}/smartmet/config-schema
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Mon Dec 7 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.7-1.fmi
+- The shared directory /usr/share/smartmet/config-schema is always packaged with mode 0755: the packages disagreed on the mode and could not be installed together
+
 * Sun Dec 6 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.6-1.fmi
 - New osm layer setting sources gives the datasets of the style sources, for example
   {"nls": "nls@20261106"} to pin a version of the NLS tiles
