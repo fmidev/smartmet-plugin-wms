@@ -145,7 +145,6 @@ Requires: %{smartmet_boost}-iostreams
 Requires: %{smartmet_boost}-regex
 Requires: %{smartmet_boost}-system
 Requires: %{smartmet_boost}-thread
-Provides: %{SPECNAME}
 Obsoletes: smartmet-brainstorm-dali < 16.11.1
 Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: %{smartmet_boost}-devel
@@ -235,6 +234,7 @@ rm -rf $RPM_BUILD_ROOT
 - The shared directory /usr/share/smartmet/config-schema is always packaged with mode 0755: the packages disagreed on the mode and could not be installed together
 - Fixed the RHEL8 build: pango_context_set_round_glyph_positions requires pango 1.44, language tag conversions of icu::Locale require ICU 63, and std::from_chars for double requires GCC 11
 - Fixed the test dependencies on RHEL8 and RHEL9, where the Noto Sans CJK fonts are in google-noto-sans-cjk-ttc-fonts
+- Removed the redundant unversioned Provides of the package name: it matched the versioned Conflicts of smartmet-engine-osm, which could then not be installed with any version of the plugin
 
 * Sun Dec 6 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.6-1.fmi
 - New osm layer setting sources gives the datasets of the style sources, for example
