@@ -1,4 +1,5 @@
 #include "press/NumberFormat.h"
+#include "press/IcuLocale.h"
 #include "press/Settings.h"
 #include "press/TimeFormat.h"
 #include <fmt/format.h>
@@ -74,7 +75,7 @@ struct LocaleSymbols
 LocaleSymbols makeSymbols(const std::string& theLanguage)
 {
   UErrorCode status = U_ZERO_ERROR;
-  const auto loc = icu::Locale::forLanguageTag(theLanguage, status);
+  const auto loc = localeForLanguageTag(theLanguage, status);
   if (U_FAILURE(status))
     throw Fmi::Exception(BCP, "Invalid language tag '" + theLanguage + "'");
   const icu::DecimalFormatSymbols symbols(loc, status);

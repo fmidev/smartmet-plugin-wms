@@ -1,4 +1,5 @@
 #include "press/UnicodeLayout.h"
+#include "press/IcuLocale.h"
 #include "press/ParagraphFitter.h"
 #include "press/TimeFormat.h"
 #include <macgyver/Exception.h>
@@ -30,7 +31,7 @@ icu::Locale localeOf(const std::string& theTag)
   try
   {
     UErrorCode status = U_ZERO_ERROR;
-    auto locale = icu::Locale::forLanguageTag(canonicalTag(theTag), status);
+    auto locale = localeForLanguageTag(canonicalTag(theTag), status);
     if (U_SUCCESS(status) && !locale.isBogus())
       return locale;
   }

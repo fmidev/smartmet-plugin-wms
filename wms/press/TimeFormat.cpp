@@ -1,4 +1,5 @@
 #include "TimeFormat.h"
+#include "IcuLocale.h"
 #include <macgyver/DateTime.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
@@ -171,18 +172,14 @@ std::string toUtf8(const icu::UnicodeString& s)
 icu::Locale parseTag(const std::string& theTag)
 {
   UErrorCode status = U_ZERO_ERROR;
-  const auto loc = icu::Locale::forLanguageTag(theTag, status);
+  const auto loc = localeForLanguageTag(theTag, status);
   if (U_FAILURE(status) || std::string(loc.getLanguage()).empty())
     throw Fmi::Exception(BCP, "Invalid language tag '" + theTag + "'");
 
   // Only the Unicode extension is accepted (no private use, no other extensions), and in it only
   // the calendar (ca) and numbering system (nu) keywords: nothing else is used
   UErrorCode s2 = U_ZERO_ERROR;
-  std::string canonical;
-  {
-    icu::StringByteSink<std::string> sink(&canonical);
-    loc.toLanguageTag(sink, s2);
-  }
+  std::string canonical = localeToLanguageTag(loc, s2);
   if (U_FAILURE(s2))
     throw Fmi::Exception(BCP, "Invalid language tag '" + theTag + "'");
   std::size_t pos = 0;
@@ -215,9 +212,7 @@ icu::Locale parseTag(const std::string& theTag)
 std::string toTag(const icu::Locale& theLocale)
 {
   UErrorCode status = U_ZERO_ERROR;
-  std::string out;
-  icu::StringByteSink<std::string> sink(&out);
-  theLocale.toLanguageTag(sink, status);
+  std::string out = localeToLanguageTag(theLocale, status);
   if (U_FAILURE(status))
     throw Fmi::Exception(BCP, "Invalid language tag");
   return out;
@@ -298,7 +293,7 @@ std::shared_ptr<IcuLanguage> makeIcuLanguage(const std::string& theTag)
     throw Fmi::Exception(BCP, "No locale data for language '" + theTag + "'");
 
   UErrorCode status = U_ZERO_ERROR;
-  data->name_locale = icu::Locale::forLanguageTag(baseTag(data->locale), status);
+  data->name_locale = localeForLanguageTag(baseTag(data->locale), status);
   if (U_FAILURE(status))
     throw Fmi::Exception(BCP, "Invalid language tag '" + theTag + "'");
 
