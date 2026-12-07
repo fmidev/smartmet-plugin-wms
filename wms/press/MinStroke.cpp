@@ -1,8 +1,8 @@
 #include "press/MinStroke.h"
+#include <boost/spirit/include/qi.hpp>
 #include <macgyver/Exception.h>
 #include <algorithm>
 #include <atomic>
-#include <charconv>
 #include <cmath>
 #include <cstdio>
 #include <iostream>
@@ -77,6 +77,13 @@ std::string trim(const std::string& s)
   return s.substr(b, e - b);
 }
 
+// A locale independent number at the start of the text, the position is moved past it.
+// std::from_chars for double requires GCC 11, and RHEL8 has GCC 8.
+bool parseDouble(const char*& p, const char* end, double& theValue)
+{
+  return boost::spirit::qi::parse(p, end, boost::spirit::qi::double_, theValue);
+}
+
 // All the numbers of a text like "1, 2 3e-1": separators are spaces and commas
 std::vector<double> numbers(const std::string& s)
 {
@@ -91,11 +98,9 @@ std::vector<double> numbers(const std::string& s)
       continue;
     }
     double v = 0;
-    auto r = std::from_chars(p, end, v);
-    if (r.ec != std::errc())
+    if (!parseDouble(p, end, v))
       return {};
     out.push_back(v);
-    p = r.ptr;
   }
   return out;
 }
@@ -141,11 +146,11 @@ bool parseLength(const std::string& s, double& theValue)
   const auto t = trim(s);
   if (t.empty())
     return false;
+  const char* p = t.data();
   const char* end = t.data() + t.size();
-  auto r = std::from_chars(t.data(), end, theValue);
-  if (r.ec != std::errc())
+  if (!parseDouble(p, end, theValue))
     return false;
-  const std::string unit(r.ptr, end);
+  const std::string unit(p, end);
   return unit.empty() || unit == "px";
 }
 
