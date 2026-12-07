@@ -108,7 +108,11 @@ Requires: google-roboto-fonts
 # Scripts of the press unicode text layout need fonts on the server (measuring) and in the renderer;
 # the tests use Droid Arabic Kufi, Droid Sans Thai and Noto Sans CJK SC:
 #TestRequires: google-droid-sans-fonts
+%if 0%{?rhel} && 0%{rhel} < 10
+#TestRequires: google-noto-sans-cjk-ttc-fonts
+%else
 #TestRequires: google-noto-sans-cjk-fonts
+%endif
 Requires: smartmet-library-dynlib >= 26.12.3-2
 Requires: smartmet-library-grid-content >= 26.12.4-3
 Requires: smartmet-library-grid-files >= 26.12.4
@@ -230,6 +234,7 @@ rm -rf $RPM_BUILD_ROOT
 * Mon Dec 7 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.7-1.fmi
 - The shared directory /usr/share/smartmet/config-schema is always packaged with mode 0755: the packages disagreed on the mode and could not be installed together
 - Fixed the RHEL8 build: pango_context_set_round_glyph_positions requires pango 1.44, language tag conversions of icu::Locale require ICU 63, and std::from_chars for double requires GCC 11
+- Fixed the test dependencies on RHEL8 and RHEL9, where the Noto Sans CJK fonts are in google-noto-sans-cjk-ttc-fonts
 
 * Sun Dec 6 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.6-1.fmi
 - New osm layer setting sources gives the datasets of the style sources, for example
