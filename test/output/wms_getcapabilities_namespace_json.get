@@ -39,357 +39,353 @@
 			"LayerLimit": 1000,
 			"MaxWidth": 10000,
 			"MaxHeight": 10000
-		}
-	},
-	"Capability":
-	{
-		"Request":
+		},
+		"Capability":
 		{
-			"GetCapabilities":
+			"Request":
 			{
-				"Format": ["text/xml","application/json"],
-				"DCPType":
-				[
-					{
-						"HTTP":
+				"GetCapabilities":
+				{
+					"Format": ["text/xml","application/json"],
+					"DCPType":
+					[
 						{
-							"Post":
+							"HTTP":
 							{
-								"OnlineResource":
+								"Post":
 								{
-									"xlink:type": "simple",
-									"xlink:href": "http://smartmet.fmi.fi/wms"
-								}
-							},
-							
-							"Get":
-							{
-								"OnlineResource":
+									"OnlineResource":
+									{
+										"xlink:type": "simple",
+										"xlink:href": "http://smartmet.fmi.fi/wms"
+									}
+								},
+								
+								"Get":
 								{
-									"xlink:type": "simple",
-									"xlink:href": "http://smartmet.fmi.fi/wms"
+									"OnlineResource":
+									{
+										"xlink:type": "simple",
+										"xlink:href": "http://smartmet.fmi.fi/wms"
+									}
 								}
 							}
 						}
-					}
-				]
-			},
-			"GetMap":
-			{
-				"Format": ["application/geo+json","application/pdf","application/topo+json","application/x-datatile+png","image/png","image/svg+xml"],
-				"DCPType":
-				[
-					{
-						"HTTP":
+					]
+				},
+				"GetMap":
+				{
+					"Format": ["application/geo+json","application/pdf","application/topo+json","application/x-datatile+png","image/png","image/svg+xml"],
+					"DCPType":
+					[
 						{
-							
-							"Post":
+							"HTTP":
 							{
-								"OnlineResource":
+								
+								"Post":
 								{
-									"xlink:type": "simple",
-									"xlink:href": "http://smartmet.fmi.fi/wms"
-								}
-							},
-							
-							"Get":
-							{
-								"OnlineResource":
+									"OnlineResource":
+									{
+										"xlink:type": "simple",
+										"xlink:href": "http://smartmet.fmi.fi/wms"
+									}
+								},
+								
+								"Get":
 								{
-									"xlink:type": "simple",
-									"xlink:href": "http://smartmet.fmi.fi/wms"
+									"OnlineResource":
+									{
+										"xlink:type": "simple",
+										"xlink:href": "http://smartmet.fmi.fi/wms"
+									}
 								}
 							}
 						}
-					}
-				]
-			}
-		},
-		"Exception":
-		{
-			"Format": ["XML","application/json"]
-		}
-	},
-	"inspire_vs:ExtendedCapabilities":
-	{
-		"inspire_common:MetadataUrl":
-		{
-			"inspire_common:URL": "http://catalog.fmi.fi/geonetwork/srv/en/csw?SERVICE=CSW&amp;VERSION=2.0.2&amp;REQUEST=GetRecordById&amp;ID=1234dfc1-4c08-4491-8ca0-b8ea2941c24a&amp;outputSchema=http://www.isotc211.org/2005/gmd&amp;elementSetName=full",
-			"inspire_common:MediaType": "application/vnd.ogc.csw.GetRecordByIdResponse_xml"
-		},
-		"inspire_common:SupportedLanguages":
-		{
-			"inspire_common:DefaultLanguage":
-			{
-				"inspire_common:Language": "eng"
+					]
+				}
 			},
-			"inspire_common:SupportedLanguage":
+			"Exception":
 			{
-				"inspire_common:Language": "eng"
+				"Format": ["XML","application/json"]
 			},
-			"inspire_common:ResponseLanguage":
+		"inspire_vs:ExtendedCapabilities":
+		{
+			"inspire_common:MetadataUrl":
 			{
-				"inspire_common:Language": "eng"
-			}
- 		}
-	},
+				"inspire_common:URL": "http://catalog.fmi.fi/geonetwork/srv/en/csw?SERVICE=CSW&amp;VERSION=2.0.2&amp;REQUEST=GetRecordById&amp;ID=1234dfc1-4c08-4491-8ca0-b8ea2941c24a&amp;outputSchema=http://www.isotc211.org/2005/gmd&amp;elementSetName=full",
+				"inspire_common:MediaType": "application/vnd.ogc.csw.GetRecordByIdResponse_xml"
+			},
+			"inspire_common:SupportedLanguages":
+			{
+				"inspire_common:DefaultLanguage":
+				{
+					"inspire_common:Language": "eng"
+				},
+				"inspire_common:SupportedLanguage":
+				{
+					"inspire_common:Language": "eng"
+				},
+				"inspire_common:ResponseLanguage":
+				{
+					"inspire_common:Language": "eng"
+				}
+	 		}
+		},
 
-	"Layer":
-	{
-		"queryable": 0,	
-		"cascaded": 0,	
-		"opaque": 1,	
-		"noSubsets": 0,	
-		"fixedWidth": 0, 
-		"fixedHeight": 0,
 		"Layer":
-		[
-			{
-				"Title": "ELY map",
-				"queryable": 1,
-				"Name": "ely:elymap",
-				"Abstract": "ELY map",
-				"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
-				"EX_GeographicBoundingBox":
+		{
+			"queryable": 0,	
+			"cascaded": 0,	
+			"opaque": 1,	
+			"noSubsets": 0,	
+			"fixedWidth": 0, 
+			"fixedHeight": 0,
+			"Layer":
+			[
+			
+{
+	"Title": "ELY map",
+	"queryable": 1,
+	"Name": "ely:elymap",
+	"Abstract": "ELY map",
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
+	"EX_GeographicBoundingBox":
+	{
+		"westBoundLongitude": -9.09870632718,
+		"eastBoundLongitude": 49,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6420840803
+	},
+	"BoundingBox":
+	[
+		{
+			"CRS": "CRS:27",
+			"minx": -9.09870632718,
+			"miny": 51.3,
+			"maxx": 49,
+			"maxy": 72.6420840803
+		},
+		{
+			"CRS": "CRS:83",
+			"minx": -9.09870632718,
+			"miny": 51.3,
+			"maxx": 49,
+			"maxy": 72.6420840803
+		},
+		{
+			"CRS": "CRS:84",
+			"minx": -9.09870632718,
+			"miny": 51.3,
+			"maxx": 49,
+			"maxy": 72.6420840803
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1370208.73749,
+			"miny": -3957215.70836,
+			"maxx": 2152881.41537,
+			"maxy": -2658587.1382
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2036555.48431,
+			"miny": -3659162.45965,
+			"maxx": 1010088.45179,
+			"maxy": -1822247.80407
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3006482.43753,
+			"miny": 3305514.91803,
+			"maxx": 5439122.40217,
+			"maxy": 5793050.59535
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6549298.62199,
+			"maxx": 674306.988933,
+			"maxy": 7782478.68382
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1012863.35522,
+			"miny": 6674532.79847,
+			"maxx": 5454655.04887,
+			"maxy": 11988575.3708
+		},
+		{
+			"CRS": "EPSG:4326",
+			"minx": -9.09870632718,
+			"miny": 51.3,
+			"maxx": 49,
+			"maxy": 72.6420840803
+		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T06:31:00Z",
+			"default": "2008-08-05T06:31:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	],
+	"Style":
+	[
+		{
+			"Name": "default",
+			"Title": "Default style",
+			"LegendURL":
+			[
 				{
-					"westBoundLongitude": -9.09870632718,
-					"eastBoundLongitude": 49,
-					"southBoundLatitude": 51.3,
-					"northBoundLatitude": 72.6420840803
-				},
-				"BoundingBox":
-				[
+					"Format": "image/png",
+					"OnlineResource":
 					{
-						"CRS": "CRS:27",
-						"minx": -9.09870632718,
-						"miny": 51.3,
-						"maxx": 49,
-						"maxy": 72.6420840803
+						"xlink:type": "simple",
+						"xlink:href": "http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=ely%3Aelymap&amp;width=150&amp;height=160"
 					},
-					{
-						"CRS": "CRS:83",
-						"minx": -9.09870632718,
-						"miny": 51.3,
-						"maxx": 49,
-						"maxy": 72.6420840803
-					},
-					{
-						"CRS": "CRS:84",
-						"minx": -9.09870632718,
-						"miny": 51.3,
-						"maxx": 49,
-						"maxy": 72.6420840803
-					},
-					{
-						"CRS": "CRS:SmartMetEurope",
-						"minx": -1370208.73749,
-						"miny": -3957215.70836,
-						"maxx": 2152881.41537,
-						"maxy": -2658587.1382
-					},
-					{
-						"CRS": "CRS:SmartMetScandinavia",
-						"minx": -2036555.48431,
-						"miny": -3659162.45965,
-						"maxx": 1010088.45179,
-						"maxy": -1822247.80407
-					},
-					{
-						"CRS": "EPSG:3035",
-						"minx": 3006482.43753,
-						"miny": 3305514.91803,
-						"maxx": 5439122.40217,
-						"maxy": 5793050.59535
-					},
-					{
-						"CRS": "EPSG:3067",
-						"minx": 43547.7892277,
-						"miny": 6549298.62199,
-						"maxx": 674306.988933,
-						"maxy": 7782478.68382
-					},
-					{
-						"CRS": "EPSG:3857",
-						"minx": -1012863.35522,
-						"miny": 6674532.79847,
-						"maxx": 5454655.04887,
-						"maxy": 11988575.3708
-					},
-					{
-						"CRS": "EPSG:4326",
-						"minx": -9.09870632718,
-						"miny": 51.3,
-						"maxx": 49,
-						"maxy": 72.6420840803
-					}
-				],
-				"Dimension":
-				[
-					{
-						"name": "time",
-						"units": "ISO8601",
-						"value": "2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H",
-						"multipleValues": 0,
-						"nearestValue": 0,
-						"current": 1
-					}
-					,
-					{
-						"name": "reference_time",
-						"units": "ISO8601",
-						"value": "2008-08-05T06:31:00Z",
-						"default": "2008-08-05T06:31:00Z",
-						"multipleValues": 0,
-						"nearestValue": 0,
-						"current": 1
-					}
-					
-				],
-				"Style":
-				[
-					{
-						"Name": "default",
-						"Title": "Default style",
-						"LegendURL":
-						[
-							{
-								"Format": "image/png",
-								"OnlineResource":
-								{
-									"xlink:type": "simple",
-									"xlink:href": "http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=ely%3Aelymap&amp;width=150&amp;height=160"
-								},
-								"width":150,
-								"height":160
-							}
-						]
-					}
-				]
+					"width":150,
+					"height":160
+				}
+			]
+		}
+	]
 
 			},
-			{
-				"Title": "ELY map",
-				"queryable": 1,
-				"Name": "ely:wmsmap",
-				"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
-				"EX_GeographicBoundingBox":
+			
+{
+	"Title": "ELY map",
+	"queryable": 1,
+	"Name": "ely:wmsmap",
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
+	"EX_GeographicBoundingBox":
+	{
+		"westBoundLongitude": -9.09870632718,
+		"eastBoundLongitude": 49,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6420840803
+	},
+	"BoundingBox":
+	[
+		{
+			"CRS": "CRS:27",
+			"minx": -9.09870632718,
+			"miny": 51.3,
+			"maxx": 49,
+			"maxy": 72.6420840803
+		},
+		{
+			"CRS": "CRS:83",
+			"minx": -9.09870632718,
+			"miny": 51.3,
+			"maxx": 49,
+			"maxy": 72.6420840803
+		},
+		{
+			"CRS": "CRS:84",
+			"minx": -9.09870632718,
+			"miny": 51.3,
+			"maxx": 49,
+			"maxy": 72.6420840803
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1370208.73749,
+			"miny": -3957215.70836,
+			"maxx": 2152881.41537,
+			"maxy": -2658587.1382
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2036555.48431,
+			"miny": -3659162.45965,
+			"maxx": 1010088.45179,
+			"maxy": -1822247.80407
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3006482.43753,
+			"miny": 3305514.91803,
+			"maxx": 5439122.40217,
+			"maxy": 5793050.59535
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6549298.62199,
+			"maxx": 674306.988933,
+			"maxy": 7782478.68382
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1012863.35522,
+			"miny": 6674532.79847,
+			"maxx": 5454655.04887,
+			"maxy": 11988575.3708
+		},
+		{
+			"CRS": "EPSG:4326",
+			"minx": -9.09870632718,
+			"miny": 51.3,
+			"maxx": 49,
+			"maxy": 72.6420840803
+		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T06:31:00Z",
+			"default": "2008-08-05T06:31:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	],
+	"Style":
+	[
+		{
+			"Name": "default",
+			"Title": "Default style",
+			"LegendURL":
+			[
 				{
-					"westBoundLongitude": -9.09870632718,
-					"eastBoundLongitude": 49,
-					"southBoundLatitude": 51.3,
-					"northBoundLatitude": 72.6420840803
-				},
-				"BoundingBox":
-				[
+					"Format": "image/png",
+					"OnlineResource":
 					{
-						"CRS": "CRS:27",
-						"minx": -9.09870632718,
-						"miny": 51.3,
-						"maxx": 49,
-						"maxy": 72.6420840803
+						"xlink:type": "simple",
+						"xlink:href": "http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=ely%3Awmsmap&amp;width=150&amp;height=160"
 					},
-					{
-						"CRS": "CRS:83",
-						"minx": -9.09870632718,
-						"miny": 51.3,
-						"maxx": 49,
-						"maxy": 72.6420840803
-					},
-					{
-						"CRS": "CRS:84",
-						"minx": -9.09870632718,
-						"miny": 51.3,
-						"maxx": 49,
-						"maxy": 72.6420840803
-					},
-					{
-						"CRS": "CRS:SmartMetEurope",
-						"minx": -1370208.73749,
-						"miny": -3957215.70836,
-						"maxx": 2152881.41537,
-						"maxy": -2658587.1382
-					},
-					{
-						"CRS": "CRS:SmartMetScandinavia",
-						"minx": -2036555.48431,
-						"miny": -3659162.45965,
-						"maxx": 1010088.45179,
-						"maxy": -1822247.80407
-					},
-					{
-						"CRS": "EPSG:3035",
-						"minx": 3006482.43753,
-						"miny": 3305514.91803,
-						"maxx": 5439122.40217,
-						"maxy": 5793050.59535
-					},
-					{
-						"CRS": "EPSG:3067",
-						"minx": 43547.7892277,
-						"miny": 6549298.62199,
-						"maxx": 674306.988933,
-						"maxy": 7782478.68382
-					},
-					{
-						"CRS": "EPSG:3857",
-						"minx": -1012863.35522,
-						"miny": 6674532.79847,
-						"maxx": 5454655.04887,
-						"maxy": 11988575.3708
-					},
-					{
-						"CRS": "EPSG:4326",
-						"minx": -9.09870632718,
-						"miny": 51.3,
-						"maxx": 49,
-						"maxy": 72.6420840803
-					}
-				],
-				"Dimension":
-				[
-					{
-						"name": "time",
-						"units": "ISO8601",
-						"value": "2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H",
-						"multipleValues": 0,
-						"nearestValue": 0,
-						"current": 1
-					}
-					,
-					{
-						"name": "reference_time",
-						"units": "ISO8601",
-						"value": "2008-08-05T06:31:00Z",
-						"default": "2008-08-05T06:31:00Z",
-						"multipleValues": 0,
-						"nearestValue": 0,
-						"current": 1
-					}
-					
-				],
-				"Style":
-				[
-					{
-						"Name": "default",
-						"Title": "Default style",
-						"LegendURL":
-						[
-							{
-								"Format": "image/png",
-								"OnlineResource":
-								{
-									"xlink:type": "simple",
-									"xlink:href": "http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=ely%3Awmsmap&amp;width=150&amp;height=160"
-								},
-								"width":150,
-								"height":160
-							}
-						]
-					}
-				]
+					"width":150,
+					"height":160
+				}
+			]
+		}
+	]
 
 			}
-		],
-		"Title": "Finnish Meteorological Institute Web Map Service"
+			],
+			"Title": "Finnish Meteorological Institute Web Map Service"
+		}
+		}
 	}
 }

@@ -1,0 +1,2 @@
+GET /wms?service=wms&request=GetCapabilities&format=application/json&namespace=test:zzregprefix&layout=recursive HTTP/1.0
+

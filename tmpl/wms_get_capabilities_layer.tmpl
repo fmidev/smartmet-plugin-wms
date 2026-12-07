@@ -46,7 +46,7 @@
                    <-TMPL_if defined(layer.bounding_box)> maxx="<TMPL_var bounding_box.maxx>"</TMPL_if>
                    <-TMPL_if defined(layer.bounding_box)> maxy="<TMPL_var bounding_box.maxy>"</TMPL_if>
                    <-TMPL_if defined(bounding_box.resx)> resx="<TMPL_var bounding_box.resx>"<-/TMPL_if->
-                   <-TMPL_if defined(bounding_box.resy)> resx="<TMPL_var bounding_box.resy>"<-/TMPL_if->/>
+                   <-TMPL_if defined(bounding_box.resy)> resy="<TMPL_var bounding_box.resy>"<-/TMPL_if->/>
       <-/TMPL_foreach->
       <-/TMPL_if->
 
@@ -103,8 +103,7 @@
 
       <-TMPL_if defined(layer.attribution)->
       <Attribution>
-        <TMPL_if defined(layer.attribution.title)><Title><TMPL_var XMLESCAPE(layer.attribution.title)><-/TMPL_if->
-        <TMPL_if defined(layer.attribution.online_resource)><Title><TMPL_var layer.attribution.online_resource><-/TMPL_if->
+        <TMPL_if defined(layer.attribution.title)><Title><TMPL_var XMLESCAPE(layer.attribution.title)></Title><-/TMPL_if->
         <OnlineResource xlink:type="simple" xlink:href="<TMPL_var layer.attribution.online_resource>"/>
         <TMPL_if defined(layer.attribution.logo_url)>
         <LogoURL
@@ -201,7 +200,7 @@
       <-/TMPL_if->
 
       <-TMPL_if defined(layer.max_scale_denominator)->
-      <MaxScaleDenominator><TMPL_var layer.min_scale_denominator></MaxScaleDenominator>
+      <MaxScaleDenominator><TMPL_var layer.max_scale_denominator></MaxScaleDenominator>
       <-/TMPL_if->
       <-TMPL_unless defined(layer.sublayers)>
       </Layer>

@@ -1,0 +1,388 @@
+<TMPL_comment> One layer of the JSON GetCapabilities response. The object is left open for the sublayers: the including template closes it. </TMPL_comment>
+{
+	<-TMPL_comment> The following settings override the master settings </TMPL_comment>
+	"Title": "<TMPL_if defined(layer.title)><TMPL_var JSONESCAPE(layer.title)></TMPL_if>"
+
+	<-TMPL_if defined(layer.queryable)>,
+	"queryable": <TMPL_var layer.queryable>
+	<-/TMPL_if->
+
+	<-TMPL_if defined(layer.cascaded)>,
+	"cascaded": <TMPL_var layer.cascaded>
+	<-/TMPL_if->
+	
+	<-TMPL_if defined(layer.opaque)>,
+	"opaque": <TMPL_var layer.opaque>
+	<-/TMPL_if->
+	
+	<-TMPL_if defined(layer.no_subsets)>,
+	"noSubsets": <TMPL_var layer.no_subsets>
+	<-/TMPL_if->
+	
+	<-TMPL_if defined(layer.fixed_width)>,
+	"fixedWidth": <TMPL_var layer.fixed_width>
+	<-/TMPL_if->
+	
+	<-TMPL_if defined(layer.fixed_height)>,
+	"fixedHeight": <TMPL_var layer.fixed_height>
+	<-/TMPL_if->
+
+	<-TMPL_if defined(layer.name)>,
+	"Name": "<TMPL_var JSONESCAPE(layer.name)>"
+	<-/TMPL_if>
+
+	<-TMPL_if defined(layer.abstract)>,
+	"Abstract": "<TMPL_var JSONESCAPE(layer.abstract)>"
+	<-/TMPL_if->
+
+	<-TMPL_if defined(layer.keyword)>,
+	"KeywordList": <TMPL_var JSON(layer.keyword)>
+	<-/TMPL_if>
+
+	<-TMPL_if defined(layer.crs)>,
+	"CRS": <TMPL_var JSON(layer.crs)>
+	<-/TMPL_if>
+
+	<-TMPL_if defined(layer.ex_geographic_bounding_box)>,
+	"EX_GeographicBoundingBox":
+	{
+		"westBoundLongitude": <TMPL_var layer.ex_geographic_bounding_box.west_bound_longitude>,
+		"eastBoundLongitude": <TMPL_var layer.ex_geographic_bounding_box.east_bound_longitude>,
+		"southBoundLatitude": <TMPL_var layer.ex_geographic_bounding_box.south_bound_latitude>,
+		"northBoundLatitude": <TMPL_var layer.ex_geographic_bounding_box.north_bound_latitude>
+	}
+	<-/TMPL_if->
+
+	<-TMPL_if defined(layer.bounding_box)>,
+	"BoundingBox":
+	[
+		<-TMPL_foreach layer.bounding_box as bounding_box->
+		<-TMPL_if bounding_box.__first__><TMPL_else>,</TMPL_if>
+		{
+			"CRS": "<TMPL_var JSONESCAPE(bounding_box.crs)>",
+			<TMPL_if defined(bounding_box.resx)>"resx": <TMPL_var bounding_box.resx>,<-/TMPL_if->
+			<TMPL_if defined(bounding_box.resy)>"resy": <TMPL_var bounding_box.resy>,<-/TMPL_if->
+			"minx": <TMPL_var bounding_box.minx>,
+			"miny": <TMPL_var bounding_box.miny>,
+			"maxx": <TMPL_var bounding_box.maxx>,
+			"maxy": <TMPL_var bounding_box.maxy>
+		}
+		<-/TMPL_foreach>
+	]
+	<-/TMPL_if->
+
+	<-TMPL_comment> All dimensions in one array, a JSON object cannot repeat a key </TMPL_comment>
+	<-TMPL_if defined(layer.time_dimension)>,"Dimension":[<TMPL_else><TMPL_if defined(layer.interval_dimension)>,"Dimension":[<TMPL_else><TMPL_if defined(layer.elevation_dimension)>,"Dimension":[<TMPL_else><TMPL_if defined(layer.member_dimension)>,"Dimension":[</TMPL_if></TMPL_if></TMPL_if></TMPL_if>
+	<-TMPL_if defined(layer.time_dimension)>
+	<-TMPL_foreach layer.time_dimension as dimension>
+		<TMPL_if dimension.__first__><TMPL_else>,</TMPL_if>
+		{
+			"name": "<TMPL_var JSONESCAPE(dimension.name)>",
+			"units": "<TMPL_var JSONESCAPE(dimension.units)>",
+			"value": "<TMPL_var JSONESCAPE(dimension.value)>"
+
+			<-TMPL_if defined(dimension.unit_symbol)>,
+			"unitSymbol": "<TMPL_var JSONESCAPE(dimension.unit_symbol)>"
+			<-/TMPL_if->
+
+			<-TMPL_if defined(dimension.default)>,
+			"default": "<TMPL_var JSONESCAPE(dimension.default)>"
+			<-/TMPL_if->
+
+			<-TMPL_if defined(dimension.multiple_values)>,
+			"multipleValues": <TMPL_var dimension.multiple_values>
+			<-/TMPL_if->
+
+			<-TMPL_if defined(dimension.nearest_value)>,
+			"nearestValue": <TMPL_var dimension.nearest_value>
+			<-/TMPL_if->
+
+			<-TMPL_if defined(dimension.current)>,
+			"current": <TMPL_var dimension.current>
+			<-/TMPL_if->
+		}
+	</TMPL_foreach>
+	<-/TMPL_if->
+	<-TMPL_if defined(layer.interval_dimension)>
+	<-TMPL_foreach layer.interval_dimension as dimension>
+		<TMPL_if dimension.__first__><TMPL_if defined(layer.time_dimension)>,<TMPL_else></TMPL_if><TMPL_else>,</TMPL_if>
+		{
+			"name": "<TMPL_var JSONESCAPE(dimension.name)>",
+			"units": "<TMPL_var JSONESCAPE(dimension.units)>",
+			"value": "<TMPL_var JSONESCAPE(dimension.value)>"
+
+			<-TMPL_if defined(dimension.unit_symbol)>,
+			"unitSymbol": "<TMPL_var JSONESCAPE(dimension.unit_symbol)>"
+			<-/TMPL_if->
+
+			<-TMPL_if defined(dimension.default)>,
+			"default": "<TMPL_var JSONESCAPE(dimension.default)>"
+			<-/TMPL_if->
+
+			<-TMPL_if defined(dimension.multiple_values)>,
+			"multipleValues": <TMPL_var dimension.multiple_values>
+			<-/TMPL_if->
+
+			<-TMPL_if defined(dimension.nearest_value)>,
+			"nearestValue": <TMPL_var dimension.nearest_value>
+			<-/TMPL_if->
+
+			<-TMPL_if defined(dimension.current)>,
+			"current": <TMPL_var dimension.current>
+			<-/TMPL_if->
+		}
+	</TMPL_foreach>
+	<-/TMPL_if->
+	<-TMPL_if defined(layer.elevation_dimension)>
+	<-TMPL_foreach layer.elevation_dimension as dimension>
+		<TMPL_if dimension.__first__><TMPL_if defined(layer.time_dimension)>,<TMPL_else><TMPL_if defined(layer.interval_dimension)>,<TMPL_else></TMPL_if></TMPL_if><TMPL_else>,</TMPL_if>
+		{
+			"name": "<TMPL_var JSONESCAPE(dimension.name)>",
+			"units": "<TMPL_var JSONESCAPE(dimension.units)>",
+			"value": "<TMPL_var JSONESCAPE(dimension.value)>"
+
+			<-TMPL_if defined(dimension.unit_symbol)>,
+			"unitSymbol": "<TMPL_var JSONESCAPE(dimension.unit_symbol)>"
+			<-/TMPL_if->
+
+			<-TMPL_if defined(dimension.default)>,
+			"default": "<TMPL_var JSONESCAPE(dimension.default)>"
+			<-/TMPL_if->
+
+			<-TMPL_if defined(dimension.multiple_values)>,
+			"multipleValues": <TMPL_var dimension.multiple_values>
+			<-/TMPL_if->
+
+			<-TMPL_if defined(dimension.nearest_value)>,
+			"nearestValue": <TMPL_var dimension.nearest_value>
+			<-/TMPL_if->
+
+			<-TMPL_if defined(dimension.current)>,
+			"current": <TMPL_var dimension.current>
+			<-/TMPL_if->
+		}
+	</TMPL_foreach>
+	<-/TMPL_if->
+	<-TMPL_if defined(layer.member_dimension)>
+	<-TMPL_foreach layer.member_dimension as dimension>
+		<TMPL_if dimension.__first__><TMPL_if defined(layer.time_dimension)>,<TMPL_else><TMPL_if defined(layer.interval_dimension)>,<TMPL_else><TMPL_if defined(layer.elevation_dimension)>,<TMPL_else></TMPL_if></TMPL_if></TMPL_if><TMPL_else>,</TMPL_if>
+		{
+			"name": "<TMPL_var JSONESCAPE(dimension.name)>",
+			"units": "<TMPL_var JSONESCAPE(dimension.units)>",
+			"value": "<TMPL_var JSONESCAPE(dimension.value)>"
+
+			<-TMPL_if defined(dimension.unit_symbol)>,
+			"unitSymbol": "<TMPL_var JSONESCAPE(dimension.unit_symbol)>"
+			<-/TMPL_if->
+
+			<-TMPL_if defined(dimension.default)>,
+			"default": "<TMPL_var JSONESCAPE(dimension.default)>"
+			<-/TMPL_if->
+
+			<-TMPL_if defined(dimension.multiple_values)>,
+			"multipleValues": <TMPL_var dimension.multiple_values>
+			<-/TMPL_if->
+
+			<-TMPL_if defined(dimension.nearest_value)>,
+			"nearestValue": <TMPL_var dimension.nearest_value>
+			<-/TMPL_if->
+
+			<-TMPL_if defined(dimension.current)>,
+			"current": <TMPL_var dimension.current>
+			<-/TMPL_if->
+		}
+	</TMPL_foreach>
+	<-/TMPL_if->
+	<-TMPL_if defined(layer.time_dimension)>]<TMPL_else><TMPL_if defined(layer.interval_dimension)>]<TMPL_else><TMPL_if defined(layer.elevation_dimension)>]<TMPL_else><TMPL_if defined(layer.member_dimension)>]</TMPL_if></TMPL_if></TMPL_if></TMPL_if>
+
+	<-TMPL_if defined(layer.attribution)>,
+	"Attribution":
+	{
+		"OnlineResource":
+		{
+			"xlink:type": "simple",
+			"xlink:href": "<TMPL_var JSONESCAPE(layer.attribution.online_resource)>"
+		}
+
+		<-TMPL_if defined(layer.attribution.title)>,
+		"Title": "<TMPL_var JSONESCAPE(layer.attribution.title)>"
+		<-/TMPL_if->
+
+		<-TMPL_if defined(layer.attribution.logo_url)>,
+		"LogoURL":
+		{
+			"Format": "<TMPL_var JSONESCAPE(layer.attribution.logo_url.format)>",
+			"OnlineResource":
+			{
+				"xlink:type": "simple",
+				"xlink:href": "<TMPL_var JSONESCAPE(layer.attribution.logo_url.online_resource)>"
+			}
+			<-TMPL_if defined(layer.attribution.logo_url.width)>,
+			"width": <TMPL_var layer.attribution.logo_url.width>
+			<-/TMPL_if->
+			<-TMPL_if defined(layer.attribution.logo_url.height)>,
+			"height": <TMPL_var layer.attribution.logo_url.height>
+			<-/TMPL_if->
+		}
+		<-/TMPL_if->
+	}
+	<-/TMPL_if->
+
+	<-TMPL_if defined(layer.authority_url)>,
+	"AuthorityURL":
+	[
+		<-TMPL_foreach layer.authority_url as authority_url>
+		<-TMPL_if authority_url.__first__><TMPL_else>,</TMPL_if>
+		{
+			"name": "<TMPL_var JSONESCAPE(authority_url.name)>",
+			"OnlineResource":
+			{
+				"xlink:type": "simple",
+				"xlink:href": "<TMPL_var JSONESCAPE(authority_url.online_resource)>"
+			}
+		}
+		</TMPL_foreach>
+	]
+	<-/TMPL_if->
+
+	<-TMPL_if defined(layer.identifier)>,
+	"Identifier":
+	[
+		<-TMPL_foreach layer.identifier as identifier>
+		<-TMPL_if identifier.__first__><TMPL_else>,</TMPL_if>
+		{
+			"value": "<TMPL_if defined(identifier.value)><TMPL_var JSONESCAPE(identifier.value)></TMPL_if>"
+			<-TMPL_if defined(identifier.authority)>,
+			"authority": "<TMPL_var JSONESCAPE(identifier.authority)>"
+			<-/TMPL_if->
+		}
+		<-/TMPL_foreach>
+	]
+	<-/TMPL_if->
+
+	<-TMPL_if defined(layer.metadata_url)>,
+	"MetadataURL":
+	[
+		<-TMPL_foreach layer.metadata_url as metadata_url>
+		<-TMPL_if metadata_url.__first__><TMPL_else>,</TMPL_if>
+		{
+			"type": "<TMPL_var JSONESCAPE(metadata_url.type)>",
+			"Format": "<TMPL_var JSONESCAPE(metadata_url.format)>",
+			"OnlineResource":
+			{
+				"xlink:type": "simple",
+				"xlink:href": "<TMPL_var JSONESCAPE(metadata_url.online_resource)>"
+			}
+		}
+		</TMPL_foreach>
+	]
+	<-/TMPL_if->
+
+	<-TMPL_if defined(layer.data_url)>,
+	"DataURL":
+	[
+		<-TMPL_foreach layer.data_url as data_url>
+		<-TMPL_if data_url.__first__><TMPL_else>,</TMPL_if>
+		{
+			"type": "<TMPL_var JSONESCAPE(data_url.type)>",
+			"Format": "<TMPL_var JSONESCAPE(data_url.format)>",
+			"OnlineResource":
+			{
+				"xlink:type": "simple",
+				"xlink:href": "<TMPL_var JSONESCAPE(data_url.online_resource)>"
+			}
+		}
+		</TMPL_foreach>
+	]
+	<-/TMPL_if->
+
+	<-TMPL_if defined(layer.feature_list_url)>,
+	"FeatureListURL":
+	[
+		<-TMPL_foreach layer.feature_list_url as feature_list_url>
+		<-TMPL_if feature_list_url.__first__><TMPL_else>,</TMPL_if>
+		{
+			"type": "<TMPL_var JSONESCAPE(feature_list_url.type)>",
+			"Format": "<TMPL_var JSONESCAPE(feature_list_url.format)>",
+			"OnlineResource":
+			{
+				"xlink:type": "simple",
+				"xlink:href": "<TMPL_var JSONESCAPE(feature_list_url.online_resource)>"
+			}
+		}
+		</TMPL_foreach>
+	]
+	<-/TMPL_if->
+
+	<-TMPL_if defined(layer.style)>,
+	"Style":
+	[
+		<-TMPL_foreach layer.style as style->
+		<-TMPL_if style.__first__><TMPL_else>,</TMPL_if>
+		{
+			"Name": "<TMPL_if defined(style.name)><TMPL_var JSONESCAPE(style.name)></TMPL_if>",
+			"Title": "<TMPL_if defined(style.title)><TMPL_var JSONESCAPE(style.title)></TMPL_if>"
+
+			<-TMPL_if defined(style.abstract)>,
+			"Abstract": "<TMPL_var JSONESCAPE(style.abstract)>"
+			<-/TMPL_if->
+
+			<-TMPL_if defined(style.legend_url)>,
+			"LegendURL":
+			[
+				<-TMPL_foreach style.legend_url as legend_url>
+				<-TMPL_if legend_url.__first__><TMPL_else>,</TMPL_if>
+				{
+					"Format": "<TMPL_var JSONESCAPE(legend_url.format)>",
+					"OnlineResource":
+					{
+						"xlink:type": "simple",
+						"xlink:href": "<TMPL_var JSONESCAPE(legend_url.online_resource)>"
+					}
+					<-TMPL_if defined(legend_url.width) >,
+					"width": <-TMPL_var legend_url.width>
+					<-/TMPL_if->
+				
+					<-TMPL_if defined(legend_url.height)>,
+					"height": <-TMPL_var legend_url.height>
+					<-/TMPL_if>
+				}
+				<-/TMPL_foreach>
+			]
+			<-/TMPL_if->
+
+			<-TMPL_if defined(style.style_sheet_url)->,
+			"StyleSheetURL":
+			{
+				"Format": "<TMPL_var JSONESCAPE(style.style_sheet_url.format)>",
+				"OnlineResource":
+				{
+					"xlink:type": "simple",
+					"xlink:href": "<TMPL_var JSONESCAPE(style.style_sheet_url.online_resource)>"
+				}
+			}
+			<-/TMPL_if->
+
+			<-TMPL_if defined(style.style_url)->,
+			"StyleURL":
+			{
+				"Format": "<TMPL_var JSONESCAPE(style.style_url.format)>",
+				"OnlineResource":
+				{
+					"xlink:type": "simple",
+					"xlink:href": "<TMPL_var JSONESCAPE(style.style_url.online_resource)>"
+				}
+			}
+			<-/TMPL_if>
+		}
+		<-/TMPL_foreach>
+	]
+	<-/TMPL_if>
+
+	<-TMPL_if defined(layer.min_scale_denominator)>,
+	"MinScaleDenominator": <TMPL_var layer.min_scale_denominator>
+	<-/TMPL_if->
+
+	<-TMPL_if defined(layer.max_scale_denominator)>,
+	"MaxScaleDenominator": <TMPL_var layer.max_scale_denominator>
+	<-/TMPL_if->

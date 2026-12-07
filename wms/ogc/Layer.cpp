@@ -2570,7 +2570,10 @@ std::optional<CTPP::CDT> Layer::generateGetCapabilities(
       // layer_dimension["current"] = "0";
       layer_dimension["value"] = elevationDimension->getCapabilities();
 
-      layer["elevation_dimension"] = layer_dimension;
+      // A list like the other dimensions and getElevationDimensionInfo()
+      CTPP::CDT layer_dimension_list(CTPP::CDT::ARRAY_VAL);
+      layer_dimension_list.PushBack(layer_dimension);
+      layer["elevation_dimension"] = layer_dimension_list;
     }
 
     if (memberDimension)

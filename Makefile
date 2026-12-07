@@ -230,6 +230,10 @@ templates: $(BYTECODES)
 %.c2t:	%.tmpl
 	ctpp2c $< $@
 
+# Templates which include others
+tmpl/wms_get_capabilities_xml.c2t: tmpl/wms_get_capabilities_layer.tmpl
+tmpl/wms_get_capabilities_json.c2t: tmpl/wms_get_capabilities_layer_json.tmpl
+
 -include $(wildcard obj/*.d)
 -include $(wildcard obj/wms/*.d)
 -include $(wildcard obj/ogc/*.d)

@@ -200,7 +200,7 @@ no attributes, the value will be stored in "variable".
       <-TMPL_if defined(capability.master_layer.fixed_width) > fixedWidth=" <-TMPL_var capability.master_layer.fixed_width>" <-/TMPL_if->
       <-TMPL_if defined(capability.master_layer.fixed_height)> fixedHeight="<-TMPL_var capability.master_layer.fixed_height>"<-/TMPL_if->>
     <Title><TMPL_var capability.master_layer.title></Title>
-    <-TMPL_if defined(capability.master_layer.abstract)><TMPL_var capability.master_layer.abstract><-/TMPL_if->
+    <-TMPL_if defined(capability.master_layer.abstract)><Abstract><TMPL_var XMLESCAPE(capability.master_layer.abstract)></Abstract><-/TMPL_if->
     <-TMPL_foreach capability.layer as layer>
       <-TMPL_if defined(capability.newfeature)>
       <TMPL_comment> Level #1 sublayer </TMPL_comment>
@@ -321,7 +321,7 @@ no attributes, the value will be stored in "variable".
                    <-TMPL_if defined(layer.bounding_box)> maxx="<TMPL_var bounding_box.maxx>"</TMPL_if>
                    <-TMPL_if defined(layer.bounding_box)> maxy="<TMPL_var bounding_box.maxy>"</TMPL_if>
                    <-TMPL_if defined(bounding_box.resx)> resx="<TMPL_var bounding_box.resx>"<-/TMPL_if->
-                   <-TMPL_if defined(bounding_box.resy)> resx="<TMPL_var bounding_box.resy>"<-/TMPL_if->/>
+                   <-TMPL_if defined(bounding_box.resy)> resy="<TMPL_var bounding_box.resy>"<-/TMPL_if->/>
       <-/TMPL_foreach>
       <-/TMPL_if->
 
@@ -350,14 +350,16 @@ no attributes, the value will be stored in "variable".
       <-/TMPL_if->
 
       <-TMPL_if defined(layer.elevation_dimension)->
-      <Dimension name="<TMPL_var elevation_dimension.name>" units="<TMPL_var elevation_dimension.units>"
-        <-TMPL_if defined(elevation_dimension.unit_symbol)    > unitSymbol="    <-TMPL_var elevation_dimension.unit_symbol>"    <-/TMPL_if->
-        <-TMPL_if defined(elevation_dimension.default)        > default="       <-TMPL_var elevation_dimension.default>"        <-/TMPL_if->
-        <-TMPL_if defined(elevation_dimension.multiple_values)> multipleValues="<-TMPL_var elevation_dimension.multiple_values>"<-/TMPL_if->
-        <-TMPL_if defined(elevation_dimension.nearest_value) > nearestValue=" <-TMPL_var elevation_dimension.nearest_value>" <-/TMPL_if->
-        <-TMPL_if defined(elevation_dimension.current)        > current="       <-TMPL_var elevation_dimension.current>"        <-/TMPL_if->>
-      <-TMPL_var elevation_dimension.value->
+      <-TMPL_foreach layer.elevation_dimension as dimension>
+      <Dimension name="<TMPL_var dimension.name>" units="<TMPL_var dimension.units>"
+        <-TMPL_if defined(dimension.unit_symbol)    > unitSymbol="    <-TMPL_var dimension.unit_symbol>"    <-/TMPL_if->
+        <-TMPL_if defined(dimension.default)        > default="       <-TMPL_var dimension.default>"        <-/TMPL_if->
+        <-TMPL_if defined(dimension.multiple_values)> multipleValues="<-TMPL_var dimension.multiple_values>"<-/TMPL_if->
+        <-TMPL_if defined(dimension.nearest_value) > nearestValue=" <-TMPL_var dimension.nearest_value>" <-/TMPL_if->
+        <-TMPL_if defined(dimension.current)        > current="       <-TMPL_var dimension.current>"        <-/TMPL_if->>
+      <-TMPL_var dimension.value->
       </Dimension>
+      </TMPL_foreach>
       <-/TMPL_if->
 
       <-TMPL_if defined(layer.member_dimension)->
@@ -373,8 +375,7 @@ no attributes, the value will be stored in "variable".
 
       <-TMPL_if defined(layer.attribution)->
       <Attribution>
-        <TMPL_if defined(layer.attribution.title)><Title><TMPL_var XMLESCAPE(layer.attribution.title)><-/TMPL_if->
-        <TMPL_if defined(layer.attribution.online_resource)><Title><TMPL_var layer.attribution.online_resource><-/TMPL_if->
+        <TMPL_if defined(layer.attribution.title)><Title><TMPL_var XMLESCAPE(layer.attribution.title)></Title><-/TMPL_if->
         <OnlineResource xlink:type="simple" xlink:href="<TMPL_var layer.attribution.online_resource>"/>
         <TMPL_if defined(layer.attribution.logo_url)>
         <LogoURL
@@ -471,7 +472,7 @@ no attributes, the value will be stored in "variable".
       <-/TMPL_if->
 
       <-TMPL_if defined(layer.max_scale_denominator)->
-      <MaxScaleDenominator><TMPL_var layer.min_scale_denominator></MaxScaleDenominator>
+      <MaxScaleDenominator><TMPL_var layer.max_scale_denominator></MaxScaleDenominator>
       <-/TMPL_if>
     </Layer>
     </TMPL_if>

@@ -5,7 +5,7 @@
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
 Version: 26.12.7
-Release: 2%{?dist}.fmi
+Release: 3%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -230,6 +230,12 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Mon Dec 7 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.7-3.fmi
+- Fixed the JSON GetCapabilities response: Capability is now inside WMS_Capabilities and the layers inside Capability, as in the XML response
+- The JSON GetCapabilities response lists the sublayers of a layout=recursive (or other non-flat) layer hierarchy, it used to list only the top layers
+- Fixed a JSON GetCapabilities failure when a layer of a layer hierarchy has an elevation dimension: the elevation dimension of a flat layer list is now a list too, like in a hierarchy
+- Fixed the JSON and XML GetCapabilities templates for settings not used by FMI: resy was written as resx, MaxScaleDenominator had the minimum value, the master layer abstract had no Abstract element, and the JSON Attribution, Identifier and StyleSheetURL were not valid JSON
+
 * Mon Dec 7 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.7-2.fmi
 - Fixed the RHEL8 build: pango_context_set_round_glyph_positions requires pango 1.44, language tag conversions of icu::Locale require ICU 63, and std::from_chars for double requires GCC 11
 - Fixed the test dependencies on RHEL8 and RHEL9, where the Noto Sans CJK fonts are in google-noto-sans-cjk-ttc-fonts
