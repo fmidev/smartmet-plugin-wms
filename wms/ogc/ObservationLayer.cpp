@@ -29,8 +29,21 @@ bool ObservationLayer::updateLayerMetaData()
 
     std::map<Fmi::DateTime, std::shared_ptr<TimeDimension>> newTimeDimensions;
 
-    tag_interval interval(
-        metaData.period.begin(), metaData.period.end(), Fmi::Minutes(metaData.timestep));
+    // The observation engine ends the period at the wall clock time, at a full minute.
+    // Round it down to the time step of the layer, so that the last time and the
+    // default time are times of the layer, and the capabilities change only once
+    // per time step.
+    const auto starttime = metaData.period.begin();
+    auto endtime = metaData.period.end();
+    const auto resolution = Fmi::Minutes(metaData.timestep);
+    if (metaData.timestep > 0 && endtime > starttime)
+    {
+      const auto step_seconds = resolution.total_seconds();
+      const auto elapsed_seconds = (endtime - starttime).total_seconds();
+      endtime -= Fmi::Seconds(static_cast<int>(elapsed_seconds % step_seconds));
+    }
+
+    tag_interval interval(starttime, endtime, resolution);
     time_intervals timeintervals{interval};
     auto newTimeDimension = std::make_shared<IntervalTimeDimension>(timeintervals);
 

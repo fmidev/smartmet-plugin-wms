@@ -4,8 +4,8 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
-Version: 26.12.7
-Release: 3%{?dist}.fmi
+Version: 26.12.8
+Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -230,6 +230,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Tue Dec 8 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.8-1.fmi
+- The time dimension of an observation layer ends at the last time step before the wall clock time, not at the current minute. The default time is now always a time of the layer, and the GetCapabilities response changes once per time step instead of every minute
+
 * Mon Dec 7 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.7-3.fmi
 - Fixed the JSON GetCapabilities response: Capability is now inside WMS_Capabilities and the layers inside Capability, as in the XML response
 - The JSON GetCapabilities response lists the sublayers of a layout=recursive (or other non-flat) layer hierarchy, it used to list only the top layers
