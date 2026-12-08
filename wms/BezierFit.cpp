@@ -15,8 +15,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <cstdio>
-#include <cstring>
+#include <fmt/format.h>
 #include <iterator>
 #include <optional>
 #include <tuple>
@@ -1151,9 +1150,8 @@ void append_coord(std::string& out, double num, int decimals)
 {
   if (decimals <= 0)
   {
-    long rounded = std::lround(num);
-    auto s = std::to_string(rounded);
-    out.append(s);
+    const fmt::format_int digits(std::lround(num));
+    out.append(digits.data(), digits.size());
     return;
   }
 
@@ -1162,17 +1160,18 @@ void append_coord(std::string& out, double num, int decimals)
     rfactor *= 10.0;
   num = std::round(num * rfactor) / rfactor;
 
-  // Use snprintf for formatting
-  char buf[64];
-  snprintf(buf, sizeof(buf), "%.*f", decimals, num);
+  // fmt is locale independent and faster than snprintf
+  std::array<char, 64> buf;
+  const auto res = fmt::format_to_n(buf.data(), buf.size(), "{:.{}f}", num, decimals);
+  const auto len = std::min(res.size, buf.size());
 
   // Remove trailing zeros after decimal point
-  char* end = buf + strlen(buf) - 1;
-  while (end > buf && *end == '0')
+  char* end = buf.data() + len - 1;
+  while (end > buf.data() && *end == '0')
     --end;
-  if (*end == '.' || *end == ',')
+  if (*end == '.')
     --end;
-  out.append(buf, end + 1);
+  out.append(buf.data(), end + 1);
 }
 
 // Round a value to the SVG output precision (same rule as append_coord).
