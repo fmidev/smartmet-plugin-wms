@@ -314,6 +314,16 @@ void add_parameters(OA::Document& doc,
       parameter("f", "query", "Style encoding, Mapbox GL style", OA::enumSchema({"mapbox"}, 1)));
 
   doc.addComponent("parameters",
+                   "namespace",
+                   fmi_extension(parameter(
+                       "namespace",
+                       "query",
+                       "List only the collection with this id and the collections in this "
+                       "namespace, whose id starts with the value and a colon. A value of the "
+                       "form /regex/ is searched case-insensitively in the collection ids "
+                       "instead, for example /^fmi:ecmwf:pop:rain$/",
+                       stringSchema())));
+  doc.addComponent("parameters",
                    "datetime",
                    parameter("datetime",
                              "query",
@@ -587,15 +597,10 @@ Spine::OpenAPI::Document apiDefinition(const Config& config,
                        TAG_COLLECTIONS,
                        "Collections",
                        "getCollections",
-                       Json::Value(Json::arrayValue),
+                       refs({"namespace"}),
                        "collections");
-    add_json_operation(doc,
-                       "/styles",
-                       TAG_STYLES,
-                       "Styles",
-                       "getStyles",
-                       Json::Value(Json::arrayValue),
-                       "styleSet");
+    add_json_operation(
+        doc, "/styles", TAG_STYLES, "Styles", "getStyles", refs({"namespace"}), "styleSet");
 
     add_collection_operations(doc,
                               "/collections/{collectionId}",

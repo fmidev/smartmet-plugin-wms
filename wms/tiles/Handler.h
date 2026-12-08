@@ -174,7 +174,8 @@ class Handler
 
   // Expiration and modification times of the metadata responses
   void setMetadataCacheTimes(const Dali::State& theState,
-                             const std::optional<std::string>& theCollection) const;
+                             const std::optional<std::string>& theCollection,
+                             const std::optional<std::string>& theNamespace = std::nullopt) const;
 
   // Tile rendering endpoint
   std::optional<QueryStatus> routeCollections(const Spine::Reactor& theReactor,

@@ -21,7 +21,7 @@ bool ObservationLayer::updateLayerMetaData()
   {
     // bounding box from metadata
     Engine::Observation::MetaData metaData(itsObsEngine->metaData(itsProducer));
-    if (timestep  > -1)
+    if (timestep > -1)
       metaData.timestep = *timestep;
     geographicBoundingBox = metaData.bbox;
 
@@ -41,7 +41,10 @@ bool ObservationLayer::updateLayerMetaData()
       const auto step_seconds = resolution.total_seconds();
       const auto elapsed_seconds = (endtime - starttime).total_seconds();
       endtime -= Fmi::Seconds(static_cast<int>(elapsed_seconds % step_seconds));
+      itsNextTimeStep = endtime + resolution;
     }
+    else
+      itsNextTimeStep = Fmi::DateTime::NOT_A_DATE_TIME;
 
     tag_interval interval(starttime, endtime, resolution);
     time_intervals timeintervals{interval};
@@ -59,6 +62,24 @@ bool ObservationLayer::updateLayerMetaData()
   {
     throw Fmi::Exception::Trace(BCP, "Failed to update observation layer metadata!");
   }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Expected expiration time of the capabilities of the layer
+ *
+ * The time dimension ends at the last time step before the wall clock time, so
+ * it changes when the wall clock reaches the next time step. Nothing is
+ * estimated if that time has passed, for example when the observation period
+ * has a fixed end time.
+ */
+// ----------------------------------------------------------------------
+
+std::optional<Fmi::DateTime> ObservationLayer::capabilitiesExpirationTime() const
+{
+  if (itsNextTimeStep.is_not_a_date_time() || itsNextTimeStep <= Fmi::SecondClock::universal_time())
+    return std::nullopt;
+  return itsNextTimeStep;
 }
 
 }  // namespace OGC

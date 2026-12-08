@@ -13,6 +13,8 @@
 
 #include "Layer.h"
 #include "LayerConfig.h"
+#include <macgyver/DateTime.h>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -32,15 +34,17 @@ class ObservationLayer : public Layer
  private:
   const Engine::Observation::Engine* itsObsEngine;
   std::string itsProducer;
+  // The time the time dimension gets its next time step
+  Fmi::DateTime itsNextTimeStep{Fmi::DateTime::NOT_A_DATE_TIME};
 
  protected:
   bool updateLayerMetaData() override;
 
  public:
+  std::optional<Fmi::DateTime> capabilitiesExpirationTime() const override;
+
   ObservationLayer(const LayerConfig& config, std::string producer)
-      : Layer(config),
-        itsObsEngine(config.obsEngine()),
-        itsProducer(std::move(producer))
+      : Layer(config), itsObsEngine(config.obsEngine()), itsProducer(std::move(producer))
   {
   }
 };

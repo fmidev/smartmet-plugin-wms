@@ -127,6 +127,16 @@ void add_components(OA::Document& doc,
                              "Format of the feature info",
                              OA::enumSchema({"json", "html"}, maxEnum)));
 
+  doc.addComponent(
+      "parameters",
+      "namespace",
+      fmi_extension(parameter("namespace",
+                              "query",
+                              "List only the layer with this name and the layers in this "
+                              "namespace, whose names start with the value and a colon. A value "
+                              "of the form /regex/ is searched case-insensitively in the layer "
+                              "names instead, for example /^fmi:ecmwf:pop:rain$/",
+                              stringSchema())));
   doc.addComponent("parameters",
                    "TIME",
                    fmi_extension(parameter("TIME",
@@ -216,12 +226,12 @@ void add_tile_operations(OA::Document& doc,
     }
 
   Json::Value params(Json::arrayValue);
-  params.append(OA::parameter(
-      "layer",
-      "path",
-      n == 0 ? "Identifier of the layer"
-             : fmt::format("Identifier of a layer with at least {} dimensions", n),
-      OA::enumSchema(ids, max_enum)));
+  params.append(
+      OA::parameter("layer",
+                    "path",
+                    n == 0 ? "Identifier of the layer"
+                           : fmt::format("Identifier of a layer with at least {} dimensions", n),
+                    OA::enumSchema(ids, max_enum)));
   params.append(OA::ref("parameters", "Style"));
 
   std::string dim_path;
@@ -232,14 +242,14 @@ void add_tile_operations(OA::Document& doc,
     std::string names;
     for (const auto& dim : dimension_names[i])
       names += (names.empty() ? "" : " or ") + dim;
-    params.append(OA::parameter(
-        name,
-        "path",
-        fmt::format("Value of dimension {} of the layer ({}), in the order of the "
-                    "ResourceURL template of the capabilities",
-                    i + 1,
-                    names),
-        OA::stringSchema()));
+    params.append(
+        OA::parameter(name,
+                      "path",
+                      fmt::format("Value of dimension {} of the layer ({}), in the order of the "
+                                  "ResourceURL template of the capabilities",
+                                  i + 1,
+                                  names),
+                      OA::stringSchema()));
   }
 
   const std::string base =
@@ -269,8 +279,7 @@ void add_tile_operations(OA::Document& doc,
 
   auto& info = doc.operation(base + "/{TileCol}/{J}/{I}.{infoFormat}", "get");
   info["tags"].append(TAG_TILES);
-  info["summary"] =
-      n == 0 ? "Feature info" : fmt::format("Feature info, {} dimension values", n);
+  info["summary"] = n == 0 ? "Feature info" : fmt::format("Feature info, {} dimension values", n);
   info["operationId"] = "getFeatureInfo" + suffix;
   info["parameters"] = info_params;
   info["responses"]["200"] = OA::ref("responses", "FeatureInfo");
@@ -301,6 +310,7 @@ Spine::OpenAPI::Document apiDefinition(const Config& config,
     caps["summary"] = "Capabilities";
     caps["operationId"] = "getCapabilities";
     caps["parameters"].append(OA::ref("parameters", "LANGUAGE"));
+    caps["parameters"].append(OA::ref("parameters", "namespace"));
     caps["responses"]["200"]["description"] = "The WMTS capabilities document";
     caps["responses"]["200"]["content"]["application/xml"]["schema"] = OA::stringSchema();
     caps["externalDocs"]["description"] = "WMTS capabilities schema";

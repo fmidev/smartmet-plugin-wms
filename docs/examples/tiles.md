@@ -25,7 +25,7 @@ Test inputs are in [`test/input/tiles_*.get`](../../test/input/) and expected ou
     - <sub>[tiles_api_catalog](#tiles_api_catalog)</sub>
 - [Collections](#collections)
   - [Collection Listing](#collection-listing)
-    - <sub>[tiles_getcollections](#tiles_getcollections)</sub>
+    - <sub>[tiles_getcollections](#tiles_getcollections) · [tiles_getcollections_namespace](#tiles_getcollections_namespace) · [tiles_getcollections_namespace_pattern](#tiles_getcollections_namespace_pattern)</sub>
   - [Collection Metadata](#collection-metadata)
     - <sub>[tiles_getcollection_pressure](#tiles_getcollection_pressure) · [tiles_getcollection_interval_time](#tiles_getcollection_interval_time)</sub>
 - [Tiles](#tiles)
@@ -54,7 +54,7 @@ Test inputs are in [`test/input/tiles_*.get`](../../test/input/) and expected ou
     - <sub>[tiles_osm_style](#tiles_osm_style)</sub>
 - [Styles](#styles)
   - [Style Listings](#style-listings)
-    - <sub>[tiles_getstyles](#tiles_getstyles) · [tiles_getcollectionstyles](#tiles_getcollectionstyles)</sub>
+    - <sub>[tiles_getstyles](#tiles_getstyles) · [tiles_getstyles_namespace](#tiles_getstyles_namespace) · [tiles_getcollectionstyles](#tiles_getcollectionstyles)</sub>
   - [Mapbox GL Styles](#mapbox-gl-styles)
     - <sub>[tiles_getstyle_isoband](#tiles_getstyle_isoband) · [tiles_getstyle_multilayer](#tiles_getstyle_multilayer) · [tiles_getstyle_named](#tiles_getstyle_named)</sub>
   - [Style Errors](#style-errors)
@@ -209,6 +209,30 @@ GET /tiles/collections HTTP/1.0
 Returns a catalogue of all available tile collections (layers), with their identifiers, titles, extent, and supported tile matrix sets and formats.
 
 **Output:** [`test/output/tiles_getcollections.get`](../../test/output/tiles_getcollections.get) — XML/JSON
+
+#### tiles_getcollections_namespace
+
+**Input:** [`test/input/tiles_getcollections_namespace.get`](../../test/input/tiles_getcollections_namespace.get)
+
+```
+GET /tiles/collections?namespace=ely HTTP/1.0
+```
+
+The `namespace` parameter restricts the listing like `NAMESPACE` in WMS GetCapabilities: the collection with that id and the collections whose id starts with the value and a colon. The `self` link keeps the parameter.
+
+**Output:** [`test/output/tiles_getcollections_namespace.get`](../../test/output/tiles_getcollections_namespace.get) — JSON
+
+#### tiles_getcollections_namespace_pattern
+
+**Input:** [`test/input/tiles_getcollections_namespace_pattern.get`](../../test/input/tiles_getcollections_namespace_pattern.get)
+
+```
+GET /tiles/collections?namespace=/ely:elymap|grid:animation_1/ HTTP/1.0
+```
+
+A value of the form `/regex/` is searched case-insensitively in the collection ids.
+
+**Output:** [`test/output/tiles_getcollections_namespace_pattern.get`](../../test/output/tiles_getcollections_namespace_pattern.get) — JSON
 
 ### Collection Metadata
 
@@ -592,6 +616,18 @@ GET /tiles/styles HTTP/1.0
 Lists the default style of every collection with a link to its Mapbox GL style.
 
 **Output:** [`test/output/tiles_getstyles.get`](../../test/output/tiles_getstyles.get) — JSON
+
+#### tiles_getstyles_namespace
+
+**Input:** [`test/input/tiles_getstyles_namespace.get`](../../test/input/tiles_getstyles_namespace.get)
+
+```
+GET /tiles/styles?namespace=ely HTTP/1.0
+```
+
+The `namespace` parameter restricts the style listing like the collection listing.
+
+**Output:** [`test/output/tiles_getstyles_namespace.get`](../../test/output/tiles_getstyles_namespace.get) — JSON
 
 #### tiles_getcollectionstyles
 

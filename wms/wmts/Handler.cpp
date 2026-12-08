@@ -72,7 +72,6 @@ unsigned int to_unsigned(const std::string& str)
   return static_cast<unsigned int>(value);
 }
 
-
 // WMTS REST URL structure after /wmts/:
 //   1.0.0/WMTSCapabilities.xml
 //   1.0.0/{layer}/{style}/{tileMatrixSet}/{tileMatrix}/{tileRow}/{tileCol}.{ext}
@@ -766,12 +765,14 @@ QueryStatus Handler::handleGetCapabilities(Dali::State& theState,
     if (query_lang)
       language = *query_lang;
 
+    // NAMESPACE restricts the listing like in WMS GetCapabilities
+    const auto wms_namespace = theRequest.getParameter("namespace");
     CTPP::CDT layer_list = wmsConfig.getCapabilities(apikey,
                                                      language,
                                                      {},  // starttime
                                                      {},  // endtime
                                                      {},  // reference_time
-                                                     {},  // wms_namespace
+                                                     wms_namespace,
                                                      OGC::LayerHierarchy::HierarchyType::flat,
                                                      false,   // show_hidden
                                                      false);  // multiple_intervals
@@ -802,7 +803,7 @@ QueryStatus Handler::handleGetCapabilities(Dali::State& theState,
     boost::replace_all(output, "__apikey__", apikey_path);
 
     // The layers and their time dimensions change with the data, expire like WMS GetCapabilities
-    theState.updateExpirationTime(wmsConfig.getCapabilitiesExpirationTime());
+    theState.updateExpirationTime(wmsConfig.getCapabilitiesExpirationTime(wms_namespace));
     theState.updateModificationTime(wmsConfig.getCapabilitiesModificationTime());
 
     theResponse.setHeader("Content-Type", "application/xml; charset=UTF-8");

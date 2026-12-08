@@ -64,6 +64,13 @@ using OGC::useStyle;
 
 namespace
 {
+// The query string of a listing restricted to a namespace, for its self link
+std::string namespaceQuery(const std::optional<std::string>& wms_namespace)
+{
+  if (!wms_namespace)
+    return {};
+  return "?namespace=" + Spine::HTTP::urlencode(*wms_namespace);
+}
 // Fmi::stoul returns an unsigned long, a larger number must not be truncated to 32 bits
 unsigned int to_unsigned(const std::string& str)
 {
@@ -489,7 +496,7 @@ QueryStatus Handler::query(const Spine::Reactor& theReactor,
     // --- /styles (OGC API - Styles style set list) ---
     if (parts[0] == "styles" && parts.size() == 1)
     {
-      setMetadataCacheTimes(theState, std::nullopt);
+      setMetadataCacheTimes(theState, std::nullopt, theRequest.getParameter("namespace"));
       return handleStyles(base, theState, theRequest, theResponse);
     }
 
@@ -515,17 +522,19 @@ QueryStatus Handler::query(const Spine::Reactor& theReactor,
 /*!
  * \brief Set the expiration and modification times of a metadata response
  *
- * The response describes a single collection if one is given, otherwise all of them.
+ * The response describes a single collection if one is given, otherwise all of
+ * them, or those in the requested namespace.
  */
 // -----------------------------------------------------------------------
 void Handler::setMetadataCacheTimes(const Dali::State& theState,
-                                    const std::optional<std::string>& theCollection) const
+                                    const std::optional<std::string>& theCollection,
+                                    const std::optional<std::string>& theNamespace) const
 {
   const auto& wmsConfig = itsTilesConfig->wmsConfig();
   if (theCollection)
     theState.updateExpirationTime(wmsConfig.getLayerCapabilitiesExpirationTime(*theCollection));
   else
-    theState.updateExpirationTime(wmsConfig.getCapabilitiesExpirationTime());
+    theState.updateExpirationTime(wmsConfig.getCapabilitiesExpirationTime(theNamespace));
   theState.updateModificationTime(wmsConfig.getCapabilitiesModificationTime());
 }
 
@@ -546,7 +555,7 @@ std::optional<QueryStatus> Handler::routeCollections(const Spine::Reactor& theRe
   // does. Tiles and feature info (7 or more path segments) estimate their
   // expiration time from the data they use.
   if (parts.size() == 1)
-    setMetadataCacheTimes(theState, std::nullopt);
+    setMetadataCacheTimes(theState, std::nullopt, theRequest.getParameter("namespace"));
   else if (parts.size() < 7)
     setMetadataCacheTimes(theState, parts[1]);
 
@@ -886,8 +895,17 @@ QueryStatus Handler::handleCollections(const std::string& base,
     const bool check_token = true;
     auto apikey = Spine::FmiApiKey::getFmiApiKey(theRequest, check_token);
 
-    CTPP::CDT layer_list = wmsConfig.getCapabilities(
-        apikey, language, {}, {}, {}, {}, OGC::LayerHierarchy::HierarchyType::flat, false, false);
+    // NAMESPACE restricts the listing like in WMS GetCapabilities
+    const auto wms_namespace = theRequest.getParameter("namespace");
+    CTPP::CDT layer_list = wmsConfig.getCapabilities(apikey,
+                                                     language,
+                                                     {},
+                                                     {},
+                                                     {},
+                                                     wms_namespace,
+                                                     OGC::LayerHierarchy::HierarchyType::flat,
+                                                     false,
+                                                     false);
 
     Json::Value doc;
     Json::Value collections(Json::arrayValue);
@@ -925,7 +943,10 @@ QueryStatus Handler::handleCollections(const std::string& base,
     doc["collections"] = collections;
 
     Json::Value links(Json::arrayValue);
-    links.append(makeLink(base + "/collections", "self", "application/json", "Collections"));
+    links.append(makeLink(base + "/collections" + namespaceQuery(wms_namespace),
+                          "self",
+                          "application/json",
+                          "Collections"));
     doc["links"] = links;
 
     setJsonResponse(resp, toJson(doc));
@@ -1576,8 +1597,17 @@ QueryStatus Handler::handleStyles(const std::string& base,
     const bool check_token = true;
     auto apikey = Spine::FmiApiKey::getFmiApiKey(theRequest, check_token);
 
-    CTPP::CDT layer_list = wmsConfig.getCapabilities(
-        apikey, language, {}, {}, {}, {}, OGC::LayerHierarchy::HierarchyType::flat, false, false);
+    // NAMESPACE restricts the listing like in WMS GetCapabilities
+    const auto wms_namespace = theRequest.getParameter("namespace");
+    CTPP::CDT layer_list = wmsConfig.getCapabilities(apikey,
+                                                     language,
+                                                     {},
+                                                     {},
+                                                     {},
+                                                     wms_namespace,
+                                                     OGC::LayerHierarchy::HierarchyType::flat,
+                                                     false,
+                                                     false);
 
     Json::Value styles(Json::arrayValue);
     for (std::size_t i = 0; i < layer_list.Size(); ++i)
@@ -1604,7 +1634,8 @@ QueryStatus Handler::handleStyles(const std::string& base,
     Json::Value doc;
     doc["styles"] = styles;
     Json::Value links(Json::arrayValue);
-    links.append(makeLink(base + "/styles", "self", "application/json", "Styles"));
+    links.append(makeLink(
+        base + "/styles" + namespaceQuery(wms_namespace), "self", "application/json", "Styles"));
     doc["links"] = links;
 
     setJsonResponse(resp, toJson(doc));

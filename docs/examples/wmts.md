@@ -16,7 +16,7 @@ Test inputs are in [`test/input/wmts_*.get`](../../test/input/) and expected out
   - [Dimensions](#dimensions)
 - [GetCapabilities and API](#getcapabilities-and-api)
   - [Capabilities Document](#capabilities-document)
-    - <sub>[wmts_getcapabilities](#wmts_getcapabilities)</sub>
+    - <sub>[wmts_getcapabilities](#wmts_getcapabilities) · [wmts_getcapabilities_namespace](#wmts_getcapabilities_namespace) · [wmts_getcapabilities_namespace_pattern](#wmts_getcapabilities_namespace_pattern)</sub>
   - [OpenAPI Definition](#openapi-definition)
     - <sub>[wmts_api](#wmts_api) · [wmts_api_docs](#wmts_api_docs)</sub>
 - [GetTile](#gettile)
@@ -87,6 +87,30 @@ GET /wmts/1.0.0/WMTSCapabilities.xml HTTP/1.0
 Returns the WMTS 1.0.0 capabilities document listing all available tile layers, tile matrix sets, styles, and supported output formats.  Each layer advertises tile matrix sets for EPSG:3035, EPSG:3067, EPSG:3857, and EPSG:4326.
 
 **Output:** [`test/output/wmts_getcapabilities.get`](../../test/output/wmts_getcapabilities.get) — XML
+
+#### wmts_getcapabilities_namespace
+
+**Input:** [`test/input/wmts_getcapabilities_namespace.get`](../../test/input/wmts_getcapabilities_namespace.get)
+
+```
+GET /wmts/1.0.0/WMTSCapabilities.xml?namespace=ely HTTP/1.0
+```
+
+`NAMESPACE` restricts the layers like in WMS GetCapabilities: a plain value lists the layer with that name and the layers whose name starts with the value and a colon, here the `ely:` layers. A client that shows only a few layers can refresh a small document instead of the whole service. The response expires when the listed layers are expected to change.
+
+**Output:** [`test/output/wmts_getcapabilities_namespace.get`](../../test/output/wmts_getcapabilities_namespace.get) — XML
+
+#### wmts_getcapabilities_namespace_pattern
+
+**Input:** [`test/input/wmts_getcapabilities_namespace_pattern.get`](../../test/input/wmts_getcapabilities_namespace_pattern.get)
+
+```
+GET /wmts/1.0.0/WMTSCapabilities.xml?namespace=/ely:elymap|grid:animation_1/ HTTP/1.0
+```
+
+A value of the form `/regex/` is searched case-insensitively in the layer names, here listing two named layers.
+
+**Output:** [`test/output/wmts_getcapabilities_namespace_pattern.get`](../../test/output/wmts_getcapabilities_namespace_pattern.get) — XML
 
 ### OpenAPI Definition
 
