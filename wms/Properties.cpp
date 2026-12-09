@@ -11,6 +11,7 @@
 #include <json/value.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
+#include <macgyver/StringConversion.h>
 #include <spine/HTTP.h>
 #include <cstring>
 #include <set>
@@ -25,6 +26,20 @@ namespace Dali
 
 namespace
 {
+
+// Margins are used for fetching data for symbols etc slightly outside the image. Since the
+// margins can be set from the query string, and they are not included in the image size
+// limits, we must limit them separately to prevent excessive work.
+const int max_margin = 1000;
+
+void check_margins(int xmargin, int ymargin)
+{
+  if (xmargin < -max_margin || xmargin > max_margin || ymargin < -max_margin ||
+      ymargin > max_margin)
+    throw Fmi::Exception(BCP, "Margin size must not exceed 1000 pixels")
+        .addParameter("xmargin", Fmi::to_string(xmargin))
+        .addParameter("ymargin", Fmi::to_string(ymargin));
+}
 
 void getProducersFromParameter(const char* param, std::set<std::string>& producers)
 {
@@ -108,6 +123,7 @@ void Properties::init(Json::Value& theJson, const State& theState, const Config&
       xmargin = json.asInt();
       ymargin = xmargin;
     }
+    check_margins(xmargin, ymargin);
 
     JsonTools::remove_bool(clip, theJson, "clip");
 
@@ -230,6 +246,7 @@ void Properties::init(Json::Value& theJson,
       xmargin = json.asInt();
       ymargin = xmargin;
     }
+    check_margins(xmargin, ymargin);
 
     JsonTools::remove_bool(clip, theJson, "clip", theProperties.clip);
   }

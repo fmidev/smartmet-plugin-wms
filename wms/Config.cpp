@@ -11,6 +11,7 @@
 #include <spine/ConfigTools.h>
 #include <spine/Exceptions.h>
 #include <algorithm>
+#include <cctype>
 #include <filesystem>
 #include <thread>
 #include <utility>
@@ -126,8 +127,8 @@ Config::Config(const string& configfile)
 
     itsConfig.lookupValue("max_image_size", itsMaxImageSize);
     itsConfig.lookupValue("max_animation_frames", itsMaxAnimationFrames);
-    itsMaxAnimationMemory = Spine::lookupSizeSetting(
-        itsConfig, "max_animation_memory_bytes", itsMaxAnimationMemory);
+    itsMaxAnimationMemory =
+        Spine::lookupSizeSetting(itsConfig, "max_animation_memory_bytes", itsMaxAnimationMemory);
     itsConfig.lookupValue("wms.max_layers", itsMaxWMSLayers);
     itsConfig.lookupValue("wmts.tile_width", itsWmtsTileWidth);
     itsConfig.lookupValue("wmts.tile_height", itsWmtsTileHeight);
@@ -281,6 +282,21 @@ Config::Config(const string& configfile)
       for (int i = 0; i < attributes.getLength(); ++i)
         itsPresentationAttributes.insert(attributes[i]);
     }
+
+    // Optional list of element names allowed in tag layers
+    if (itsConfig.exists("allowed_tags"))
+    {
+      const auto& tags = itsConfig.lookup("allowed_tags");
+      if (!tags.isArray())
+      {
+        throw Fmi::Exception::Trace(BCP, "Configuration error!")
+            .addParameter("Configuration file", configfile)
+            .addDetail("Configured value of 'allowed_tags' must be an array");
+      }
+      for (int i = 0; i < tags.getLength(); ++i)
+        itsAllowedTags.insert(tags[i]);
+      itsAllowedTagsConfigured = true;
+    }
   }
 
   catch (...)
@@ -357,6 +373,37 @@ bool Config::isValidAttribute(const std::string& theName) const
   {
     throw Fmi::Exception::Trace(BCP, "Operation failed!");
   }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Test whether a tag layer may generate the given SVG element
+ *
+ * The element name of a tag layer may come from the query string and is printed
+ * into the SVG as such. If setting 'allowed_tags' is configured, only the listed
+ * names are allowed. Otherwise the default is to allow the graphical SVG elements
+ * and the filter primitives (feBlend, feGaussianBlur, ...), but no scripts, foreign
+ * objects, links, animations or style elements.
+ */
+// ----------------------------------------------------------------------
+
+bool Config::isAllowedTag(const std::string& theName) const
+{
+  if (itsAllowedTagsConfigured)
+    return itsAllowedTags.find(theName) != itsAllowedTags.end();
+
+  static const std::set<std::string> default_tags = {
+      "circle",  "clipPath", "defs",           "desc",   "ellipse", "filter", "g",
+      "image",   "line",     "linearGradient", "marker", "mask",    "path",   "pattern",
+      "polygon", "polyline", "radialGradient", "rect",   "stop",    "svg",    "switch",
+      "symbol",  "text",     "textPath",       "title",  "tspan",   "use"};
+
+  if (default_tags.find(theName) != default_tags.end())
+    return true;
+
+  return theName.size() > 2 && theName.compare(0, 2, "fe") == 0 &&
+         std::all_of(
+             theName.begin(), theName.end(), [](unsigned char c) { return std::isalpha(c) != 0; });
 }
 
 std::string Config::defaultTemplate(const std::string& theType) const

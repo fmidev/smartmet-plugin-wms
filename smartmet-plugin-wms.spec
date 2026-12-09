@@ -5,7 +5,7 @@
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
 Version: 26.12.9
-Release: 1%{?dist}.fmi
+Release: 2%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -230,6 +230,13 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Wed Dec 9 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.9-2.fmi
+- Layer margins are limited to 1000 pixels
+- Tag layers accept only the element names listed in the new optional setting allowed_tags, by default the graphical SVG elements
+- Style sheet names must end with .css, and inline styles must not contain markup
+- Uncacheable products are no longer stored in the image cache
+- Limited the size of the resource path cache
+
 * Wed Dec 9 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.9-1.fmi
 - Improved limits for creating animations
 

@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=circle&time=200808050300&quiet=1&views=%5B%7B%22layers%22%3A%5B%7B%22layer_type%22%3A%22background%22%2C%22css%22%3A%22%2Fcustomers%2Ftest%2Fproducts%2Fcircle.json%22%7D%5D%7D%5D HTTP/1.0

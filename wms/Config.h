@@ -48,6 +48,7 @@ class Config
   const std::set<std::string>& regularAttributes() const;
   const std::set<std::string>& presentationAttributes() const;
   bool isValidAttribute(const std::string& theName) const;
+  bool isAllowedTag(const std::string& theName) const;
 
   const std::string& wmsUrl() const;
   const std::string& wmtsUrl() const;
@@ -151,6 +152,10 @@ class Config
 
   std::set<std::string> itsRegularAttributes;
   std::set<std::string> itsPresentationAttributes;
+
+  // Element names allowed in tag layers. If not configured, a default list is used.
+  bool itsAllowedTagsConfigured = false;
+  std::set<std::string> itsAllowedTags;
 
   std::map<std::string, std::string> itsDefaultTemplates;  // data type to template name
 

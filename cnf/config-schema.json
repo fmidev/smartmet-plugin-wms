@@ -867,6 +867,10 @@
         "mandatory": true,
         "doc": "SVG presentation attribute names accepted in layer attributes."
       },
+      "allowed_tags": {
+        "$ref": "stringArray",
+        "doc": "SVG element names accepted as the tag of a tag layer. If not set, the graphical SVG elements and the filter primitives (fe*) are accepted."
+      },
       "openapi": {
         "$ref": "openapi"
       },

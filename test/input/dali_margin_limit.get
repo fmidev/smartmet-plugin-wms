@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=circle&time=200808050300&quiet=1&margin=100000 HTTP/1.0

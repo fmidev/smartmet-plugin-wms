@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=circle&time=200808050300&quiet=1&defs.css.x=data:,%5D%5D%3E%3C%2Fstyle%3E%3Cscript%3Ealert(1)%3C%2Fscript%3E HTTP/1.0

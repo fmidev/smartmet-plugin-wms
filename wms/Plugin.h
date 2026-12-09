@@ -297,6 +297,7 @@ class Plugin : public SmartMetPlugin
   };
   mutable Spine::MutexType itsPathCacheMutex;
   mutable std::map<std::string, CachedPath> itsPathCache;
+  const std::size_t itsPathCacheMaxSize = 10000;
 
   // Matches the default revalidation interval of Spine::FileCache, so a path and
   // the contents of the file behind it go stale at the same rate

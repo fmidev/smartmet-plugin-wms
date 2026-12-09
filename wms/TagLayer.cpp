@@ -24,6 +24,16 @@ namespace Plugin
 {
 namespace Dali
 {
+namespace
+{
+// The tag name may come from the query string and is printed into the SVG as such
+void check_tag(const std::string& theTag, const Config& theConfig)
+{
+  if (!theConfig.isAllowedTag(theTag))
+    throw Fmi::Exception(BCP, "TagLayer: tag '" + theTag + "' is not allowed");
+}
+}  // namespace
+
 // ----------------------------------------------------------------------
 /*!
  * \brief Initialize from JSON
@@ -47,6 +57,8 @@ void TagLayer::init(Json::Value& theJson,
     type = "tag";
 
     JsonTools::remove_string(tag, theJson, "tag");
+    if (tag)
+      check_tag(*tag, theConfig);
 
     auto json = JsonTools::remove(theJson, "cdata");
     if (!json.isNull())
@@ -79,6 +91,7 @@ void TagLayer::init(Json::Value& theJson,
           throw Fmi::Exception(
               BCP, "TagLayer: tags[" + Fmi::to_string(i) + "] must have a non-empty 'tag'");
         e.tag = tmp.asString();
+        check_tag(e.tag, theConfig);
 
         tmp = JsonTools::remove(entry, "attributes");
         e.attributes.init(tmp, theConfig);

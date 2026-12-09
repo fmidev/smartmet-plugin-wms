@@ -600,7 +600,8 @@ void Dali::Plugin::daliQuery(Spine::Reactor & /* theReactor */,
       }
     }
 
-    auto obj = itsImageCache->find(product_hash);
+    // Fmi::bad_hash marks an uncacheable product, it is never a cache key
+    auto obj = findInImageCache(product_hash);
 
     if (obj)
     {
@@ -615,7 +616,7 @@ void Dali::Plugin::daliQuery(Spine::Reactor & /* theReactor */,
     {
       auto bytes = product.generateGeoTiff(theState);
       auto buffer = std::make_shared<std::string>(std::move(bytes));
-      itsImageCache->insert(product_hash, buffer);
+      insertInImageCache(product_hash, buffer);
       theResponse.setHeader("Content-Type", mimeType("geotiff"));
       theResponse.setContent(buffer);
       return;
@@ -626,7 +627,7 @@ void Dali::Plugin::daliQuery(Spine::Reactor & /* theReactor */,
     {
       auto bytes = product.generateMVT(theState);
       auto buffer = std::make_shared<std::string>(std::move(bytes));
-      itsImageCache->insert(product_hash, buffer);
+      insertInImageCache(product_hash, buffer);
       theResponse.setHeader("Content-Type", mimeType("mvt"));
       theResponse.setContent(buffer);
       return;
@@ -637,7 +638,7 @@ void Dali::Plugin::daliQuery(Spine::Reactor & /* theReactor */,
     {
       auto bytes = product.generateDataTile(theState);
       auto buffer = std::make_shared<std::string>(std::move(bytes));
-      itsImageCache->insert(product_hash, buffer);
+      insertInImageCache(product_hash, buffer);
       theResponse.setHeader("Content-Type", mimeType("datatile"));
       theResponse.setContent(buffer);
       return;
@@ -1426,7 +1427,7 @@ Plugin::~Plugin()
 
 std::shared_ptr<std::string> Plugin::findInImageCache(std::size_t hash) const
 {
-  if (!itsImageCache)
+  if (!itsImageCache || hash == Fmi::bad_hash)
     return {};
   return itsImageCache->find(hash);
 }
@@ -1606,7 +1607,11 @@ std::string Plugin::resolveFilePath(const std::string &theCustomer,
     auto file_path = searchFilePath(theCustomer, theSubDir, theFileName, theWmsFlag, theTestedPaths);
 
     {
+      // The names may come from the query string, hence the size must be bounded.
+      // The cache refills quickly, there is no need for anything fancier than a reset.
       Spine::WriteLock lock(itsPathCacheMutex);
+      if (itsPathCache.size() >= itsPathCacheMaxSize)
+        itsPathCache.clear();
       itsPathCache[key] = CachedPath{file_path, now};
     }
 
@@ -1741,6 +1746,11 @@ std::string Plugin::getStyle(const std::string &theCustomer,
   {
     if (theCustomer.empty() || theCSS.empty())
       return "";
+
+    // The name may come from the query string and the contents are printed into the
+    // SVG as such, hence only style sheets may be read
+    if (!boost::algorithm::ends_with(theCSS, ".css"))
+      throw Fmi::Exception(BCP, "Style sheet names must end with '.css'");
 
     std::list<std::string> tested_files;
     std::string css_path =

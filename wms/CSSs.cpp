@@ -43,6 +43,10 @@ void CSSs::init(Json::Value& theJson, const State& /* theState */)
                              "Only RFC2397 data-URLs supported: URL incorrect '" + value +
                                  "' for css '" + name + "'");
       value = value.substr(6);  // Cut away data:,
+      // The style is printed inside a CDATA section of the SVG and may come from the
+      // query string: it must not be able to end the section or to start new elements
+      if (value.find('<') != std::string::npos || value.find("]]>") != std::string::npos)
+        throw Fmi::Exception(BCP, "Markup is not allowed in the css '" + name + "'");
       if (csss.count(name) > 0)
         throw Fmi::Exception(BCP, "defs.csss css '" + name + "' defined multiple times");
       csss[name] = value;
