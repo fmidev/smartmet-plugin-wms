@@ -724,6 +724,7 @@ namespace
 std::string convertSvg(const std::string &theSvg,
                        const std::string &theType,
                        const Product &theProduct,
+                       const Config &theConfig,
                        const std::string &theCustomerRoot,
                        Press::ConverterCache &theConverters)
 {
@@ -737,6 +738,11 @@ std::string convertSvg(const std::string &theSvg,
 
     // Animated WebP: render one frame per time animation bucket
     const int nframes = *theProduct.webp.frames;
+    // Keep the original SVG and one frame-styled copy per animation frame.
+    theProduct.checkAnimationMemory(theConfig,
+                                    nframes,
+                                    theSvg.size(),
+                                    static_cast<std::size_t>(nframes) + 1);
     std::vector<std::string> svgs;
     svgs.reserve(nframes);
     for (int i = 0; i < nframes; i++)
@@ -842,7 +848,7 @@ void Plugin::formatResponse(const std::string &theSvg,
       }
 
       auto buffer = std::make_shared<std::string>(
-          convertSvg(svg, theType, theProduct, theCustomerRoot, itsPressConverters));
+          convertSvg(svg, theType, theProduct, itsConfig, theCustomerRoot, itsPressConverters));
 
       auto etag = (theHash != Fmi::bad_hash) ? theHash : Fmi::hash_value(*buffer);
       itsImageCache->insert(etag, buffer);

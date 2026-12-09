@@ -63,6 +63,7 @@ class Config
 
   unsigned int maxImageSize() const;
   unsigned int maxAnimationFrames() const;
+  unsigned long long maxAnimationMemory() const;
   unsigned int maxWMSLayers() const;
 
   // Tile dimensions for WMTS and OGC API - Tiles responses (default 1024×1024).
@@ -134,7 +135,8 @@ class Config
 
   unsigned int itsMaxImageSize = 20 * 1024 * 1024;  // 20M pixels
   unsigned int itsMaxAnimationFrames = 400;
-  unsigned int itsMaxWMSLayers = 10;                // no more than 10 layers, ddos protection
+  unsigned long long itsMaxAnimationMemory = 512ULL * 1024 * 1024;
+  unsigned int itsMaxWMSLayers = 10;  // no more than 10 layers, ddos protection
   unsigned itsMaxHeatmapPoints = 2000 * 2000;
   unsigned int itsWmtsTileWidth = 1024;
   unsigned int itsWmtsTileHeight = 1024;

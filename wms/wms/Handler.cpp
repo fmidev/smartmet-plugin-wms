@@ -1402,6 +1402,9 @@ QueryStatus Handler::generateAnimation(Dali::State& theState,
       if (print_hash)
         std::cout << fmt::format("Generated CDT:\n{}\n", hash.RecursiveDump());
 
+      // Only one SVG is live here; all rendered ARGB frames remain live until encoding.
+      theProduct.checkAnimationMemory(itsDaliConfig, frameCount, output.size(), 1);
+
       // Converting SVG to ARGB-image:
       Fmi::check_cancelled();
       uint* vectorImage = Giza::Svg::toargb(output);

@@ -1,4 +1,5 @@
 #include "Product.h"
+#include "AnimationMemory.h"
 #include "CSSs.h"
 #include "Config.h"
 #include "Hash.h"
@@ -210,6 +211,20 @@ void Product::generate(CTPP::CDT& theGlobals, State& theState)
         svg_height = static_cast<int>(box.height());
     }
 
+    itsRenderedWidth.reset();
+    itsRenderedHeight.reset();
+    if (svg_width && svg_height && *svg_width > 0 && *svg_height > 0)
+    {
+      itsRenderedWidth = static_cast<std::uint64_t>(*svg_width);
+      itsRenderedHeight = static_cast<std::uint64_t>(*svg_height);
+    }
+    std::uint64_t animation_frames = 0;
+    if (theState.animation_enabled && animation.enabled)
+      animation_frames = static_cast<std::uint64_t>(animation.timesteps) * animation.loopsteps;
+    else if (type == "webp" && webp.frames)
+      animation_frames = *webp.frames;
+    checkAnimationMemory(theState.getConfig(), animation_frames, 0, 0);
+
     if (svg_width)
       theGlobals["width"] = *svg_width;
     if (svg_height)
@@ -250,6 +265,41 @@ void Product::generate(CTPP::CDT& theGlobals, State& theState)
   catch (...)
   {
     throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Enforce the aggregate memory budget of a server-side animation
+ */
+// ----------------------------------------------------------------------
+
+void Product::checkAnimationMemory(const Config& theConfig,
+                                   std::uint64_t theFrames,
+                                   std::size_t theSvgBytes,
+                                   std::size_t theSvgCopies) const
+{
+  if (theFrames == 0)
+    return;
+
+  if (!itsRenderedWidth || !itsRenderedHeight)
+    throw Fmi::Exception(BCP, "Animation dimensions must be positive and fully defined");
+
+  const auto estimate = animationMemoryEstimate(
+      *itsRenderedWidth, *itsRenderedHeight, theFrames, theSvgBytes, theSvgCopies);
+  const auto limit = theConfig.maxAnimationMemory();
+  if (!estimate || *estimate > limit)
+  {
+    Fmi::Exception exception(BCP, "Animation memory limit exceeded");
+    exception.addParameter("width", std::to_string(*itsRenderedWidth))
+        .addParameter("height", std::to_string(*itsRenderedHeight))
+        .addParameter("frames", std::to_string(theFrames))
+        .addParameter("max_animation_memory_bytes", std::to_string(limit));
+    if (estimate)
+      exception.addParameter("estimated_bytes", std::to_string(*estimate));
+    else
+      exception.addParameter("estimated_bytes", "overflow");
+    throw exception;
   }
 }
 

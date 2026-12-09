@@ -18,6 +18,7 @@
 #include "press/Settings.h"
 #include <json/forwards.h>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <set>
 #include <string>
@@ -44,6 +45,10 @@ class Product : public Properties
   void check_errors(const std::string& name, std::set<std::string>& warnedURLs) const;
 
   void generate(CTPP::CDT& theGlobals, State& theState);
+  void checkAnimationMemory(const Config& theConfig,
+                            std::uint64_t theFrames,
+                            std::size_t theSvgBytes,
+                            std::size_t theSvgCopies) const;
   std::size_t hash_value(const State& theState) const;
   void getFeatureInfo(CTPP::CDT& theInfo, const State& theState);
 
@@ -90,6 +95,8 @@ class Product : public Properties
   std::optional<Press::Settings> press;
 
  private:
+  std::optional<std::uint64_t> itsRenderedWidth;
+  std::optional<std::uint64_t> itsRenderedHeight;
 };  // class Product
 
 }  // namespace Dali
