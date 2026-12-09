@@ -4,6 +4,8 @@
 #include <json/value.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
+#include <algorithm>
+#include <limits>
 #include <string>
 
 namespace SmartMet
@@ -44,7 +46,8 @@ void Animation::init(Json::Value& theJson, const Config& theConfig)
     JsonTools::remove_int(loopstep_interval, theJson, "loopstep_interval");
 
     // All frames are kept in memory, and the counts can be set in the query string
-    const long long maxframes = theConfig.maxAnimationFrames();
+    const long long maxframes =
+        std::min<long long>(theConfig.maxAnimationFrames(), std::numeric_limits<int>::max());
     if (timesteps < 1 || loopsteps < 1 ||
         static_cast<long long>(timesteps) * loopsteps > maxframes)
       throw Fmi::Exception(BCP, "Animation frame count out of range")

@@ -5798,6 +5798,7 @@ The plugin configuration file uses libconfig++ syntax.  The path to this file is
 | `flash_data_latency_seconds` | 120 | A flash observation window ending this long ago or earlier is considered closed. |
 | `max_image_size` | 20971520 | Maximum allowed image area in pixels (width × height). |
 | `max_animation_frames` | 400 | Maximum number of frames in an animation: `animation.timesteps` × `animation.loopsteps`, and `webp.frames`. |
+| `max_animation_memory_bytes` | 536870912 | Maximum estimated aggregate memory for an animation. The estimate includes retained ARGB frames, encoder working memory, per-frame overhead, and SVG copies; byte-size strings such as `"512M"` are accepted. |
 | `featureinfo.location_search_radius` | 50 | Search radius in kilometers for the nearest place name in GetFeatureInfo responses. Zero disables the lookup. |
 | `contour.worker_threads` | 0 | Size of the contouring worker pool of the trax library, as a count or as a percentage of the cores (`"50%"`), capped to the number of cores. Zero disables the pool. |
 | `wms.url` | `/wms` | URL path of the WMS endpoint. |
@@ -5936,6 +5937,7 @@ cache:
 
 max_image_size = 20971520;  // 20 M pixels
 max_animation_frames = 400;
+max_animation_memory_bytes = "512M";
 
 unit_conversion:
 {

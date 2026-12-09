@@ -729,6 +729,11 @@
         "default": 400,
         "min": 0
       },
+      "max_animation_memory_bytes": {
+        "$ref": "byteSize",
+        "default": 536870912,
+        "doc": "Aggregate memory budget for retained animation frames, encoder work and SVG copies."
+      },
       "heatmap": {
         "type": "group",
         "settings": {

@@ -126,6 +126,8 @@ Config::Config(const string& configfile)
 
     itsConfig.lookupValue("max_image_size", itsMaxImageSize);
     itsConfig.lookupValue("max_animation_frames", itsMaxAnimationFrames);
+    itsMaxAnimationMemory = Spine::lookupSizeSetting(
+        itsConfig, "max_animation_memory_bytes", itsMaxAnimationMemory);
     itsConfig.lookupValue("wms.max_layers", itsMaxWMSLayers);
     itsConfig.lookupValue("wmts.tile_width", itsWmtsTileWidth);
     itsConfig.lookupValue("wmts.tile_height", itsWmtsTileHeight);
@@ -446,6 +448,11 @@ unsigned int Config::maxImageSize() const
 unsigned int Config::maxAnimationFrames() const
 {
   return itsMaxAnimationFrames;
+}
+
+unsigned long long Config::maxAnimationMemory() const
+{
+  return itsMaxAnimationMemory;
 }
 
 unsigned int Config::maxWMSLayers() const
