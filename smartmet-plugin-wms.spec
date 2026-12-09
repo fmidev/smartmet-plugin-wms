@@ -4,8 +4,8 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
-Version: 26.12.8
-Release: 3%{?dist}.fmi
+Version: 26.12.9
+Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -230,6 +230,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Wed Dec 9 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.9-1.fmi
+- Improved limits for creating animations
+
 * Tue Dec 8 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.8-3.fmi
 - The WMTS GetCapabilities document and the OGC API - Tiles /collections and /styles listings accept the NAMESPACE parameter of WMS GetCapabilities (a layer name, a namespace or a /regex/), so that clients can refresh the capabilities of only the layers they show
 - Filtered capabilities listings expire when the listed layers are expected to change, and observation layers expire at their next time step
