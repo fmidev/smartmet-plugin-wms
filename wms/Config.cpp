@@ -117,6 +117,8 @@ Config::Config(const string& configfile)
     itsConfig.lookupValue("css_cache_size", itsStyleSheetCacheSize);
     itsConfig.lookupValue("flash_expiration_seconds", itsFlashExpirationSeconds);
     itsConfig.lookupValue("flash_data_latency_seconds", itsFlashDataLatencySeconds);
+    itsConfig.lookupValue("observation_expiration_seconds", itsObservationExpirationSeconds);
+    itsConfig.lookupValue("observation_data_latency_seconds", itsObservationDataLatencySeconds);
 
     itsConfig.lookupValue("cache.directory", itsFilesystemCacheDirectory);
 
@@ -480,6 +482,16 @@ unsigned int Config::flashExpirationSeconds() const
 unsigned int Config::flashDataLatencySeconds() const
 {
   return itsFlashDataLatencySeconds;
+}
+
+unsigned int Config::observationExpirationSeconds() const
+{
+  return itsObservationExpirationSeconds;
+}
+
+unsigned int Config::observationDataLatencySeconds() const
+{
+  return itsObservationDataLatencySeconds;
 }
 
 bool Config::quiet() const

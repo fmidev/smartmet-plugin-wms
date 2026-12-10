@@ -139,7 +139,17 @@ class State
   // Flash data fingerprint for a time window and lon/lat box, memoized for the request
   std::optional<std::uint64_t> getFlashGeneration(const Fmi::TimePeriod& thePeriod,
                                                   const std::map<std::string, double>& theBBox) const;
+
+  // Fingerprint of the observations of the producer in the time window for the product hash,
+  // memoized for the request: 0 for a closed window, nullopt if the window is open and no
+  // fingerprint is available (the layer must not be cached then)
+  std::optional<std::size_t> getObservationFingerprint(const std::string& theProducer,
+                                                       const Fmi::TimePeriod& thePeriod) const;
 #endif
+
+  // True if late observations or aviation messages may still arrive for the time window. Also
+  // shortens the expiration time of the response then.
+  bool isOpenObservationWindow(const Fmi::TimePeriod& thePeriod) const;
 #ifndef WITHOUT_AVI
   Engine::Avi::Engine& getAviEngine() const;
 #endif
@@ -371,6 +381,7 @@ class State
   // Model hash values of this request, keyed exactly as itsQCache
   mutable std::map<Engine::Querydata::Producer, std::size_t> itsModelHashCache;
   mutable std::map<std::size_t, std::optional<std::uint64_t>> itsFlashGenerations;
+  mutable std::map<std::size_t, std::optional<std::size_t>> itsObservationFingerprints;
   mutable BezierCache itsBezierCache;
 
   // Names which have already been used for styling

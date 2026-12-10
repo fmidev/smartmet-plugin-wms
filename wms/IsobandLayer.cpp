@@ -2,6 +2,7 @@
 
 #include "IsobandLayer.h"
 #include "Attributes.h"
+#include "Config.h"
 #include "DataTile.h"
 #include "Geometry.h"
 #include "GridDataGeoTiff.h"
@@ -40,6 +41,8 @@
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
+#include <functional>
+#include <string_view>
 #include <newbase/NFmiArea.h>
 #include <newbase/NFmiDataIdent.h>
 #include <newbase/NFmiFastQueryInfo.h>
@@ -471,6 +474,16 @@ std::shared_ptr<Engine::Querydata::QImpl> IsobandLayer::buildHeatmap(
     Fmi::hash_combine(hash, Dali::hash_value(heatmap, theState));
     Fmi::hash_combine(hash, Fmi::hash_value(radius));
     Fmi::hash_combine(hash, crs.hashValue());
+
+    // The heatmap itself: the observations of the window may still change (late strokes, a cache
+    // still filling, a database outage), and the engine values and contour caches are keyed by
+    // this hash, so the hash must change with the data.
+    if (hm && hm->buf != nullptr)
+    {
+      const std::string_view bytes(reinterpret_cast<const char*>(hm->buf),
+                                   std::size_t(width) * height * sizeof(*hm->buf));
+      Fmi::hash_combine(hash, std::hash<std::string_view>{}(bytes));
+    }
 
     auto model = Engine::Querydata::Model::create(data, hash);
     return std::make_shared<Engine::Querydata::QImpl>(model);
@@ -1323,6 +1336,45 @@ std::size_t IsobandLayer::hash_value(const State& theState) const
 
     if (!theState.isObservation(paraminfo.producer) && !(paraminfo.source == std::string("grid")))
       Fmi::hash_combine(hash, getModelHashValueOrEmpty(theState));
+
+#ifndef WITHOUT_OBSERVATION
+    // Heatmaps of observations: the observations of the window may still be incomplete (late
+    // strokes or reports, a cache still filling, a database outage), so the hash must follow
+    // the data, or the layer is not cached.
+    if (theState.isObservation(paraminfo.producer) && heatmap.resolution)
+    {
+      const auto period = getValidTimePeriod();
+      std::optional<std::uint64_t> fingerprint;
+      if (*paraminfo.producer == "flash")
+      {
+        try
+        {
+          const auto bbox = getClipBoundingBox(projection.getBox(), projection.getCRS());
+          if (!bbox.empty())
+          {
+            fingerprint = theState.getFlashGeneration(period, bbox);
+            const auto& config = theState.getConfig();
+            const auto now = Fmi::SecondClock::universal_time();
+            if (fingerprint &&
+                period.end() + Fmi::Seconds(config.flashDataLatencySeconds()) > now)
+              theState.updateExpirationTime(now + Fmi::Seconds(config.flashExpirationSeconds()));
+          }
+        }
+        catch (...)
+        {
+          Fmi::rethrow_if_cancelled();
+          fingerprint.reset();
+        }
+      }
+      else
+      {
+        fingerprint = theState.getObservationFingerprint(*paraminfo.producer, period);
+      }
+      if (!fingerprint)
+        return Fmi::bad_hash;
+      Fmi::hash_combine(hash, Fmi::hash_value(*fingerprint));
+    }
+#endif
 
     Fmi::hash_combine(hash, countParameterHash(theState, paraminfo.parameter));
     Fmi::hash_combine(hash, Dali::hash_value(isobands, theState));

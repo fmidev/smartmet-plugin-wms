@@ -847,6 +847,13 @@ std::size_t MetarLayer::hash_value(const State& theState) const
 {
   try
   {
+    // The aviation messages of the valid time may still arrive (they come minutes late), or the
+    // AVI database may be out of reach. The AVI engine has no fingerprint of its data, so the
+    // layer is not cached until late messages are no longer expected.
+    const auto valid_time = getValidTime();
+    if (theState.isOpenObservationWindow(Fmi::TimePeriod(valid_time, valid_time)))
+      return Fmi::bad_hash;
+
     std::size_t seed = Layer::hash_value(theState);
     Fmi::hash_combine(seed, Fmi::hash_value(message_type));
     Fmi::hash_combine(seed, Fmi::hash_value(message_format));

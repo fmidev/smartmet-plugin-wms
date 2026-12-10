@@ -859,7 +859,18 @@ std::size_t WindRoseLayer::hash_value(const State& theState) const
 {
   try
   {
+    // The observations of the time window may still be incomplete: late reports, a cache still
+    // filling or a database outage. Then the hash follows the data, or the layer is not cached.
+    const auto valid_time = getValidTime();
+    const Fmi::TimePeriod period(valid_time + Fmi::Hours(starttimeoffset),
+                                 valid_time + Fmi::Hours(endtimeoffset));
+    auto fingerprint = theState.getObservationFingerprint("observations_fmi", period);
+    if (!fingerprint)
+      return Fmi::bad_hash;
+
     auto hash = Layer::hash_value(theState);
+    if (*fingerprint != 0)
+      Fmi::hash_combine(hash, Fmi::hash_value(*fingerprint));
     Fmi::hash_combine(hash, Fmi::hash_value(timezone));
     Fmi::hash_combine(hash, Fmi::hash_value(starttimeoffset));
     Fmi::hash_combine(hash, Fmi::hash_value(endtimeoffset));

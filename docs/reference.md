@@ -5797,6 +5797,8 @@ The plugin configuration file uses libconfig++ syntax.  The path to this file is
 | `css_cache_size` | 1000 | Maximum number of cached CSS stylesheets. |
 | `flash_expiration_seconds` | 30 | Expiration time of images whose flash (lightning) observation window may still receive strokes. |
 | `flash_data_latency_seconds` | 120 | A flash observation window ending this long ago or earlier is considered closed. |
+| `observation_expiration_seconds` | 60 | Expiration time of images whose observation (or aviation message) window may still receive late data. |
+| `observation_data_latency_seconds` | 10800 | An observation (or aviation message) window ending this long ago or earlier is considered closed: late reports are no longer expected, and the image is cached without a data fingerprint. Images of open windows are cached only with a fingerprint of the data (the latest data update time of the producer), or not at all. |
 | `max_image_size` | 20971520 | Maximum allowed image area in pixels (width × height). |
 | `max_animation_frames` | 400 | Maximum number of frames in an animation: `animation.timesteps` × `animation.loopsteps`, and `webp.frames`. |
 | `max_animation_memory_bytes` | 536870912 | Maximum estimated aggregate memory for an animation. The estimate includes retained ARGB frames, encoder working memory, per-frame overhead, and SVG copies; byte-size strings such as `"512M"` are accepted. |

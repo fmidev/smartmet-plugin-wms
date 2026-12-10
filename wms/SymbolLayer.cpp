@@ -1095,6 +1095,7 @@ std::size_t SymbolLayer::hash_value(const State& theState) const
   try
   {
     std::optional<std::uint64_t> flash_generation;
+    std::size_t observation_fingerprint = 0;
 
     if (theState.isObservation(paraminfo.producer))
     {
@@ -1103,15 +1104,22 @@ std::size_t SymbolLayer::hash_value(const State& theState) const
       // window and the area of the image, so also the newest frames can be cached.
       if (*paraminfo.producer == "flash")
         flash_generation = flashGeneration(theState);
-#endif
 
-      // Without a fingerprint disable caching of very new observation layers
+      // Other observations: the latest data update time of the producer while late reports
+      // may still arrive. Without one the layer is not cached, the observations may be
+      // incomplete (late reports, a cache still filling, a database outage).
       if (!flash_generation)
       {
-        const auto age = Fmi::SecondClock::universal_time() - getValidTime();
-        if (age < Fmi::Minutes(5))
+        auto fingerprint =
+            theState.getObservationFingerprint(*paraminfo.producer, getValidTimePeriod());
+        if (!fingerprint)
           return Fmi::bad_hash;
+        observation_fingerprint = *fingerprint;
       }
+#else
+      if (theState.isOpenObservationWindow(getValidTimePeriod()))
+        return Fmi::bad_hash;
+#endif
     }
 
     // No strokes in the time window and area: the layer draws nothing, so the product must
@@ -1124,6 +1132,8 @@ std::size_t SymbolLayer::hash_value(const State& theState) const
 
     if (flash_generation)
       Fmi::hash_combine(hash, Fmi::hash_value(*flash_generation));
+    if (observation_fingerprint != 0)
+      Fmi::hash_combine(hash, Fmi::hash_value(observation_fingerprint));
 
     if (!(paraminfo.source == std::string("grid")))
     {

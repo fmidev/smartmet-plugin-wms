@@ -374,7 +374,80 @@ std::optional<std::uint64_t> State::getFlashGeneration(
     throw Fmi::Exception::Trace(BCP, "Operation failed!");
   }
 }
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Fingerprint of the observations of a producer in a time window
+ *
+ * A layer drawn before all the observations of its time window have arrived (late reports,
+ * an observation cache still filling, a database outage) must not be cached under a hash that
+ * stays the same when they arrive. Until the window is closed the hash gets the latest data
+ * update time of the producer, which changes when any of its observations change. Without one
+ * (a database driver which does not know it) the layer is not cached.
+ */
+// ----------------------------------------------------------------------
+
+std::optional<std::size_t> State::getObservationFingerprint(const std::string& theProducer,
+                                                            const Fmi::TimePeriod& thePeriod) const
+{
+  try
+  {
+    if (!isOpenObservationWindow(thePeriod))
+      return 0;
+
+    auto key = Fmi::hash_value(theProducer);
+    Fmi::hash_combine(key, Fmi::hash_value(thePeriod.begin()));
+
+    auto pos = itsObservationFingerprints.find(key);
+    if (pos != itsObservationFingerprints.end())
+      return pos->second;
+
+    std::optional<std::size_t> fingerprint;
+    try
+    {
+      auto t = getObsEngine().getLatestDataUpdateTime(theProducer, thePeriod.begin());
+      if (!t.is_not_a_date_time())
+        fingerprint = Fmi::hash_value(t);
+    }
+    catch (...)
+    {
+      Fmi::rethrow_if_cancelled();
+      // For example a producer the engine cannot answer for: not cacheable
+    }
+
+    itsObservationFingerprints.emplace(key, fingerprint);
+    return fingerprint;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
 #endif
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief True if late observations may still arrive for the time window
+ */
+// ----------------------------------------------------------------------
+
+bool State::isOpenObservationWindow(const Fmi::TimePeriod& thePeriod) const
+{
+  try
+  {
+    const auto& config = getConfig();
+    const auto now = Fmi::SecondClock::universal_time();
+    if (thePeriod.end() + Fmi::Seconds(config.observationDataLatencySeconds()) <= now)
+      return false;
+
+    updateExpirationTime(now + Fmi::Seconds(config.observationExpirationSeconds()));
+    return true;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
 
 #ifndef WITHOUT_AVI
 Engine::Avi::Engine& State::getAviEngine() const

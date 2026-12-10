@@ -61,6 +61,8 @@ class Config
   unsigned int styleSheetCacheSize() const;
   unsigned int flashExpirationSeconds() const;
   unsigned int flashDataLatencySeconds() const;
+  unsigned int observationExpirationSeconds() const;
+  unsigned int observationDataLatencySeconds() const;
 
   unsigned int maxImageSize() const;
   unsigned int maxAnimationFrames() const;
@@ -133,6 +135,8 @@ class Config
   unsigned int itsStyleSheetCacheSize = 1000;                // 1000 objects
   unsigned int itsFlashExpirationSeconds = 30;   // Expires for frames with open flash windows
   unsigned int itsFlashDataLatencySeconds = 120;  // flash windows ending earlier are closed
+  unsigned int itsObservationExpirationSeconds = 60;  // Expires for frames with open observation windows
+  unsigned int itsObservationDataLatencySeconds = 10800;  // observation windows ending earlier are closed
 
   unsigned int itsMaxImageSize = 20 * 1024 * 1024;  // 20M pixels
   unsigned int itsMaxAnimationFrames = 400;
