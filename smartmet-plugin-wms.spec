@@ -4,8 +4,8 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
-Version: 26.12.9
-Release: 2%{?dist}.fmi
+Version: 26.12.10
+Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -29,7 +29,7 @@ BuildRequires: %{smartmet_boost}-devel
 BuildRequires: rpm-build
 BuildRequires: smartmet-library-dynlib-devel >= 26.12.3-2
 BuildRequires: smartmet-library-giza-devel >= 26.12.3-2
-BuildRequires: smartmet-library-grid-content-devel >= 26.12.4-3
+BuildRequires: smartmet-library-grid-content-devel >= 26.12.10-1
 BuildRequires: smartmet-library-grid-files-devel >= 26.12.4
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
 BuildRequires: smartmet-library-spine-devel >= 26.12.3
@@ -114,7 +114,7 @@ Requires: google-roboto-fonts
 #TestRequires: google-noto-sans-cjk-fonts
 %endif
 Requires: smartmet-library-dynlib >= 26.12.3-2
-Requires: smartmet-library-grid-content >= 26.12.4-3
+Requires: smartmet-library-grid-content >= 26.12.10-1
 Requires: smartmet-library-grid-files >= 26.12.4
 Requires: smartmet-library-gis >= 26.12.3-2
 Requires: smartmet-library-trax >= 26.12.3-3
@@ -230,6 +230,10 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Thu Dec 10 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.10-1.fmi
+- Do not cache products lacking grid data because a data server request failed (missing grid files): no image cache insert, no ETag, Cache-Control: no-cache
+- Observation layers (heatmaps, symbols, wind roses, METAR plots) are no longer cached under a fixed hash while late data may still arrive: the hash follows the latest data update time or flash generation, or the layer is not cached. New settings observation_data_latency_seconds and observation_expiration_seconds
+
 * Wed Dec 9 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.9-2.fmi
 - Layer margins are limited to 1000 pixels
 - Tag layers accept only the element names listed in the new optional setting allowed_tags, by default the graphical SVG elements
