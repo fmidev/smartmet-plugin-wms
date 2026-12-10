@@ -47,6 +47,7 @@
 #include <engines/satellite/Engine.h>
 #include <fmt/printf.h>
 #include <giza/Svg.h>
+#include <grid-content/dataServer/definition/ServiceResults.h>
 #include <json/reader.h>
 #include <json/writer.h>
 #include <macgyver/AnsiEscapeCodes.h>
@@ -317,6 +318,18 @@ void set_etag_response(Spine::HTTP::Response& theResponse,
   }
 }
 
+// The failed grid data requests of the current request are the ones after this count (requests
+// are processed in one thread)
+thread_local unsigned long long request_data_errors = 0;
+
+// True if a grid data request of the current request failed: the response lacks data that may
+// become readable (for example a grid file not mounted yet), and it must not be cached under a
+// product hash that does not change when the data becomes readable.
+bool data_errors_in_request()
+{
+  return SmartMet::DataServer::getDataErrorCount() != request_data_errors;
+}
+
 // Set the Last-Modified and Expires headers
 void set_cache_headers(Spine::HTTP::Response& theResponse, const State& state)
 {
@@ -333,7 +346,15 @@ void set_cache_headers(Spine::HTTP::Response& theResponse, const State& state)
 
   bool is_error = (static_cast<int>(theResponse.getStatus()) >= 400);
 
-  if (!is_error)
+  if (data_errors_in_request())
+  {
+    // Neither the frontend nor the clients may keep the response: without an ETag the frontend
+    // does not cache it, and the clients must ask again. The ETag of the product hash set before
+    // the product was generated would let the clients keep it as the valid product.
+    theResponse.removeHeader("ETag");
+    theResponse.setHeader("Cache-Control", "no-cache");
+  }
+  else if (!is_error)
   {
     const auto& expires = state.getExpirationTime();
     if (!expires)
@@ -852,7 +873,8 @@ void Plugin::formatResponse(const std::string &theSvg,
           convertSvg(svg, theType, theProduct, itsConfig, theCustomerRoot, itsPressConverters));
 
       auto etag = (theHash != Fmi::bad_hash) ? theHash : Fmi::hash_value(*buffer);
-      itsImageCache->insert(etag, buffer);
+      if (!data_errors_in_request())
+        itsImageCache->insert(etag, buffer);
 
       // For frontend caching
       theResponse.setHeader("ETag", fmt::sprintf("\"%x\"", etag));
@@ -955,6 +977,8 @@ void Plugin::requestHandler(Spine::Reactor &theReactor,
     // no matter what format-option was given in request
     try
     {
+      request_data_errors = DataServer::getDataErrorCount();
+
       State state(*this, theRequest);
       state.useTimer(Spine::optional_bool(theRequest.getParameter("timer"), false));
 
@@ -1434,7 +1458,8 @@ std::shared_ptr<std::string> Plugin::findInImageCache(std::size_t hash) const
 
 void Plugin::insertInImageCache(std::size_t hash, const std::shared_ptr<std::string>& data)
 {
-  if (itsImageCache && hash != Fmi::bad_hash)
+  // A product lacking data that may still become readable is not cached
+  if (itsImageCache && hash != Fmi::bad_hash && !data_errors_in_request())
     itsImageCache->insert(hash, data);
 }
 
