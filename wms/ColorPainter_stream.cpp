@@ -8,6 +8,7 @@
 #include <macgyver/Hash.h>
 #include <algorithm>
 #include <memory>
+#include <vector>
 
 namespace SmartMet
 {
@@ -250,8 +251,8 @@ void ColorPainter_stream::setImageColors(uint width,uint height,uint loop_step,u
     getStreamlineImage(direction,nullptr,streamImage,width,height,trace_step_x,trace_step_y,trace_length_min,trace_length_max);
 
     uint alphamax = 0xFF;
-    uint color_land[line_length];
-    uint color_sea[line_length];
+    std::vector<uint> color_land(line_length);
+    std::vector<uint> color_sea(line_length);
 
     double mp = (double)alphamax / (double)line_length;
     double vm = (double)line_length / (double)loop_steps;
@@ -339,8 +340,8 @@ void ColorPainter_stream::setImageColors(uint width,uint height,uint loop_step,u
     }
 
     double alphamax = 1.0;
-    double alpha_land[line_length];
-    double alpha_sea[line_length];
+    std::vector<double> alpha_land(line_length);
+    std::vector<double> alpha_sea(line_length);
 
     double mp = alphamax / line_length;
     double vm = (double)line_length / (double)loop_steps;

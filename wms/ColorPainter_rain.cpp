@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <memory>
+#include <vector>
 
 namespace SmartMet
 {
@@ -280,8 +281,8 @@ void ColorPainter_rain::setImageColors(uint width,uint height,uint loop_step,uin
     }
 
     double alphamax = 1.0;
-    double alpha_land[line_length];
-    double alpha_sea[line_length];
+    std::vector<double> alpha_land(line_length);
+    std::vector<double> alpha_sea(line_length);
 
     double mp = alphamax / line_length;
     double vm = (double)line_length / (double)loop_steps;

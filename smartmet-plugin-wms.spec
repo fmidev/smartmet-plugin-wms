@@ -5,7 +5,7 @@
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
 Version: 26.12.10
-Release: 1%{?dist}.fmi
+Release: 2%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -230,6 +230,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Thu Dec 10 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.10-2.fmi
+- Stream and rain painters use vectors instead of variable length arrays sized by line_length
+
 * Thu Dec 10 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.10-1.fmi
 - Do not cache products lacking grid data because a data server request failed (missing grid files): no image cache insert, no ETag, Cache-Control: no-cache
 - Observation layers (heatmaps, symbols, wind roses, METAR plots) are no longer cached under a fixed hash while late data may still arrive: the hash follows the latest data update time or flash generation, or the layer is not cached. New settings observation_data_latency_seconds and observation_expiration_seconds
