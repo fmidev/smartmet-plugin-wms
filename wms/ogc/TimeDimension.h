@@ -63,7 +63,6 @@ class TimeDimension
 class StepTimeDimension : public TimeDimension
 {
  public:
-  ~StepTimeDimension() override = default;
   StepTimeDimension() = delete;
   explicit StepTimeDimension(const std::list<Fmi::DateTime>& times);
   explicit StepTimeDimension(const std::vector<Fmi::DateTime>& times);
@@ -98,7 +97,6 @@ struct tag_interval
 class IntervalTimeDimension : public TimeDimension
 {
  public:
-  ~IntervalTimeDimension() override = default;
   IntervalTimeDimension() = delete;
   explicit IntervalTimeDimension(std::vector<tag_interval> intervals);
 

@@ -56,7 +56,6 @@ class State;
 class Layer : public Properties
 {
  public:
-  ~Layer() override = default;
   Layer() = default;
   Layer(const Layer& other) = delete;
   Layer(Layer&& other) = delete;
