@@ -4,7 +4,7 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
-Version: 26.12.11
+Version: 26.12.12
 Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
@@ -29,8 +29,8 @@ BuildRequires: %{smartmet_boost}-devel
 BuildRequires: rpm-build
 BuildRequires: smartmet-library-dynlib-devel >= 26.12.3-2
 BuildRequires: smartmet-library-giza-devel >= 26.12.3-2
-BuildRequires: smartmet-library-grid-content-devel >= 26.12.10-1
-BuildRequires: smartmet-library-grid-files-devel >= 26.12.4
+BuildRequires: smartmet-library-grid-content-devel >= 26.12.12
+BuildRequires: smartmet-library-grid-files-devel >= 26.12.12
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.11
 BuildRequires: smartmet-library-spine-devel >= 26.12.3
 BuildRequires: smartmet-library-timeseries-devel >= 26.12.3
@@ -42,7 +42,7 @@ BuildRequires: smartmet-engine-observation-devel >= 26.12.3-2
 %endif
 BuildRequires: smartmet-engine-avi-devel >= 26.12.3
 BuildRequires: smartmet-engine-gis-devel >= 26.12.4-1
-BuildRequires: smartmet-engine-grid-devel >= 26.12.4-2
+BuildRequires: smartmet-engine-grid-devel >= 26.12.12
 BuildRequires: smartmet-engine-geonames-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-querydata-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
@@ -114,8 +114,8 @@ Requires: google-roboto-fonts
 #TestRequires: google-noto-sans-cjk-fonts
 %endif
 Requires: smartmet-library-dynlib >= 26.12.3-2
-Requires: smartmet-library-grid-content >= 26.12.10-1
-Requires: smartmet-library-grid-files >= 26.12.4
+Requires: smartmet-library-grid-content >= 26.12.12
+Requires: smartmet-library-grid-files >= 26.12.12
 Requires: smartmet-library-gis >= 26.12.3-2
 Requires: smartmet-library-trax >= 26.12.3-3
 Requires: smartmet-library-macgyver >= 26.12.11
@@ -134,7 +134,7 @@ Requires: smartmet-engine-querydata >= 26.12.3-2
 Requires: smartmet-engine-satellite >= 26.12.3
 Requires: smartmet-engine-contour >= 26.12.3-4
 Requires: smartmet-engine-gis >= 26.12.4-1
-Requires: smartmet-engine-grid >= 26.12.4-2
+Requires: smartmet-engine-grid >= 26.12.12
 Requires: smartmet-engine-geonames >= 26.12.3-2
 Requires: smartmet-engine-satellite >= 26.12.3
 Requires: smartmet-server >= 26.12.3
@@ -175,7 +175,7 @@ Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: smartmet-library-macgyver-devel >= 26.12.3
 #TestRequires: smartmet-library-spine-devel >= 26.12.3
 #TestRequires: smartmet-library-timeseries-devel >= 26.12.3
-#TestRequires: smartmet-engine-grid-devel >= 26.12.4-2
+#TestRequires: smartmet-engine-grid-devel >= 26.12.12
 #TestRequires: smartmet-library-grid-files-test >= 26.10.26
 #TestRequires: smartmet-test-data >= 26.10.26
 #TestRequires: smartmet-utils-devel >= 26.9.3
@@ -230,6 +230,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Sat Dec 12 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.12-1.fmi
+- Rebuilt against grid-files 26.12.12 (ABI change)
+
 * Fri Dec 11 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.11-1.fmi
 - Stream and rain painters use vectors instead of variable length arrays sized by line_length
 - Removed redundant destructor declarations
