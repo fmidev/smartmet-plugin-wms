@@ -69,7 +69,7 @@ void MapLayer::init(Json::Value& theJson,
 
     // Extract all members
 
-    JsonTools::remove_double(precision, theJson, "precision");
+    JsonTools::remove_precision(precision, theJson, "precision");
 
     auto json = JsonTools::remove(theJson, "map");
     map.init(json, theConfig);

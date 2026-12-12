@@ -366,7 +366,7 @@ class State
   mutable int animation_timestep = 0;
   mutable int animation_loopstep = 0;
   mutable int animation_timesteps = 0;
-  mutable int animation_loopsteps = 0;
+  mutable int animation_loopsteps = 1;  // painters divide by this
 
   // Animated WebP output: layers supporting time animation (flash symbols)
   // bucket their elements by observation time into this many frames over the

@@ -241,8 +241,8 @@ std::size_t ColorPainter_shadow::hash_value(const State &theState) const
 
     for (const auto& shadow : shadows)
     {
-      Fmi::hash_combine(hash, shadow.value_min);
-      Fmi::hash_combine(hash, shadow.value_max);
+      Fmi::hash_combine(hash, Fmi::hash_value(shadow.value_min));
+      Fmi::hash_combine(hash, Fmi::hash_value(shadow.value_max));
       Fmi::hash_combine(hash, Fmi::hash(shadow.color_min));
       Fmi::hash_combine(hash, Fmi::hash(shadow.color_max));
       Fmi::hash_combine(hash, Fmi::hash(shadow.dx));

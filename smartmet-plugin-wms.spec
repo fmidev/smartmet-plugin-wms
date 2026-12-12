@@ -5,7 +5,7 @@
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
 Version: 26.12.12
-Release: 1%{?dist}.fmi
+Release: 2%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -230,6 +230,12 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Sat Dec 12 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.12-2.fmi
+- Fixed cache keys of fractional painter settings (opacities, value limits, stream speeds) which were truncated to integers
+- Fixed stream and rain rasters of non-animated products
+- Validate precision, data opacity and projection bounding box settings
+- Fixed TopoJSON quantization of negative coordinates
+
 * Sat Dec 12 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.12-1.fmi
 - Rebuilt against grid-files 26.12.12 (ABI change)
 

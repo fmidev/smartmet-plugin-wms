@@ -434,9 +434,9 @@ std::size_t ColorPainter_stream::hash_value(const State &theState) const
 
     for (const auto& streamSpeed : streamSpeeds)
     {
-      Fmi::hash_combine(hash, streamSpeed.speed);
-      Fmi::hash_combine(hash, streamSpeed.value_min);
-      Fmi::hash_combine(hash, streamSpeed.value_max);
+      Fmi::hash_combine(hash, Fmi::hash_value(streamSpeed.speed));
+      Fmi::hash_combine(hash, Fmi::hash_value(streamSpeed.value_min));
+      Fmi::hash_combine(hash, Fmi::hash_value(streamSpeed.value_max));
     }
     return hash;
   }

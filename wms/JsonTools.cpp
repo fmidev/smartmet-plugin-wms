@@ -11,6 +11,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <cmath>
 
 namespace Fmi
 {
@@ -210,6 +211,19 @@ void remove_double(double& theValue, Json::Value& theJson, const std::string& th
   {
     throw Fmi::Exception::Trace(BCP, "Failed to extract JSON field '" + theName + "' as a double");
   }
+}
+
+void check_precision(double theValue, const std::string& theName)
+{
+  if (!std::isfinite(theValue) || theValue < 0 || theValue > 20)
+    throw Fmi::Exception(BCP, "Precision must be a number in the range 0...20")
+        .addParameter(theName.c_str(), Fmi::to_string(theValue));
+}
+
+void remove_precision(double& theValue, Json::Value& theJson, const std::string& theName)
+{
+  remove_double(theValue, theJson, theName);
+  check_precision(theValue, theName);
 }
 
 void remove_double(std::optional<double>& theValue,

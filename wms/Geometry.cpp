@@ -128,8 +128,8 @@ void extractGeometry_lineString(const OGRLineString* lineString, uint /* mode */
     double xx = lineString->getX(0);
     double yy = lineString->getY(0);
 
-    long long xxi = static_cast<unsigned long long>(xx * info.mp);
-    long long yyi = static_cast<unsigned long long>(yy * info.mp);
+    long long xxi = static_cast<long long>(xx * info.mp);
+    long long yyi = static_cast<long long>(yy * info.mp);
 
     arcCoordinates << "[";
     arcCoordinates << "[" << xxi << "," << yyi << "]";
@@ -140,8 +140,8 @@ void extractGeometry_lineString(const OGRLineString* lineString, uint /* mode */
       double x = lineString->getX(t);
       double y = lineString->getY(t);
 
-      long long xi = static_cast<unsigned long long>(x * info.mp);
-      long long yi = static_cast<unsigned long long>(y * info.mp);
+      long long xi = static_cast<long long>(x * info.mp);
+      long long yi = static_cast<long long>(y * info.mp);
 
       long long nx = (xi - xxi);
       long long ny = (yi - yyi);
@@ -172,8 +172,8 @@ void extractGeometry_lineString(const OGRLineString* lineString, uint /* mode */
       double x = lineString->getX(t);
       double y = lineString->getY(t);
 
-      long long xi = static_cast<unsigned long long>(x * info.mp);
-      long long yi = static_cast<unsigned long long>(y * info.mp);
+      long long xi = static_cast<long long>(x * info.mp);
+      long long yi = static_cast<long long>(y * info.mp);
 
       long long nx = (xi - xxi);
       long long ny = (yi - yyi);

@@ -216,7 +216,7 @@ void IsobandLayer::init(Json::Value& theJson,
     json = JsonTools::remove(theJson, "smoother");
     smoother.init(json, theConfig);
 
-    JsonTools::remove_double(precision, theJson, "precision");
+    JsonTools::remove_precision(precision, theJson, "precision");
     JsonTools::remove_double(minarea, theJson, "minarea");
     JsonTools::remove_string(areaunit, theJson, "areaunit");
 

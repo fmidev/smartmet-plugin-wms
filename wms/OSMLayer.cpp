@@ -502,7 +502,7 @@ void OSMLayer::init(Json::Value& theJson,
     Layer::init(theJson, theState, theConfig, theProperties);
 
     precision = theState.getPrecision("map");
-    JsonTools::remove_double(precision, theJson, "precision");
+    JsonTools::remove_precision(precision, theJson, "precision");
 
     JsonTools::remove_string(itsOptions.dataset, theJson, "dataset");
     if (isDataset())

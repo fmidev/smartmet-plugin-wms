@@ -242,7 +242,7 @@ void FrameLayer::init(Json::Value& theJson,
 
     // Extract member values
 
-    JsonTools::remove_double(itsPrecision, theJson, "precision");
+    JsonTools::remove_precision(itsPrecision, theJson, "precision");
     JsonTools::remove_string(itsPattern, theJson, "pattern");
 
     auto json = JsonTools::remove(theJson, "scale_attributes");

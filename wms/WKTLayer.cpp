@@ -50,7 +50,7 @@ void WKTLayer::init(Json::Value& theJson,
     JsonTools::remove_string(wkt, theJson, "wkt");
     JsonTools::remove_double(resolution, theJson, "resolution");
     JsonTools::remove_double(relativeresolution, theJson, "relativeresolution");
-    JsonTools::remove_double(precision, theJson, "precision");
+    JsonTools::remove_precision(precision, theJson, "precision");
   }
   catch (...)
   {

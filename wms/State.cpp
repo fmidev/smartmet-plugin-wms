@@ -1,6 +1,7 @@
 // ======================================================================
 
 #include "State.h"
+#include "JsonTools.h"
 #include "Attributes.h"
 #include "Config.h"
 #include "Plugin.h"
@@ -53,7 +54,10 @@ State::State(Plugin& thePlugin, const Spine::HTTP::Request& theRequest)
 {
   auto prec = theRequest.getParameter("precision");
   if (prec)
+  {
     precision = Fmi::stod(*prec);
+    JsonTools::check_precision(*precision, "precision");
+  }
 }
 
 // ----------------------------------------------------------------------

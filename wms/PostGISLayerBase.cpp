@@ -97,7 +97,7 @@ void PostGISLayerBase::init(Json::Value& theJson,
     if (table.empty())
       throw Fmi::Exception(BCP, "'table' must be defined for postgis layer");
 
-    JsonTools::remove_double(precision, theJson, "precision");
+    JsonTools::remove_precision(precision, theJson, "precision");
     JsonTools::remove_string(time_column, theJson, "time_column");
     JsonTools::remove_bool(lines, theJson, "lines");
 

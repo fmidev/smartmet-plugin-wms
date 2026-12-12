@@ -1278,7 +1278,7 @@ void GraticuleLayer::init(Json::Value& theJson,
 
     JsonTools::remove_string(mask, theJson, "mask");
     JsonTools::remove_string(mask_id, theJson, "mask_id");
-    JsonTools::remove_double(precision, theJson, "precision");
+    JsonTools::remove_precision(precision, theJson, "precision");
 
     auto json = JsonTools::remove(theJson, "graticules");
 

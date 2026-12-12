@@ -241,8 +241,8 @@ std::size_t ColorPainter_range::hash_value(const State &theState) const
 
     for (const auto& range : ranges)
     {
-      Fmi::hash_combine(hash, range.value_min);
-      Fmi::hash_combine(hash, range.value_max);
+      Fmi::hash_combine(hash, Fmi::hash_value(range.value_min));
+      Fmi::hash_combine(hash, Fmi::hash_value(range.value_max));
       Fmi::hash_combine(hash, Fmi::hash(range.color_min));
       Fmi::hash_combine(hash, Fmi::hash(range.color_max));
       Fmi::hash_combine(hash, Fmi::hash(range.color_low));

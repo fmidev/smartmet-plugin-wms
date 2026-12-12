@@ -241,7 +241,7 @@ void StreamLayer::init(Json::Value& theJson,
     JsonTools::remove_int(lineLen, theJson, "line_length");
     JsonTools::remove_int(xStep, theJson, "xstep");
     JsonTools::remove_int(yStep, theJson, "ystep");
-    JsonTools::remove_double(precision, theJson, "precision");
+    JsonTools::remove_precision(precision, theJson, "precision");
   }
   catch (...)
   {

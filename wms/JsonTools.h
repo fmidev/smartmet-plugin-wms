@@ -74,6 +74,10 @@ void remove_uint(std::optional<uint>& theValue,
                  const std::optional<uint>& theDefault = {});
 
 void remove_double(double& theValue, Json::Value& theJson, const std::string& theName);
+
+// Output precision (number of decimals): a finite value in 0...20
+void check_precision(double theValue, const std::string& theName);
+void remove_precision(double& theValue, Json::Value& theJson, const std::string& theName);
 void remove_double(std::optional<double>& theValue,
                    Json::Value& theJson,
                    const std::string& theName,

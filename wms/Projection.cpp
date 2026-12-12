@@ -25,6 +25,18 @@
 #include <ogr_spatialref.h>
 #include <vector>
 
+namespace
+{
+// Bounding box settings are checked before they are transformed: GDAL may spend practically
+// forever normalizing the longitudes of astronomically large coordinates.
+void check_box_setting(const char* theName, double theValue)
+{
+  if (!std::isfinite(theValue) || std::abs(theValue) > 1e9)  // the user given values
+    throw Fmi::Exception(BCP, "Projection bounding box setting is out of range")
+        .addParameter(theName, Fmi::to_string(theValue));
+}
+}  // namespace
+
 namespace SmartMet
 {
 namespace Plugin
@@ -445,6 +457,11 @@ std::shared_ptr<Fmi::Box> Projection::rectBox(
 
   // rect bounding box
 
+  check_box_setting("x1", *x1);
+  check_box_setting("y1", *y1);
+  check_box_setting("x2", *x2);
+  check_box_setting("y2", *y2);
+
   XMIN = *x1;
   YMIN = *y1;
   XMAX = *x2;
@@ -538,6 +555,13 @@ std::shared_ptr<Fmi::Box> Projection::centeredBox(
   // centered bounding box
   if (!xsize || !ysize)
     throw Fmi::Exception(BCP, "xsize and ysize are required when a centered bounding box is used");
+
+  check_box_setting("cx", *cx);
+  check_box_setting("cy", *cy);
+  check_box_setting("resolution", *resolution);
+  if (*resolution <= 0)
+    throw Fmi::Exception(BCP, "Projection resolution must be positive")
+        .addParameter("resolution", Fmi::to_string(*resolution));
 
   double CX = *cx;
   double CY = *cy;
@@ -658,6 +682,20 @@ void Projection::prepareCRS() const
       }
     }
 #endif
+
+    // Reject absurd bounding boxes before transforming them: GDAL may spend practically
+    // forever normalizing longitudes of astronomically large coordinates. The limits are far
+    // beyond any real map extent.
+    {
+      const double limit = (new_ogr_crs->isGeographic() ? 1e4 : 1e9);
+      for (double value : {XMIN, YMIN, XMAX, YMAX})
+        if (std::isinf(value) || std::abs(value) > limit)  // NaN is handled later
+          throw Fmi::Exception(BCP, "Projection bounding box is out of range")
+              .addParameter("xmin", Fmi::to_string(XMIN))
+              .addParameter("ymin", Fmi::to_string(YMIN))
+              .addParameter("xmax", Fmi::to_string(XMAX))
+              .addParameter("ymax", Fmi::to_string(YMAX));
+    }
 
     // WGS84 latlon corners calculated from world xy coordinates
 

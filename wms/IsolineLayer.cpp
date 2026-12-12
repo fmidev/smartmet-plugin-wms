@@ -254,7 +254,7 @@ void IsolineLayer::init(Json::Value& theJson,
 
     JsonTools::remove_string(interpolation, theJson, "interpolation");
     JsonTools::remove_int(extrapolation, theJson, "extrapolation");
-    JsonTools::remove_double(precision, theJson, "precision");
+    JsonTools::remove_precision(precision, theJson, "precision");
     JsonTools::remove_double(minarea, theJson, "minarea");
     JsonTools::remove_string(areaunit, theJson, "areaunit");
     if (areaunit != "km^2" && areaunit != "px^2")
