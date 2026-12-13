@@ -923,8 +923,10 @@ void Plugin::wmsQuery(Spine::Reactor& theReactor,
     if (!isQuiet(theRequest))
       wmsException.printError();
 
-    // The default for most responses:
-    theResponse.setStatus(Spine::HTTP::Status::bad_request);
+    // The default for most responses, unless a service such as a database is unavailable:
+    theResponse.setStatus(wmsException.isServiceUnavailable()
+                              ? Spine::HTTP::Status::service_unavailable
+                              : Spine::HTTP::Status::bad_request);
 
     const Fmi::Exception* e = wmsException.getExceptionByParameterName(WMS_EXCEPTION_CODE);
 
@@ -943,7 +945,10 @@ void Plugin::wmsQuery(Spine::Reactor& theReactor,
 
       theResponse.setHeader("X-WMS-Exception", exceptionCode);
 
-      std::string firstMessage = wmsException.what();
+      // The details of an unavailable service, such as database addresses, stay in the log
+      std::string firstMessage =
+          (wmsException.isServiceUnavailable() ? "Service temporarily unavailable"
+                                               : wmsException.what());
       boost::algorithm::replace_all(firstMessage, "\n", " ");
       if (firstMessage.size() > 300)
         firstMessage.resize(300);
@@ -1054,12 +1059,16 @@ void Plugin::requestHandler(Spine::Reactor &theReactor,
       }
       else
       {
-        theResponse.setStatus(Spine::HTTP::Status::bad_request);
+        theResponse.setStatus(exception.isServiceUnavailable()
+                                  ? Spine::HTTP::Status::service_unavailable
+                                  : Spine::HTTP::Status::bad_request);
       }
 
       // Adding the first exception information into the response header
 
-      std::string firstMessage = exception.what();
+      // The details of an unavailable service, such as database addresses, stay in the log
+      std::string firstMessage =
+          (exception.isServiceUnavailable() ? "Service temporarily unavailable" : exception.what());
       boost::algorithm::replace_all(firstMessage, "\n", " ");
       if (firstMessage.size() > 300)
         firstMessage.resize(300);
