@@ -1,26 +1,43 @@
 {
   "title": "METAR Basic Test",
   "projection": {
-    "crs": "EPSG:4326",
-    "x1": 18.0,
-    "y1": 58.0,
-    "x2": 32.0,
-    "y2": 70.0,
-    "xsize": 700,
-    "ysize": 600
+    "crs": "EPSG:3067",
+    "bboxcrs": "WGS84",
+    "x1": 20.0,
+    "y1": 58.5,
+    "x2": 34.0,
+    "y2": 71.5,
+    "xsize": 700
   },
   "views": [
     {
       "qid": "v1",
       "layers": [
         {
+          "qid": "sea",
+          "layer_type": "background",
+          "attributes": {
+            "fill": "#cce5ff"
+          }
+        },
+        {
+          "qid": "countries",
+          "layer_type": "map",
+          "map": {
+            "schema": "natural_earth",
+            "table": "admin_0_countries",
+            "minarea": 100
+          },
+          "attributes": {
+            "fill": "#f2efe6",
+            "stroke": "#606c71",
+            "stroke-width": "0.5px"
+          }
+        },
+        {
           "qid": "metar_obs",
           "layer_type": "metar",
-          "message_type": "METAR",
-          "message_format": "TAC",
-          "exclude_specis": true,
-          "font_size": 10,
-          "plot_size": 60,
+          "css": "metar/metar.css",
           "show_temperature": true,
           "show_dewpoint": true,
           "show_visibility": true,
@@ -30,7 +47,6 @@
           "show_gust": true,
           "show_weather": true,
           "show_sky_info": true,
-          "mindistance": 50,
           "attributes": {
             "id": "metar_layer"
           }

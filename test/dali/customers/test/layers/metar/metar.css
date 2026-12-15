@@ -1,0 +1,4 @@
+.MetarText	{ font-family: sans-serif; font-size: 16px; fill: black }
+.MetarStatus	{ stroke: black; stroke-width: 0.5px }
+.BarbLine	{ stroke: black; fill: none; stroke-width: 0.8px }
+.BarbFill	{ stroke: none; fill: black; stroke-width: 0.8px }

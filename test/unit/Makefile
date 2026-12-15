@@ -11,13 +11,13 @@ PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation 
         test_press_unicodelayout test_press_pangomeasure test_press_hyphenation \
         test_press_paragraph test_press_blocks test_press_repeat test_press_cellfactor test_press_thinning test_press_isolinelabel \
         test_press_minstroke test_label_zero_sign \
-        test_colormap
+        test_colormap test_metar
 ifeq ($(WMS_PRESS_CMYK),1)
 PROGS += press_cmyk_tool test_press_pdfcmyk
 endif
 
 CXX      = g++
-CXXFLAGS = -std=c++17 -O0 -g -Wall -Wextra \
+CXXFLAGS = -std=c++20 -O0 -g -Wall -Wextra \
            -DBOOST_TEST_DYN_LINK \
            -I../../wms \
            -I/usr/include/smartmet
@@ -340,6 +340,9 @@ press_cmyk_tool: press_cmyk_tool.cpp ../../obj/press/PdfCmyk.o ../../obj/press/C
 	$(CXX) $(CXXFLAGS) $(QPDF_CFLAGS) -DPOINTERHOLDER_TRANSITION=4 -o $@ $< \
 	  ../../obj/press/PdfCmyk.o ../../obj/press/ColourConverter.o \
 	  -lsmartmet-giza -lsmartmet-macgyver -ljsoncpp -llcms2 $(QPDF_LIBS) -lfmt $(LIBS)
+
+test_metar: test_metar.cpp ../../obj/Metar.o
+	$(CXX) $(CXXFLAGS) -o $@ $^ $(LIBS) -lfmt -lctpp2 -lsmartmet-macgyver -lsmartmet-newbase -lsmartmet-gis
 
 test: $(PROGS)
 	./test_label_placement --log_level=message
