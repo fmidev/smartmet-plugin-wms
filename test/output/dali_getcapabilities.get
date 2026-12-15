@@ -4288,7 +4288,6 @@
         {
           "image" : 
           {
-            "height" : 600,
             "width" : 700
           },
           "name" : "metar_basic",
@@ -4299,13 +4298,13 @@
           ],
           "projection" : 
           {
-            "crs" : "EPSG:4326",
-            "x1" : 18.0,
-            "x2" : 32.0,
+            "bboxcrs" : "WGS84",
+            "crs" : "EPSG:3067",
+            "x1" : 20.0,
+            "x2" : 34.0,
             "xsize" : 700,
-            "y1" : 58.0,
-            "y2" : 70.0,
-            "ysize" : 600
+            "y1" : 58.5,
+            "y2" : 71.5
           },
           "title" : "METAR Basic Test",
           "url_template" : "/dali?customer=test&product=metar_basic&time={time}"
