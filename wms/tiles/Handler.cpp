@@ -764,7 +764,7 @@ QueryStatus Handler::handleTileMatrixSets(const std::string& base, Spine::HTTP::
     {
       Json::Value entry;
       entry["id"] = tms.identifier;
-      entry["supportedCRS"] = Config::crsUri(tms.crs);
+      entry["crs"] = Config::crsUri(tms.crs);
 
       const std::string uri = Config::tmsDefinitionUri(tms.identifier);
       if (!uri.empty())
@@ -810,7 +810,7 @@ QueryStatus Handler::handleTileMatrixSet(const std::string& base,
 
     Json::Value doc;
     doc["id"] = tms->identifier;
-    doc["supportedCRS"] = Config::crsUri(tms->crs);
+    doc["crs"] = Config::crsUri(tms->crs);
 
     const std::string uri = Config::tmsDefinitionUri(tms->identifier);
     if (!uri.empty())
@@ -844,12 +844,9 @@ QueryStatus Handler::handleTileMatrixSet(const std::string& base,
       entry["cellSize"] = tm.scale_denominator * WMTS::OGC_PIXEL_SIZE;
       entry["cornerOfOrigin"] = "topLeft";
       // pointOfOrigin in native CRS
-      Json::Value point;
-      point["type"] = "Point";
-      Json::Value coords(Json::arrayValue);
-      coords.append(tm.top_left_corner_x);
-      coords.append(tm.top_left_corner_y);
-      point["coordinates"] = coords;
+      Json::Value point(Json::arrayValue);
+      point.append(tm.top_left_corner_x);
+      point.append(tm.top_left_corner_y);
       entry["pointOfOrigin"] = point;
       entry["tileWidth"] = tm.tile_width;
       entry["tileHeight"] = tm.tile_height;

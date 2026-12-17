@@ -1,0 +1,2 @@
+GET /tiles/tileMatrixSets HTTP/1.0
+

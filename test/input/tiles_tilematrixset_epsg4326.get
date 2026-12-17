@@ -1,0 +1,2 @@
+GET /tiles/tileMatrixSets/EPSG:4326 HTTP/1.0
+
