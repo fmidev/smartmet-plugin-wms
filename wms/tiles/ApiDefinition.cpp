@@ -147,6 +147,7 @@ void add_schemas(OA::Document& doc)
   tms["properties"]["title"] = stringSchema();
   tms["properties"]["uri"] = stringSchema();
   tms["properties"]["crs"] = stringSchema();
+  tms["properties"]["orderedAxes"] = arraySchema(stringSchema());
   tms["properties"]["tileMatrices"] = arraySchema(tile_matrix);
   doc.addComponent("schemas", "tileMatrixSet", tms);
 

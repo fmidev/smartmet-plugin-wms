@@ -4441,7 +4441,7 @@ The table below contains a list of attributes that can be defined in the Project
 | resolution | (double) | -             | The resolution of the image in kilometers. A resolution of 2.5 means one pixel is approximately 2.5 kilometers in the projection used. The description is not valid if the projection is geographic (latlon) instead of geometric. |
 | geoid      | (int)    | -             | A geonames id whose coordinates are used as the center point, overriding cx and cy.                                                                                                                                                |
 | place      | (string) | -             | A location name whose coordinates are used as the center point, overriding cx and cy.                                                                                                                                              |
-| bbox       | (string) | -             | The bounding box as "x1,y1,x2,y2" in bboxcrs (or crs) coordinates. The axis order follows the EPSG definition of the CRS, for example latitude first for EPSG:4326.                                                                   |
+| bbox       | (string) | -             | The bounding box as "x1,y1,x2,y2" in bboxcrs (or crs) coordinates. Geographic systems are given in the axis order of their EPSG definition, for example latitude first for EPSG:4326. Projected systems are given easting first, also those which EPSG defines northing first such as EPSG:3035, unlike in WMS 1.3.0 GetMap requests.                                                                   |
 
 The bounding box of the projection can be defined in the following ways:
 
@@ -5525,7 +5525,10 @@ GET /wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities
 Returns the capabilities document listing all available layers, CRS, and formats.
 
 The `<BoundingBox>` of a layer gives its coordinates in the axis order of the CRS, as GetMap reads
-`BBOX`: latitude first for example in `EPSG:4326` and `EPSG:4258`, longitude first in `CRS:84`.
+`BBOX`: latitude first for example in `EPSG:4326` and `EPSG:4258`, northing first for example in
+`EPSG:3035`, `EPSG:3047` and `EPSG:2393`, longitude or easting first for example in `CRS:84`,
+`EPSG:3067` and `EPSG:3857`. The WMTS `TopLeftCorner` and the OGC API Tiles `pointOfOrigin` of
+tile matrix sets follow the axis order of their CRS too.
 
 | Parameter | Description |
 |-----------|-------------|
@@ -5553,7 +5556,7 @@ Required parameters:
 | `LAYERS` | Comma-separated list of layer names. |
 | `STYLES` | Comma-separated list of styles (may be empty: `STYLES=`). |
 | `CRS` (WMS 1.3) or `SRS` (WMS 1.1) | Coordinate reference system identifier, e.g. `EPSG:4326`. |
-| `BBOX` | Bounding box: `minx,miny,maxx,maxy`. Axis order follows the CRS definition in WMS 1.3. |
+| `BBOX` | Bounding box: `minx,miny,maxx,maxy` in the axis order of the CRS, for example latitude first in `EPSG:4326`, northing first in `EPSG:3035` and longitude first in `CRS:84`. |
 | `WIDTH` | Image width in pixels. |
 | `HEIGHT` | Image height in pixels. |
 | `FORMAT` | Output MIME type; must be one of the server's configured formats. Common values: `image/png`, `image/webp`, `image/svg+xml`, `application/pdf`, `application/geo+json`, `application/topo+json`, `image/tiff` (GeoTIFF), `application/vnd.mapbox-vector-tile` (MVT), `application/x-datatile+png` ([DataTile](#datatile-output)). |

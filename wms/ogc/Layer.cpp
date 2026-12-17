@@ -2001,15 +2001,8 @@ std::optional<Fmi::BBox> cached_project_box(const std::string& proj,
   const Fmi::SpatialReference target(proj);
   const Fmi::CoordinateTransformation transformation(wgs84, target);
 
+  // Kept easting first, the output decides the axis order
   auto box = project_box(transformation, west, south, east, north);
-
-  // Use proper coordinate ordering for the EPSG
-
-  if (box && target.EPSGTreatsAsLatLong())
-  {
-    std::swap(box->west, box->south);
-    std::swap(box->east, box->north);
-  }
 
   std::lock_guard<std::mutex> lock(projected_box_mutex);
   if (projected_boxes.size() >= max_projected_boxes)
@@ -2116,16 +2109,31 @@ CTPP::CDT bbox_cdt(const std::string& id, double minx, double miny, double maxx,
   return bb;
 }
 
-// The bounding box of the layer in a geographic reference. WMS 1.3.0 gives the coordinates in
-// the axis order of the reference, as GetMap reads the BBOX: latitude first for example in
-// EPSG:4326 and EPSG:4258, longitude first in CRS:84.
-CTPP::CDT geographic_bbox_cdt(const std::string& id,
-                              const SupportedReference& ref,
-                              const Spine::BoundingBox& box)
+// The bounding box of the layer in a reference. WMS 1.3.0 gives the coordinates in the axis
+// order of the reference, as GetMap reads the BBOX: latitude or northing first for example in
+// EPSG:4326 and EPSG:3035, longitude or easting first for example in CRS:84 and EPSG:3067.
+CTPP::CDT crs_bbox_cdt(const std::string& id,
+                       const SupportedReference& ref,
+                       double west,
+                       double south,
+                       double east,
+                       double north)
 {
-  if (ref.latlon)
-    return bbox_cdt(id, box.yMin, box.xMin, box.yMax, box.xMax);
-  return bbox_cdt(id, box.xMin, box.yMin, box.xMax, box.yMax);
+  if (ref.north_first)
+    return bbox_cdt(id, south, west, north, east);
+  return bbox_cdt(id, west, south, east, north);
+}
+
+CTPP::CDT crs_bbox_cdt(const std::string& id,
+                       const SupportedReference& ref,
+                       const Spine::BoundingBox& box)
+{
+  return crs_bbox_cdt(id, ref, box.xMin, box.yMin, box.xMax, box.yMax);
+}
+
+CTPP::CDT crs_bbox_cdt(const std::string& id, const SupportedReference& ref, const Fmi::BBox& box)
+{
+  return crs_bbox_cdt(id, ref, box.west, box.south, box.east, box.north);
 }
 }  // namespace
 
@@ -2186,14 +2194,10 @@ void Layer::addCrsInfo(CTPP::CDT& layer) const
     if (!isValidCRS(id))
       continue;
 
-    CTPP::CDT layer_bbox(CTPP::CDT::HASH_VAL);
-
-    layer_bbox["crs"] = id;
-
     if (ref.geographic)
     {
       layer_crs_list.PushBack(id);
-      layer_bbox_list.PushBack(geographic_bbox_cdt(id, ref, geographicBoundingBox));
+      layer_bbox_list.PushBack(crs_bbox_cdt(id, ref, geographicBoundingBox));
     }
     else
     {
@@ -2203,12 +2207,7 @@ void Layer::addCrsInfo(CTPP::CDT& layer) const
       {
         // Acceptable CRS
         layer_crs_list.PushBack(id);
-
-        layer_bbox["minx"] = pos->second.west;
-        layer_bbox["miny"] = pos->second.south;
-        layer_bbox["maxx"] = pos->second.east;
-        layer_bbox["maxy"] = pos->second.north;
-        layer_bbox_list.PushBack(layer_bbox);
+        layer_bbox_list.PushBack(crs_bbox_cdt(id, ref, pos->second));
       }
 
       // No bbox provided for AUTO2 projections, just the CRS name
@@ -2293,14 +2292,10 @@ std::optional<CTPP::CDT> Layer::getProjectedBoundingBoxInfo(bool show_hidden) co
         if (!isValidCRS(id))
           continue;
 
-        CTPP::CDT layer_bbox(CTPP::CDT::HASH_VAL);
-
-        layer_bbox["crs"] = id;
-
         if (ref.geographic)
         {
           layer_crs_list.PushBack(id);
-          layer_bbox_list.PushBack(geographic_bbox_cdt(id, ref, geographicBoundingBox));
+          layer_bbox_list.PushBack(crs_bbox_cdt(id, ref, geographicBoundingBox));
         }
         else
         {
@@ -2310,12 +2305,7 @@ std::optional<CTPP::CDT> Layer::getProjectedBoundingBoxInfo(bool show_hidden) co
           {
             // Acceptable CRS
             layer_crs_list.PushBack(id);
-
-            layer_bbox["minx"] = pos->second.west;
-            layer_bbox["miny"] = pos->second.south;
-            layer_bbox["maxx"] = pos->second.east;
-            layer_bbox["maxy"] = pos->second.north;
-            layer_bbox_list.PushBack(layer_bbox);
+            layer_bbox_list.PushBack(crs_bbox_cdt(id, ref, pos->second));
           }
           // No bbox provided for AUTO2 projections, just the CRS name
           else if (boost::algorithm::starts_with(id, "AUTO2:"))
@@ -2977,7 +2967,7 @@ std::optional<CTPP::CDT> Layer::getProjectedBoundingBoxDelta(const Layer& inheri
           continue;  // fully inherited, skip
 
         delta_crs_list.PushBack(id);
-        delta_bbox_list.PushBack(geographic_bbox_cdt(id, ref, geographicBoundingBox));
+        delta_bbox_list.PushBack(crs_bbox_cdt(id, ref, geographicBoundingBox));
       }
       else if (boost::algorithm::starts_with(id, "AUTO2:"))
       {
@@ -2997,8 +2987,7 @@ std::optional<CTPP::CDT> Layer::getProjectedBoundingBoxDelta(const Layer& inheri
 
         // New or changed — include in delta
         delta_crs_list.PushBack(id);
-        const Fmi::BBox& mb = my_pos->second;
-        delta_bbox_list.PushBack(bbox_cdt(id, mb.west, mb.south, mb.east, mb.north));
+        delta_bbox_list.PushBack(crs_bbox_cdt(id, ref, my_pos->second));
       }
     }
 

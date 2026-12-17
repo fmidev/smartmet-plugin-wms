@@ -12,6 +12,7 @@
 #include "../Styles.h"
 #include "../View.h"
 #include "../Views.h"
+#include "../ogc/AxisOrder.h"
 #include "../ogc/Layer.h"
 #include "../ogc/LayerConfig.h"
 #include "../ogc/LayerFactory.h"
@@ -755,10 +756,11 @@ void Config::parse_references()
     Fmi::SpatialReference crs(name);
     bool geographic = crs.isGeographic();
 
-    // WMS 1.3.0 uses the axis order of EPSG, for example latitude,longitude in EPSG:4326
-    bool latlon = crs.EPSGTreatsAsLatLong();
+    // WMS 1.3.0 uses the axis order of EPSG, for example latitude first in EPSG:4326 and
+    // northing first in EPSG:3035
+    bool north_first = OGC::is_north_first(name);
 
-    SupportedReference ref(name, bbox, enabled, geographic, latlon);
+    SupportedReference ref(name, bbox, enabled, geographic, north_first);
     itsSupportedReferences.insert(std::make_pair(name, ref));
   }
 

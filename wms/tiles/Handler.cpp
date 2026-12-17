@@ -812,6 +812,20 @@ QueryStatus Handler::handleTileMatrixSet(const std::string& base,
     doc["id"] = tms->identifier;
     doc["crs"] = Config::crsUri(tms->crs);
 
+    // The axis order of the CRS, in which the points of origin are given
+    Json::Value axes(Json::arrayValue);
+    if (tms->is_geographic)
+    {
+      axes.append(tms->north_first ? "Lat" : "Lon");
+      axes.append(tms->north_first ? "Lon" : "Lat");
+    }
+    else
+    {
+      axes.append(tms->north_first ? "N" : "E");
+      axes.append(tms->north_first ? "E" : "N");
+    }
+    doc["orderedAxes"] = axes;
+
     const std::string uri = Config::tmsDefinitionUri(tms->identifier);
     if (!uri.empty())
       doc["uri"] = uri;
@@ -843,10 +857,10 @@ QueryStatus Handler::handleTileMatrixSet(const std::string& base,
       entry["scaleDenominator"] = tm.scale_denominator;
       entry["cellSize"] = tm.scale_denominator * WMTS::OGC_PIXEL_SIZE;
       entry["cornerOfOrigin"] = "topLeft";
-      // pointOfOrigin in native CRS
+      // pointOfOrigin in the CRS in the axis order of the CRS
       Json::Value point(Json::arrayValue);
-      point.append(tm.top_left_corner_x);
-      point.append(tm.top_left_corner_y);
+      point.append(tms->north_first ? tm.top_left_corner_y : tm.top_left_corner_x);
+      point.append(tms->north_first ? tm.top_left_corner_x : tm.top_left_corner_y);
       entry["pointOfOrigin"] = point;
       entry["tileWidth"] = tm.tile_width;
       entry["tileHeight"] = tm.tile_height;

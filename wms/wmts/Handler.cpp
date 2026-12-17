@@ -421,7 +421,10 @@ CTPP::CDT tile_matrix_set_cdt(const TileMatrixSet& tms)
     CTPP::CDT tm_cdt(CTPP::CDT::HASH_VAL);
     tm_cdt["identifier"] = tm.identifier;
     tm_cdt["scale_denominator"] = fmt::format("{:.10g}", tm.scale_denominator);
-    tm_cdt["top_left_corner"] = fmt::format("{} {}", tm.top_left_corner_x, tm.top_left_corner_y);
+    // In the axis order of the CRS, for example latitude first in EPSG:4326
+    tm_cdt["top_left_corner"] =
+        (tms.north_first ? fmt::format("{} {}", tm.top_left_corner_y, tm.top_left_corner_x)
+                         : fmt::format("{} {}", tm.top_left_corner_x, tm.top_left_corner_y));
     tm_cdt["tile_width"] = tm.tile_width;
     tm_cdt["tile_height"] = tm.tile_height;
     tm_cdt["matrix_width"] = tm.matrix_width;

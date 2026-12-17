@@ -5,6 +5,7 @@
 // ======================================================================
 
 #include "TileMatrix.h"
+#include "../ogc/AxisOrder.h"
 #include <gis/BBox.h>
 #include <gis/EPSGInfo.h>
 #include <macgyver/Exception.h>
@@ -197,6 +198,7 @@ std::vector<TileMatrixSet> buildTileMatrixSets(const std::vector<int>& epsg_ids,
       tms.crs = "EPSG:" + std::to_string(epsg);
       tms.well_known_scale_set = tmpl->well_known_scale_set;
       tms.is_geographic = tmpl->is_geographic;
+      tms.north_first = OGC::is_north_first(tms.crs);
       tms.bbox_min_x = tmpl->bbox_min_x;
       tms.bbox_min_y = tmpl->bbox_min_y;
       tms.bbox_max_x = tmpl->bbox_max_x;

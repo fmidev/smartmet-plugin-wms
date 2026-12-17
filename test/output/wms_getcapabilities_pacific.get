@@ -129,7 +129,7 @@
       <BoundingBox CRS="CRS:Arctic" minx="-3323160.27064" miny="-3323160.27064" maxx="3323160.27064" maxy="3323160.27064"/>
       <BoundingBox CRS="CRS:SmartMetEurope" minx="-4460461.91185" miny="-7976606.61703" maxx="7898979.003" maxy="-476105.949907"/>
       <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2093861.75205" miny="-4187723.00404" maxx="2030248.64172" maxy="-1804341.79271"/>
-      <BoundingBox CRS="EPSG:3035" minx="-146473.113242" miny="196462.668605" maxx="7824928.56446" maxy="6971477.48452"/>
+      <BoundingBox CRS="EPSG:3035" minx="196462.668605" miny="-146473.113242" maxx="6971477.48452" maxy="7824928.56446"/>
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-20037508.3428" miny="-20048966.104" maxx="20037508.3428" maxy="20048966.104"/>
       <BoundingBox CRS="EPSG:4326" minx="-90" miny="-180" maxx="90" maxy="180"/>

@@ -46,6 +46,7 @@ struct TileMatrixSet
   std::string crs;                  // CRS identifier (EPSG code or OGC URN)
   std::string well_known_scale_set;  // optional OGC well-known scale set URI
   bool is_geographic = false;       // true for degree-based CRS (EPSG:4326)
+  bool north_first = false;  // CRS axis order is latitude or northing first (EPSG:4326, EPSG:3035)
   std::vector<TileMatrix> tile_matrices;  // ordered from coarsest (zoom 0) to finest
 
   // WGS84 bounding box of this tile matrix set (for capabilities)
