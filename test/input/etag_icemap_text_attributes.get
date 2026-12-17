@@ -1,0 +1,2 @@
+GET /wms?service=wms&request=GetMap&version=1.3.0&layers=test:mean_temperature&styles=&crs=EPSG:4326&bbox=51,6,69,33&width=500&height=500&format=image/svg%2Bxml HTTP/1.0
+GET /wms?service=wms&request=GetMap&version=1.3.0&layers=test:mean_temperature&styles=&crs=EPSG:4326&bbox=51,6,69,33&width=500&height=500&format=image/svg%2Bxml&mean_temperature.filters=%5B%7B%22attributes%22:%7B%22class%22:%22MeanTemperature%22%7D,%22text_attributes%22:%7B%22font-family%22:%22Roboto%22,%22font-size%22:%2220%22,%22dx%22:%22-5%22%7D%7D%5D HTTP/1.0

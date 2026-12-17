@@ -65,6 +65,9 @@ std::size_t PostGISLayerFilter::hash_value(const State& theState) const
   {
     auto hash = Fmi::hash_value(where);
     Fmi::hash_combine(hash, Dali::hash_value(attributes, theState));
+    // The new key only when set
+    if (!text_attributes.empty())
+      Fmi::hash_combine(hash, Dali::hash_value(text_attributes, theState));
     return hash;
   }
   catch (...)
