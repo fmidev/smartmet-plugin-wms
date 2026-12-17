@@ -137,7 +137,7 @@
       <BoundingBox CRS="EPSG:3035" minx="4528862.55717" miny="3880858.72432" maxx="5709542.74689" maxy="5270986.09917"/>
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7682847.10028"/>
       <BoundingBox CRS="EPSG:3857" minx="1687468.95795" miny="7952627.07365" maxx="3776502.59321" maxy="10773421.9941"/>
-      <BoundingBox CRS="EPSG:4326" minx="15.158792" miny="57.93" maxx="33.9249" maxy="69.072749"/>
+      <BoundingBox CRS="EPSG:4326" minx="57.93" miny="15.158792" maxx="69.072749" maxy="33.9249"/>
       <Dimension name="reference_time" units="ISO8601" default="2013-09-10T10:35:00Z" multipleValues="0" nearestValue="0" current="1">2013-09-10T10:30:00Z,2013-09-10T10:35:00Z</Dimension>
       
 

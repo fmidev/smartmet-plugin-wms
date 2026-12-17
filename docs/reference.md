@@ -5524,6 +5524,9 @@ GET /wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities
 
 Returns the capabilities document listing all available layers, CRS, and formats.
 
+The `<BoundingBox>` of a layer gives its coordinates in the axis order of the CRS, as GetMap reads
+`BBOX`: latitude first for example in `EPSG:4326` and `EPSG:4258`, longitude first in `CRS:84`.
+
 | Parameter | Description |
 |-----------|-------------|
 | `SERVICE=WMS` | Must be `WMS`. |

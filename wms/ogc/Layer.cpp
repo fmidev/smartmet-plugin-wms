@@ -2103,6 +2103,30 @@ CTPP::CDT member_dimension_cdt(const MemberDimension& memberDimension)
   member_dimension_list.PushBack(member_dimension);
   return member_dimension_list;
 }
+
+// A bounding box entry in capabilities
+CTPP::CDT bbox_cdt(const std::string& id, double minx, double miny, double maxx, double maxy)
+{
+  CTPP::CDT bb(CTPP::CDT::HASH_VAL);
+  bb["crs"] = id;
+  bb["minx"] = minx;
+  bb["miny"] = miny;
+  bb["maxx"] = maxx;
+  bb["maxy"] = maxy;
+  return bb;
+}
+
+// The bounding box of the layer in a geographic reference. WMS 1.3.0 gives the coordinates in
+// the axis order of the reference, as GetMap reads the BBOX: latitude first for example in
+// EPSG:4326 and EPSG:4258, longitude first in CRS:84.
+CTPP::CDT geographic_bbox_cdt(const std::string& id,
+                              const SupportedReference& ref,
+                              const Spine::BoundingBox& box)
+{
+  if (ref.latlon)
+    return bbox_cdt(id, box.yMin, box.xMin, box.yMax, box.xMax);
+  return bbox_cdt(id, box.xMin, box.yMin, box.xMax, box.yMax);
+}
 }  // namespace
 
 // ----------------------------------------------------------------------
@@ -2169,11 +2193,7 @@ void Layer::addCrsInfo(CTPP::CDT& layer) const
     if (ref.geographic)
     {
       layer_crs_list.PushBack(id);
-      layer_bbox["minx"] = geographicBoundingBox.xMin;
-      layer_bbox["miny"] = geographicBoundingBox.yMin;
-      layer_bbox["maxx"] = geographicBoundingBox.xMax;
-      layer_bbox["maxy"] = geographicBoundingBox.yMax;
-      layer_bbox_list.PushBack(layer_bbox);
+      layer_bbox_list.PushBack(geographic_bbox_cdt(id, ref, geographicBoundingBox));
     }
     else
     {
@@ -2280,11 +2300,7 @@ std::optional<CTPP::CDT> Layer::getProjectedBoundingBoxInfo(bool show_hidden) co
         if (ref.geographic)
         {
           layer_crs_list.PushBack(id);
-          layer_bbox["minx"] = geographicBoundingBox.xMin;
-          layer_bbox["miny"] = geographicBoundingBox.yMin;
-          layer_bbox["maxx"] = geographicBoundingBox.xMax;
-          layer_bbox["maxy"] = geographicBoundingBox.yMax;
-          layer_bbox_list.PushBack(layer_bbox);
+          layer_bbox_list.PushBack(geographic_bbox_cdt(id, ref, geographicBoundingBox));
         }
         else
         {
@@ -2916,18 +2932,6 @@ bool Layer::identicalKeywords(const Layer& layer) const
 //   • Returns {} when nothing differs (fully inherited)
 namespace
 {
-// A bounding box entry in capabilities
-CTPP::CDT bbox_cdt(const std::string& id, double minx, double miny, double maxx, double maxy)
-{
-  CTPP::CDT bb(CTPP::CDT::HASH_VAL);
-  bb["crs"] = id;
-  bb["minx"] = minx;
-  bb["miny"] = miny;
-  bb["maxx"] = maxx;
-  bb["maxy"] = maxy;
-  return bb;
-}
-
 bool identical_bbox(const Fmi::BBox& mb, const Fmi::BBox& ib)
 {
   return (mb.west == ib.west && mb.east == ib.east && mb.south == ib.south && mb.north == ib.north);
@@ -2973,11 +2977,7 @@ std::optional<CTPP::CDT> Layer::getProjectedBoundingBoxDelta(const Layer& inheri
           continue;  // fully inherited, skip
 
         delta_crs_list.PushBack(id);
-        delta_bbox_list.PushBack(bbox_cdt(id,
-                                          geographicBoundingBox.xMin,
-                                          geographicBoundingBox.yMin,
-                                          geographicBoundingBox.xMax,
-                                          geographicBoundingBox.yMax));
+        delta_bbox_list.PushBack(geographic_bbox_cdt(id, ref, geographicBoundingBox));
       }
       else if (boost::algorithm::starts_with(id, "AUTO2:"))
       {

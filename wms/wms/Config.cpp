@@ -755,7 +755,10 @@ void Config::parse_references()
     Fmi::SpatialReference crs(name);
     bool geographic = crs.isGeographic();
 
-    SupportedReference ref(name, bbox, enabled, geographic);
+    // WMS 1.3.0 uses the axis order of EPSG, for example latitude,longitude in EPSG:4326
+    bool latlon = crs.EPSGTreatsAsLatLong();
+
+    SupportedReference ref(name, bbox, enabled, geographic, latlon);
     itsSupportedReferences.insert(std::make_pair(name, ref));
   }
 
@@ -793,6 +796,8 @@ void Config::parse_references()
     double north = bbox_array[3];
     Fmi::BBox bbox(west, east, south, north);
 
+    // The axis order is longitude,latitude for CRS:84, CRS:83 and CRS:27 (WMS 1.3.0 Annex B)
+    // even when the definition is for example EPSG:4326
     Fmi::SpatialReference crs(proj);
     bool geographic = crs.isGeographic();
 
