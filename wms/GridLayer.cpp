@@ -79,25 +79,24 @@ void GridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& 
     const auto& qEngine = theState.getQEngine();
     auto coords = qEngine.getWorldCoordinates(q, crs);
 
-    // Analyze the grid, do not render invalid cells
-    auto analysis = Fmi::analysis(*coords);
+    // Analyze the grid, do not render invalid cells. As in contouring, the cells must also
+    // have the orientation of the grid, the others are folded over their neighbours.
+
+    const auto analysis = Fmi::analysis(*coords);
+    auto valid = analysis.valid;
+    valid &= (analysis.clockwise ^ analysis.needs_flipping);
 
     // Create the shape, owned by geom so that it is not leaked if the request is cancelled
 
     auto* g = new OGRGeometryCollection;
     OGRGeometryPtr geom(g);
 
-    std::size_t j1 = 0;
-    std::size_t j2 = analysis.valid.height();
-    std::size_t i1 = 0;
-    std::size_t i2 = analysis.valid.width();
-
-    for (std::size_t j = j1; j < j2; j++)
+    for (std::size_t j = 0; j < valid.height(); j++)
     {
       Fmi::check_cancelled();
-      for (std::size_t i = i1; i < i2; i++)
+      for (std::size_t i = 0; i < valid.width(); i++)
       {
-        if (analysis.valid(i, j))
+        if (valid(i, j))
         {
           auto* poly = new OGRPolygon;
           auto* ring = new OGRLinearRing;
@@ -116,7 +115,7 @@ void GridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& 
 
     // Clip the geometry to the bounding box
 
-    auto* geom2 = Fmi::OGR::polyclip(*geom, clipbox);
+    OGRGeometryPtr geom2(Fmi::OGR::polyclip(*geom, clipbox));
 
     // Update the globals
 

@@ -1,0 +1,32 @@
+{
+    "title": "Grid cells of global data next to the antipode of the center of EPSG:3035",
+    "producer": "gfs",
+    "projection":
+    {
+	"crs": "EPSG:3035",
+	"x1": 16950000,
+	"y1": 1700000,
+	"x2": 17100000,
+	"y2": 2850000,
+	"xsize": 60,
+	"ysize": 460
+    },
+    "views":
+    [
+	{
+	    "layers":
+	    [
+		{
+		    "qid": "g",
+		    "layer_type": "grid",
+		    "attributes":
+		    {
+			"fill": "none",
+			"stroke": "black",
+			"stroke-width": "0.2px"
+		    }
+		}
+	    ]
+	}
+    ]
+}
