@@ -602,6 +602,12 @@ std::size_t FrameLayer::hash_value(const State& theState) const
     if (itsScale)
       Fmi::hash_combine(hash, itsScale->hash_value());
     Fmi::hash_combine(hash, Dali::hash_value(itsScaleAttributes, theState));
+    // The new key only when set: the name of the pattern and the state of its file
+    if (itsPattern)
+    {
+      Fmi::hash_combine(hash, Fmi::hash_value("frame pattern " + *itsPattern));
+      Fmi::hash_combine(hash, theState.getPatternHash(*itsPattern));
+    }
 
     return hash;
   }
