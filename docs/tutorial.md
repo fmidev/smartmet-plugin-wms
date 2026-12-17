@@ -1031,7 +1031,11 @@ In this plugin all three converge on the same `projection.bbox/xsize/ysize/crs`
 parameters, the same product tree under `wms.root`, and the same `Product` code. WMTS
 and Tiles even share the tile matrix code: `WMTS::Config` builds one TileMatrixSet per
 enabled `EPSG:` entry in `wms.supported_references`, with 1024 px tiles by default, and
-`Tiles::Handler::handleGetTile` calls `WMTS::computeTileBBox`.
+`Tiles::Handler::handleGetTile` calls `WMTS::computeTileBBox`. EPSG:3857, EPSG:4326,
+EPSG:3035 and EPSG:3067 use their standard tile matrix sets. For other codes the set is
+derived from the area of use in the PROJ database: the top level has one column of tiles
+(one row for geographic systems), as many rows as the shape of the area suggests, and
+square tiles large enough to cover the whole area.
 
 ### 13.2 Why WMTS caches better than WMS
 

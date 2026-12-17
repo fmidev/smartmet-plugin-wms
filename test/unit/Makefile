@@ -11,7 +11,7 @@ PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation 
         test_press_unicodelayout test_press_pangomeasure test_press_hyphenation \
         test_press_paragraph test_press_blocks test_press_repeat test_press_cellfactor test_press_thinning test_press_isolinelabel \
         test_press_minstroke test_label_zero_sign \
-        test_colormap
+        test_colormap test_tile_matrix
 ifeq ($(WMS_PRESS_CMYK),1)
 PROGS += press_cmyk_tool test_press_pdfcmyk
 endif
@@ -137,6 +137,17 @@ $(COLORMAP_OBJS):
 
 test_colormap: test_colormap.cpp $(COLORMAP_OBJS)
 	$(CXX) $(CXXFLAGS) -o $@ $< $(COLORMAP_OBJS) -lsmartmet-grid-files -lsmartmet-macgyver $(LIBS)
+
+# Tile matrix sets need only TileMatrix.o and AxisOrder.o, built by the top-level Makefile.
+# The gis headers need UNIX defined.
+TILEMATRIX_OBJS = ../../obj/wmts/TileMatrix.o ../../obj/ogc/AxisOrder.o
+
+$(TILEMATRIX_OBJS): FORCE
+	$(MAKE) -C ../.. $(patsubst ../../%,%,$@)
+
+test_tile_matrix: test_tile_matrix.cpp $(TILEMATRIX_OBJS)
+	$(CXX) $(CXXFLAGS) -DUNIX -o $@ $< $(TILEMATRIX_OBJS) -lsmartmet-gis -lsmartmet-macgyver -lfmt \
+	  $(GDAL_LIBS) -Wl,-rpath,$(GDAL_PREFIX)/lib $(LIBS)
 
 # Press settings parsing needs press/Settings.o + Config.o, built by the top-level Makefile
 PRESS_SETTINGS_OBJS = ../../obj/press/Settings.o ../../obj/press/Page.o ../../obj/Config.o \
@@ -351,6 +362,7 @@ test: $(PROGS)
 	./test_empty_layer_hash --log_level=message
 	./test_time_intervals --log_level=message
 	./test_colormap --log_level=message
+	./test_tile_matrix --log_level=message
 	./test_press_settings --log_level=message
 	./test_label_zero_sign --log_level=message
 	./test_press_timewindow --log_level=message

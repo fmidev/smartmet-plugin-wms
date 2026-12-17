@@ -115,11 +115,17 @@ std::optional<TileMatrixSetTemplate> tile_matrix_template(int epsg)
     t.base_h = std::max(1U, static_cast<unsigned>(std::round(height / width)));
   }
 
-  // Scale denominator at zoom 0 for 256×256 tiles so that base_w tiles span the full width.
+  // The square tiles must cover both the width and the height: the numbers of tiles are
+  // rounded to the nearest integer, and may be too small for one of them. For example
+  // the 10 tiles of EPSG:3047 would cover 5599 km of the 5650 km of its area of use if the
+  // tiles spanned the width of the area.
+  const double tile_span = std::max(width / t.base_w, height / t.base_h);
+
+  // Scale denominator at zoom 0 for 256×256 tiles of that span.
   if (t.is_geographic)
-    t.scale0_at_256 = (width / t.base_w) * METERS_PER_DEGREE / (256.0 * OGC_PIXEL_SIZE);
+    t.scale0_at_256 = tile_span * METERS_PER_DEGREE / (256.0 * OGC_PIXEL_SIZE);
   else
-    t.scale0_at_256 = (width / t.base_w) / (256.0 * OGC_PIXEL_SIZE);
+    t.scale0_at_256 = tile_span / (256.0 * OGC_PIXEL_SIZE);
 
   // Limit zoom to where pixel size drops below ~0.5 m.
   t.max_zoom = std::min(18, static_cast<int>(std::floor(std::log2(t.scale0_at_256 / 1785.0))));
