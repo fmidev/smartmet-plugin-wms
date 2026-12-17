@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=gfs_pacific_masks&time=201703230600 HTTP/1.0

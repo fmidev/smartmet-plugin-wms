@@ -1,4 +1,5 @@
 #include "PostGISLayer.h"
+#include "AroundGlobe.h"
 #include "Geometry.h"
 #include "PostGISLayerFilter.h"
 #include "Projection.h"
@@ -6,7 +7,6 @@
 #include <ctpp2/CDT.hpp>
 #include <engines/gis/MapOptions.h>
 #include <gis/Box.h>
-#include <gis/OGR.h>
 #include <gis/Types.h>
 #include <macgyver/Cancellation.h>
 #include <macgyver/Exception.h>
@@ -96,10 +96,8 @@ void PostGISLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
 
       if (geom && geom->IsEmpty() == 0)
       {
-        if (isLines())
-          geom.reset(Fmi::OGR::lineclip(*geom, clipbox));
-        else
-          geom.reset(Fmi::OGR::polyclip(*geom, clipbox));
+        // Around the globe like the data in maps beyond the antimeridian
+        geom = clip_around_globe(*geom, crs, box, clipbox, isLines());
 
         if (geom && geom->IsEmpty() == 0)
         {

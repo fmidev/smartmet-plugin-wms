@@ -1,6 +1,7 @@
 //======================================================================
 
 #include "IsobandLayer.h"
+#include "AroundGlobe.h"
 #include "Attributes.h"
 #include "Config.h"
 #include "DataTile.h"
@@ -527,11 +528,14 @@ void IsobandLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
 // ----------------------------------------------------------------------
 /*!
  * \brief Fetch the inside and outside map shapes clipped to the clipping box
+ *
+ * The shapes are moved around the globe like the data in maps beyond the antimeridian.
  */
 // ----------------------------------------------------------------------
 
 void IsobandLayer::getMapShapes(const Engine::Gis::Engine& gis,
                                 const Fmi::SpatialReference& crs,
+                                const Fmi::Box& box,
                                 const Fmi::Box& clipbox,
                                 OGRGeometryPtr& inshape,
                                 OGRGeometryPtr& outshape) const
@@ -542,13 +546,13 @@ void IsobandLayer::getMapShapes(const Engine::Gis::Engine& gis,
     if (!inshape)
       throw Fmi::Exception(BCP, "Received empty inside-shape from database!");
 
-    inshape.reset(Fmi::OGR::polyclip(*inshape, clipbox));
+    inshape = clip_around_globe(*inshape, crs, box, clipbox, false);
   }
   if (outside)
   {
     outshape = gis.getShape(&crs, outside->optionsFor(clipbox));
     if (outshape)
-      outshape.reset(Fmi::OGR::polyclip(*outshape, clipbox));
+      outshape = clip_around_globe(*outshape, crs, box, clipbox, false);
   }
 }
 
@@ -851,7 +855,7 @@ void IsobandLayer::generate_gridEngine(CTPP::CDT& theGlobals,
 
     OGRGeometryPtr inshape;
     OGRGeometryPtr outshape;
-    getMapShapes(gis, crs, clipbox, inshape, outshape);
+    getMapShapes(gis, crs, box, clipbox, inshape, outshape);
 
     // Logical operations with isobands are initialized before hand
 
@@ -1151,7 +1155,7 @@ void IsobandLayer::generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersC
 
     OGRGeometryPtr inshape;
     OGRGeometryPtr outshape;
-    getMapShapes(gis, crs, clipbox, inshape, outshape);
+    getMapShapes(gis, crs, box, clipbox, inshape, outshape);
 
     // Logical operations with isobands are initialized before hand
 
@@ -1497,7 +1501,7 @@ void IsobandLayer::addMVTLayer(MVTTileBuilder& theBuilder, State& theState)
 
     OGRGeometryPtr inshape;
     OGRGeometryPtr outshape;
-    getMapShapes(gis, crs, clipbox, inshape, outshape);
+    getMapShapes(gis, crs, box, clipbox, inshape, outshape);
 
     intersections.init(paraminfo.producer, projection, valid_time, theState);
 

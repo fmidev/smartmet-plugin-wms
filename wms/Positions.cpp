@@ -1,4 +1,5 @@
 #include "Positions.h"
+#include "AroundGlobe.h"
 #include "Hash.h"
 #include "Location.h"
 #include "Projection.h"
@@ -591,6 +592,9 @@ void Positions::init(const std::optional<std::string>& theProducer,
       if (!inshape)
         throw Fmi::Exception(BCP, "Positions received empty inside-shape from database!");
 
+      // Around the globe like the data in maps beyond the antimeridian
+      inshape = copy_around_globe(inshape, theProjection.getCRS(), theProjection.getBox());
+
       // This does not obey layer margins, hence we disable this speed optimization
       // inshape.reset(Fmi::OGR::polyclip(*inshape, theProjection.getBox()));
     }
@@ -599,6 +603,7 @@ void Positions::init(const std::optional<std::string>& theProducer,
     {
       outshape = gisengine->getShape(&theProjection.getCRS(),
                                         outsidemap->optionsFor(theProjection.getBox()));
+      outshape = copy_around_globe(outshape, theProjection.getCRS(), theProjection.getBox());
 
       // This does not obey layer margins, hence we disable this speed optimization
       // if (outshape)

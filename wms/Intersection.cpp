@@ -11,6 +11,7 @@
 #include <engines/querydata/Engine.h>
 #include <engines/querydata/Q.h>
 #include <fmt/format.h>
+#include <gis/BBox.h>
 #include <gis/OGR.h>
 #include <gis/SpatialReference.h>
 #include <grid-content/queryServer/definition/ParameterValues.h>
@@ -463,6 +464,10 @@ void Intersection::init(const std::optional<std::string>& theProducer,
 
     // Without this the level selected above was reset to the first one below
     options.level = level;
+
+    // The map box decides how global data is turned around the globe, as for the isobands
+    // being intersected
+    options.bbox = Fmi::BBox(theProjection.getBox());
 
     if (!unit_conversion.empty())
     {

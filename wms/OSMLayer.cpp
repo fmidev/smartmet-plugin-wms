@@ -7,6 +7,7 @@
 #ifndef WITHOUT_OSM
 
 #include "OSMLayer.h"
+#include "AroundGlobe.h"
 #include "Geometry.h"
 #include "JsonTools.h"
 #include "Layer.h"
@@ -309,15 +310,17 @@ bool reserveLabel(std::vector<LabelBox>& placed, const LabelBox& box)
   return true;
 }
 
-// Clip a copy of the geometry to the box, returning null if nothing remains
-OGRGeometryPtr clipGeometry(const OGRGeometry& theGeom, bool theLines, const Fmi::Box& theClipBox)
+// Clip a copy of the geometry to the box, returning null if nothing remains. The shapes are
+// moved around the globe like the data in maps beyond the antimeridian.
+OGRGeometryPtr clipGeometry(const OGRGeometry& theGeom,
+                            bool theLines,
+                            const Fmi::SpatialReference& theCRS,
+                            const Fmi::Box& theMapBox,
+                            const Fmi::Box& theClipBox)
 {
   OGRGeometryPtr geom(theGeom.clone());
   Fmi::OGR::normalizeWindingOrder(geom.get());
-  if (theLines)
-    geom.reset(Fmi::OGR::lineclip(*geom, theClipBox));
-  else
-    geom.reset(Fmi::OGR::polyclip(*geom, theClipBox));
+  geom = clip_around_globe(*geom, theCRS, theMapBox, theClipBox, theLines);
   if (geom && geom->IsEmpty())
     geom.reset();
   return geom;
@@ -716,7 +719,8 @@ CTPP::CDT OSMLayer::generateFeatureSet(CTPP::CDT& theGlobals,
   theState.addAttributes(theGlobals, group_cdt, fs.attributes);
 
   const auto& crs = projection.getCRS();
-  const auto clipbox = getClipBox(projection.getBox());
+  const auto& box = projection.getBox();
+  const auto clipbox = getClipBox(box);
   const auto& gis = theState.getGisEngine();
 
   if (fs.mapOptions.fieldnames.empty() && !fs.labels)
@@ -724,7 +728,7 @@ CTPP::CDT OSMLayer::generateFeatureSet(CTPP::CDT& theGlobals,
     // Fast path: no per-feature attributes needed — fetch unified geometry
     OGRGeometryPtr geom = gis.getShape(&crs, fs.mapOptions);
     if (geom && !geom->IsEmpty())
-      geom = clipGeometry(*geom, fs.lines, clipbox);
+      geom = clipGeometry(*geom, fs.lines, crs, box, clipbox);
     if (geom)
       addPath(theGlobals, group_cdt, *geom, fs, theState, theMapId);
     return group_cdt;
@@ -741,7 +745,7 @@ CTPP::CDT OSMLayer::generateFeatureSet(CTPP::CDT& theGlobals,
     if (!feat->geom || feat->geom->IsEmpty())
       continue;
 
-    auto geom = clipGeometry(*feat->geom, fs.lines, clipbox);
+    auto geom = clipGeometry(*feat->geom, fs.lines, crs, box, clipbox);
     if (!geom)
       continue;
 
@@ -838,7 +842,8 @@ void OSMLayer::addMVTFeatureSet(MVTLayerBuilder& theLayer,
 {
   const auto& fs = theFeatureSet;
   const auto& crs = projection.getCRS();
-  const auto clipbox = getClipBox(projection.getBox());
+  const auto& box = projection.getBox();
+  const auto clipbox = getClipBox(box);
   const auto& gis = theState.getGisEngine();
 
   if (fs.mapOptions.fieldnames.empty() && !fs.labels)
@@ -846,7 +851,7 @@ void OSMLayer::addMVTFeatureSet(MVTLayerBuilder& theLayer,
     // No attributes needed: fetch as unified geometry, no feature properties
     OGRGeometryPtr geom = gis.getShape(&crs, fs.mapOptions);
     if (geom && !geom->IsEmpty())
-      geom = clipGeometry(*geom, fs.lines, clipbox);
+      geom = clipGeometry(*geom, fs.lines, crs, box, clipbox);
     if (geom)
       theLayer.addFeature(*geom, {});
     return;
@@ -860,7 +865,7 @@ void OSMLayer::addMVTFeatureSet(MVTLayerBuilder& theLayer,
     if (!feat->geom || feat->geom->IsEmpty())
       continue;
 
-    auto geom = clipGeometry(*feat->geom, fs.lines, clipbox);
+    auto geom = clipGeometry(*feat->geom, fs.lines, crs, box, clipbox);
     if (!geom)
       continue;
 

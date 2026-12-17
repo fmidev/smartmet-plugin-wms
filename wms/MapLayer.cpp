@@ -1,4 +1,5 @@
 #include "MapLayer.h"
+#include "AroundGlobe.h"
 #include "AttributeSelection.h"
 #include "Attributes.h"
 #include "Geometry.h"
@@ -187,10 +188,8 @@ void MapLayer::generate_full_map(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt,
       geom.reset(geom->clone());
       Fmi::OGR::normalizeWindingOrder(geom.get());
 
-      if (map.lines)
-        geom.reset(Fmi::OGR::lineclip(*geom, clipbox));  // fast and hence not cached in gisengine
-      else
-        geom.reset(Fmi::OGR::polyclip(*geom, clipbox));  // fast and hence not cached in gisengine
+      // fast and hence not cached in gisengine
+      geom = clip_around_globe(*geom, crs, box, clipbox, map.lines);
     }
 #else
     geom.reset(geom->clone());
@@ -313,15 +312,6 @@ void MapLayer::generate_full_map(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt,
 
 namespace
 {
-// Clip lines or polygons to the clipping box
-void clip_geometry(OGRGeometryPtr& geom, const Fmi::Box& clipbox, bool lines)
-{
-  if (lines)
-    geom.reset(Fmi::OGR::lineclip(*geom, clipbox));
-  else
-    geom.reset(Fmi::OGR::polyclip(*geom, clipbox));
-}
-
 // Convert feature field value to MVTValue
 MVTValue mvt_value(const Fmi::Attribute& fval)
 {
@@ -524,7 +514,7 @@ void MapLayer::generate_styled_map(CTPP::CDT& theGlobals,
 
       // Clip the geometry (fast and hence not cached in gisengine)
       OGRGeometryPtr geom = feature->geom;
-      clip_geometry(geom, clipbox, map.lines);
+      geom = clip_around_globe(*geom, crs, box, clipbox, map.lines);
 
       if (!geom)
         continue;
@@ -616,7 +606,7 @@ void MapLayer::addMVTLayer(MVTTileBuilder& theBuilder, State& theState)
 
       geom.reset(geom->clone());
       Fmi::OGR::normalizeWindingOrder(geom.get());
-      clip_geometry(geom, clipbox, map.lines);
+      geom = clip_around_globe(*geom, crs, box, clipbox, map.lines);
 
       if (!geom || geom->IsEmpty())
         return;
@@ -640,7 +630,7 @@ void MapLayer::addMVTLayer(MVTTileBuilder& theBuilder, State& theState)
           continue;
 
         OGRGeometryPtr geom = feature->geom;
-        clip_geometry(geom, clipbox, map.lines);
+        geom = clip_around_globe(*geom, crs, box, clipbox, map.lines);
 
         if (!geom || geom->IsEmpty())
           continue;

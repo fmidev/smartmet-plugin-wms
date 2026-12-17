@@ -1,6 +1,7 @@
 //======================================================================
 
 #include "IsolineLayer.h"
+#include "AroundGlobe.h"
 #include "Attributes.h"
 #include "DataTile.h"
 #include "Geometry.h"
@@ -331,19 +332,7 @@ std::vector<OGRGeometryPtr> IsolineLayer::getIsolines(const std::vector<double>&
 
   OGRGeometryPtr inshape;
   OGRGeometryPtr outshape;
-  if (inside)
-  {
-    inshape = gis.getShape(&crs, inside->optionsFor(clipbox));
-    if (!inshape)
-      throw Fmi::Exception(BCP, "IsolineLayer received empty inside-shape from database");
-    inshape.reset(Fmi::OGR::polyclip(*inshape, clipbox));
-  }
-  if (outside)
-  {
-    outshape = gis.getShape(&crs, outside->optionsFor(clipbox));
-    if (outshape)
-      outshape.reset(Fmi::OGR::polyclip(*outshape, clipbox));
-  }
+  getMapShapes(gis, crs, box, clipbox, inshape, outshape);
 
   // Logical operations with isobands are initialized before hand
   if (paraminfo.source == std::string("grid"))
@@ -581,6 +570,7 @@ void IsolineLayer::selectLevel() const
 
 void IsolineLayer::getMapShapes(const Engine::Gis::Engine& gis,
                                 const Fmi::SpatialReference& crs,
+                                const Fmi::Box& box,
                                 const Fmi::Box& clipbox,
                                 OGRGeometryPtr& inshape,
                                 OGRGeometryPtr& outshape) const
@@ -590,13 +580,13 @@ void IsolineLayer::getMapShapes(const Engine::Gis::Engine& gis,
     inshape = gis.getShape(&crs, inside->optionsFor(clipbox));
     if (!inshape)
       throw Fmi::Exception(BCP, "IsolineLayer received empty inside-shape from database");
-    inshape.reset(Fmi::OGR::polyclip(*inshape, clipbox));
+    inshape = clip_around_globe(*inshape, crs, box, clipbox, false);
   }
   if (outside)
   {
     outshape = gis.getShape(&crs, outside->optionsFor(clipbox));
     if (outshape)
-      outshape.reset(Fmi::OGR::polyclip(*outshape, clipbox));
+      outshape = clip_around_globe(*outshape, crs, box, clipbox, false);
   }
 }
 
@@ -720,7 +710,7 @@ std::vector<OGRGeometryPtr> IsolineLayer::getIsolinesQuerydata(const std::vector
 
   OGRGeometryPtr inshape;
   OGRGeometryPtr outshape;
-  getMapShapes(gis, crs, clipbox, inshape, outshape);
+  getMapShapes(gis, crs, box, clipbox, inshape, outshape);
 
   // Logical operations with isobands are initialized before hand
   intersections.init(paraminfo.producer, projection, valid_time, theState);

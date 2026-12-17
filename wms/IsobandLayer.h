@@ -139,6 +139,7 @@ class IsobandLayer : public Layer
                                           const Fmi::Box& box) const;
   void getMapShapes(const Engine::Gis::Engine& gis,
                     const Fmi::SpatialReference& crs,
+                    const Fmi::Box& box,
                     const Fmi::Box& clipbox,
                     OGRGeometryPtr& inshape,
                     OGRGeometryPtr& outshape) const;

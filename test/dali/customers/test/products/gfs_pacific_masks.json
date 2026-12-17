@@ -1,0 +1,61 @@
+{
+    "title": "GFS temperature inside Russia and the United States in a Pacific view",
+    "producer": "gfs",
+    "projection":
+    {
+	"crs": "EPSG:3857",
+	"x1": 0,
+	"y1": 2000000,
+	"x2": 40075016.68,
+	"y2": 15000000,
+	"xsize": 720,
+	"ysize": 234
+    },
+    "views":
+    [
+	{
+	    "qid": "v1",
+	    "attributes":
+	    {
+		"id": "view1"
+	    },
+	    "layers":
+	    [
+		{
+		    "qid": "l1",
+		    "layer_type": "isoband",
+		    "isobands": "json:isobands/temperature.json",
+		    "css": "isobands/temperature.css",
+		    "parameter": "Temperature",
+		    "inside":
+		    {
+			"schema": "natural_earth",
+			"table": "admin_0_countries",
+			"where": "iso_a2 IN ('RU','US')"
+		    },
+		    "attributes":
+		    {
+			"id": "masked_isobands"
+		    }
+		},
+		{
+		    "qid": "l2",
+		    "layer_type": "map",
+		    "map":
+		    {
+			"schema": "natural_earth",
+			"table": "admin_0_countries",
+			"where": "iso_a2 IN ('RU','US')"
+		    },
+		    "attributes":
+		    {
+			"id": "masked_countries",
+			"fill": "none",
+			"stroke": "#000000",
+			"stroke-width": "0.5"
+		    }
+		}
+	    ]
+	}
+    ]
+}
