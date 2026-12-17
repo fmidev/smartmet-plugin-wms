@@ -242,6 +242,7 @@ rm -rf $RPM_BUILD_ROOT
 - Fixed grid layers to leave out the cells folded over their neighbours as contouring does, for example next to the antipode of the center of EPSG:3035, and to free the clipped grid after drawing it
 - Animation effects of raster and satellite layers honour their "enabled" setting, which was ignored: an effect with "enabled": false is not applied. Effects are enabled by default as before, and an unknown effect is an error instead of doing nothing
 - The tile matrix set of EPSG:4326 no longer claims to be WorldCRS84Quad in OGC API Tiles nor to have the well-known scale set urn:ogc:def:wkss:OGC:1.0:CRS84 in WMTS and OGC API Tiles: WorldCRS84Quad is in CRS84 whose axes are longitude first, and the scale set does not exist. The tiles are unchanged. The tilesets of OGC API Tiles link to the definitions of their tile matrix sets as the standard requires
+- Fixed the origintime of grid data in /dali products, data tiles and GeoTIFFs to be validated as in GetMap: an origintime the producer does not have drew the map of another model run. The request now fails as it does for querydata
 
 * Thu Dec 17 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.17-1.fmi
 - Fixed the bounding boxes of the layers in projected coordinate systems, which were spanned by two corners of the area only: for example the box in EPSG:3067 did not reach the easternmost part of Finland, and the boxes in polar systems such as EPSG:3413 were not boxes at all

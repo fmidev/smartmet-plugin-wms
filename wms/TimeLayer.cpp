@@ -437,6 +437,7 @@ void TimeLayer::generate_gridEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersC
 
       attributeList.addAttribute("param", paramStr);
 
+      validateGridOrigintime(theState);
       add_time_attributes(attributeList, getValidTime(), origintime);
 
       // Transforming information from the attribute list into the query object.

@@ -350,6 +350,7 @@ std::string gridDataTile(Layer& layer,
                        *originalGridQuery);
 
     // Time
+    layer.validateGridOrigintime(state);
     add_time_attributes(attributeList, layer.getValidTime(), layer.origintime);
 
     queryConfigurator.configure(*originalGridQuery, attributeList);

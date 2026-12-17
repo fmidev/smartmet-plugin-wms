@@ -438,6 +438,7 @@ std::vector<OGRGeometryPtr> IsolineLayer::getIsolinesGrid(const std::vector<doub
                      attributeList,
                      *originalGridQuery);
 
+  validateGridOrigintime(theState);
   add_time_attributes(attributeList, getValidTime(), origintime);
 
   // Transforming information from the attribute list into the query object.

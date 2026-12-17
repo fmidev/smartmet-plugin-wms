@@ -120,7 +120,9 @@ class Layer : public Properties
   // origintime is one of the producer's advertised analysis times. Throws a
   // WMS_INVALID_DIMENSION_VALUE exception if not. No-op when origintime is
   // not set, when the layer is not grid-backed, or when the producer has no
-  // advertised generations yet (the static-layer escape hatch).
+  // advertised generations yet (the static-layer escape hatch). Called before
+  // the grid queries, which would return no data for an unknown origintime
+  // while querydata layers fail as the querydata engine does not find it.
   void validateGridOrigintime(const State& theState) const;
 
   // Generate clipPath to the output if needed

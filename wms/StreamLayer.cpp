@@ -378,6 +378,7 @@ std::vector<OGRGeometryPtr> StreamLayer::getStreamsGrid(const State& theState)
 
     addStreamParameters(*gridEngine, producerName, attributeList, *originalGridQuery);
 
+    validateGridOrigintime(theState);
     add_time_attributes(attributeList, getValidTime(), origintime);
 
     // Transforming information from the attribute list into the query object.

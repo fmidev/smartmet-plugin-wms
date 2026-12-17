@@ -548,6 +548,7 @@ void NumberLayer::generate_gridEngine(CTPP::CDT& theGlobals,
         originalGridQuery->mProducerNameList.push_back(producerName);
     }
 
+    validateGridOrigintime(theState);
     add_time_attributes(attributeList, getValidTime(), origintime);
 
     // Transforming information from the attribute list into the query object.

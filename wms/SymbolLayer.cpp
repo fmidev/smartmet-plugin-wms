@@ -692,6 +692,7 @@ void SymbolLayer::generate_gridEngine(CTPP::CDT& theGlobals,
     {
       addGridParameter(*gridEngine, producerName, attributeList, *originalGridQuery);
 
+      validateGridOrigintime(theState);
       add_time_attributes(attributeList, getValidTime(), origintime);
 
       // Transforming information from the attribute list into the query object.

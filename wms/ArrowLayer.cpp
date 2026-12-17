@@ -837,6 +837,7 @@ std::shared_ptr<QueryServer::Query> ArrowLayer::build_grid_query(
     attributeList.addAttribute("param", paramBuf);
 
     // Time
+    validateGridOrigintime(theState);
     add_time_attributes(attributeList, getValidTime(), origintime);
 
     queryConfigurator.configure(*gridQuery, attributeList);
@@ -1778,6 +1779,7 @@ std::string ArrowLayer::generateGeoTiff(State& theState)
 
     const bool uv_mode = (u && v);
     std::string wkt;
+    validateGridOrigintime(theState);
     auto query = queryWindVectors(*gridEngine, uv_mode, wkt);
 
     const int width = *projection.xsize;
@@ -1869,6 +1871,7 @@ std::string ArrowLayer::generateDataTile(State& theState)
 
     const bool uv_mode = (u && v);
     std::string wkt;
+    validateGridOrigintime(theState);
     auto query = queryWindVectors(*gridEngine, uv_mode, wkt);
 
     const int width = *projection.xsize;
