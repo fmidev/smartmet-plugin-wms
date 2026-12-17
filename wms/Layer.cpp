@@ -1219,6 +1219,11 @@ std::size_t Layer::hash_value(const State& theState) const
     Fmi::hash_combine(hash, Fmi::hash_value(visible));
     if (condition)
       Fmi::hash_combine(hash, Press::conditionHash(condition, *this, theState));
+    // The new keys only when set
+    if (!animation_enabled)
+      Fmi::hash_combine(hash, Fmi::hash_value(std::string("animation disabled")));
+    if (!animation_effects.effects.empty())
+      Fmi::hash_combine(hash, animation_effects.hash_value());
     return hash;
   }
   catch (...)
