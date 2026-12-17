@@ -63,8 +63,30 @@ namespace
     }
     return theProducer;
   }
+
+  // A geographic bounding box cannot express an area across the antimeridian. The longitudes
+  // of querydata in the Pacific view are 0...360: taken as such the box would be outside the
+  // longitudes of the coordinate systems, and the bounding boxes in the projected coordinate
+  // systems would be counted for the eastern hemisphere only.
+
+  void normalize_longitudes(Spine::BoundingBox& theBox)
+  {
+    if (theBox.xMax <= 180)
+      return;
+
+    if (theBox.xMin >= 180)
+    {
+      theBox.xMin -= 360;
+      theBox.xMax -= 360;
+    }
+    else
+    {
+      theBox.xMin = -180;
+      theBox.xMax = 180;
+    }
+  }
 }
-  
+
 bool QueryDataLayer::updateLayerMetaData()
 {
   try
@@ -87,6 +109,7 @@ bool QueryDataLayer::updateLayerMetaData()
         geographicBoundingBox.xMax = md.east;
         geographicBoundingBox.yMin = md.south;
         geographicBoundingBox.yMax = md.north;
+        normalize_longitudes(geographicBoundingBox);
 
         std::map<Fmi::DateTime, std::shared_ptr<TimeDimension>> newTimeDimensions;
         auto validtimes = apply_timestep(md.validtimes, timestep);
@@ -122,6 +145,7 @@ bool QueryDataLayer::updateLayerMetaData()
     geographicBoundingBox.xMax = metaData.wgs84Envelope.getRangeLon().getMax();
     geographicBoundingBox.yMin = metaData.wgs84Envelope.getRangeLat().getMin();
     geographicBoundingBox.yMax = metaData.wgs84Envelope.getRangeLat().getMax();
+    normalize_longitudes(geographicBoundingBox);
 
     // time dimension is sniffed from querydata
 
