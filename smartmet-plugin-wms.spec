@@ -47,7 +47,7 @@ BuildRequires: smartmet-engine-geonames-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-querydata-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
 BuildRequires: smartmet-engine-osm-devel >= 26.12.6
-BuildRequires: smartmet-engine-contour-devel >= 26.12.17
+BuildRequires: smartmet-engine-contour-devel >= 26.12.17-2
 BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
 BuildRequires: smartmet-library-gis-devel >= 26.12.3-2
 BuildRequires: smartmet-library-trax-devel >= 26.12.3-3
@@ -132,7 +132,7 @@ Requires: smartmet-engine-observation >= 26.12.3-2
 Requires: smartmet-engine-avi >= 26.12.3
 Requires: smartmet-engine-querydata >= 26.12.3-2
 Requires: smartmet-engine-satellite >= 26.12.3
-Requires: smartmet-engine-contour >= 26.12.17
+Requires: smartmet-engine-contour >= 26.12.17-2
 Requires: smartmet-engine-gis >= 26.12.4-1
 Requires: smartmet-engine-grid >= 26.12.12
 Requires: smartmet-engine-geonames >= 26.12.3-2
@@ -162,7 +162,7 @@ Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: ImageMagick-perl
 #TestRequires: bc
 #TestRequires: smartmet-engine-avi-devel >= 26.12.3
-#TestRequires: smartmet-engine-contour-devel >= 26.12.17
+#TestRequires: smartmet-engine-contour-devel >= 26.12.17-2
 #TestRequires: smartmet-engine-geonames-devel >= 26.12.3-2
 #TestRequires: smartmet-engine-gis-devel >= 26.12.4-1
 #TestRequires: smartmet-engine-satellite >= 26.12.3
@@ -235,6 +235,7 @@ rm -rf $RPM_BUILD_ROOT
 - WMS 1.3.0 GetMap, GetFeatureInfo and GetCapabilities give the boxes of systems which EPSG defines northing first, such as EPSG:3035, EPSG:3047 and EPSG:2393, northing first as the standard requires, not easting first
 - The WMTS TopLeftCorner and the OGC API Tiles pointOfOrigin of tile matrix sets are in the axis order of their CRS, for example latitude first in EPSG:4326 and northing first in EPSG:3035
 - Fixed the OGC API Tiles tile matrix sets to give pointOfOrigin as an array and the CRS as crs as Tile Matrix Set 2.0 requires, not as a GeoJSON point and supportedCRS
+- Requires contour engine 26.12.17-2, which draws the grid cell cut by the edges of a world map of global data at both edges of the map
 
 * Thu Dec 17 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.17-1.fmi
 - Fixed the bounding boxes of the layers in projected coordinate systems, which were spanned by two corners of the area only: for example the box in EPSG:3067 did not reach the easternmost part of Finland, and the boxes in polar systems such as EPSG:3413 were not boxes at all
