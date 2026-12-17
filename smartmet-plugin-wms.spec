@@ -49,7 +49,7 @@ BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
 BuildRequires: smartmet-engine-osm-devel >= 26.12.6
 BuildRequires: smartmet-engine-contour-devel >= 26.12.17-2
 BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
-BuildRequires: smartmet-library-gis-devel >= 26.12.3-2
+BuildRequires: smartmet-library-gis-devel >= 26.12.17-1
 BuildRequires: smartmet-library-trax-devel >= 26.12.3-3
 BuildRequires: %{smartmet_fmt_devel}
 BuildRequires: ctpp2 >= 2.8.8
@@ -116,7 +116,7 @@ Requires: google-roboto-fonts
 Requires: smartmet-library-dynlib >= 26.12.3-2
 Requires: smartmet-library-grid-content >= 26.12.12
 Requires: smartmet-library-grid-files >= 26.12.17
-Requires: smartmet-library-gis >= 26.12.3-2
+Requires: smartmet-library-gis >= 26.12.17-1
 Requires: smartmet-library-trax >= 26.12.3-3
 Requires: smartmet-library-macgyver >= 26.12.11
 Requires: smartmet-library-spine >= 26.12.3
@@ -236,6 +236,7 @@ rm -rf $RPM_BUILD_ROOT
 - The WMTS TopLeftCorner and the OGC API Tiles pointOfOrigin of tile matrix sets are in the axis order of their CRS, for example latitude first in EPSG:4326 and northing first in EPSG:3035
 - Fixed the OGC API Tiles tile matrix sets to give pointOfOrigin as an array and the CRS as crs as Tile Matrix Set 2.0 requires, not as a GeoJSON point and supportedCRS
 - Requires contour engine 26.12.17-2, which draws the grid cell cut by the edges of a world map of global data at both edges of the map
+- Fixed the tile matrix sets of WMTS and OGC API Tiles derived for EPSG codes without a standard set to cover the whole area of use: the tiles at the top level were sized by the width of the area only, which left for example the southernmost 51 km of EPSG:3047 without tiles. Requires gis 26.12.17-1 for the bounds of the areas of use
 
 * Thu Dec 17 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.17-1.fmi
 - Fixed the bounding boxes of the layers in projected coordinate systems, which were spanned by two corners of the area only: for example the box in EPSG:3067 did not reach the easternmost part of Finland, and the boxes in polar systems such as EPSG:3413 were not boxes at all
