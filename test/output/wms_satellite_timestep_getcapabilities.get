@@ -125,10 +125,10 @@
       <BoundingBox CRS="CRS:27" minx="-44.8341977761" miny="27.6432215864" maxx="63.2346333934" maxy="75.5867086753"/>
       <BoundingBox CRS="CRS:83" minx="-44.8341977761" miny="27.6432215864" maxx="63.2346333934" maxy="75.5867086753"/>
       <BoundingBox CRS="CRS:84" minx="-44.8341977761" miny="27.6432215864" maxx="63.2346333934" maxy="75.5867086753"/>
-      <BoundingBox CRS="CRS:SmartMetEurope" minx="-4026475.75074" miny="-5969495.78871" maxx="2740510.13325" maxy="-2047581.05324"/>
-      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2093861.75205" miny="-3626674.93858" maxx="1010088.45179" maxy="-1822247.80407"/>
-      <BoundingBox CRS="EPSG:3035" minx="1876.71271849" miny="1828180.77256" maxx="5257446.52168" maxy="6069857.08099"/>
-      <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6549298.62199" maxx="674306.988933" maxy="7782478.68382"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-4026475.75074" miny="-7200512.45658" maxx="5768282.79622" maxy="-2047581.05324"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2093861.75205" miny="-4187723.00404" maxx="2030248.64172" maxy="-1804341.79271"/>
+      <BoundingBox CRS="EPSG:3035" minx="1876.71271849" miny="525222.800571" maxx="7711205.8798" maxy="6240726.47688"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-4990920.06656" miny="3204066.20637" maxx="7039247.18985" maxy="13189542.706"/>
       <BoundingBox CRS="EPSG:4326" minx="-44.8341977761" miny="27.6432215864" maxx="63.2346333934" maxy="75.5867086753"/><Style>
         <Name>default</Name>

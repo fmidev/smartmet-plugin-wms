@@ -17,6 +17,7 @@
 #include <boost/algorithm/string/join.hpp>
 #include <boost/algorithm/string/predicate.hpp>
 #include <boost/algorithm/string/split.hpp>
+#include <fmt/format.h>
 #include <gis/CoordinateTransformation.h>
 #include <gis/SpatialReference.h>
 #include <json/reader.h>
@@ -31,6 +32,9 @@
 #include <ctime>
 #include <filesystem>
 #include <libconfig.h++>
+#include <map>
+#include <mutex>
+#include <optional>
 #include <sstream>
 #include <system_error>
 #include <utility>
@@ -1915,10 +1919,108 @@ std::ostream& operator<<(std::ostream& ost, const Layer& layer)
   }
 }
 
+namespace
+{
+// The bounding box of a longitude-latitude box in a projected coordinate system. The edges of
+// the box are curves in the projection, and its bottom left and top right corner do not span
+// the bounding box: for example in ETRS-TM35FIN the south-eastern corner of the area of Finland
+// is 90 kilometres further east than the north-eastern one.
+
+std::optional<Fmi::BBox> project_box(const Fmi::CoordinateTransformation& transformation,
+                                     double west,
+                                     double south,
+                                     double east,
+                                     double north)
+{
+  // No box is produced unless the corners can be projected
+
+  double x1 = west;
+  double y1 = south;
+  double x2 = east;
+  double y2 = north;
+  if (!transformation.transform(x1, y1) || !transformation.transform(x2, y2))
+    return {};
+
+  // The points of the edges, around the box from the bottom left corner
+
+  const int steps = 1000;
+  std::vector<double> x;
+  std::vector<double> y;
+  x.reserve(4 * steps);
+  y.reserve(4 * steps);
+  for (int i = 0; i < steps; i++)
+  {
+    const double lon = west + i * (east - west) / steps;
+    const double lat = south + i * (north - south) / steps;
+    x.push_back(lon);
+    y.push_back(south);
+    x.push_back(east);
+    y.push_back(lat);
+    x.push_back(west + east - lon);
+    y.push_back(north);
+    x.push_back(west);
+    y.push_back(south + north - lat);
+  }
+
+  // The points which cannot be projected are not numbers
+  transformation.transform(x, y);
+
+  Fmi::BBox box(std::min(x1, x2), std::max(x1, x2), std::min(y1, y2), std::max(y1, y2));
+  for (std::size_t i = 0; i < x.size(); i++)
+    if (std::isfinite(x[i]) && std::isfinite(y[i]))
+    {
+      box.west = std::min(box.west, x[i]);
+      box.east = std::max(box.east, x[i]);
+      box.south = std::min(box.south, y[i]);
+      box.north = std::max(box.north, y[i]);
+    }
+  return box;
+}
+
+// The layers of the same data have the same boxes
+
+std::mutex projected_box_mutex;
+std::map<std::string, std::optional<Fmi::BBox>> projected_boxes;
+const std::size_t max_projected_boxes = 10000;
+
+std::optional<Fmi::BBox> cached_project_box(const std::string& proj,
+                                            double west,
+                                            double south,
+                                            double east,
+                                            double north)
+{
+  const auto key = fmt::format("{}|{}|{}|{}|{}", proj, west, south, east, north);
+  {
+    std::lock_guard<std::mutex> lock(projected_box_mutex);
+    const auto pos = projected_boxes.find(key);
+    if (pos != projected_boxes.end())
+      return pos->second;
+  }
+
+  const Fmi::SpatialReference wgs84("WGS84");
+  const Fmi::SpatialReference target(proj);
+  const Fmi::CoordinateTransformation transformation(wgs84, target);
+
+  auto box = project_box(transformation, west, south, east, north);
+
+  // Use proper coordinate ordering for the EPSG
+
+  if (box && target.EPSGTreatsAsLatLong())
+  {
+    std::swap(box->west, box->south);
+    std::swap(box->east, box->north);
+  }
+
+  std::lock_guard<std::mutex> lock(projected_box_mutex);
+  if (projected_boxes.size() >= max_projected_boxes)
+    projected_boxes.clear();
+  projected_boxes.emplace(key, box);
+  return box;
+}
+}  // namespace
+
 void Layer::initProjectedBBoxes()
 {
-  const Fmi::SpatialReference wgs84("WGS84");
-
   for (const auto& id_ref : refs)
   {
     const auto& id = id_ref.first;
@@ -1950,25 +2052,11 @@ void Layer::initProjectedBBoxes()
 
     if (x1 < x2 && y1 < y2)
     {
-      Fmi::SpatialReference target(ref.proj);
-      Fmi::CoordinateTransformation transformation(wgs84, target);
-
-      bool ok = (transformation.transform(x1, y1) && transformation.transform(x2, y2));
-
       // Produce bbox only if projection succeeds
 
-      if (ok)
-      {
-        // Use proper coordinate ordering for the EPSG
-
-        if (target.EPSGTreatsAsLatLong())
-        {
-          std::swap(x1, y1);
-          std::swap(x2, y2);
-        }
-        Fmi::BBox bbox(x1, x2, y1, y2);
-        projected_bbox.insert(std::make_pair(id, bbox));
-      }
+      const auto bbox = cached_project_box(ref.proj, x1, y1, x2, y2);
+      if (bbox)
+        projected_bbox.insert(std::make_pair(id, *bbox));
     }
   }
 }
