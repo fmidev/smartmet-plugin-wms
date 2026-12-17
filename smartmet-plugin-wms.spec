@@ -5,7 +5,7 @@
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
 Version: 26.12.17
-Release: 1%{?dist}.fmi
+Release: 2%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -230,6 +230,12 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Thu Dec 17 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.17-2.fmi
+- GetCapabilities gives the EPSG:4326 and EPSG:4258 bounding boxes of the layers latitude first as WMS 1.3.0 and GetMap do, not longitude first
+- WMS 1.3.0 GetMap, GetFeatureInfo and GetCapabilities give the boxes of systems which EPSG defines northing first, such as EPSG:3035, EPSG:3047 and EPSG:2393, northing first as the standard requires, not easting first
+- The WMTS TopLeftCorner and the OGC API Tiles pointOfOrigin of tile matrix sets are in the axis order of their CRS, for example latitude first in EPSG:4326 and northing first in EPSG:3035
+- Fixed the OGC API Tiles tile matrix sets to give pointOfOrigin as an array and the CRS as crs as Tile Matrix Set 2.0 requires, not as a GeoJSON point and supportedCRS
+
 * Thu Dec 17 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.17-1.fmi
 - Fixed the bounding boxes of the layers in projected coordinate systems, which were spanned by two corners of the area only: for example the box in EPSG:3067 did not reach the easternmost part of Finland, and the boxes in polar systems such as EPSG:3413 were not boxes at all
 - Fixed the bounding box of grid data layers to be counted from the edges of the grid and the pole in it instead of the corners only (requires grid-files 26.12.17)
