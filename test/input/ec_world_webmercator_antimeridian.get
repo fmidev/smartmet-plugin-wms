@@ -1,0 +1,2 @@
+GET /dali?customer=test&product=ec_world_webmercator&time=201503131200&type=png&projection.bboxcrs=EPSG:3857&projection.x1=-20600000&projection.y1=-500000&projection.x2=-19400000&projection.y2=700000&projection.xsize=300&projection.ysize=300 HTTP/1.0
+
