@@ -6,6 +6,7 @@
 
 #include "WeatherObjectsLayer.h"
 #include "Config.h"
+#include "Hash.h"
 #include "JsonTools.h"
 #include "Projection.h"
 #include "State.h"
@@ -437,6 +438,21 @@ std::size_t WeatherObjectsLayer::hash_value(const State& theState) const
       if (s.level)
         Fmi::hash_combine(h, Fmi::hash_value(*s.level));
       Fmi::hash_combine(h, Fmi::hash_value(s.line_options.smoothing_passes));
+      // Jet axes are cut to the given number of lines, more of the other lines is an error
+      Fmi::hash_combine(h, Fmi::hash_value(s.line_options.max_lines));
+      Fmi::hash_combine(h, Fmi::hash_value(s.css_class));
+      if (!s.css_file.empty())
+        Fmi::hash_combine(h, Dali::hash_css(s.css_file, theState));
+
+      // The data the lines are detected from, chosen as resolveQ does: new data gives new lines
+      const std::string model =
+          s.producer.empty() ? theState.getConfig().defaultModel() : s.producer;
+      if (origintime)
+        Fmi::hash_combine(h, theState.getModelHashValue(model, *origintime));
+      else if (!hasValidTime())
+        Fmi::hash_combine(h, theState.getModelHashValue(model));
+      else
+        Fmi::hash_combine(h, theState.getModelHashValue(model, getValidTimePeriod()));
     }
     return h;
   }
