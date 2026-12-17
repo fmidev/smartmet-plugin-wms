@@ -24,32 +24,7 @@ void AnimationEffects::init(Json::Value &theJson)
       return;
 
     if (!theJson.isArray())
-      throw Fmi::Exception(BCP, "Ranges JSON is not a JSON array");
-
-    for (auto& json : theJson)
-    {
-      if (!json.isNull())
-        initEffect(json);
-    }
-  }
-  catch (...)
-  {
-    throw Fmi::Exception::Trace(BCP, "Operation failed!");
-  }
-}
-
-
-
-
-void AnimationEffects::initEffects(Json::Value &theJson)
-{
-  try
-  {
-    if (theJson.isNull())
-      return;
-
-    if (!theJson.isArray())
-      throw Fmi::Exception(BCP, "Ranges JSON is not a JSON array");
+      throw Fmi::Exception(BCP, "Animation effects JSON is not a JSON array");
 
     for (auto& json : theJson)
     {
@@ -78,15 +53,15 @@ void AnimationEffects::initEffect(Json::Value& theJson)
 
     Effect effect;
 
-    effect.enabled = false;
-    effect.start_step = 0;
-    effect.end_step = 10000;
-
     JsonTools::remove_bool(effect.enabled, theJson, "enabled");
     JsonTools::remove_string(effect.effect, theJson, "effect");
     JsonTools::remove_int(effect.start_step, theJson, "start_step");
     JsonTools::remove_int(effect.end_step, theJson, "end_step");
 
+    // An unknown effect would do nothing without telling why
+    if (effect.effect != "hide")
+      throw Fmi::Exception(BCP, "Unknown animation effect, the only effect is 'hide'")
+          .addParameter("effect", effect.effect);
 
     effects.push_back(effect);
   }
@@ -94,6 +69,23 @@ void AnimationEffects::initEffect(Json::Value& theJson)
   {
     throw Fmi::Exception::Trace(BCP, "Operation failed!");
   }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Does an enabled "hide" effect hide the layer in the animation loop step?
+ */
+// ----------------------------------------------------------------------
+
+bool AnimationEffects::hides(int theLoopStep) const
+{
+  for (const auto& effect : effects)
+  {
+    if (effect.enabled && effect.effect == "hide" && theLoopStep >= effect.start_step &&
+        theLoopStep <= effect.end_step)
+      return true;
+  }
+  return false;
 }
 
 // ----------------------------------------------------------------------

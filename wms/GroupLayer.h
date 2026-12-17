@@ -31,8 +31,6 @@ class GroupLayer : public Layer
 
   std::size_t hash_value(const State& theState) const override;
 
-  int compression = 0;
-
   // Optional translation of the group origin (page points), written as translate(x,y) in front
   // of attributes.transform
   std::optional<double> x;

@@ -1253,16 +1253,7 @@ bool Layer::isAnimationStepVisible(const State& theState) const
 {
   try
   {
-    if (theState.animation_enabled)
-    {
-      for (const auto& effect : animation_effects.effects)
-      {
-        if (effect.effect == "hide" && theState.animation_loopstep >= effect.start_step &&
-            theState.animation_loopstep <= effect.end_step)
-          return false;
-      }
-    }
-    return true;
+    return !theState.animation_enabled || !animation_effects.hides(theState.animation_loopstep);
   }
   catch (...)
   {

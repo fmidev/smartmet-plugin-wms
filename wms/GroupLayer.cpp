@@ -3,6 +3,7 @@
 #include "Layer.h"
 #include "Layers.h"
 #include "State.h"
+#include <json/value.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <ctpp2/CDT.hpp>
@@ -30,8 +31,9 @@ void GroupLayer::init(Json::Value& theJson,
   {
     Layer::init(theJson, theState, theConfig, theProperties);
 
-    compression = 1;
-    JsonTools::remove_int(compression, theJson, "compression");
+    // The setting has never been used, it is accepted so that products which have it are
+    // not reported to have unknown settings
+    theJson.removeMember("compression");
 
     JsonTools::remove_double(x, theJson, "x");
     JsonTools::remove_double(y, theJson, "y");

@@ -3,6 +3,7 @@ include ../../press-cmyk.mk
 
 PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation \
         test_smoother_options test_mvt_geometry test_mapboxstyle test_animation_memory \
+        test_animation_effects \
         test_empty_layer_hash test_time_intervals test_press_settings test_press_timewindow \
         test_press_aggregation press_aggregate_tool test_press_colour test_press_paths \
         test_press_numberformat test_press_timeformat test_press_table test_press_timetext test_press_textwrap test_press_image \
@@ -69,6 +70,17 @@ test_subdivide_gate: $(SUBDIVIDE_SRCS)
 
 test_animation_memory: test_animation_memory.cpp
 	$(CXX) $(CXXFLAGS) -o $@ $< $(LIBS)
+
+# Animation effects parse their settings with JsonTools, which parses times with Time.o. All
+# three are built by the top-level Makefile.
+ANIMATIONEFFECTS_OBJS = ../../obj/AnimationEffects.o ../../obj/JsonTools.o ../../obj/Time.o
+
+$(ANIMATIONEFFECTS_OBJS):
+	$(MAKE) -C ../.. obj/$(notdir $@)
+
+test_animation_effects: test_animation_effects.cpp $(ANIMATIONEFFECTS_OBJS)
+	$(CXX) $(CXXFLAGS) -o $@ $< $(ANIMATIONEFFECTS_OBJS) \
+	  -lsmartmet-spine -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
 
 # Smoother::init() parsing only needs Smoother.o + Config.o (Config("") is a
 # cheap empty config). Both are built by the top-level Makefile.
@@ -360,6 +372,7 @@ test: $(PROGS)
 	./test_mvt_geometry --log_level=message
 	./test_mapboxstyle --log_level=message
 	./test_empty_layer_hash --log_level=message
+	./test_animation_effects --log_level=message
 	./test_time_intervals --log_level=message
 	./test_colormap --log_level=message
 	./test_tile_matrix --log_level=message
