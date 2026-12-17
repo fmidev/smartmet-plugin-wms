@@ -237,6 +237,7 @@ rm -rf $RPM_BUILD_ROOT
 - Fixed the OGC API Tiles tile matrix sets to give pointOfOrigin as an array and the CRS as crs as Tile Matrix Set 2.0 requires, not as a GeoJSON point and supportedCRS
 - Requires contour engine 26.12.17-2, which draws the grid cell cut by the edges of a world map of global data at both edges of the map
 - Fixed the tile matrix sets of WMTS and OGC API Tiles derived for EPSG codes without a standard set to cover the whole area of use: the tiles at the top level were sized by the width of the area only, which left for example the southernmost 51 km of EPSG:3047 without tiles. Requires gis 26.12.17-1 for the bounds of the areas of use
+- Fixed the metadata of grid layers whose producer is an alias of the grid engine, such as pal: GetCapabilities listed them with an empty bounding box and without time dimensions, and the times and reference times requested for them were not validated. The producers of the alias are now searched in order for the parameter as in GetMap
 
 * Thu Dec 17 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.17-1.fmi
 - Fixed the bounding boxes of the layers in projected coordinate systems, which were spanned by two corners of the area only: for example the box in EPSG:3067 did not reach the easternmost part of Finland, and the boxes in polar systems such as EPSG:3413 were not boxes at all

@@ -1,0 +1,23 @@
+{
+  "hidden": true,
+  "title": "Temperature from an alias inside a product",
+  "abstract": "The product has the reference times of pal_skandinavia, the layer those of the producers of the alias ec.",
+  "source": "grid",
+  "producer": "pal_skandinavia",
+  "queryable": 1,
+  "projection": {},
+  "views": [
+    {
+      "layers": [
+        {
+          "qid": "l1",
+          "layer_type": "isoband",
+          "producer": "ec",
+          "parameter": "temperature",
+          "isobands": "json:isobands/temperature.json",
+          "css": "isobands/temperature.css"
+        }
+      ]
+    }
+  ]
+}

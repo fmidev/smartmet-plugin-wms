@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WMS_Capabilities version="1.3.0" xmlns="http://www.opengis.net/wms" xmlns:sld="http://www.opengis.net/sld" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ms="http://mapserver.gis.umn.edu/mapserver" xmlns:inspire_common="http://inspire.ec.europa.eu/schemas/common/1.0" xmlns:inspire_vs="http://inspire.ec.europa.eu/schemas/inspire_vs/1.0" xsi:schemaLocation="http://www.opengis.net/wms http://schemas.opengis.net/wms/1.3.0/capabilities_1_3_0.xsd http://www.opengis.net/sld http://schemas.opengis.net/sld/1.1.0/sld_capabilities.xsd http://inspire.ec.europa.eu/schemas/inspire_vs/1.0 http://inspire.ec.europa.eu/schemas/inspire_vs/1.0/inspire_vs.xsd" xmlns:xlink="http://www.w3.org/1999/xlink">
+<Service>
+  <Name>WMS</Name>
+  <Title>Finnish Meteorological Institute Web Map Service</Title>
+  <Abstract>Finnish Meteorological Institute&apos;s Web Map Service</Abstract>
+  <KeywordList>
+      <Keyword>Weather</Keyword>
+      <Keyword>Forecast</Keyword>
+      <Keyword>Hirlam</Keyword>
+  </KeywordList>
+  <OnlineResource xlink:href="https://en.ilmatieteenlaitos.fi/open-data"/>
+  <ContactInformation>
+    <ContactPersonPrimary>
+      <ContactPerson>Roope Tervo</ContactPerson>
+      <ContactOrganization>Finnish Meteorological Institute (FMI)</ContactOrganization>
+    </ContactPersonPrimary>
+    <ContactPosition>Customer Service</ContactPosition>
+    <ContactAddress>
+      <AddressType>postal</AddressType>
+      <Address>PL 503</Address>
+      <City>Helsinki</City>
+      <StateOrProvince>Uusimaa</StateOrProvince>
+      <PostCode>00101</PostCode>
+      <Country>Finland</Country>
+    </ContactAddress>
+    <ContactVoiceTelephone>+358 29 539 1000</ContactVoiceTelephone>
+    <ContactFacsimileTelephone>+358 29 539 2303</ContactFacsimileTelephone>
+    <ContactElectronicMailAddress>roope.tervo.fmi.fi</ContactElectronicMailAddress>
+  </ContactInformation>
+  <Fees>The use of this service and the returned data is limited. Contract with FMI is required for any kind of use.</Fees>
+  <AccessConstraints>The use of this service and the returned data is limited. Contract with FMI is required for any kind of use.</AccessConstraints>
+  <LayerLimit>1000</LayerLimit>
+  <MaxWidth>10000</MaxWidth>
+  <MaxHeight>10000</MaxHeight>
+</Service>
+<Capability>
+  <Request>
+    <GetCapabilities>
+      <Format>text/xml</Format>
+      <Format>application/json</Format>
+      <DCPType>
+        <HTTP>
+          <Get>
+            <OnlineResource xlink:type="simple"
+                            xlink:href="http://smartmet.fmi.fi/wms"/>
+          </Get>
+          <Post>
+            <OnlineResource xlink:type="simple"
+                            xlink:href="http://smartmet.fmi.fi/wms"/>
+          </Post>
+        </HTTP>
+      </DCPType>
+    </GetCapabilities>
+    <GetMap>
+      <Format>application/geo+json</Format>
+      <Format>application/pdf</Format>
+      <Format>application/topo+json</Format>
+      <Format>application/x-datatile+png</Format>
+      <Format>image/png</Format>
+      <Format>image/svg+xml</Format>
+      <DCPType>
+        <HTTP>
+          <Get>
+            <OnlineResource xlink:type="simple"
+                            xlink:href="http://smartmet.fmi.fi/wms"/>
+          </Get>
+          <Post>
+            <OnlineResource xlink:type="simple"
+                            xlink:href="http://smartmet.fmi.fi/wms"/>
+          </Post>
+        </HTTP>
+      </DCPType>
+    </GetMap>
+  </Request>
+  <Exception>
+    <Format>XML</Format>
+    <Format>application/json</Format>
+  </Exception>
+  <inspire_vs:ExtendedCapabilities>
+    <inspire_common:MetadataUrl xsi:type="inspire_common:resourceLocatorType">
+      <inspire_common:URL>http://catalog.fmi.fi/geonetwork/srv/en/csw?SERVICE=CSW&amp;VERSION=2.0.2&amp;REQUEST=GetRecordById&amp;ID=1234dfc1-4c08-4491-8ca0-b8ea2941c24a&amp;outputSchema=http://www.isotc211.org/2005/gmd&amp;elementSetName=full</inspire_common:URL>
+      <inspire_common:MediaType>application/vnd.ogc.csw.GetRecordByIdResponse_xml</inspire_common:MediaType>
+    </inspire_common:MetadataUrl>
+    <inspire_common:SupportedLanguages xsi:type="inspire_common:supportedLanguagesType">
+      <inspire_common:DefaultLanguage>
+      <inspire_common:Language>eng</inspire_common:Language>
+    </inspire_common:DefaultLanguage>
+    <inspire_common:SupportedLanguage>
+      <inspire_common:Language>eng</inspire_common:Language>
+      </inspire_common:SupportedLanguage>
+    </inspire_common:SupportedLanguages>
+    <inspire_common:ResponseLanguage>
+      <inspire_common:Language>eng</inspire_common:Language>
+    </inspire_common:ResponseLanguage>
+  </inspire_vs:ExtendedCapabilities>
+  <Layer queryable="0" cascaded="0" opaque="1" noSubsets="0" fixedWidth="0" fixedHeight="0">
+    <Title>Finnish Meteorological Institute Web Map Service</Title>
+    <Layer queryable="1">
+      <Name>grid:alias_later_producer</Name>
+      <Title>Geopotential height from an alias</Title>
+      <Abstract>Only the last producer of the alias ec has geopotential height. GetMap and the capabilities search the producers of the alias in order.</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-9.11638492145</westBoundLongitude>
+        <eastBoundLongitude>49.0463179582</eastBoundLongitude>
+        <southBoundLatitude>51.3</southBoundLatitude>
+        <northBoundLatitude>72.6544946487</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-9.11638492145" miny="51.3" maxx="49.0463179582" maxy="72.6544946487"/>
+      <BoundingBox CRS="CRS:83" minx="-9.11638492145" miny="51.3" maxx="49.0463179582" maxy="72.6544946487"/>
+      <BoundingBox CRS="CRS:84" minx="-9.11638492145" miny="51.3" maxx="49.0463179582" maxy="72.6544946487"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-1371429.66987" miny="-4187723.27033" maxx="2638049.85012" maxy="-2656845.87846"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2037684.42075" miny="-4187723.5041" maxx="2030248.64172" maxy="-1820192.25327"/>
+      <BoundingBox CRS="EPSG:3035" minx="3132117.66305" miny="3005298.13119" maxx="5794224.26358" maxy="6643949.4465"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
+      <BoundingBox CRS="EPSG:3857" minx="-1014831.32733" miny="6674532.79847" maxx="5459811.14039" maxy="11993207.7296"/>
+      <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.11638492145" maxx="72.6544946487" maxy="49.0463179582"/>
+      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-09-09T00:00:00Z,2008-09-09T03:00:00Z,2008-09-09T06:00:00Z,2008-09-09T09:00:00Z,2008-09-09T12:00:00Z,2008-09-09T15:00:00Z,2008-09-09T18:00:00Z,2008-09-09T21:00:00Z,2008-09-10T00:00:00Z,2008-09-10T03:00:00Z,2008-09-10T06:00:00Z,2008-09-10T09:00:00Z,2008-09-10T12:00:00Z,2008-09-10T15:00:00Z,2008-09-10T18:00:00Z,2008-09-10T21:00:00Z,2008-09-11T00:00:00Z,2008-09-11T03:00:00Z,2008-09-11T06:00:00Z,2008-09-11T09:00:00Z,2008-09-11T12:00:00Z,2008-09-11T15:00:00Z,2008-09-11T18:00:00Z,2008-09-11T21:00:00Z,2008-09-12T00:00:00Z,2008-09-12T03:00:00Z,2008-09-12T06:00:00Z,2008-09-12T09:00:00Z,2008-09-12T12:00:00Z,2008-09-12T15:00:00Z,2008-09-12T18:00:00Z,2008-09-12T21:00:00Z,2008-09-13T00:00:00Z,2008-09-13T03:00:00Z,2008-09-13T06:00:00Z,2008-09-13T09:00:00Z,2008-09-13T12:00:00Z,2008-09-13T15:00:00Z,2008-09-13T18:00:00Z,2008-09-13T21:00:00Z,2008-09-14T00:00:00Z,2008-09-14T06:00:00Z,2008-09-14T12:00:00Z,2008-09-14T18:00:00Z,2008-09-15T00:00:00Z,2008-09-15T06:00:00Z,2008-09-15T12:00:00Z,2008-09-15T18:00:00Z,2008-09-16T00:00:00Z,2008-09-16T06:00:00Z,2008-09-16T12:00:00Z,2008-09-16T18:00:00Z,2008-09-17T00:00:00Z,2008-09-17T06:00:00Z,2008-09-17T12:00:00Z,2008-09-17T18:00:00Z,2008-09-18T00:00:00Z,2008-09-18T06:00:00Z,2008-09-18T12:00:00Z,2008-09-18T18:00:00Z,2008-09-19T00:00:00Z</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2008-09-09T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-09-09T00:00:00Z</Dimension>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="150" height="79">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Aalias_later_producer&amp;width=150&amp;height=79"/>
+        </LegendURL>
+      </Style>
+    </Layer>
+    
+  </Layer>
+</Capability>
+</WMS_Capabilities>

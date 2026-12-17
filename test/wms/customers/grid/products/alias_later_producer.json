@@ -1,0 +1,28 @@
+{
+  "hidden": true,
+  "title": "Geopotential height from an alias",
+  "abstract": "Only the last producer of the alias ec has geopotential height. GetMap and the capabilities search the producers of the alias in order.",
+  "source": "grid",
+  "producer": "ec",
+  "projection": {},
+  "views": [
+    {
+      "layers": [
+        {
+          "qid": "l1",
+          "layer_type": "isoband",
+          "parameter": "ZH-GPM",
+          "isobands": [
+            {
+              "lolimit": 5000,
+              "hilimit": 6000
+            }
+          ],
+          "attributes": {
+            "fill": "red"
+          }
+        }
+      ]
+    }
+  ]
+}

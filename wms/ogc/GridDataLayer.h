@@ -37,6 +37,7 @@ namespace Plugin
 namespace OGC
 {
 struct GridQuery;
+struct GridMetaData;
 
 class GridDataLayer : public Layer
 {
@@ -54,14 +55,27 @@ class GridDataLayer : public Layer
   bool updateLayerMetaData() override;
 
  private:
+  // The outcome of collecting the metadata from one producer
+  enum class ProducerStatus
+  {
+    Ok,       // the metadata was collected
+    Missing,  // the producer is unknown or has no generations
+    Failed    // a content server query failed
+  };
+
   const Engine::Grid::Engine* itsGridEngine;
   const std::string itsProducer;
   const std::string itsParameter;
   int itsForecastType = 0;
   int itsForecastNumber = -1;
-  int itsGeometryId = 0;
+  const int itsGeometryId = 0;  // 0: selected from the data
   int itsLevelId = 0;
   std::string itsElevationUnit;
+
+  ProducerStatus getProducerMetaData(ContentServer::ServiceInterface& contentServer,
+                                     const std::string& producerName,
+                                     const GridQuery& theQuery,
+                                     GridMetaData& metadata) const;
 
   bool getContentTimes(ContentServer::ServiceInterface& contentServer,
                        const T::GenerationInfo& generationInfo,
@@ -70,7 +84,7 @@ class GridDataLayer : public Layer
                        int tmpGeometryId,
                        const std::set<int>& validGeometries,
                        std::set<std::string>& contentTimeList,
-                       std::set<int>& members);
+                       GridMetaData& metadata) const;
 };
 
 }  // namespace OGC

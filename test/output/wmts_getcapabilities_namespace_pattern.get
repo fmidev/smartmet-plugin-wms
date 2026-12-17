@@ -79,8 +79,8 @@
       <ows:Title>Wind animation demo 1</ows:Title>
       <ows:Abstract>Wind animation with single timestep</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-61.7584189427 25</ows:LowerCorner>
+        <ows:UpperCorner>79.7716366973 78.2952125985</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:animation_1</ows:Identifier>
       <Style>
@@ -94,6 +94,79 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-04T12:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-04T12:00:00Z</Value>
+        <Value>2008-08-04T15:00:00Z</Value>
+        <Value>2008-08-04T18:00:00Z</Value>
+        <Value>2008-08-04T21:00:00Z</Value>
+        <Value>2008-08-05T00:00:00Z</Value>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T06:00:00Z</Value>
+        <Value>2008-08-05T09:00:00Z</Value>
+        <Value>2008-08-05T12:00:00Z</Value>
+        <Value>2008-08-05T15:00:00Z</Value>
+        <Value>2008-08-05T18:00:00Z</Value>
+        <Value>2008-08-05T21:00:00Z</Value>
+        <Value>2008-08-06T00:00:00Z</Value>
+        <Value>2008-08-06T03:00:00Z</Value>
+        <Value>2008-08-06T06:00:00Z</Value>
+        <Value>2008-08-06T09:00:00Z</Value>
+        <Value>2008-08-06T12:00:00Z</Value>
+        <Value>2008-08-06T15:00:00Z</Value>
+        <Value>2008-08-06T18:00:00Z</Value>
+        <Value>2008-08-06T21:00:00Z</Value>
+        <Value>2008-08-07T00:00:00Z</Value>
+        <Value>2008-08-07T03:00:00Z</Value>
+        <Value>2008-08-07T06:00:00Z</Value>
+        <Value>2008-08-07T09:00:00Z</Value>
+        <Value>2008-08-07T12:00:00Z</Value>
+        <Value>2008-08-07T15:00:00Z</Value>
+        <Value>2008-08-07T18:00:00Z</Value>
+        <Value>2008-08-07T21:00:00Z</Value>
+        <Value>2008-08-08T00:00:00Z</Value>
+        <Value>2008-08-08T03:00:00Z</Value>
+        <Value>2008-08-08T06:00:00Z</Value>
+        <Value>2008-08-08T09:00:00Z</Value>
+        <Value>2008-08-08T12:00:00Z</Value>
+        <Value>2008-08-08T15:00:00Z</Value>
+        <Value>2008-08-08T18:00:00Z</Value>
+        <Value>2008-08-08T21:00:00Z</Value>
+        <Value>2008-08-09T00:00:00Z</Value>
+        <Value>2008-08-09T03:00:00Z</Value>
+        <Value>2008-08-09T06:00:00Z</Value>
+        <Value>2008-08-09T09:00:00Z</Value>
+        <Value>2008-08-09T12:00:00Z</Value>
+        <Value>2008-08-09T18:00:00Z</Value>
+        <Value>2008-08-10T00:00:00Z</Value>
+        <Value>2008-08-10T06:00:00Z</Value>
+        <Value>2008-08-10T12:00:00Z</Value>
+        <Value>2008-08-10T18:00:00Z</Value>
+        <Value>2008-08-11T00:00:00Z</Value>
+        <Value>2008-08-11T06:00:00Z</Value>
+        <Value>2008-08-11T12:00:00Z</Value>
+        <Value>2008-08-11T18:00:00Z</Value>
+        <Value>2008-08-12T00:00:00Z</Value>
+        <Value>2008-08-12T06:00:00Z</Value>
+        <Value>2008-08-12T12:00:00Z</Value>
+        <Value>2008-08-12T18:00:00Z</Value>
+        <Value>2008-08-13T00:00:00Z</Value>
+        <Value>2008-08-13T06:00:00Z</Value>
+        <Value>2008-08-13T12:00:00Z</Value>
+        <Value>2008-08-13T18:00:00Z</Value>
+        <Value>2008-08-14T00:00:00Z</Value>
+        <Value>2008-08-14T06:00:00Z</Value>
+        <Value>2008-08-14T12:00:00Z</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-04T12:00:00Z</Default>
+        <Value>2008-08-04T12:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -109,19 +182,19 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <TileMatrixSet>
       <ows:Identifier>EPSG:3035</ows:Identifier>

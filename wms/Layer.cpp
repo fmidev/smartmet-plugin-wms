@@ -401,28 +401,40 @@ void Layer::validateGridOrigintime(const State& theState) const
     if (producer.empty())
       return;
 
+    // The producer may be an alias for several producers, which GetMap searches in order. The
+    // reference time is valid if any of them has it.
+
+    std::vector<std::string> producerNames;
+    gridEngine->getProducerNameList(producer, producerNames);
+
     auto contentServer = gridEngine->getContentServer_sptr();
-    T::ProducerInfo producerInfo;
-    if (contentServer->getProducerInfoByName(0, producer, producerInfo) != 0)
-      return;
-
-    T::GenerationInfoList generationInfoList;
-    if (contentServer->getGenerationInfoListByProducerId(
-            0, producerInfo.mProducerId, generationInfoList) != 0)
-      return;
-
-    const auto len = generationInfoList.getLength();
-    if (len == 0)
-      return;  // no advertised generations: static-layer escape hatch
-
-    for (unsigned int i = 0; i < len; ++i)
+    bool hasGenerations = false;
+    for (const auto& producerName : producerNames)
     {
-      const T::GenerationInfo* gInfo = generationInfoList.getGenerationInfoByIndex(i);
-      if (gInfo == nullptr || gInfo->mStatus != T::GenerationInfo::Status::Ready)
+      T::ProducerInfo producerInfo;
+      if (contentServer->getProducerInfoByName(0, producerName, producerInfo) != 0)
         continue;
-      if (toTimeStamp(gInfo->mAnalysisTime) == *origintime)
+
+      T::GenerationInfoList generationInfoList;
+      if (contentServer->getGenerationInfoListByProducerId(
+              0, producerInfo.mProducerId, generationInfoList) != 0)
         return;
+
+      const auto len = generationInfoList.getLength();
+      hasGenerations = (hasGenerations || len > 0);
+
+      for (unsigned int i = 0; i < len; ++i)
+      {
+        const T::GenerationInfo* gInfo = generationInfoList.getGenerationInfoByIndex(i);
+        if (gInfo == nullptr || gInfo->mStatus != T::GenerationInfo::Status::Ready)
+          continue;
+        if (toTimeStamp(gInfo->mAnalysisTime) == *origintime)
+          return;
+      }
     }
+
+    if (!hasGenerations)
+      return;  // no advertised generations: static-layer escape hatch
 
     throw Fmi::Exception(BCP, "Invalid reference time requested!")
         .addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_DIMENSION_VALUE)

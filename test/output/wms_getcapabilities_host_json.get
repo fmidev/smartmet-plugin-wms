@@ -389,44 +389,98 @@
 	"queryable": 1,
 	"Name": "grid:animation",
 	"Abstract": "Demonstration of some animation features",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -61.7584189427,
+		"eastBoundLongitude": 79.7716366973,
+		"southBoundLatitude": 25,
+		"northBoundLatitude": 78.2952125985
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -4237995.64581,
+			"miny": -7578770.63748,
+			"maxx": 7111328.51382,
+			"maxy": -1182841.3497
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2093861.75205,
+			"miny": -4187723.00404,
+			"maxx": 2030248.64172,
+			"maxy": -1804341.79271
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 239552.133413,
+			"miny": -127384.042726,
+			"maxx": 6462151.22634,
+			"maxy": 7810311.27201
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -6874915.7489,
+			"miny": 2875744.62435,
+			"maxx": 8880137.97689,
+			"maxy": 14528694.1657
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 25,
+			"miny": -61.7584189427,
+			"maxx": 78.2952125985,
+			"maxy": 79.7716366973
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-04T12:00:00Z,2008-08-04T15:00:00Z,2008-08-04T18:00:00Z,2008-08-04T21:00:00Z,2008-08-05T00:00:00Z,2008-08-05T03:00:00Z,2008-08-05T06:00:00Z,2008-08-05T09:00:00Z,2008-08-05T12:00:00Z,2008-08-05T15:00:00Z,2008-08-05T18:00:00Z,2008-08-05T21:00:00Z,2008-08-06T00:00:00Z,2008-08-06T03:00:00Z,2008-08-06T06:00:00Z,2008-08-06T09:00:00Z,2008-08-06T12:00:00Z,2008-08-06T15:00:00Z,2008-08-06T18:00:00Z,2008-08-06T21:00:00Z,2008-08-07T00:00:00Z,2008-08-07T03:00:00Z,2008-08-07T06:00:00Z,2008-08-07T09:00:00Z,2008-08-07T12:00:00Z,2008-08-07T15:00:00Z,2008-08-07T18:00:00Z,2008-08-07T21:00:00Z,2008-08-08T00:00:00Z,2008-08-08T03:00:00Z,2008-08-08T06:00:00Z,2008-08-08T09:00:00Z,2008-08-08T12:00:00Z,2008-08-08T15:00:00Z,2008-08-08T18:00:00Z,2008-08-08T21:00:00Z,2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z,2008-08-09T09:00:00Z,2008-08-09T12:00:00Z,2008-08-09T18:00:00Z,2008-08-10T00:00:00Z,2008-08-10T06:00:00Z,2008-08-10T12:00:00Z,2008-08-10T18:00:00Z,2008-08-11T00:00:00Z,2008-08-11T06:00:00Z,2008-08-11T12:00:00Z,2008-08-11T18:00:00Z,2008-08-12T00:00:00Z,2008-08-12T06:00:00Z,2008-08-12T12:00:00Z,2008-08-12T18:00:00Z,2008-08-13T00:00:00Z,2008-08-13T06:00:00Z,2008-08-13T12:00:00Z,2008-08-13T18:00:00Z,2008-08-14T00:00:00Z,2008-08-14T06:00:00Z,2008-08-14T12:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-04T12:00:00Z",
+			"default": "2008-08-04T12:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	]
 
 			},
@@ -436,44 +490,98 @@
 	"queryable": 1,
 	"Name": "grid:animation_1",
 	"Abstract": "Wind animation with single timestep",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -61.7584189427,
+		"eastBoundLongitude": 79.7716366973,
+		"southBoundLatitude": 25,
+		"northBoundLatitude": 78.2952125985
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -4237995.64581,
+			"miny": -7578770.63748,
+			"maxx": 7111328.51382,
+			"maxy": -1182841.3497
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2093861.75205,
+			"miny": -4187723.00404,
+			"maxx": 2030248.64172,
+			"maxy": -1804341.79271
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 239552.133413,
+			"miny": -127384.042726,
+			"maxx": 6462151.22634,
+			"maxy": 7810311.27201
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -6874915.7489,
+			"miny": 2875744.62435,
+			"maxx": 8880137.97689,
+			"maxy": 14528694.1657
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 25,
+			"miny": -61.7584189427,
+			"maxx": 78.2952125985,
+			"maxy": 79.7716366973
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-04T12:00:00Z,2008-08-04T15:00:00Z,2008-08-04T18:00:00Z,2008-08-04T21:00:00Z,2008-08-05T00:00:00Z,2008-08-05T03:00:00Z,2008-08-05T06:00:00Z,2008-08-05T09:00:00Z,2008-08-05T12:00:00Z,2008-08-05T15:00:00Z,2008-08-05T18:00:00Z,2008-08-05T21:00:00Z,2008-08-06T00:00:00Z,2008-08-06T03:00:00Z,2008-08-06T06:00:00Z,2008-08-06T09:00:00Z,2008-08-06T12:00:00Z,2008-08-06T15:00:00Z,2008-08-06T18:00:00Z,2008-08-06T21:00:00Z,2008-08-07T00:00:00Z,2008-08-07T03:00:00Z,2008-08-07T06:00:00Z,2008-08-07T09:00:00Z,2008-08-07T12:00:00Z,2008-08-07T15:00:00Z,2008-08-07T18:00:00Z,2008-08-07T21:00:00Z,2008-08-08T00:00:00Z,2008-08-08T03:00:00Z,2008-08-08T06:00:00Z,2008-08-08T09:00:00Z,2008-08-08T12:00:00Z,2008-08-08T15:00:00Z,2008-08-08T18:00:00Z,2008-08-08T21:00:00Z,2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z,2008-08-09T09:00:00Z,2008-08-09T12:00:00Z,2008-08-09T18:00:00Z,2008-08-10T00:00:00Z,2008-08-10T06:00:00Z,2008-08-10T12:00:00Z,2008-08-10T18:00:00Z,2008-08-11T00:00:00Z,2008-08-11T06:00:00Z,2008-08-11T12:00:00Z,2008-08-11T18:00:00Z,2008-08-12T00:00:00Z,2008-08-12T06:00:00Z,2008-08-12T12:00:00Z,2008-08-12T18:00:00Z,2008-08-13T00:00:00Z,2008-08-13T06:00:00Z,2008-08-13T12:00:00Z,2008-08-13T18:00:00Z,2008-08-14T00:00:00Z,2008-08-14T06:00:00Z,2008-08-14T12:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-04T12:00:00Z",
+			"default": "2008-08-04T12:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	]
 
 			},
@@ -483,44 +591,98 @@
 	"queryable": 1,
 	"Name": "grid:animation_2",
 	"Abstract": "Wind and rain animation with multiple timesteps (no loopsteps).",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -61.7584189427,
+		"eastBoundLongitude": 79.7716366973,
+		"southBoundLatitude": 25,
+		"northBoundLatitude": 78.2952125985
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -4237995.64581,
+			"miny": -7578770.63748,
+			"maxx": 7111328.51382,
+			"maxy": -1182841.3497
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2093861.75205,
+			"miny": -4187723.00404,
+			"maxx": 2030248.64172,
+			"maxy": -1804341.79271
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 239552.133413,
+			"miny": -127384.042726,
+			"maxx": 6462151.22634,
+			"maxy": 7810311.27201
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -6874915.7489,
+			"miny": 2875744.62435,
+			"maxx": 8880137.97689,
+			"maxy": 14528694.1657
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 25,
+			"miny": -61.7584189427,
+			"maxx": 78.2952125985,
+			"maxy": 79.7716366973
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-04T12:00:00Z,2008-08-04T15:00:00Z,2008-08-04T18:00:00Z,2008-08-04T21:00:00Z,2008-08-05T00:00:00Z,2008-08-05T03:00:00Z,2008-08-05T06:00:00Z,2008-08-05T09:00:00Z,2008-08-05T12:00:00Z,2008-08-05T15:00:00Z,2008-08-05T18:00:00Z,2008-08-05T21:00:00Z,2008-08-06T00:00:00Z,2008-08-06T03:00:00Z,2008-08-06T06:00:00Z,2008-08-06T09:00:00Z,2008-08-06T12:00:00Z,2008-08-06T15:00:00Z,2008-08-06T18:00:00Z,2008-08-06T21:00:00Z,2008-08-07T00:00:00Z,2008-08-07T03:00:00Z,2008-08-07T06:00:00Z,2008-08-07T09:00:00Z,2008-08-07T12:00:00Z,2008-08-07T15:00:00Z,2008-08-07T18:00:00Z,2008-08-07T21:00:00Z,2008-08-08T00:00:00Z,2008-08-08T03:00:00Z,2008-08-08T06:00:00Z,2008-08-08T09:00:00Z,2008-08-08T12:00:00Z,2008-08-08T15:00:00Z,2008-08-08T18:00:00Z,2008-08-08T21:00:00Z,2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z,2008-08-09T09:00:00Z,2008-08-09T12:00:00Z,2008-08-09T18:00:00Z,2008-08-10T00:00:00Z,2008-08-10T06:00:00Z,2008-08-10T12:00:00Z,2008-08-10T18:00:00Z,2008-08-11T00:00:00Z,2008-08-11T06:00:00Z,2008-08-11T12:00:00Z,2008-08-11T18:00:00Z,2008-08-12T00:00:00Z,2008-08-12T06:00:00Z,2008-08-12T12:00:00Z,2008-08-12T18:00:00Z,2008-08-13T00:00:00Z,2008-08-13T06:00:00Z,2008-08-13T12:00:00Z,2008-08-13T18:00:00Z,2008-08-14T00:00:00Z,2008-08-14T06:00:00Z,2008-08-14T12:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-04T12:00:00Z",
+			"default": "2008-08-04T12:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	]
 
 			},
@@ -530,44 +692,98 @@
 	"queryable": 1,
 	"Name": "grid:animation_3",
 	"Abstract": "Wind and rain animation with multiple timesteps (no loopsteps).",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -61.7584189427,
+		"eastBoundLongitude": 79.7716366973,
+		"southBoundLatitude": 25,
+		"northBoundLatitude": 78.2952125985
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -4237995.64581,
+			"miny": -7578770.63748,
+			"maxx": 7111328.51382,
+			"maxy": -1182841.3497
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2093861.75205,
+			"miny": -4187723.00404,
+			"maxx": 2030248.64172,
+			"maxy": -1804341.79271
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 239552.133413,
+			"miny": -127384.042726,
+			"maxx": 6462151.22634,
+			"maxy": 7810311.27201
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -6874915.7489,
+			"miny": 2875744.62435,
+			"maxx": 8880137.97689,
+			"maxy": 14528694.1657
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 25,
+			"miny": -61.7584189427,
+			"maxx": 78.2952125985,
+			"maxy": 79.7716366973
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-04T12:00:00Z,2008-08-04T15:00:00Z,2008-08-04T18:00:00Z,2008-08-04T21:00:00Z,2008-08-05T00:00:00Z,2008-08-05T03:00:00Z,2008-08-05T06:00:00Z,2008-08-05T09:00:00Z,2008-08-05T12:00:00Z,2008-08-05T15:00:00Z,2008-08-05T18:00:00Z,2008-08-05T21:00:00Z,2008-08-06T00:00:00Z,2008-08-06T03:00:00Z,2008-08-06T06:00:00Z,2008-08-06T09:00:00Z,2008-08-06T12:00:00Z,2008-08-06T15:00:00Z,2008-08-06T18:00:00Z,2008-08-06T21:00:00Z,2008-08-07T00:00:00Z,2008-08-07T03:00:00Z,2008-08-07T06:00:00Z,2008-08-07T09:00:00Z,2008-08-07T12:00:00Z,2008-08-07T15:00:00Z,2008-08-07T18:00:00Z,2008-08-07T21:00:00Z,2008-08-08T00:00:00Z,2008-08-08T03:00:00Z,2008-08-08T06:00:00Z,2008-08-08T09:00:00Z,2008-08-08T12:00:00Z,2008-08-08T15:00:00Z,2008-08-08T18:00:00Z,2008-08-08T21:00:00Z,2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z,2008-08-09T09:00:00Z,2008-08-09T12:00:00Z,2008-08-09T18:00:00Z,2008-08-10T00:00:00Z,2008-08-10T06:00:00Z,2008-08-10T12:00:00Z,2008-08-10T18:00:00Z,2008-08-11T00:00:00Z,2008-08-11T06:00:00Z,2008-08-11T12:00:00Z,2008-08-11T18:00:00Z,2008-08-12T00:00:00Z,2008-08-12T06:00:00Z,2008-08-12T12:00:00Z,2008-08-12T18:00:00Z,2008-08-13T00:00:00Z,2008-08-13T06:00:00Z,2008-08-13T12:00:00Z,2008-08-13T18:00:00Z,2008-08-14T00:00:00Z,2008-08-14T06:00:00Z,2008-08-14T12:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-04T12:00:00Z",
+			"default": "2008-08-04T12:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	]
 
 			},
@@ -577,44 +793,98 @@
 	"queryable": 1,
 	"Name": "grid:animation_4",
 	"Abstract": "Rain animation with single timestep",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -61.7584189427,
+		"eastBoundLongitude": 79.7716366973,
+		"southBoundLatitude": 25,
+		"northBoundLatitude": 78.2952125985
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -4237995.64581,
+			"miny": -7578770.63748,
+			"maxx": 7111328.51382,
+			"maxy": -1182841.3497
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2093861.75205,
+			"miny": -4187723.00404,
+			"maxx": 2030248.64172,
+			"maxy": -1804341.79271
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 239552.133413,
+			"miny": -127384.042726,
+			"maxx": 6462151.22634,
+			"maxy": 7810311.27201
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -6874915.7489,
+			"miny": 2875744.62435,
+			"maxx": 8880137.97689,
+			"maxy": 14528694.1657
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 25,
+			"miny": -61.7584189427,
+			"maxx": 78.2952125985,
+			"maxy": 79.7716366973
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-04T12:00:00Z,2008-08-04T15:00:00Z,2008-08-04T18:00:00Z,2008-08-04T21:00:00Z,2008-08-05T00:00:00Z,2008-08-05T03:00:00Z,2008-08-05T06:00:00Z,2008-08-05T09:00:00Z,2008-08-05T12:00:00Z,2008-08-05T15:00:00Z,2008-08-05T18:00:00Z,2008-08-05T21:00:00Z,2008-08-06T00:00:00Z,2008-08-06T03:00:00Z,2008-08-06T06:00:00Z,2008-08-06T09:00:00Z,2008-08-06T12:00:00Z,2008-08-06T15:00:00Z,2008-08-06T18:00:00Z,2008-08-06T21:00:00Z,2008-08-07T00:00:00Z,2008-08-07T03:00:00Z,2008-08-07T06:00:00Z,2008-08-07T09:00:00Z,2008-08-07T12:00:00Z,2008-08-07T15:00:00Z,2008-08-07T18:00:00Z,2008-08-07T21:00:00Z,2008-08-08T00:00:00Z,2008-08-08T03:00:00Z,2008-08-08T06:00:00Z,2008-08-08T09:00:00Z,2008-08-08T12:00:00Z,2008-08-08T15:00:00Z,2008-08-08T18:00:00Z,2008-08-08T21:00:00Z,2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z,2008-08-09T09:00:00Z,2008-08-09T12:00:00Z,2008-08-09T18:00:00Z,2008-08-10T00:00:00Z,2008-08-10T06:00:00Z,2008-08-10T12:00:00Z,2008-08-10T18:00:00Z,2008-08-11T00:00:00Z,2008-08-11T06:00:00Z,2008-08-11T12:00:00Z,2008-08-11T18:00:00Z,2008-08-12T00:00:00Z,2008-08-12T06:00:00Z,2008-08-12T12:00:00Z,2008-08-12T18:00:00Z,2008-08-13T00:00:00Z,2008-08-13T06:00:00Z,2008-08-13T12:00:00Z,2008-08-13T18:00:00Z,2008-08-14T00:00:00Z,2008-08-14T06:00:00Z,2008-08-14T12:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-04T12:00:00Z",
+			"default": "2008-08-04T12:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	]
 
 			},
@@ -624,44 +894,98 @@
 	"queryable": 1,
 	"Name": "grid:datatile_temperature",
 	"Abstract": "Temperature encoded as RGBA datatile",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -820,44 +1144,98 @@
 	"Title": "Demo product",
 	"queryable": 1,
 	"Name": "grid:precipitation_1",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -886,44 +1264,98 @@
 	"Title": "Demo product",
 	"queryable": 1,
 	"Name": "grid:precipitation_kgm2_1",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -953,44 +1385,98 @@
 	"queryable": 1,
 	"Name": "grid:raster_1",
 	"Abstract": "Temperature raster",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -1020,44 +1506,98 @@
 	"queryable": 1,
 	"Name": "grid:raster_2",
 	"Abstract": "Clouds raster",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -1087,44 +1627,98 @@
 	"queryable": 1,
 	"Name": "grid:raster_3",
 	"Abstract": "Precipitation raster",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -1154,44 +1748,98 @@
 	"queryable": 1,
 	"Name": "grid:raster_4",
 	"Abstract": "Temperature",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -61.7584189427,
+		"eastBoundLongitude": 79.7716366973,
+		"southBoundLatitude": 25,
+		"northBoundLatitude": 78.2952125985
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -4237995.64581,
+			"miny": -7578770.63748,
+			"maxx": 7111328.51382,
+			"maxy": -1182841.3497
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2093861.75205,
+			"miny": -4187723.00404,
+			"maxx": 2030248.64172,
+			"maxy": -1804341.79271
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 239552.133413,
+			"miny": -127384.042726,
+			"maxx": 6462151.22634,
+			"maxy": 7810311.27201
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -6874915.7489,
+			"miny": 2875744.62435,
+			"maxx": 8880137.97689,
+			"maxy": 14528694.1657
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 25,
+			"miny": -61.7584189427,
+			"maxx": 78.2952125985,
+			"maxy": 79.7716366973
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-04T12:00:00Z,2008-08-04T15:00:00Z,2008-08-04T18:00:00Z,2008-08-04T21:00:00Z,2008-08-05T00:00:00Z,2008-08-05T03:00:00Z,2008-08-05T06:00:00Z,2008-08-05T09:00:00Z,2008-08-05T12:00:00Z,2008-08-05T15:00:00Z,2008-08-05T18:00:00Z,2008-08-05T21:00:00Z,2008-08-06T00:00:00Z,2008-08-06T03:00:00Z,2008-08-06T06:00:00Z,2008-08-06T09:00:00Z,2008-08-06T12:00:00Z,2008-08-06T15:00:00Z,2008-08-06T18:00:00Z,2008-08-06T21:00:00Z,2008-08-07T00:00:00Z,2008-08-07T03:00:00Z,2008-08-07T06:00:00Z,2008-08-07T09:00:00Z,2008-08-07T12:00:00Z,2008-08-07T15:00:00Z,2008-08-07T18:00:00Z,2008-08-07T21:00:00Z,2008-08-08T00:00:00Z,2008-08-08T03:00:00Z,2008-08-08T06:00:00Z,2008-08-08T09:00:00Z,2008-08-08T12:00:00Z,2008-08-08T15:00:00Z,2008-08-08T18:00:00Z,2008-08-08T21:00:00Z,2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z,2008-08-09T09:00:00Z,2008-08-09T12:00:00Z,2008-08-09T18:00:00Z,2008-08-10T00:00:00Z,2008-08-10T06:00:00Z,2008-08-10T12:00:00Z,2008-08-10T18:00:00Z,2008-08-11T00:00:00Z,2008-08-11T06:00:00Z,2008-08-11T12:00:00Z,2008-08-11T18:00:00Z,2008-08-12T00:00:00Z,2008-08-12T06:00:00Z,2008-08-12T12:00:00Z,2008-08-12T18:00:00Z,2008-08-13T00:00:00Z,2008-08-13T06:00:00Z,2008-08-13T12:00:00Z,2008-08-13T18:00:00Z,2008-08-14T00:00:00Z,2008-08-14T06:00:00Z,2008-08-14T12:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-04T12:00:00Z",
+			"default": "2008-08-04T12:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -1221,44 +1869,98 @@
 	"queryable": 1,
 	"Name": "grid:raster_5",
 	"Abstract": "Wind",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -61.7584189427,
+		"eastBoundLongitude": 79.7716366973,
+		"southBoundLatitude": 25,
+		"northBoundLatitude": 78.2952125985
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -4237995.64581,
+			"miny": -7578770.63748,
+			"maxx": 7111328.51382,
+			"maxy": -1182841.3497
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2093861.75205,
+			"miny": -4187723.00404,
+			"maxx": 2030248.64172,
+			"maxy": -1804341.79271
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 239552.133413,
+			"miny": -127384.042726,
+			"maxx": 6462151.22634,
+			"maxy": 7810311.27201
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -6874915.7489,
+			"miny": 2875744.62435,
+			"maxx": 8880137.97689,
+			"maxy": 14528694.1657
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 25,
+			"miny": -61.7584189427,
+			"maxx": 78.2952125985,
+			"maxy": 79.7716366973
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-04T12:00:00Z,2008-08-04T15:00:00Z,2008-08-04T18:00:00Z,2008-08-04T21:00:00Z,2008-08-05T00:00:00Z,2008-08-05T03:00:00Z,2008-08-05T06:00:00Z,2008-08-05T09:00:00Z,2008-08-05T12:00:00Z,2008-08-05T15:00:00Z,2008-08-05T18:00:00Z,2008-08-05T21:00:00Z,2008-08-06T00:00:00Z,2008-08-06T03:00:00Z,2008-08-06T06:00:00Z,2008-08-06T09:00:00Z,2008-08-06T12:00:00Z,2008-08-06T15:00:00Z,2008-08-06T18:00:00Z,2008-08-06T21:00:00Z,2008-08-07T00:00:00Z,2008-08-07T03:00:00Z,2008-08-07T06:00:00Z,2008-08-07T09:00:00Z,2008-08-07T12:00:00Z,2008-08-07T15:00:00Z,2008-08-07T18:00:00Z,2008-08-07T21:00:00Z,2008-08-08T00:00:00Z,2008-08-08T03:00:00Z,2008-08-08T06:00:00Z,2008-08-08T09:00:00Z,2008-08-08T12:00:00Z,2008-08-08T15:00:00Z,2008-08-08T18:00:00Z,2008-08-08T21:00:00Z,2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z,2008-08-09T09:00:00Z,2008-08-09T12:00:00Z,2008-08-09T18:00:00Z,2008-08-10T00:00:00Z,2008-08-10T06:00:00Z,2008-08-10T12:00:00Z,2008-08-10T18:00:00Z,2008-08-11T00:00:00Z,2008-08-11T06:00:00Z,2008-08-11T12:00:00Z,2008-08-11T18:00:00Z,2008-08-12T00:00:00Z,2008-08-12T06:00:00Z,2008-08-12T12:00:00Z,2008-08-12T18:00:00Z,2008-08-13T00:00:00Z,2008-08-13T06:00:00Z,2008-08-13T12:00:00Z,2008-08-13T18:00:00Z,2008-08-14T00:00:00Z,2008-08-14T06:00:00Z,2008-08-14T12:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-04T12:00:00Z",
+			"default": "2008-08-04T12:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -1288,44 +1990,98 @@
 	"queryable": 1,
 	"Name": "grid:raster_6",
 	"Abstract": "Land temperature and sea wind",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -61.7584189427,
+		"eastBoundLongitude": 79.7716366973,
+		"southBoundLatitude": 25,
+		"northBoundLatitude": 78.2952125985
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -61.7584189427,
+			"miny": 25,
+			"maxx": 79.7716366973,
+			"maxy": 78.2952125985
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -4237995.64581,
+			"miny": -7578770.63748,
+			"maxx": 7111328.51382,
+			"maxy": -1182841.3497
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2093861.75205,
+			"miny": -4187723.00404,
+			"maxx": 2030248.64172,
+			"maxy": -1804341.79271
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 239552.133413,
+			"miny": -127384.042726,
+			"maxx": 6462151.22634,
+			"maxy": 7810311.27201
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -6874915.7489,
+			"miny": 2875744.62435,
+			"maxx": 8880137.97689,
+			"maxy": 14528694.1657
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 25,
+			"miny": -61.7584189427,
+			"maxx": 78.2952125985,
+			"maxy": 79.7716366973
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-04T12:00:00Z,2008-08-04T15:00:00Z,2008-08-04T18:00:00Z,2008-08-04T21:00:00Z,2008-08-05T00:00:00Z,2008-08-05T03:00:00Z,2008-08-05T06:00:00Z,2008-08-05T09:00:00Z,2008-08-05T12:00:00Z,2008-08-05T15:00:00Z,2008-08-05T18:00:00Z,2008-08-05T21:00:00Z,2008-08-06T00:00:00Z,2008-08-06T03:00:00Z,2008-08-06T06:00:00Z,2008-08-06T09:00:00Z,2008-08-06T12:00:00Z,2008-08-06T15:00:00Z,2008-08-06T18:00:00Z,2008-08-06T21:00:00Z,2008-08-07T00:00:00Z,2008-08-07T03:00:00Z,2008-08-07T06:00:00Z,2008-08-07T09:00:00Z,2008-08-07T12:00:00Z,2008-08-07T15:00:00Z,2008-08-07T18:00:00Z,2008-08-07T21:00:00Z,2008-08-08T00:00:00Z,2008-08-08T03:00:00Z,2008-08-08T06:00:00Z,2008-08-08T09:00:00Z,2008-08-08T12:00:00Z,2008-08-08T15:00:00Z,2008-08-08T18:00:00Z,2008-08-08T21:00:00Z,2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z,2008-08-09T09:00:00Z,2008-08-09T12:00:00Z,2008-08-09T18:00:00Z,2008-08-10T00:00:00Z,2008-08-10T06:00:00Z,2008-08-10T12:00:00Z,2008-08-10T18:00:00Z,2008-08-11T00:00:00Z,2008-08-11T06:00:00Z,2008-08-11T12:00:00Z,2008-08-11T18:00:00Z,2008-08-12T00:00:00Z,2008-08-12T06:00:00Z,2008-08-12T12:00:00Z,2008-08-12T18:00:00Z,2008-08-13T00:00:00Z,2008-08-13T06:00:00Z,2008-08-13T12:00:00Z,2008-08-13T18:00:00Z,2008-08-14T00:00:00Z,2008-08-14T06:00:00Z,2008-08-14T12:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-04T12:00:00Z",
+			"default": "2008-08-04T12:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -1355,44 +2111,98 @@
 	"queryable": 1,
 	"Name": "grid:temperature_1",
 	"Abstract": "Temperature",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -1423,44 +2233,98 @@
 	"queryable": 1,
 	"Name": "grid:temperature_2",
 	"Abstract": "Temperature",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -1490,44 +2354,98 @@
 	"queryable": 1,
 	"Name": "grid:temperature_3",
 	"Abstract": "Temperature",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -1557,44 +2475,98 @@
 	"queryable": 1,
 	"Name": "grid:temperature_4",
 	"Abstract": "Temperature",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -1624,44 +2596,98 @@
 	"queryable": 1,
 	"Name": "grid:temperature_5",
 	"Abstract": "Temperature",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -1691,44 +2717,98 @@
 	"queryable": 1,
 	"Name": "grid:temperature_6",
 	"Abstract": "Temperature",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -1757,44 +2837,98 @@
 	"Title": "Wind demo",
 	"queryable": 1,
 	"Name": "grid:wind_direction_1",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -1823,44 +2957,98 @@
 	"Title": "Wind demo",
 	"queryable": 1,
 	"Name": "grid:wind_speed_1",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -1889,44 +3077,98 @@
 	"Title": "Wind demo",
 	"queryable": 1,
 	"Name": "grid:wind_speed_2",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -1955,44 +3197,98 @@
 	"Title": "Wind demo",
 	"queryable": 1,
 	"Name": "grid:wind_speed_and_direction_1",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -2021,44 +3317,98 @@
 	"Title": "Wind demo",
 	"queryable": 1,
 	"Name": "grid:wind_speed_and_direction_2",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -2088,44 +3438,98 @@
 	"queryable": 1,
 	"Name": "grid:wind_stream_1",
 	"Abstract": "Wind streamlines",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -2156,44 +3560,98 @@
 	"queryable": 1,
 	"Name": "grid:wind_stream_2",
 	"Abstract": "Wind streamlines",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -2224,44 +3682,98 @@
 	"queryable": 1,
 	"Name": "grid:wind_stream_3",
 	"Abstract": "Wind streamlines",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[
@@ -2292,44 +3804,98 @@
 	"queryable": 1,
 	"Name": "grid:wind_stream_4",
 	"Abstract": "Wind streamlines",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": 0,
-		"eastBoundLongitude": 0,
-		"southBoundLatitude": 0,
-		"northBoundLatitude": 0
+		"westBoundLongitude": -9.1163845586,
+		"eastBoundLongitude": 49.0463184173,
+		"southBoundLatitude": 51.3,
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
 		{
 			"CRS": "CRS:27",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:83",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
 		},
 		{
 			"CRS": "CRS:84",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": -9.1163845586,
+			"miny": 51.3,
+			"maxx": 49.0463184173,
+			"maxy": 72.6544943943
+		},
+		{
+			"CRS": "CRS:SmartMetEurope",
+			"minx": -1371429.64481,
+			"miny": -4187723.27032,
+			"maxx": 2638049.87618,
+			"maxy": -2656845.86119
+		},
+		{
+			"CRS": "CRS:SmartMetScandinavia",
+			"minx": -2037684.39758,
+			"miny": -4187723.5041,
+			"maxx": 2030248.64172,
+			"maxy": -1820192.25969
+		},
+		{
+			"CRS": "EPSG:3035",
+			"minx": 3132117.66304,
+			"miny": 3005298.1555,
+			"maxx": 5794224.23953,
+			"maxy": 6643949.4465
+		},
+		{
+			"CRS": "EPSG:3067",
+			"minx": 43547.7892277,
+			"miny": 6522236.1489,
+			"maxx": 764796.715584,
+			"maxy": 7795461.18754
+		},
+		{
+			"CRS": "EPSG:3857",
+			"minx": -1014831.28694,
+			"miny": 6674532.79847,
+			"maxx": 5459811.1915,
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
-			"minx": 0,
-			"miny": 0,
-			"maxx": 0,
-			"maxy": 0
+			"minx": 51.3,
+			"miny": -9.1163845586,
+			"maxx": 72.6544943943,
+			"maxy": 49.0463184173
 		}
+	],"Dimension":[
+		
+		{
+			"name": "time",
+			"units": "ISO8601",
+			"value": "2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
+	
+		,
+		{
+			"name": "reference_time",
+			"units": "ISO8601",
+			"value": "2008-08-05T03:00:00Z,2008-08-05T05:00:00Z",
+			"default": "2008-08-05T05:00:00Z",
+			"multipleValues": 0,
+			"nearestValue": 0,
+			"current": 1}
 	],
 	"Style":
 	[

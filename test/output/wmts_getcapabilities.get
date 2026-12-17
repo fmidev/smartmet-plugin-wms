@@ -140,8 +140,8 @@
       <ows:Title>Animation demo</ows:Title>
       <ows:Abstract>Demonstration of some animation features</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-61.7584189427 25</ows:LowerCorner>
+        <ows:UpperCorner>79.7716366973 78.2952125985</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:animation</ows:Identifier>
       <Style>
@@ -155,6 +155,79 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-04T12:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-04T12:00:00Z</Value>
+        <Value>2008-08-04T15:00:00Z</Value>
+        <Value>2008-08-04T18:00:00Z</Value>
+        <Value>2008-08-04T21:00:00Z</Value>
+        <Value>2008-08-05T00:00:00Z</Value>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T06:00:00Z</Value>
+        <Value>2008-08-05T09:00:00Z</Value>
+        <Value>2008-08-05T12:00:00Z</Value>
+        <Value>2008-08-05T15:00:00Z</Value>
+        <Value>2008-08-05T18:00:00Z</Value>
+        <Value>2008-08-05T21:00:00Z</Value>
+        <Value>2008-08-06T00:00:00Z</Value>
+        <Value>2008-08-06T03:00:00Z</Value>
+        <Value>2008-08-06T06:00:00Z</Value>
+        <Value>2008-08-06T09:00:00Z</Value>
+        <Value>2008-08-06T12:00:00Z</Value>
+        <Value>2008-08-06T15:00:00Z</Value>
+        <Value>2008-08-06T18:00:00Z</Value>
+        <Value>2008-08-06T21:00:00Z</Value>
+        <Value>2008-08-07T00:00:00Z</Value>
+        <Value>2008-08-07T03:00:00Z</Value>
+        <Value>2008-08-07T06:00:00Z</Value>
+        <Value>2008-08-07T09:00:00Z</Value>
+        <Value>2008-08-07T12:00:00Z</Value>
+        <Value>2008-08-07T15:00:00Z</Value>
+        <Value>2008-08-07T18:00:00Z</Value>
+        <Value>2008-08-07T21:00:00Z</Value>
+        <Value>2008-08-08T00:00:00Z</Value>
+        <Value>2008-08-08T03:00:00Z</Value>
+        <Value>2008-08-08T06:00:00Z</Value>
+        <Value>2008-08-08T09:00:00Z</Value>
+        <Value>2008-08-08T12:00:00Z</Value>
+        <Value>2008-08-08T15:00:00Z</Value>
+        <Value>2008-08-08T18:00:00Z</Value>
+        <Value>2008-08-08T21:00:00Z</Value>
+        <Value>2008-08-09T00:00:00Z</Value>
+        <Value>2008-08-09T03:00:00Z</Value>
+        <Value>2008-08-09T06:00:00Z</Value>
+        <Value>2008-08-09T09:00:00Z</Value>
+        <Value>2008-08-09T12:00:00Z</Value>
+        <Value>2008-08-09T18:00:00Z</Value>
+        <Value>2008-08-10T00:00:00Z</Value>
+        <Value>2008-08-10T06:00:00Z</Value>
+        <Value>2008-08-10T12:00:00Z</Value>
+        <Value>2008-08-10T18:00:00Z</Value>
+        <Value>2008-08-11T00:00:00Z</Value>
+        <Value>2008-08-11T06:00:00Z</Value>
+        <Value>2008-08-11T12:00:00Z</Value>
+        <Value>2008-08-11T18:00:00Z</Value>
+        <Value>2008-08-12T00:00:00Z</Value>
+        <Value>2008-08-12T06:00:00Z</Value>
+        <Value>2008-08-12T12:00:00Z</Value>
+        <Value>2008-08-12T18:00:00Z</Value>
+        <Value>2008-08-13T00:00:00Z</Value>
+        <Value>2008-08-13T06:00:00Z</Value>
+        <Value>2008-08-13T12:00:00Z</Value>
+        <Value>2008-08-13T18:00:00Z</Value>
+        <Value>2008-08-14T00:00:00Z</Value>
+        <Value>2008-08-14T06:00:00Z</Value>
+        <Value>2008-08-14T12:00:00Z</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-04T12:00:00Z</Default>
+        <Value>2008-08-04T12:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -170,26 +243,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:animation/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:animation/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:animation/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:animation/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:animation/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Wind animation demo 1</ows:Title>
       <ows:Abstract>Wind animation with single timestep</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-61.7584189427 25</ows:LowerCorner>
+        <ows:UpperCorner>79.7716366973 78.2952125985</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:animation_1</ows:Identifier>
       <Style>
@@ -203,6 +276,79 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-04T12:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-04T12:00:00Z</Value>
+        <Value>2008-08-04T15:00:00Z</Value>
+        <Value>2008-08-04T18:00:00Z</Value>
+        <Value>2008-08-04T21:00:00Z</Value>
+        <Value>2008-08-05T00:00:00Z</Value>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T06:00:00Z</Value>
+        <Value>2008-08-05T09:00:00Z</Value>
+        <Value>2008-08-05T12:00:00Z</Value>
+        <Value>2008-08-05T15:00:00Z</Value>
+        <Value>2008-08-05T18:00:00Z</Value>
+        <Value>2008-08-05T21:00:00Z</Value>
+        <Value>2008-08-06T00:00:00Z</Value>
+        <Value>2008-08-06T03:00:00Z</Value>
+        <Value>2008-08-06T06:00:00Z</Value>
+        <Value>2008-08-06T09:00:00Z</Value>
+        <Value>2008-08-06T12:00:00Z</Value>
+        <Value>2008-08-06T15:00:00Z</Value>
+        <Value>2008-08-06T18:00:00Z</Value>
+        <Value>2008-08-06T21:00:00Z</Value>
+        <Value>2008-08-07T00:00:00Z</Value>
+        <Value>2008-08-07T03:00:00Z</Value>
+        <Value>2008-08-07T06:00:00Z</Value>
+        <Value>2008-08-07T09:00:00Z</Value>
+        <Value>2008-08-07T12:00:00Z</Value>
+        <Value>2008-08-07T15:00:00Z</Value>
+        <Value>2008-08-07T18:00:00Z</Value>
+        <Value>2008-08-07T21:00:00Z</Value>
+        <Value>2008-08-08T00:00:00Z</Value>
+        <Value>2008-08-08T03:00:00Z</Value>
+        <Value>2008-08-08T06:00:00Z</Value>
+        <Value>2008-08-08T09:00:00Z</Value>
+        <Value>2008-08-08T12:00:00Z</Value>
+        <Value>2008-08-08T15:00:00Z</Value>
+        <Value>2008-08-08T18:00:00Z</Value>
+        <Value>2008-08-08T21:00:00Z</Value>
+        <Value>2008-08-09T00:00:00Z</Value>
+        <Value>2008-08-09T03:00:00Z</Value>
+        <Value>2008-08-09T06:00:00Z</Value>
+        <Value>2008-08-09T09:00:00Z</Value>
+        <Value>2008-08-09T12:00:00Z</Value>
+        <Value>2008-08-09T18:00:00Z</Value>
+        <Value>2008-08-10T00:00:00Z</Value>
+        <Value>2008-08-10T06:00:00Z</Value>
+        <Value>2008-08-10T12:00:00Z</Value>
+        <Value>2008-08-10T18:00:00Z</Value>
+        <Value>2008-08-11T00:00:00Z</Value>
+        <Value>2008-08-11T06:00:00Z</Value>
+        <Value>2008-08-11T12:00:00Z</Value>
+        <Value>2008-08-11T18:00:00Z</Value>
+        <Value>2008-08-12T00:00:00Z</Value>
+        <Value>2008-08-12T06:00:00Z</Value>
+        <Value>2008-08-12T12:00:00Z</Value>
+        <Value>2008-08-12T18:00:00Z</Value>
+        <Value>2008-08-13T00:00:00Z</Value>
+        <Value>2008-08-13T06:00:00Z</Value>
+        <Value>2008-08-13T12:00:00Z</Value>
+        <Value>2008-08-13T18:00:00Z</Value>
+        <Value>2008-08-14T00:00:00Z</Value>
+        <Value>2008-08-14T06:00:00Z</Value>
+        <Value>2008-08-14T12:00:00Z</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-04T12:00:00Z</Default>
+        <Value>2008-08-04T12:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -218,26 +364,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Wind and rain animation demo 1</ows:Title>
       <ows:Abstract>Wind and rain animation with multiple timesteps (no loopsteps).</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-61.7584189427 25</ows:LowerCorner>
+        <ows:UpperCorner>79.7716366973 78.2952125985</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:animation_2</ows:Identifier>
       <Style>
@@ -251,6 +397,79 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-04T12:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-04T12:00:00Z</Value>
+        <Value>2008-08-04T15:00:00Z</Value>
+        <Value>2008-08-04T18:00:00Z</Value>
+        <Value>2008-08-04T21:00:00Z</Value>
+        <Value>2008-08-05T00:00:00Z</Value>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T06:00:00Z</Value>
+        <Value>2008-08-05T09:00:00Z</Value>
+        <Value>2008-08-05T12:00:00Z</Value>
+        <Value>2008-08-05T15:00:00Z</Value>
+        <Value>2008-08-05T18:00:00Z</Value>
+        <Value>2008-08-05T21:00:00Z</Value>
+        <Value>2008-08-06T00:00:00Z</Value>
+        <Value>2008-08-06T03:00:00Z</Value>
+        <Value>2008-08-06T06:00:00Z</Value>
+        <Value>2008-08-06T09:00:00Z</Value>
+        <Value>2008-08-06T12:00:00Z</Value>
+        <Value>2008-08-06T15:00:00Z</Value>
+        <Value>2008-08-06T18:00:00Z</Value>
+        <Value>2008-08-06T21:00:00Z</Value>
+        <Value>2008-08-07T00:00:00Z</Value>
+        <Value>2008-08-07T03:00:00Z</Value>
+        <Value>2008-08-07T06:00:00Z</Value>
+        <Value>2008-08-07T09:00:00Z</Value>
+        <Value>2008-08-07T12:00:00Z</Value>
+        <Value>2008-08-07T15:00:00Z</Value>
+        <Value>2008-08-07T18:00:00Z</Value>
+        <Value>2008-08-07T21:00:00Z</Value>
+        <Value>2008-08-08T00:00:00Z</Value>
+        <Value>2008-08-08T03:00:00Z</Value>
+        <Value>2008-08-08T06:00:00Z</Value>
+        <Value>2008-08-08T09:00:00Z</Value>
+        <Value>2008-08-08T12:00:00Z</Value>
+        <Value>2008-08-08T15:00:00Z</Value>
+        <Value>2008-08-08T18:00:00Z</Value>
+        <Value>2008-08-08T21:00:00Z</Value>
+        <Value>2008-08-09T00:00:00Z</Value>
+        <Value>2008-08-09T03:00:00Z</Value>
+        <Value>2008-08-09T06:00:00Z</Value>
+        <Value>2008-08-09T09:00:00Z</Value>
+        <Value>2008-08-09T12:00:00Z</Value>
+        <Value>2008-08-09T18:00:00Z</Value>
+        <Value>2008-08-10T00:00:00Z</Value>
+        <Value>2008-08-10T06:00:00Z</Value>
+        <Value>2008-08-10T12:00:00Z</Value>
+        <Value>2008-08-10T18:00:00Z</Value>
+        <Value>2008-08-11T00:00:00Z</Value>
+        <Value>2008-08-11T06:00:00Z</Value>
+        <Value>2008-08-11T12:00:00Z</Value>
+        <Value>2008-08-11T18:00:00Z</Value>
+        <Value>2008-08-12T00:00:00Z</Value>
+        <Value>2008-08-12T06:00:00Z</Value>
+        <Value>2008-08-12T12:00:00Z</Value>
+        <Value>2008-08-12T18:00:00Z</Value>
+        <Value>2008-08-13T00:00:00Z</Value>
+        <Value>2008-08-13T06:00:00Z</Value>
+        <Value>2008-08-13T12:00:00Z</Value>
+        <Value>2008-08-13T18:00:00Z</Value>
+        <Value>2008-08-14T00:00:00Z</Value>
+        <Value>2008-08-14T06:00:00Z</Value>
+        <Value>2008-08-14T12:00:00Z</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-04T12:00:00Z</Default>
+        <Value>2008-08-04T12:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -266,26 +485,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:animation_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:animation_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:animation_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:animation_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:animation_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Wind and rain animation demo 1</ows:Title>
       <ows:Abstract>Wind and rain animation with multiple timesteps (no loopsteps).</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-61.7584189427 25</ows:LowerCorner>
+        <ows:UpperCorner>79.7716366973 78.2952125985</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:animation_3</ows:Identifier>
       <Style>
@@ -299,6 +518,79 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-04T12:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-04T12:00:00Z</Value>
+        <Value>2008-08-04T15:00:00Z</Value>
+        <Value>2008-08-04T18:00:00Z</Value>
+        <Value>2008-08-04T21:00:00Z</Value>
+        <Value>2008-08-05T00:00:00Z</Value>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T06:00:00Z</Value>
+        <Value>2008-08-05T09:00:00Z</Value>
+        <Value>2008-08-05T12:00:00Z</Value>
+        <Value>2008-08-05T15:00:00Z</Value>
+        <Value>2008-08-05T18:00:00Z</Value>
+        <Value>2008-08-05T21:00:00Z</Value>
+        <Value>2008-08-06T00:00:00Z</Value>
+        <Value>2008-08-06T03:00:00Z</Value>
+        <Value>2008-08-06T06:00:00Z</Value>
+        <Value>2008-08-06T09:00:00Z</Value>
+        <Value>2008-08-06T12:00:00Z</Value>
+        <Value>2008-08-06T15:00:00Z</Value>
+        <Value>2008-08-06T18:00:00Z</Value>
+        <Value>2008-08-06T21:00:00Z</Value>
+        <Value>2008-08-07T00:00:00Z</Value>
+        <Value>2008-08-07T03:00:00Z</Value>
+        <Value>2008-08-07T06:00:00Z</Value>
+        <Value>2008-08-07T09:00:00Z</Value>
+        <Value>2008-08-07T12:00:00Z</Value>
+        <Value>2008-08-07T15:00:00Z</Value>
+        <Value>2008-08-07T18:00:00Z</Value>
+        <Value>2008-08-07T21:00:00Z</Value>
+        <Value>2008-08-08T00:00:00Z</Value>
+        <Value>2008-08-08T03:00:00Z</Value>
+        <Value>2008-08-08T06:00:00Z</Value>
+        <Value>2008-08-08T09:00:00Z</Value>
+        <Value>2008-08-08T12:00:00Z</Value>
+        <Value>2008-08-08T15:00:00Z</Value>
+        <Value>2008-08-08T18:00:00Z</Value>
+        <Value>2008-08-08T21:00:00Z</Value>
+        <Value>2008-08-09T00:00:00Z</Value>
+        <Value>2008-08-09T03:00:00Z</Value>
+        <Value>2008-08-09T06:00:00Z</Value>
+        <Value>2008-08-09T09:00:00Z</Value>
+        <Value>2008-08-09T12:00:00Z</Value>
+        <Value>2008-08-09T18:00:00Z</Value>
+        <Value>2008-08-10T00:00:00Z</Value>
+        <Value>2008-08-10T06:00:00Z</Value>
+        <Value>2008-08-10T12:00:00Z</Value>
+        <Value>2008-08-10T18:00:00Z</Value>
+        <Value>2008-08-11T00:00:00Z</Value>
+        <Value>2008-08-11T06:00:00Z</Value>
+        <Value>2008-08-11T12:00:00Z</Value>
+        <Value>2008-08-11T18:00:00Z</Value>
+        <Value>2008-08-12T00:00:00Z</Value>
+        <Value>2008-08-12T06:00:00Z</Value>
+        <Value>2008-08-12T12:00:00Z</Value>
+        <Value>2008-08-12T18:00:00Z</Value>
+        <Value>2008-08-13T00:00:00Z</Value>
+        <Value>2008-08-13T06:00:00Z</Value>
+        <Value>2008-08-13T12:00:00Z</Value>
+        <Value>2008-08-13T18:00:00Z</Value>
+        <Value>2008-08-14T00:00:00Z</Value>
+        <Value>2008-08-14T06:00:00Z</Value>
+        <Value>2008-08-14T12:00:00Z</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-04T12:00:00Z</Default>
+        <Value>2008-08-04T12:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -314,26 +606,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:animation_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:animation_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:animation_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:animation_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:animation_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Rain animation demo 4</ows:Title>
       <ows:Abstract>Rain animation with single timestep</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-61.7584189427 25</ows:LowerCorner>
+        <ows:UpperCorner>79.7716366973 78.2952125985</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:animation_4</ows:Identifier>
       <Style>
@@ -347,6 +639,79 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-04T12:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-04T12:00:00Z</Value>
+        <Value>2008-08-04T15:00:00Z</Value>
+        <Value>2008-08-04T18:00:00Z</Value>
+        <Value>2008-08-04T21:00:00Z</Value>
+        <Value>2008-08-05T00:00:00Z</Value>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T06:00:00Z</Value>
+        <Value>2008-08-05T09:00:00Z</Value>
+        <Value>2008-08-05T12:00:00Z</Value>
+        <Value>2008-08-05T15:00:00Z</Value>
+        <Value>2008-08-05T18:00:00Z</Value>
+        <Value>2008-08-05T21:00:00Z</Value>
+        <Value>2008-08-06T00:00:00Z</Value>
+        <Value>2008-08-06T03:00:00Z</Value>
+        <Value>2008-08-06T06:00:00Z</Value>
+        <Value>2008-08-06T09:00:00Z</Value>
+        <Value>2008-08-06T12:00:00Z</Value>
+        <Value>2008-08-06T15:00:00Z</Value>
+        <Value>2008-08-06T18:00:00Z</Value>
+        <Value>2008-08-06T21:00:00Z</Value>
+        <Value>2008-08-07T00:00:00Z</Value>
+        <Value>2008-08-07T03:00:00Z</Value>
+        <Value>2008-08-07T06:00:00Z</Value>
+        <Value>2008-08-07T09:00:00Z</Value>
+        <Value>2008-08-07T12:00:00Z</Value>
+        <Value>2008-08-07T15:00:00Z</Value>
+        <Value>2008-08-07T18:00:00Z</Value>
+        <Value>2008-08-07T21:00:00Z</Value>
+        <Value>2008-08-08T00:00:00Z</Value>
+        <Value>2008-08-08T03:00:00Z</Value>
+        <Value>2008-08-08T06:00:00Z</Value>
+        <Value>2008-08-08T09:00:00Z</Value>
+        <Value>2008-08-08T12:00:00Z</Value>
+        <Value>2008-08-08T15:00:00Z</Value>
+        <Value>2008-08-08T18:00:00Z</Value>
+        <Value>2008-08-08T21:00:00Z</Value>
+        <Value>2008-08-09T00:00:00Z</Value>
+        <Value>2008-08-09T03:00:00Z</Value>
+        <Value>2008-08-09T06:00:00Z</Value>
+        <Value>2008-08-09T09:00:00Z</Value>
+        <Value>2008-08-09T12:00:00Z</Value>
+        <Value>2008-08-09T18:00:00Z</Value>
+        <Value>2008-08-10T00:00:00Z</Value>
+        <Value>2008-08-10T06:00:00Z</Value>
+        <Value>2008-08-10T12:00:00Z</Value>
+        <Value>2008-08-10T18:00:00Z</Value>
+        <Value>2008-08-11T00:00:00Z</Value>
+        <Value>2008-08-11T06:00:00Z</Value>
+        <Value>2008-08-11T12:00:00Z</Value>
+        <Value>2008-08-11T18:00:00Z</Value>
+        <Value>2008-08-12T00:00:00Z</Value>
+        <Value>2008-08-12T06:00:00Z</Value>
+        <Value>2008-08-12T12:00:00Z</Value>
+        <Value>2008-08-12T18:00:00Z</Value>
+        <Value>2008-08-13T00:00:00Z</Value>
+        <Value>2008-08-13T06:00:00Z</Value>
+        <Value>2008-08-13T12:00:00Z</Value>
+        <Value>2008-08-13T18:00:00Z</Value>
+        <Value>2008-08-14T00:00:00Z</Value>
+        <Value>2008-08-14T06:00:00Z</Value>
+        <Value>2008-08-14T12:00:00Z</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-04T12:00:00Z</Default>
+        <Value>2008-08-04T12:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -362,26 +727,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:animation_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:animation_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:animation_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:animation_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:animation_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:animation_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Temperature datatile</ows:Title>
       <ows:Abstract>Temperature encoded as RGBA datatile</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:datatile_temperature</ows:Identifier>
       <Style>
@@ -396,6 +761,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -411,19 +790,19 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:datatile_temperature/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:datatile_temperature/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:datatile_temperature/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:datatile_temperature/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:datatile_temperature/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:datatile_temperature/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:datatile_temperature/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:datatile_temperature/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:datatile_temperature/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:datatile_temperature/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Ensemble temperature</ows:Title>
@@ -496,8 +875,8 @@
     <Layer>
       <ows:Title>Demo product</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:precipitation_1</ows:Identifier>
       <Style>
@@ -512,6 +891,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -527,25 +920,25 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:precipitation_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:precipitation_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:precipitation_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:precipitation_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:precipitation_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:precipitation_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:precipitation_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:precipitation_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:precipitation_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:precipitation_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Demo product</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:precipitation_kgm2_1</ows:Identifier>
       <Style>
@@ -560,6 +953,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -575,26 +982,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:precipitation_kgm2_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:precipitation_kgm2_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:precipitation_kgm2_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:precipitation_kgm2_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:precipitation_kgm2_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:precipitation_kgm2_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:precipitation_kgm2_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:precipitation_kgm2_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:precipitation_kgm2_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:precipitation_kgm2_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Temperature</ows:Title>
       <ows:Abstract>Temperature raster</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:raster_1</ows:Identifier>
       <Style>
@@ -609,6 +1016,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -624,26 +1045,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:raster_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:raster_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:raster_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:raster_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:raster_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Clouds</ows:Title>
       <ows:Abstract>Clouds raster</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:raster_2</ows:Identifier>
       <Style>
@@ -658,6 +1079,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -673,26 +1108,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:raster_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:raster_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:raster_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:raster_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:raster_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Precipitation</ows:Title>
       <ows:Abstract>Precipitation raster</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:raster_3</ows:Identifier>
       <Style>
@@ -707,6 +1142,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -722,26 +1171,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:raster_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:raster_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:raster_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:raster_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:raster_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Temperature</ows:Title>
       <ows:Abstract>Temperature</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-61.7584189427 25</ows:LowerCorner>
+        <ows:UpperCorner>79.7716366973 78.2952125985</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:raster_4</ows:Identifier>
       <Style>
@@ -756,6 +1205,79 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-04T12:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-04T12:00:00Z</Value>
+        <Value>2008-08-04T15:00:00Z</Value>
+        <Value>2008-08-04T18:00:00Z</Value>
+        <Value>2008-08-04T21:00:00Z</Value>
+        <Value>2008-08-05T00:00:00Z</Value>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T06:00:00Z</Value>
+        <Value>2008-08-05T09:00:00Z</Value>
+        <Value>2008-08-05T12:00:00Z</Value>
+        <Value>2008-08-05T15:00:00Z</Value>
+        <Value>2008-08-05T18:00:00Z</Value>
+        <Value>2008-08-05T21:00:00Z</Value>
+        <Value>2008-08-06T00:00:00Z</Value>
+        <Value>2008-08-06T03:00:00Z</Value>
+        <Value>2008-08-06T06:00:00Z</Value>
+        <Value>2008-08-06T09:00:00Z</Value>
+        <Value>2008-08-06T12:00:00Z</Value>
+        <Value>2008-08-06T15:00:00Z</Value>
+        <Value>2008-08-06T18:00:00Z</Value>
+        <Value>2008-08-06T21:00:00Z</Value>
+        <Value>2008-08-07T00:00:00Z</Value>
+        <Value>2008-08-07T03:00:00Z</Value>
+        <Value>2008-08-07T06:00:00Z</Value>
+        <Value>2008-08-07T09:00:00Z</Value>
+        <Value>2008-08-07T12:00:00Z</Value>
+        <Value>2008-08-07T15:00:00Z</Value>
+        <Value>2008-08-07T18:00:00Z</Value>
+        <Value>2008-08-07T21:00:00Z</Value>
+        <Value>2008-08-08T00:00:00Z</Value>
+        <Value>2008-08-08T03:00:00Z</Value>
+        <Value>2008-08-08T06:00:00Z</Value>
+        <Value>2008-08-08T09:00:00Z</Value>
+        <Value>2008-08-08T12:00:00Z</Value>
+        <Value>2008-08-08T15:00:00Z</Value>
+        <Value>2008-08-08T18:00:00Z</Value>
+        <Value>2008-08-08T21:00:00Z</Value>
+        <Value>2008-08-09T00:00:00Z</Value>
+        <Value>2008-08-09T03:00:00Z</Value>
+        <Value>2008-08-09T06:00:00Z</Value>
+        <Value>2008-08-09T09:00:00Z</Value>
+        <Value>2008-08-09T12:00:00Z</Value>
+        <Value>2008-08-09T18:00:00Z</Value>
+        <Value>2008-08-10T00:00:00Z</Value>
+        <Value>2008-08-10T06:00:00Z</Value>
+        <Value>2008-08-10T12:00:00Z</Value>
+        <Value>2008-08-10T18:00:00Z</Value>
+        <Value>2008-08-11T00:00:00Z</Value>
+        <Value>2008-08-11T06:00:00Z</Value>
+        <Value>2008-08-11T12:00:00Z</Value>
+        <Value>2008-08-11T18:00:00Z</Value>
+        <Value>2008-08-12T00:00:00Z</Value>
+        <Value>2008-08-12T06:00:00Z</Value>
+        <Value>2008-08-12T12:00:00Z</Value>
+        <Value>2008-08-12T18:00:00Z</Value>
+        <Value>2008-08-13T00:00:00Z</Value>
+        <Value>2008-08-13T06:00:00Z</Value>
+        <Value>2008-08-13T12:00:00Z</Value>
+        <Value>2008-08-13T18:00:00Z</Value>
+        <Value>2008-08-14T00:00:00Z</Value>
+        <Value>2008-08-14T06:00:00Z</Value>
+        <Value>2008-08-14T12:00:00Z</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-04T12:00:00Z</Default>
+        <Value>2008-08-04T12:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -771,26 +1293,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:raster_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:raster_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:raster_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:raster_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:raster_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Wind</ows:Title>
       <ows:Abstract>Wind</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-61.7584189427 25</ows:LowerCorner>
+        <ows:UpperCorner>79.7716366973 78.2952125985</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:raster_5</ows:Identifier>
       <Style>
@@ -805,6 +1327,79 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-04T12:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-04T12:00:00Z</Value>
+        <Value>2008-08-04T15:00:00Z</Value>
+        <Value>2008-08-04T18:00:00Z</Value>
+        <Value>2008-08-04T21:00:00Z</Value>
+        <Value>2008-08-05T00:00:00Z</Value>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T06:00:00Z</Value>
+        <Value>2008-08-05T09:00:00Z</Value>
+        <Value>2008-08-05T12:00:00Z</Value>
+        <Value>2008-08-05T15:00:00Z</Value>
+        <Value>2008-08-05T18:00:00Z</Value>
+        <Value>2008-08-05T21:00:00Z</Value>
+        <Value>2008-08-06T00:00:00Z</Value>
+        <Value>2008-08-06T03:00:00Z</Value>
+        <Value>2008-08-06T06:00:00Z</Value>
+        <Value>2008-08-06T09:00:00Z</Value>
+        <Value>2008-08-06T12:00:00Z</Value>
+        <Value>2008-08-06T15:00:00Z</Value>
+        <Value>2008-08-06T18:00:00Z</Value>
+        <Value>2008-08-06T21:00:00Z</Value>
+        <Value>2008-08-07T00:00:00Z</Value>
+        <Value>2008-08-07T03:00:00Z</Value>
+        <Value>2008-08-07T06:00:00Z</Value>
+        <Value>2008-08-07T09:00:00Z</Value>
+        <Value>2008-08-07T12:00:00Z</Value>
+        <Value>2008-08-07T15:00:00Z</Value>
+        <Value>2008-08-07T18:00:00Z</Value>
+        <Value>2008-08-07T21:00:00Z</Value>
+        <Value>2008-08-08T00:00:00Z</Value>
+        <Value>2008-08-08T03:00:00Z</Value>
+        <Value>2008-08-08T06:00:00Z</Value>
+        <Value>2008-08-08T09:00:00Z</Value>
+        <Value>2008-08-08T12:00:00Z</Value>
+        <Value>2008-08-08T15:00:00Z</Value>
+        <Value>2008-08-08T18:00:00Z</Value>
+        <Value>2008-08-08T21:00:00Z</Value>
+        <Value>2008-08-09T00:00:00Z</Value>
+        <Value>2008-08-09T03:00:00Z</Value>
+        <Value>2008-08-09T06:00:00Z</Value>
+        <Value>2008-08-09T09:00:00Z</Value>
+        <Value>2008-08-09T12:00:00Z</Value>
+        <Value>2008-08-09T18:00:00Z</Value>
+        <Value>2008-08-10T00:00:00Z</Value>
+        <Value>2008-08-10T06:00:00Z</Value>
+        <Value>2008-08-10T12:00:00Z</Value>
+        <Value>2008-08-10T18:00:00Z</Value>
+        <Value>2008-08-11T00:00:00Z</Value>
+        <Value>2008-08-11T06:00:00Z</Value>
+        <Value>2008-08-11T12:00:00Z</Value>
+        <Value>2008-08-11T18:00:00Z</Value>
+        <Value>2008-08-12T00:00:00Z</Value>
+        <Value>2008-08-12T06:00:00Z</Value>
+        <Value>2008-08-12T12:00:00Z</Value>
+        <Value>2008-08-12T18:00:00Z</Value>
+        <Value>2008-08-13T00:00:00Z</Value>
+        <Value>2008-08-13T06:00:00Z</Value>
+        <Value>2008-08-13T12:00:00Z</Value>
+        <Value>2008-08-13T18:00:00Z</Value>
+        <Value>2008-08-14T00:00:00Z</Value>
+        <Value>2008-08-14T06:00:00Z</Value>
+        <Value>2008-08-14T12:00:00Z</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-04T12:00:00Z</Default>
+        <Value>2008-08-04T12:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -820,26 +1415,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:raster_5/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_5/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:raster_5/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_5/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:raster_5/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_5/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:raster_5/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_5/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:raster_5/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_5/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Land temperature and sea wind</ows:Title>
       <ows:Abstract>Land temperature and sea wind</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-61.7584189427 25</ows:LowerCorner>
+        <ows:UpperCorner>79.7716366973 78.2952125985</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:raster_6</ows:Identifier>
       <Style>
@@ -854,6 +1449,79 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-04T12:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-04T12:00:00Z</Value>
+        <Value>2008-08-04T15:00:00Z</Value>
+        <Value>2008-08-04T18:00:00Z</Value>
+        <Value>2008-08-04T21:00:00Z</Value>
+        <Value>2008-08-05T00:00:00Z</Value>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T06:00:00Z</Value>
+        <Value>2008-08-05T09:00:00Z</Value>
+        <Value>2008-08-05T12:00:00Z</Value>
+        <Value>2008-08-05T15:00:00Z</Value>
+        <Value>2008-08-05T18:00:00Z</Value>
+        <Value>2008-08-05T21:00:00Z</Value>
+        <Value>2008-08-06T00:00:00Z</Value>
+        <Value>2008-08-06T03:00:00Z</Value>
+        <Value>2008-08-06T06:00:00Z</Value>
+        <Value>2008-08-06T09:00:00Z</Value>
+        <Value>2008-08-06T12:00:00Z</Value>
+        <Value>2008-08-06T15:00:00Z</Value>
+        <Value>2008-08-06T18:00:00Z</Value>
+        <Value>2008-08-06T21:00:00Z</Value>
+        <Value>2008-08-07T00:00:00Z</Value>
+        <Value>2008-08-07T03:00:00Z</Value>
+        <Value>2008-08-07T06:00:00Z</Value>
+        <Value>2008-08-07T09:00:00Z</Value>
+        <Value>2008-08-07T12:00:00Z</Value>
+        <Value>2008-08-07T15:00:00Z</Value>
+        <Value>2008-08-07T18:00:00Z</Value>
+        <Value>2008-08-07T21:00:00Z</Value>
+        <Value>2008-08-08T00:00:00Z</Value>
+        <Value>2008-08-08T03:00:00Z</Value>
+        <Value>2008-08-08T06:00:00Z</Value>
+        <Value>2008-08-08T09:00:00Z</Value>
+        <Value>2008-08-08T12:00:00Z</Value>
+        <Value>2008-08-08T15:00:00Z</Value>
+        <Value>2008-08-08T18:00:00Z</Value>
+        <Value>2008-08-08T21:00:00Z</Value>
+        <Value>2008-08-09T00:00:00Z</Value>
+        <Value>2008-08-09T03:00:00Z</Value>
+        <Value>2008-08-09T06:00:00Z</Value>
+        <Value>2008-08-09T09:00:00Z</Value>
+        <Value>2008-08-09T12:00:00Z</Value>
+        <Value>2008-08-09T18:00:00Z</Value>
+        <Value>2008-08-10T00:00:00Z</Value>
+        <Value>2008-08-10T06:00:00Z</Value>
+        <Value>2008-08-10T12:00:00Z</Value>
+        <Value>2008-08-10T18:00:00Z</Value>
+        <Value>2008-08-11T00:00:00Z</Value>
+        <Value>2008-08-11T06:00:00Z</Value>
+        <Value>2008-08-11T12:00:00Z</Value>
+        <Value>2008-08-11T18:00:00Z</Value>
+        <Value>2008-08-12T00:00:00Z</Value>
+        <Value>2008-08-12T06:00:00Z</Value>
+        <Value>2008-08-12T12:00:00Z</Value>
+        <Value>2008-08-12T18:00:00Z</Value>
+        <Value>2008-08-13T00:00:00Z</Value>
+        <Value>2008-08-13T06:00:00Z</Value>
+        <Value>2008-08-13T12:00:00Z</Value>
+        <Value>2008-08-13T18:00:00Z</Value>
+        <Value>2008-08-14T00:00:00Z</Value>
+        <Value>2008-08-14T06:00:00Z</Value>
+        <Value>2008-08-14T12:00:00Z</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-04T12:00:00Z</Default>
+        <Value>2008-08-04T12:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -869,26 +1537,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:raster_6/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_6/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:raster_6/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_6/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:raster_6/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_6/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:raster_6/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_6/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:raster_6/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:raster_6/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Temperature</ows:Title>
       <ows:Abstract>Temperature</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:temperature_1</ows:Identifier>
       <Style>
@@ -903,6 +1571,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -918,26 +1600,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Temperature</ows:Title>
       <ows:Abstract>Temperature</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:temperature_2</ows:Identifier>
       <Style>
@@ -952,6 +1634,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -967,26 +1663,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Temperature</ows:Title>
       <ows:Abstract>Temperature</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:temperature_3</ows:Identifier>
       <Style>
@@ -1001,6 +1697,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -1016,26 +1726,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Temperature</ows:Title>
       <ows:Abstract>Temperature</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:temperature_4</ows:Identifier>
       <Style>
@@ -1050,6 +1760,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -1065,26 +1789,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Temperature</ows:Title>
       <ows:Abstract>Temperature</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:temperature_5</ows:Identifier>
       <Style>
@@ -1099,6 +1823,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -1114,26 +1852,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_5/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_5/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_5/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_5/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_5/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_5/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_5/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_5/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_5/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_5/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Temperature</ows:Title>
       <ows:Abstract>Temperature</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:temperature_6</ows:Identifier>
       <Style>
@@ -1148,6 +1886,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -1163,25 +1915,25 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_6/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_6/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_6/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_6/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_6/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_6/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_6/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_6/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:temperature_6/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:temperature_6/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Wind demo</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:wind_direction_1</ows:Identifier>
       <Style>
@@ -1196,6 +1948,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -1211,25 +1977,25 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_direction_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_direction_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_direction_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_direction_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_direction_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_direction_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:wind_direction_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_direction_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:wind_direction_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_direction_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Wind demo</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:wind_speed_1</ows:Identifier>
       <Style>
@@ -1244,6 +2010,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -1259,25 +2039,25 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Wind demo</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:wind_speed_2</ows:Identifier>
       <Style>
@@ -1292,6 +2072,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -1307,25 +2101,25 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Wind demo</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:wind_speed_and_direction_1</ows:Identifier>
       <Style>
@@ -1340,6 +2134,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -1355,25 +2163,25 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Wind demo</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:wind_speed_and_direction_2</ows:Identifier>
       <Style>
@@ -1388,6 +2196,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -1403,26 +2225,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_speed_and_direction_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Wind streamlines</ows:Title>
       <ows:Abstract>Wind streamlines</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:wind_stream_1</ows:Identifier>
       <Style>
@@ -1437,6 +2259,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -1452,26 +2288,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_1/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_1/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Wind streamlines</ows:Title>
       <ows:Abstract>Wind streamlines</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:wind_stream_2</ows:Identifier>
       <Style>
@@ -1486,6 +2322,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -1501,26 +2351,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_2/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_2/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Wind streamlines</ows:Title>
       <ows:Abstract>Wind streamlines</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:wind_stream_3</ows:Identifier>
       <Style>
@@ -1535,6 +2385,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -1550,26 +2414,26 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_3/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_3/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Wind streamlines</ows:Title>
       <ows:Abstract>Wind streamlines</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>0 0</ows:LowerCorner>
-        <ows:UpperCorner>0 0</ows:UpperCorner>
+        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:wind_stream_4</ows:Identifier>
       <Style>
@@ -1584,6 +2448,20 @@
       <Format>image/webp</Format>
       <InfoFormat>application/json</InfoFormat>
       <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2008-08-05T05:00:00Z</Default>
+        <Value>2008-08-05T03:00:00Z</Value>
+        <Value>2008-08-05T05:00:00Z</Value>
+      </Dimension>
       <TileMatrixSetLink>
         <TileMatrixSet>EPSG:3035</TileMatrixSet>
       </TileMatrixSetLink>
@@ -1599,19 +2477,19 @@
 
       <ResourceURL format="image/png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
       <ResourceURL format="image/webp"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
       <ResourceURL format="application/x-datatile+png"
                    resourceType="tile"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
       <ResourceURL format="application/json"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
       <ResourceURL format="text/html"
                    resourceType="FeatureInfo"
-                   template="http://localhost/wmts/1.0.0/grid:wind_stream_4/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+                   template="http://localhost/wmts/1.0.0/grid:wind_stream_4/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
       <ows:Title>Background map</ows:Title>

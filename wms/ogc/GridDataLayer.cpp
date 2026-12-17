@@ -54,6 +54,16 @@ struct GridQuery
   std::set<std::string> producers;
 };
 
+// The metadata of the layer collected from one producer
+struct GridMetaData
+{
+  int geometryId = 0;
+  Spine::BoundingBox geographicBoundingBox;
+  std::shared_ptr<ElevationDimension> elevationDimension;
+  std::map<Fmi::DateTime, std::shared_ptr<TimeDimension>> timeDimensions;
+  std::set<int> members;
+};
+
 namespace
 {
 void apply_timestep(std::list<Fmi::DateTime>& timelist, std::optional<int> timestep)
@@ -589,16 +599,16 @@ bool GridDataLayer::getContentTimes(ContentServer::ServiceInterface& contentServ
                                     int tmpGeometryId,
                                     const std::set<int>& validGeometries,
                                     std::set<std::string>& contentTimeList,
-                                    std::set<int>& members)
+                                    GridMetaData& metadata) const
 {
   if (!(itsParameter > ""))
     return (contentServer.getContentTimeListByGenerationAndGeometryId(
-                0, generationInfo.mGenerationId, itsGeometryId, contentTimeList) == 0);
+                0, generationInfo.mGenerationId, metadata.geometryId, contentTimeList) == 0);
 
   // Trying to find content records with the given parameter name.
 
   T::ContentInfoList contentInfoList;
-  if (!get_content_list(contentServer, generationInfo, query, itsGeometryId, contentInfoList))
+  if (!get_content_list(contentServer, generationInfo, query, metadata.geometryId, contentInfoList))
     return false;
 
   uint len = contentInfoList.getLength();
@@ -606,20 +616,95 @@ bool GridDataLayer::getContentTimes(ContentServer::ServiceInterface& contentServ
   {
     apply_parameter_mapping(*itsGridEngine, producerName, tmpGeometryId, query);
 
-    if (!get_content_list(contentServer, generationInfo, query, itsGeometryId, contentInfoList))
+    if (!get_content_list(
+            contentServer, generationInfo, query, metadata.geometryId, contentInfoList))
       return false;
 
     len = contentInfoList.getLength();
   }
 
   pick_content_times(contentInfoList, len, generationInfo, validGeometries, contentTimeList);
-  pick_members(contentInfoList, len, query, validGeometries, members);
+  pick_members(contentInfoList, len, query, validGeometries, metadata.members);
 
   const std::set<int> levelList =
       pick_levels(contentInfoList, len, itsElevationUnit, query.parameterLevelId);
 
-  add_elevation_dimension(elevationDimension, query.parameterLevelId, itsElevationUnit, levelList);
+  add_elevation_dimension(
+      metadata.elevationDimension, query.parameterLevelId, itsElevationUnit, levelList);
   return true;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Collect the metadata of the layer from one producer
+ */
+// ----------------------------------------------------------------------
+
+GridDataLayer::ProducerStatus GridDataLayer::getProducerMetaData(
+    ContentServer::ServiceInterface& contentServer,
+    const std::string& producerName,
+    const GridQuery& theQuery,
+    GridMetaData& metadata) const
+{
+  T::ProducerInfo producerInfo;
+  if (contentServer.getProducerInfoByName(0, producerName, producerInfo) != 0)
+    return ProducerStatus::Missing;
+
+  T::GenerationInfoList generationInfoList;
+  if (contentServer.getGenerationInfoListByProducerId(
+          0, producerInfo.mProducerId, generationInfoList) != 0 ||
+      generationInfoList.getLength() == 0)
+    return ProducerStatus::Missing;
+
+  // The parameter mapping of this producer must not be used for the next one
+  GridQuery query = theQuery;
+
+  T::GenerationInfoList newGenerationInfoList;
+  if (!query.producers.empty())
+    select_latest_generation(
+        contentServer, query.producers, generationInfoList, newGenerationInfoList);
+
+  if (newGenerationInfoList.getLength() == 0)
+    newGenerationInfoList = generationInfoList;
+
+  std::set<int> validGeometries =
+      valid_geometries(producerInfo.mName, query.functionGeometries, metadata.geometryId);
+
+  for (unsigned int i = 0; i < newGenerationInfoList.getLength(); i++)
+  {
+    T::GenerationInfo* generationInfo = newGenerationInfoList.getGenerationInfoByIndex(i);
+
+    // generation must exist and be marked complete (1)
+    if (generationInfo == nullptr || generationInfo->mStatus != 1)
+      continue;
+
+    int tmpGeometryId = 0;
+    const auto status = select_geometry(
+        contentServer, *generationInfo, metadata.geometryId, validGeometries, tmpGeometryId);
+    if (status == GeometryStatus::Failed)
+      return ProducerStatus::Failed;
+    if (status == GeometryStatus::Missing)
+      continue;
+
+    update_bounding_box(tmpGeometryId, metadata.geographicBoundingBox);
+
+    std::set<std::string> contentTimeList;
+
+    if (!getContentTimes(contentServer,
+                         *generationInfo,
+                         query,
+                         producerInfo.mName,
+                         tmpGeometryId,
+                         validGeometries,
+                         contentTimeList,
+                         metadata))
+      return ProducerStatus::Failed;
+
+    if (!contentTimeList.empty())
+      add_time_dimension(metadata.timeDimensions, contentTimeList, *generationInfo, timestep);
+  }
+
+  return ProducerStatus::Ok;
 }
 
 bool GridDataLayer::updateLayerMetaData()
@@ -640,74 +725,54 @@ bool GridDataLayer::updateLayerMetaData()
     query.forecastNumber = itsForecastNumber;
     query.producer = itsProducer;
 
+    // The geometry is selected anew for each producer: one producer's geometry may not even
+    // exist in the others
+    int geometryId = itsGeometryId;
     if (!itsParameter.empty())
-      parse_parameter(*itsGridEngine, itsParameter, query, itsGeometryId);
+      parse_parameter(*itsGridEngine, itsParameter, query, geometryId);
 
-    T::ProducerInfo producerInfo;
-    if (contentServer->getProducerInfoByName(0, query.producer, producerInfo) != 0)
-      return true;
+    // The producer may be an alias for several producers, which GetMap searches in order for
+    // the parameter. The metadata is taken from the first producer which has the parameter, or
+    // else from the first producer found.
 
-    T::GenerationInfoList generationInfoList;
-    if (contentServer->getGenerationInfoListByProducerId(
-            0, producerInfo.mProducerId, generationInfoList) != 0 ||
-        generationInfoList.getLength() == 0)
-      return true;
+    std::vector<std::string> producerNames;
+    itsGridEngine->getProducerNameList(query.producer, producerNames);
 
-    T::GenerationInfoList newGenerationInfoList;
-    if (!query.producers.empty())
-      select_latest_generation(
-          *contentServer, query.producers, generationInfoList, newGenerationInfoList);
-
-    if (newGenerationInfoList.getLength() == 0)
-      newGenerationInfoList = generationInfoList;
-
-    std::set<int> validGeometries =
-        valid_geometries(producerInfo.mName, query.functionGeometries, itsGeometryId);
-
-    std::map<Fmi::DateTime, std::shared_ptr<TimeDimension>> newTimeDimensions;
-    std::set<int> members;
-    for (unsigned int i = 0; i < newGenerationInfoList.getLength(); i++)
+    std::optional<GridMetaData> selected;
+    for (const auto& producerName : producerNames)
     {
-      T::GenerationInfo* generationInfo = newGenerationInfoList.getGenerationInfoByIndex(i);
+      GridMetaData metadata;
+      metadata.geometryId = geometryId;
+      metadata.geographicBoundingBox = geographicBoundingBox;
+      metadata.elevationDimension = elevationDimension;
 
-      // generation must exist and be marked complete (1)
-      if (generationInfo == nullptr || generationInfo->mStatus != 1)
+      const auto status = getProducerMetaData(*contentServer, producerName, query, metadata);
+      if (status == ProducerStatus::Failed)
+        return true;
+      if (status == ProducerStatus::Missing)
         continue;
 
-      int tmpGeometryId = 0;
-      const auto status = select_geometry(
-          *contentServer, *generationInfo, itsGeometryId, validGeometries, tmpGeometryId);
-      if (status == GeometryStatus::Failed)
-        return true;
-      if (status == GeometryStatus::Missing)
-        continue;
-
-      update_bounding_box(tmpGeometryId, geographicBoundingBox);
-
-      std::set<std::string> contentTimeList;
-
-      if (!getContentTimes(*contentServer,
-                           *generationInfo,
-                           query,
-                           producerInfo.mName,
-                           tmpGeometryId,
-                           validGeometries,
-                           contentTimeList,
-                           members))
-        return true;
-
-      if (!contentTimeList.empty())
-        add_time_dimension(newTimeDimensions, contentTimeList, *generationInfo, timestep);
+      const bool hasParameter = !metadata.timeDimensions.empty();
+      if (hasParameter || !selected)
+        selected = std::move(metadata);
+      if (hasParameter)
+        break;
     }
 
-    if (!newTimeDimensions.empty())
-      timeDimensions = std::make_shared<TimeDimensions>(newTimeDimensions);
+    if (!selected)
+      return true;
+
+    geographicBoundingBox = selected->geographicBoundingBox;
+    elevationDimension = selected->elevationDimension;
+
+    if (!selected->timeDimensions.empty())
+      timeDimensions = std::make_shared<TimeDimensions>(selected->timeDimensions);
     else
       timeDimensions = nullptr;
 
     // A single member is nothing to select from
-    if (members.size() > 1)
-      memberDimension = std::make_shared<MemberDimension>(members);
+    if (selected->members.size() > 1)
+      memberDimension = std::make_shared<MemberDimension>(selected->members);
 
     metadataTimestamp = Fmi::SecondClock::universal_time();
 
