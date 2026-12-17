@@ -4,8 +4,8 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
-Version: 26.12.12
-Release: 2%{?dist}.fmi
+Version: 26.12.17
+Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -30,7 +30,7 @@ BuildRequires: rpm-build
 BuildRequires: smartmet-library-dynlib-devel >= 26.12.3-2
 BuildRequires: smartmet-library-giza-devel >= 26.12.3-2
 BuildRequires: smartmet-library-grid-content-devel >= 26.12.12
-BuildRequires: smartmet-library-grid-files-devel >= 26.12.12
+BuildRequires: smartmet-library-grid-files-devel >= 26.12.17
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.11
 BuildRequires: smartmet-library-spine-devel >= 26.12.3
 BuildRequires: smartmet-library-timeseries-devel >= 26.12.3
@@ -47,7 +47,7 @@ BuildRequires: smartmet-engine-geonames-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-querydata-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
 BuildRequires: smartmet-engine-osm-devel >= 26.12.6
-BuildRequires: smartmet-engine-contour-devel >= 26.12.3-4
+BuildRequires: smartmet-engine-contour-devel >= 26.12.17
 BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
 BuildRequires: smartmet-library-gis-devel >= 26.12.3-2
 BuildRequires: smartmet-library-trax-devel >= 26.12.3-3
@@ -115,7 +115,7 @@ Requires: google-roboto-fonts
 %endif
 Requires: smartmet-library-dynlib >= 26.12.3-2
 Requires: smartmet-library-grid-content >= 26.12.12
-Requires: smartmet-library-grid-files >= 26.12.12
+Requires: smartmet-library-grid-files >= 26.12.17
 Requires: smartmet-library-gis >= 26.12.3-2
 Requires: smartmet-library-trax >= 26.12.3-3
 Requires: smartmet-library-macgyver >= 26.12.11
@@ -132,7 +132,7 @@ Requires: smartmet-engine-observation >= 26.12.3-2
 Requires: smartmet-engine-avi >= 26.12.3
 Requires: smartmet-engine-querydata >= 26.12.3-2
 Requires: smartmet-engine-satellite >= 26.12.3
-Requires: smartmet-engine-contour >= 26.12.3-4
+Requires: smartmet-engine-contour >= 26.12.17
 Requires: smartmet-engine-gis >= 26.12.4-1
 Requires: smartmet-engine-grid >= 26.12.12
 Requires: smartmet-engine-geonames >= 26.12.3-2
@@ -162,7 +162,7 @@ Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: ImageMagick-perl
 #TestRequires: bc
 #TestRequires: smartmet-engine-avi-devel >= 26.12.3
-#TestRequires: smartmet-engine-contour-devel >= 26.12.3-4
+#TestRequires: smartmet-engine-contour-devel >= 26.12.17
 #TestRequires: smartmet-engine-geonames-devel >= 26.12.3-2
 #TestRequires: smartmet-engine-gis-devel >= 26.12.4-1
 #TestRequires: smartmet-engine-satellite >= 26.12.3
@@ -230,6 +230,14 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Thu Dec 17 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.17-1.fmi
+- Fixed the bounding boxes of the layers in projected coordinate systems, which were spanned by two corners of the area only: for example the box in EPSG:3067 did not reach the easternmost part of Finland, and the boxes in polar systems such as EPSG:3413 were not boxes at all
+- Fixed the bounding box of grid data layers to be counted from the edges of the grid and the pole in it instead of the corners only (requires grid-files 26.12.17)
+- Fixed the bounding boxes of querydata layers in the Pacific view (longitudes 0...360), which were counted for the eastern hemisphere only
+- Fixed ETags and image cache keys to cover the features of circle layers, the pattern of frame layers, the text attributes of ice map filters and the animation settings of layers
+- Fixed the ETag and image cache key of weather objects layers to change when their data changes, and to cover the css_class, css_file and max_lines settings
+- Requires contour engine 26.12.17, which fixes the maps of polar coordinate systems such as EPSG:3413 and the maps of global data which reach beyond the antimeridian
+
 * Sat Dec 12 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.12-2.fmi
 - Fixed cache keys of fractional painter settings (opacities, value limits, stream speeds) which were truncated to integers
 - Fixed stream and rain rasters of non-animated products
