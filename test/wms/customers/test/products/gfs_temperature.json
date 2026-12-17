@@ -2,6 +2,10 @@
     "title": "GFS Temperature",
     "abstract": "Temperature of a global model whose longitudes are 0...360 (the Pacific view)",
     "producer": "gfs",
+    "crs":
+    {
+	"enable": ["CRS:Arctic"]
+    },
     "projection":
     {
 	"crs": "data",

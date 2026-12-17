@@ -1543,7 +1543,7 @@
 	"queryable": 1,
 	"Name": "test:gfs_temperature",
 	"Abstract": "Temperature of a global model whose longitudes are 0...360 (the Pacific view)",
-	"CRS": ["CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
+	"CRS": ["CRS:27","CRS:83","CRS:84","CRS:Arctic","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
 		"westBoundLongitude": -180,
@@ -1573,6 +1573,13 @@
 			"miny": -90,
 			"maxx": 180,
 			"maxy": 90
+		},
+		{
+			"CRS": "CRS:Arctic",
+			"minx": -3323160.27064,
+			"miny": -3323160.27064,
+			"maxx": 3323160.27064,
+			"maxy": 3323160.27064
 		},
 		{
 			"CRS": "CRS:SmartMetEurope",
