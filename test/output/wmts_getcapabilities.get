@@ -430,7 +430,7 @@
       <ows:Abstract>Temperature of the perturbed ensemble members, selected with the member dimension</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
         <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 70.2053835707</ows:UpperCorner>
+        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:ensemble_temperature</ows:Identifier>
       <Style>

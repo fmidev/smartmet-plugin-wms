@@ -169,7 +169,7 @@
 		"westBoundLongitude": -9.1163845586,
 		"eastBoundLongitude": 49.0463184173,
 		"southBoundLatitude": 51.3,
-		"northBoundLatitude": 70.2053835707
+		"northBoundLatitude": 72.6544943943
 	},
 	"BoundingBox":
 	[
@@ -178,21 +178,21 @@
 			"minx": -9.116385,
 			"miny": 51.3,
 			"maxx": 49.046318,
-			"maxy": 70.205384
+			"maxy": 72.654494
 		},
 		{
 			"CRS": "CRS:83",
 			"minx": -9.116385,
 			"miny": 51.3,
 			"maxx": 49.046318,
-			"maxy": 70.205384
+			"maxy": 72.654494
 		},
 		{
 			"CRS": "CRS:84",
 			"minx": -9.116385,
 			"miny": 51.3,
 			"maxx": 49.046318,
-			"maxy": 70.205384
+			"maxy": 72.654494
 		},
 		{
 			"CRS": "CRS:SmartMetEurope",
@@ -212,8 +212,8 @@
 			"CRS": "EPSG:3035",
 			"minx": 3005298.1555,
 			"miny": 3305834.79784,
-			"maxx": 5586808.67082,
-			"maxy": 5561508.83186
+			"maxx": 5438364.01376,
+			"maxy": 5794224.23953
 		},
 		{
 			"CRS": "EPSG:3067",
@@ -227,14 +227,14 @@
 			"minx": -1014831.28694,
 			"miny": 6674532.79847,
 			"maxx": 5459811.1915,
-			"maxy": 11135894.6697
+			"maxy": 11993207.6346
 		},
 		{
 			"CRS": "EPSG:4326",
 			"minx": -9.116385,
 			"miny": 51.3,
 			"maxx": 49.046318,
-			"maxy": 70.205384
+			"maxy": 72.654494
 		}
 	],"Dimension":[
 		

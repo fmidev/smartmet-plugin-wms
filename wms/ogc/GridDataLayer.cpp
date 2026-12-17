@@ -14,6 +14,7 @@
 #include <grid-files/common/Coordinate.h>
 #include <grid-files/common/GeneralFunctions.h>
 #include <grid-files/grib2/GridDefinition.h>
+#include <grid-files/grib2/GridEnvelope.h>
 #include <grid-files/grid/Typedefs.h>
 #include <grid-files/identification/FmiGeometryGroupDef.h>
 #include <grid-files/identification/GridDef.h>
@@ -257,6 +258,29 @@ void update_bounding_box(int geometryId, Spine::BoundingBox& geographicBoundingB
   auto def = Identification::gridDef.getGrib2DefinitionByGeometryId(geometryId);
   if (!def)
     return;
+
+  // The edges of a projected or a rotated grid reach beyond its corners, and a grid around a
+  // pole covers all the longitudes up to the pole
+
+  double west = 0;
+  double south = 0;
+  double east = 0;
+  double north = 0;
+  if (def->getGridProjection() != T::GridProjectionValue::LatLon &&
+      GRIB2::getGridLatLonEnvelope(*def, west, south, east, north))
+  {
+    // A box across the antimeridian cannot be expressed
+    if (east > 180)
+    {
+      west = -180;
+      east = 180;
+    }
+    geographicBoundingBox.xMin = west;
+    geographicBoundingBox.xMax = east;
+    geographicBoundingBox.yMin = south;
+    geographicBoundingBox.yMax = north;
+    return;
+  }
 
   T::Coordinate topLeft;
   T::Coordinate topRight;

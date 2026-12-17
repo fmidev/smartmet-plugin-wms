@@ -120,17 +120,17 @@
         <westBoundLongitude>-9.1163845586</westBoundLongitude>
         <eastBoundLongitude>49.0463184173</eastBoundLongitude>
         <southBoundLatitude>51.3</southBoundLatitude>
-        <northBoundLatitude>70.2053835707</northBoundLatitude>
+        <northBoundLatitude>72.6544943943</northBoundLatitude>
       </EX_GeographicBoundingBox>
-      <BoundingBox CRS="CRS:27" minx="-9.1163845586" miny="51.3" maxx="49.0463184173" maxy="70.2053835707"/>
-      <BoundingBox CRS="CRS:83" minx="-9.1163845586" miny="51.3" maxx="49.0463184173" maxy="70.2053835707"/>
-      <BoundingBox CRS="CRS:84" minx="-9.1163845586" miny="51.3" maxx="49.0463184173" maxy="70.2053835707"/>
+      <BoundingBox CRS="CRS:27" minx="-9.1163845586" miny="51.3" maxx="49.0463184173" maxy="72.6544943943"/>
+      <BoundingBox CRS="CRS:83" minx="-9.1163845586" miny="51.3" maxx="49.0463184173" maxy="72.6544943943"/>
+      <BoundingBox CRS="CRS:84" minx="-9.1163845586" miny="51.3" maxx="49.0463184173" maxy="72.6544943943"/>
       <BoundingBox CRS="CRS:SmartMetEurope" minx="-1371429.64481" miny="-3956792.75122" maxx="2155029.93712" maxy="-2656845.86119"/>
       <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2037684.39758" miny="-3658533.91985" maxx="1010088.45179" maxy="-1822247.80407"/>
-      <BoundingBox CRS="EPSG:3035" minx="3005298.1555" miny="3305834.79784" maxx="5586808.67082" maxy="5561508.83186"/>
+      <BoundingBox CRS="EPSG:3035" minx="3005298.1555" miny="3305834.79784" maxx="5438364.01376" maxy="5794224.23953"/>
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6549298.62199" maxx="674306.988933" maxy="7782478.68382"/>
-      <BoundingBox CRS="EPSG:3857" minx="-1014831.28694" miny="6674532.79847" maxx="5459811.1915" maxy="11135894.6697"/>
-      <BoundingBox CRS="EPSG:4326" minx="-9.1163845586" miny="51.3" maxx="49.0463184173" maxy="70.2053835707"/>
+      <BoundingBox CRS="EPSG:3857" minx="-1014831.28694" miny="6674532.79847" maxx="5459811.1915" maxy="11993207.6346"/>
+      <BoundingBox CRS="EPSG:4326" minx="-9.1163845586" miny="51.3" maxx="49.0463184173" maxy="72.6544943943"/>
       <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-05T07:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T05:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z</Dimension>
