@@ -566,7 +566,6 @@
     <TileMatrixSet>
       <ows:Identifier>EPSG:4326</ows:Identifier>
       <ows:SupportedCRS>EPSG:4326</ows:SupportedCRS>
-      <WellKnownScaleSet>urn:ogc:def:wkss:OGC:1.0:CRS84</WellKnownScaleSet>
       <TileMatrix>
         <ows:Identifier>0</ows:Identifier>
         <ScaleDenominator>69885283</ScaleDenominator>

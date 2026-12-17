@@ -126,10 +126,10 @@ std::string Config::wellKnownScaleSetUri(const std::string& wkss_urn)
 
 std::string Config::tmsDefinitionUri(const std::string& identifier)
 {
+  // The set of EPSG:4326 is not WorldCRS84Quad although its tiles are the same: the CRS of
+  // WorldCRS84Quad is CRS84, whose axes are longitude first
   if (identifier == "EPSG:3857")
     return "http://www.opengis.net/def/tilematrixset/OGC/1.0/WebMercatorQuad";
-  if (identifier == "EPSG:4326")
-    return "http://www.opengis.net/def/tilematrixset/OGC/1.0/WorldCRS84Quad";
   return {};
 }
 

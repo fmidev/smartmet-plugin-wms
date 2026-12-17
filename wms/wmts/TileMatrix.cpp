@@ -57,9 +57,10 @@ const TileMatrixSetTemplate REGISTRY[] = {
      180.0,
      85.0511,
      "urn:ogc:def:wkss:OGC:1.0:GoogleMapsCompatible"},
-    // EPSG:4326 — WGS84 geographic (WorldCRS84Quad)
-    {4326, 279541132.0143588, -180.0, 90.0, 2, 1, 17, true, -180.0, -90.0, 180.0, 90.0,
-     "urn:ogc:def:wkss:OGC:1.0:CRS84"},
+    // EPSG:4326 — WGS84 geographic. The tiles are those of WorldCRS84Quad, but the set is not
+    // WorldCRS84Quad nor in the scale set GoogleCRS84Quad, since they are in CRS84 whose axes
+    // are longitude first. There is no well-known scale set of the system.
+    {4326, 279541132.0143588, -180.0, 90.0, 2, 1, 17, true, -180.0, -90.0, 180.0, 90.0, ""},
     // EPSG:3035 — ETRS89-LAEA Europe (EuropeanETRS89_LAEAQuad)
     {3035, 34906585.0, 2000000.0, 5500000.0, 2, 2, 12, false, -56.5, 24.284, 72.095, 84.735, ""},
     // EPSG:3067 — ETRS-TM35FIN (Finnish national projection)

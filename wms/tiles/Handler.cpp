@@ -132,6 +132,16 @@ Json::Value makeLink(const std::string& href,
   return link;
 }
 
+// The link of a tileset to the definition of its tile matrix set, required even when the set
+// has a registered URI
+Json::Value tilingSchemeLink(const std::string& base, const std::string& tmsId)
+{
+  return makeLink(base + "/tileMatrixSets/" + tmsId,
+                  "http://www.opengis.net/def/rel/ogc/1.0/tiling-scheme",
+                  "application/json",
+                  tmsId + " tile matrix set");
+}
+
 std::string toJson(const Json::Value& val)
 {
   Json::StreamWriterBuilder builder;
@@ -1078,6 +1088,7 @@ QueryStatus Handler::handleCollectionTilesets(const std::string& base,
                             "self",
                             "application/json",
                             tms.identifier + " tile set"));
+      links.append(tilingSchemeLink(base, tms.identifier));
       ts["links"] = links;
       tilesets.append(ts);
     }
@@ -1148,6 +1159,7 @@ QueryStatus Handler::handleTilesetMetadata(const std::string& base,
     // Links: self + one templated link per supported image format
     Json::Value links(Json::arrayValue);
     links.append(makeLink(ts_base, "self", "application/json", tmsId + " tileset metadata"));
+    links.append(tilingSchemeLink(base, tms->identifier));
 
     for (const auto& fmt : itsTilesConfig->supportedFormats())
     {

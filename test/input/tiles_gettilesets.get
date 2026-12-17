@@ -1,0 +1,1 @@
+GET /tiles/collections/test:t2m_pressure/tiles HTTP/1.0
