@@ -14,6 +14,7 @@
 #include "State.h"
 #include "Webp.h"
 #include "gridding/Gridder.h"
+#include "ogc/AxisOrder.h"
 #include "ogc/QueryStatus.h"
 #include "press/ConverterCache.h"
 #include "press/MinStroke.h"
@@ -45,7 +46,10 @@
 #include <engines/osm/Engine.h>
 #include <engines/querydata/Engine.h>
 #include <engines/satellite/Engine.h>
+#include <fmt/format.h>
 #include <fmt/printf.h>
+#include <gis/EPSGInfo.h>
+#include <gis/SpatialReference.h>
 #include <giza/Svg.h>
 #include <grid-content/dataServer/definition/ServiceResults.h>
 #include <json/reader.h>
@@ -65,12 +69,14 @@
 #include <spine/Reactor.h>
 #include <spine/SmartMet.h>
 #include <trax/Contour.h>
+#include <cstdint>
 #include <filesystem>
 #include <initializer_list>
 #include <iostream>
 #include <libconfig.h++>
 #include <memory>
 #include <optional>
+#include <random>
 #include <utility>
 #include <vector>
 
@@ -1437,8 +1443,20 @@ void Plugin::initPrecontouring()
       return;
     }
 
+    // A random token marks the internal requests for forced layers, so that
+    // clients cannot force precontouring
+    std::random_device rd;
+    itsPrecontourToken = fmt::format("{:016x}{:016x}",
+                                     (static_cast<std::uint64_t>(rd()) << 32) | rd(),
+                                     (static_cast<std::uint64_t>(rd()) << 32) | rd());
+
+    PrecontourHooks hooks;
+    hooks.resolveCRS = [this](const std::string& name) { return precontourCRS(name); };
+    hooks.requestForced = [this](const std::string& layer, const std::string& crs)
+    { return requestPrecontour(layer, crs); };
+
     auto worker = std::make_unique<PrecontourWorker>(
-        precontour, *itsQEngine, *itsContourEngine, *itsContourUsage);
+        precontour, *itsQEngine, *itsContourEngine, *itsContourUsage, std::move(hooks));
     worker->start();
     itsPrecontourWorker = std::move(worker);
     itsPrecontourStore = &itsPrecontourWorker->store();
@@ -1455,6 +1473,102 @@ void Plugin::initPrecontouring()
   catch (...)
   {
     throw Fmi::Exception::Trace(BCP, "Failed to start precontouring");
+  }
+}
+
+bool Plugin::isPrecontourRequest(const Spine::HTTP::Request& theRequest) const
+{
+  if (itsPrecontourToken.empty())
+    return false;
+  const auto token = theRequest.getParameter("precontour");
+  return (token && *token == itsPrecontourToken);
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The definition of a WMS spatial reference name and its hash
+ *
+ * GetMap requests contour in the spatial reference created from the
+ * definition, hence the hash equals that of the recipes of WMS requests.
+ */
+// ----------------------------------------------------------------------
+
+std::optional<CrsVariant> Plugin::precontourCRS(const std::string& theName) const
+{
+  if (itsWMSConfig == nullptr)
+    return {};
+  CrsVariant variant;
+  variant.crs = itsWMSConfig->getCRSDefinition(theName);
+  variant.hash = Fmi::SpatialReference(variant.crs).hashValue();
+  return variant;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Record the recipes of a forced layer with an internal GetMap request
+ *
+ * The request covers the whole valid area of the spatial reference so that
+ * any data area is included. Only the contouring options of the layer are
+ * needed, but the layer is contoured fully once, as when precontouring.
+ * The spatial reference must be an EPSG code for the valid area.
+ */
+// ----------------------------------------------------------------------
+
+bool Plugin::requestPrecontour(const std::string& theLayer, const std::string& theCRS)
+{
+  try
+  {
+    if (itsReactor == nullptr || itsWMSConfig == nullptr)
+      return false;
+
+    if (!boost::algorithm::starts_with(theCRS, "EPSG:"))
+      throw Fmi::Exception(BCP, "Forced precontouring needs an EPSG spatial reference");
+    const auto info = Fmi::EPSGInfo::getInfo(Fmi::stoi(theCRS.substr(5)));
+    if (!info)
+      throw Fmi::Exception(BCP, "Unknown EPSG spatial reference");
+
+    // WMS 1.3.0 uses the axis order of the EPSG definition
+    const auto& b = info->bounds;
+    const auto bbox = (OGC::is_north_first(theCRS)
+                           ? fmt::format("{},{},{},{}", b.south, b.west, b.north, b.east)
+                           : fmt::format("{},{},{},{}", b.west, b.south, b.east, b.north));
+
+    Spine::HTTP::Request request;
+    request.setMethod(Spine::HTTP::RequestMethod::GET);
+    request.setResource(itsConfig.wmsUrl());
+    request.setClientIP("127.0.0.1");
+    request.setParameter("service", "WMS");
+    request.setParameter("request", "GetMap");
+    request.setParameter("version", "1.3.0");
+    request.setParameter("layers", theLayer);
+    request.setParameter("styles", "");
+    request.setParameter("crs", theCRS);
+    request.setParameter("bbox", bbox);
+    request.setParameter("width", "16");
+    request.setParameter("height", "16");
+    request.setParameter("format", "image/png");
+    request.setParameter("quiet", "1");
+    request.setParameter("precontour", itsPrecontourToken);
+
+    Spine::HTTP::Response response;
+    requestHandler(*itsReactor, request, response);
+
+    if (response.getStatus() == Spine::HTTP::Status::ok)
+      return true;
+
+    std::cerr << fmt::format(
+        "Warning: the precontouring request for the forced layer {} in {} failed: {}\n",
+        theLayer,
+        theCRS,
+        response.getHeader("X-WMS-Error").value_or(
+            response.getHeader("X-Dali-Error").value_or(response.getStatusString())));
+    return false;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Failed to request a forced layer for precontouring")
+        .addParameter("Layer", theLayer)
+        .addParameter("CRS", theCRS);
   }
 }
 

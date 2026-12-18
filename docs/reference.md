@@ -5840,6 +5840,9 @@ The plugin configuration file uses libconfig++ syntax.  The path to this file is
 | `precontour.max_recipes_per_producer` | 50 | Maximum number of recipes precontoured per producer. |
 | `precontour.interval` | 60 | Seconds between the selection rounds which also precontour recipes selected after the data arrived. |
 | `precontour.max_load` | 0 | Precontouring waits while the 1 minute load average exceeds this. 0 means the number of cores. |
+| `precontour.crs.default` | `["EPSG:3857"]` | WMS spatial references in which every selected recipe is precontoured. |
+| `precontour.crs.threshold` | 1.0 | Score (seconds of contouring per hour) a recipe needs in another spatial reference to be precontoured in it too. |
+| `precontour.force` | | List of `{ layer = "..."; crs = [...]; }` groups: WMS layers precontoured for all time steps even if precontouring is not enabled. `crs` defaults to `precontour.crs.default` and must hold EPSG codes. |
 | `wms.url` | `/wms` | URL path of the WMS endpoint. |
 | `wms.max_layers` | 10 | Maximum number of WMS layers per GetMap request (DDoS protection). |
 | `wms.quiet` | `false` | If true, suppress WMS error stack traces in the log. Also suppresses the layer metadata update reports. |

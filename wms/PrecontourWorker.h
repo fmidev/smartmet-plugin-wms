@@ -18,15 +18,19 @@
 
 #include "Config.h"
 #include "ContourUsage.h"
+#include "PrecontourSelection.h"
 #include "PrecontourStore.h"
 #include <macgyver/AtomicSharedPtr.h>
 #include <macgyver/DateTime.h>
 #include <atomic>
+#include <chrono>
 #include <condition_variable>
 #include <deque>
+#include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <string>
 #include <thread>
@@ -77,6 +81,17 @@ class ProducerAliases
   mutable std::mutex itsRefreshMutex;
 };
 
+// Services of the plugin used by the worker
+struct PrecontourHooks
+{
+  // The definition and hash of a WMS spatial reference name
+  CrsResolver resolveCRS;
+
+  // Make the internal request which records the recipes of a forced layer.
+  // Returns false on failure.
+  std::function<bool(const std::string& theLayer, const std::string& theCRS)> requestForced;
+};
+
 class PrecontourWorker
 {
  public:
@@ -91,13 +106,16 @@ class PrecontourWorker
     std::size_t busy_waits = 0;  // seconds waited for the load to go down
     double contour_seconds = 0;  // total time used for contouring
     std::size_t queue_length = 0;
-    std::size_t recipes = 0;  // recipes selected in the last round
+    std::size_t recipes = 0;          // recipes selected in the last round
+    std::size_t forced_requests = 0;  // internal requests for forced layers
+    std::size_t forced_failures = 0;
   };
 
   PrecontourWorker(const PrecontourSettings& theSettings,
                    Engine::Querydata::Engine& theQEngine,
                    const Engine::Contour::Engine& theContourEngine,
-                   const ContourUsage& theUsage);
+                   const ContourUsage& theUsage,
+                   PrecontourHooks theHooks);
 
   ~PrecontourWorker();
 
@@ -136,6 +154,8 @@ class PrecontourWorker
                               const std::vector<ContourUsage::Summary>& theSummaries,
                               std::set<std::size_t>& theLiveModels,
                               std::size_t& theRecipeCount);
+  void requestForcedLayers();
+  std::optional<CrsVariant> resolveCRS(const std::string& theName);
   void run(const Job& theJob);
   bool waitWhileBusy();
 
@@ -143,6 +163,12 @@ class PrecontourWorker
   Engine::Querydata::Engine& itsQEngine;
   const Engine::Contour::Engine& itsContourEngine;
   const ContourUsage& itsUsage;
+  const PrecontourHooks itsHooks;
+  const PrecontourSelectionSettings itsSelectionSettings;
+
+  // Used only by the scheduler thread
+  std::map<std::string, std::optional<CrsVariant>> itsCrsCache;
+  std::map<std::string, std::chrono::steady_clock::time_point> itsNextForcedRequest;
 
   PrecontourStore itsStore;
 

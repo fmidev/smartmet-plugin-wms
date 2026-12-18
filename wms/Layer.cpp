@@ -331,6 +331,7 @@ ContourRecipe Layer::contourRecipe(const State& theState,
     recipe.options_hash = ContourRecipe::optionsHash(theOptions);
     Fmi::hash_combine(recipe.options_hash, theExtraHash);
     recipe.ineligible = std::move(theIneligible);
+    recipe.forced = plugin.isPrecontourRequest(theState.getRequest());
     if (recipe.ineligible.empty())
       recipe.options =
           std::make_shared<Engine::Contour::Options>(Precontour::precontourOptions(theOptions));

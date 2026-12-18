@@ -53,6 +53,10 @@ struct ContourRecipe
   // Why the recipe cannot be precontoured, empty if it can be
   std::string ineligible;
 
+  // Recorded by the internal request of a forced layer. Not part of the hash. Once
+  // set the flag sticks, and the recipe is never dropped from the statistics.
+  bool forced = false;
+
   // The contouring options of a request with the time and bounding box
   // cleared, for precontouring the recipe. Not part of the hash.
   std::shared_ptr<const Engine::Contour::Options> options;

@@ -847,6 +847,48 @@
             "default": 0,
             "min": 0,
             "doc": "Precontouring waits while the 1 minute load average exceeds this; 0 means the number of cores."
+          },
+          "crs": {
+            "type": "group",
+            "settings": {
+              "default": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": ["EPSG:3857"],
+                "doc": "WMS spatial references in which every selected recipe is precontoured."
+              },
+              "threshold": {
+                "type": "float",
+                "default": 1.0,
+                "min": 0,
+                "unit": "s/h",
+                "doc": "Score of a recipe in a spatial reference other than the default ones needed to precontour also in it."
+              }
+            }
+          },
+          "force": {
+            "type": "list",
+            "doc": "WMS layers always precontoured, for all time steps, also when precontouring is not enabled.",
+            "items": {
+              "type": "group",
+              "settings": {
+                "layer": {
+                  "type": "string",
+                  "mandatory": true,
+                  "doc": "WMS layer name."
+                },
+                "crs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "defaultDoc": "precontour.crs.default",
+                  "doc": "EPSG spatial references to precontour the layer in."
+                }
+              }
+            }
           }
         }
       },

@@ -160,21 +160,25 @@ void ContourUsage::record(const ContourRecipe& theRecipe,
     auto pos = shard.entries.find(key);
     if (pos == shard.entries.end())
     {
-      // Make room by dropping the least used recipe
+      // Make room by dropping the least used recipe which is not forced. If all
+      // of them are forced the shard grows.
       if (shard.entries.size() >= itsMaxPerShard)
       {
-        auto victim = shard.entries.begin();
-        double lowest = victim->second.requests * decay(victim->second.updated, theTime);
-        for (auto it = std::next(shard.entries.begin()); it != shard.entries.end(); ++it)
+        auto victim = shard.entries.end();
+        double lowest = 0;
+        for (auto it = shard.entries.begin(); it != shard.entries.end(); ++it)
         {
+          if (it->second.recipe.forced)
+            continue;
           const double value = it->second.requests * decay(it->second.updated, theTime);
-          if (value < lowest)
+          if (victim == shard.entries.end() || value < lowest)
           {
             lowest = value;
             victim = it;
           }
         }
-        shard.entries.erase(victim);
+        if (victim != shard.entries.end())
+          shard.entries.erase(victim);
       }
 
       Entry entry;
@@ -203,6 +207,8 @@ void ContourUsage::record(const ContourRecipe& theRecipe,
     // Keep the latest options, they may change with configuration updates
     if (theRecipe.options)
       entry.recipe.options = theRecipe.options;
+    if (theRecipe.forced)
+      entry.recipe.forced = true;
     entry.leads[lead_bin(theLeadHours)] += 1;
     ++entry.count;
   }
@@ -286,6 +292,7 @@ std::unique_ptr<Spine::Table> ContourUsage::table(double theCoverage) const
                      "CRS",
                      fmt::format("Lead hours ({:.0f}%)", 100 * theCoverage),
                      "Eligible",
+                     "Forced",
                      "Last used",
                      "Recipe"});
 
@@ -305,6 +312,7 @@ std::unique_ptr<Spine::Table> ContourUsage::table(double theCoverage) const
       table->set(col++, row, s.recipe.crs);
       table->set(col++, row, fmt::format("{}..{}", s.lead_first, s.lead_last));
       table->set(col++, row, s.recipe.ineligible.empty() ? "yes" : s.recipe.ineligible);
+      table->set(col++, row, s.recipe.forced ? "yes" : "");
       table->set(col++, row, format_time(s.last_used));
       table->set(col++, row, fmt::format("{:x}", s.recipe.hash()));
       ++row;

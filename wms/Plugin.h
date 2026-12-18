@@ -29,6 +29,7 @@
 #include <list>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 
@@ -223,6 +224,9 @@ class Plugin : public SmartMetPlugin
   // The querydata producer name of a name or an alias
   std::string resolveProducer(const std::string& theProducer) const;
 
+  // True for the internal requests which record the recipes of forced layers
+  bool isPrecontourRequest(const Spine::HTTP::Request& theRequest) const;
+
   std::shared_ptr<std::string> findInImageCache(std::size_t hash) const;
   void insertInImageCache(std::size_t hash, const std::shared_ptr<std::string>& data);
 
@@ -327,7 +331,10 @@ class Plugin : public SmartMetPlugin
   std::unique_ptr<ProducerAliases> itsProducerAliases;
   std::unique_ptr<PrecontourWorker> itsPrecontourWorker;
   std::atomic<PrecontourStore*> itsPrecontourStore{nullptr};  // null unless running
+  std::string itsPrecontourToken;  // marks the internal requests for forced layers
   void initPrecontouring();
+  std::optional<CrsVariant> precontourCRS(const std::string& theName) const;
+  bool requestPrecontour(const std::string& theLayer, const std::string& theCRS);
 
   // WMS handler (owns WMS configuration and state)
   std::unique_ptr<WMS::Handler> itsWMSHandler;

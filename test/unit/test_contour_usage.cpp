@@ -168,3 +168,30 @@ BOOST_AUTO_TEST_CASE(base_hash_ignores_the_crs)
   BOOST_CHECK_EQUAL(a.baseHash(), b.baseHash());
   BOOST_CHECK_NE(a.hash(), b.hash());
 }
+
+BOOST_AUTO_TEST_CASE(forced_recipes_are_never_evicted)
+{
+  ContourUsage usage(16, 3600);  // one recipe per shard
+  auto radar = recipe("radar");
+  radar.forced = true;
+  usage.record(radar, 0, 10, t0);
+
+  for (int i = 0; i < 500; i++)
+    for (int j = 0; j < 3; j++)
+      usage.record(recipe("model" + std::to_string(i)), 0, 10, t0 + 10);
+
+  bool found = false;
+  for (const auto& s : usage.summaries(0.95, t0 + 20))
+    if (s.recipe.producer == "radar")
+    {
+      found = true;
+      BOOST_CHECK(s.recipe.forced);
+    }
+  BOOST_CHECK(found);
+
+  // The flag sticks even if later requests are not forced
+  usage.record(recipe("radar"), 0, 10, t0 + 30);
+  for (const auto& s : usage.summaries(0.95, t0 + 40))
+    if (s.recipe.producer == "radar")
+      BOOST_CHECK(s.recipe.forced);
+}

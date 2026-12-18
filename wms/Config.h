@@ -11,6 +11,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <vector>
 
 namespace SmartMet
 {
@@ -36,6 +37,19 @@ struct PrecontourSettings
   unsigned int interval = 60;  // seconds between selection rounds
   double max_load = 0;         // load average limit, 0 = number of cores
 
+  // Spatial references: selected recipes are precontoured in the default ones, others
+  // only if their own score exceeds the threshold (seconds of contouring per hour)
+  std::vector<std::string> crs_default{"EPSG:3857"};
+  double crs_threshold = 1.0;
+
+  // Layers always precontoured, in the listed spatial references or the default ones
+  struct ForcedLayer
+  {
+    std::string layer;  // WMS layer name
+    std::vector<std::string> crs;
+  };
+  std::vector<ForcedLayer> force;
+
   bool producerEnabled(const std::string& theProducer) const
   {
     auto pos = producers.find(theProducer);
@@ -45,7 +59,7 @@ struct PrecontourSettings
   // True if any producer may be precontoured
   bool anyEnabled() const
   {
-    if (enabled)
+    if (enabled || !force.empty())
       return true;
     for (const auto& producer : producers)
       if (producer.second)

@@ -117,6 +117,41 @@ void parse_precontour(const libconfig::Config& config, PrecontourSettings& setti
     if (settings.interval == 0)
       throw Fmi::Exception(BCP, "precontour.interval must be positive");
 
+    if (config.exists("precontour.crs.default"))
+    {
+      const auto& crs = config.lookup("precontour.crs.default");
+      if (!crs.isArray())
+        throw Fmi::Exception(BCP, "precontour.crs.default must be an array of strings");
+      settings.crs_default.clear();
+      for (int i = 0; i < crs.getLength(); i++)
+        settings.crs_default.emplace_back(static_cast<const char*>(crs[i]));
+    }
+    lookup_number(config, "precontour.crs.threshold", settings.crs_threshold);
+
+    if (config.exists("precontour.force"))
+    {
+      const auto& force = config.lookup("precontour.force");
+      if (!force.isList())
+        throw Fmi::Exception(BCP, "precontour.force must be a list of groups");
+      for (int i = 0; i < force.getLength(); i++)
+      {
+        const auto& item = force[i];
+        PrecontourSettings::ForcedLayer forced;
+        if (!item.lookupValue("layer", forced.layer) || forced.layer.empty())
+          throw Fmi::Exception(BCP, "precontour.force items must have a layer name");
+        if (item.exists("crs"))
+        {
+          const auto& crs = item.lookup("crs");
+          if (!crs.isArray())
+            throw Fmi::Exception(BCP, "precontour.force crs must be an array of strings")
+                .addParameter("Layer", forced.layer);
+          for (int j = 0; j < crs.getLength(); j++)
+            forced.crs.emplace_back(static_cast<const char*>(crs[j]));
+        }
+        settings.force.push_back(std::move(forced));
+      }
+    }
+
     if (config.exists("precontour.producers"))
     {
       const auto& producers = config.lookup("precontour.producers");

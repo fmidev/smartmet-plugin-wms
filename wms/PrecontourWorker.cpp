@@ -112,11 +112,17 @@ std::string ProducerAliases::resolve(const std::string& theName) const
 PrecontourWorker::PrecontourWorker(const PrecontourSettings& theSettings,
                                    Engine::Querydata::Engine& theQEngine,
                                    const Engine::Contour::Engine& theContourEngine,
-                                   const ContourUsage& theUsage)
+                                   const ContourUsage& theUsage,
+                                   PrecontourHooks theHooks)
     : itsSettings(theSettings),
       itsQEngine(theQEngine),
       itsContourEngine(theContourEngine),
       itsUsage(theUsage),
+      itsHooks(std::move(theHooks)),
+      itsSelectionSettings{theSettings.score_threshold,
+                           theSettings.crs_threshold,
+                           theSettings.max_recipes_per_producer,
+                           theSettings.crs_default},
       itsStore(theSettings.max_memory)
 {
 }
@@ -255,6 +261,7 @@ void PrecontourWorker::schedulerLoop()
       {
         full_round = true;
         next_full_round = std::chrono::steady_clock::now() + interval;
+        requestForcedLayers();
         for (const auto& producer : itsQEngine.producers())
           producers.insert(producer);
       }
@@ -287,8 +294,6 @@ void PrecontourWorker::selectRound(const std::set<std::string>& theProducers, bo
   {
     if (itsStopping)
       return;
-    if (!itsSettings.producerEnabled(producer))
-      continue;
     auto new_jobs = selectJobs(producer, summaries, live_models, recipes);
     for (auto& job : new_jobs)
       jobs.push_back(std::move(job));
@@ -326,8 +331,9 @@ void PrecontourWorker::selectRound(const std::set<std::string>& theProducers, bo
 /*!
  * \brief Select the jobs for the newest data of a producer
  *
- * The recipes are taken in order of descending score, and the time steps
- * within the lead time range covering most requests in chronological order.
+ * Forced recipes come first with all their time steps, then the recipes
+ * selected by the statistics in order of descending score with the time
+ * steps within the lead time range covering most requests.
  */
 // ----------------------------------------------------------------------
 
@@ -357,34 +363,31 @@ std::vector<PrecontourWorker::Job> PrecontourWorker::selectJobs(
   for (const auto& t : *validtimes)
     theLiveModels.insert(q->modelHashValue(t));
 
-  std::size_t nrecipes = 0;
-  for (const auto& summary : theSummaries)
+  const auto selections =
+      selectRecipes(theSummaries,
+                    theProducer,
+                    itsSettings.producerEnabled(theProducer),
+                    itsSelectionSettings,
+                    [this](const std::string& name) { return resolveCRS(name); });
+  theRecipeCount += selections.size();
+
+  for (const auto& selection : selections)
   {
-    const auto& recipe = summary.recipe;
-    if (recipe.producer != theProducer || recipe.source != "querydata" ||
-        !recipe.ineligible.empty() || !recipe.options)
-      continue;
-
-    // The score is in milliseconds of contouring per hour, the threshold in seconds
-    if (summary.score < 1000 * itsSettings.score_threshold)
-      break;  // sorted by score
-
-    if (++nrecipes > itsSettings.max_recipes_per_producer)
-      break;
-    ++theRecipeCount;
-
     for (const auto& t : *validtimes)
     {
-      const auto lead = static_cast<double>(t.as_time_t() - origintime) / 3600.0;
-      if (lead < summary.lead_first || lead >= summary.lead_last + 1)
-        continue;
+      if (!selection.all_times)
+      {
+        const auto lead = static_cast<double>(t.as_time_t() - origintime) / 3600.0;
+        if (lead < selection.lead_first || lead >= selection.lead_last + 1)
+          continue;
+      }
 
-      const auto key = Precontour::storeKey(recipe, q, t);
+      const auto key = Precontour::storeKey(selection.recipe, q, t);
       if (!key || itsStore.contains(*key))
         continue;
 
       Job job;
-      job.recipe = recipe;
+      job.recipe = selection.recipe;
       job.producer = theProducer;
       job.time = t;
       job.model_hash = q->modelHashValue(t);
@@ -393,6 +396,85 @@ std::vector<PrecontourWorker::Job> PrecontourWorker::selectJobs(
     }
   }
   return jobs;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The definition and hash of a spatial reference as requests see them
+ */
+// ----------------------------------------------------------------------
+
+std::optional<CrsVariant> PrecontourWorker::resolveCRS(const std::string& theName)
+{
+  auto pos = itsCrsCache.find(theName);
+  if (pos != itsCrsCache.end())
+    return pos->second;
+
+  std::optional<CrsVariant> variant;
+  try
+  {
+    if (itsHooks.resolveCRS)
+      variant = itsHooks.resolveCRS(theName);
+  }
+  catch (...)
+  {
+    Fmi::Exception(BCP, "Unknown precontouring spatial reference", nullptr)
+        .addParameter("CRS", theName)
+        .printError();
+  }
+  itsCrsCache[theName] = variant;
+  return variant;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Make the internal requests which record the recipes of forced layers
+ *
+ * A request is repeated hourly in case the product definition has changed,
+ * and after a failure, such as missing data, in 5 minutes.
+ */
+// ----------------------------------------------------------------------
+
+void PrecontourWorker::requestForcedLayers()
+{
+  if (!itsHooks.requestForced)
+    return;
+
+  const auto now = std::chrono::steady_clock::now();
+  for (const auto& forced : itsSettings.force)
+  {
+    const auto& crslist = (forced.crs.empty() ? itsSettings.crs_default : forced.crs);
+    for (const auto& crs : crslist)
+    {
+      if (itsStopping)
+        return;
+
+      const auto name = forced.layer + " " + crs;
+      auto pos = itsNextForcedRequest.find(name);
+      if (pos != itsNextForcedRequest.end() && pos->second > now)
+        continue;
+
+      bool ok = false;
+      try
+      {
+        ok = itsHooks.requestForced(forced.layer, crs);
+      }
+      catch (...)
+      {
+        Fmi::Exception(BCP, "Precontouring request for a forced layer failed", nullptr)
+            .addParameter("Layer", forced.layer)
+            .addParameter("CRS", crs)
+            .printError();
+      }
+
+      itsNextForcedRequest[name] = now + (ok ? std::chrono::hours(1) : std::chrono::minutes(5));
+
+      std::scoped_lock lock(itsStatisticsMutex);
+      ++itsStatistics.forced_requests;
+      if (!ok)
+        ++itsStatistics.forced_failures;
+    }
+  }
 }
 
 // ----------------------------------------------------------------------
@@ -558,6 +640,8 @@ std::unique_ptr<Spine::Table> PrecontourWorker::table() const
     add("Data events", fmt::format("{}", s.events));
     add("Selection rounds", fmt::format("{}", s.rounds));
     add("Selected recipes", fmt::format("{}", s.recipes));
+    add("Forced layer requests", fmt::format("{}", s.forced_requests));
+    add("Forced layer failures", fmt::format("{}", s.forced_failures));
     add("Queued jobs", fmt::format("{}", s.queued));
     add("Queue length", fmt::format("{}", s.queue_length));
     add("Jobs done", fmt::format("{}", s.done));

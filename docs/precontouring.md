@@ -1,6 +1,6 @@
 # Precontouring (design)
 
-Status: phases 1 to 3 implemented (see [Implementation phases](#11-implementation-phases)).
+Status: phases 1 to 4 implemented (see [Implementation phases](#11-implementation-phases)).
 Work is done on branches named `precontouring` in the WMS plugin, the querydata engine and
 the grid engine.
 
@@ -119,19 +119,36 @@ ones.
 
 - `crs.default` lists the spatial references always used for selected recipes. The default
   is `["EPSG:3857"]`, which is needed by the existing animators.
-- Any other CRS is precontoured only when its own usage score exceeds `crs.threshold`.
+- Recipes differing only by the CRS form a group. A group is selected when the combined
+  score of its members exceeds `score_threshold`, and `max_recipes_per_producer` limits the
+  number of groups, not the number of CRSs.
+- A selected group is precontoured in every default CRS using the contouring options of
+  its most used member, and in any other CRS whose own score exceeds `crs.threshold`.
   Finnish spatial references are expected to appear this way for radar observations and
   nowcasts.
+- The default CRSs are WMS spatial reference names. The plugin converts them to the
+  definitions GetMap uses, so that the stored contours match the recipes of real requests.
 - Forced layers may list their own CRSs; otherwise they use the default list plus the
   statistics.
 
 ## 4. Forced precontouring
 
 `force` lists WMS layers which are always precontoured, for example radar observations and
-radar nowcasts. The plugin builds the recipe of each forced layer from its product
-definition with the default style at startup and on configuration reload, without needing
-a request. Forced recipes are precontoured for all time steps in the new data. Usage
-statistics may add more recipes for the same producers.
+radar nowcasts, even when precontouring is not enabled for their producers.
+
+The contouring options of a layer are known only once the layer is being generated, so the
+plugin learns the recipes of a forced layer by making an internal GetMap request for it in
+each of its CRSs. The request covers the whole valid area of the CRS (EPSG codes only) at
+16x16 pixels, and carries a random token generated at startup, so that clients cannot
+force recipes. The usage tracker marks the recipes recorded by such requests as forced; the
+mark sticks and forced recipes are never evicted from the statistics. The worker repeats
+the request hourly in case the product has changed, and in 5 minutes after a failure such
+as missing data. The internal request contours the visible part of the data once like any
+request, and an authenticated layer may refuse it.
+
+Forced recipes are precontoured for all time steps in the newest data, before the
+statistics based recipes. Usage statistics may add more recipes for the same producers if
+their precontouring is enabled.
 
 ## 5. Precontour worker
 
@@ -291,8 +308,8 @@ the native grid contouring path.
 Two private admin requests:
 
 - `what=wms:precontour` lists the recipes with their scores and lead time coverage.
-- `what=wms:precontour-status` reports the data events, selection rounds, queue length,
-  jobs done, cancelled and failed, contouring time, store sizes and hit, miss and eviction
+- `what=wms:precontour-status` reports the data events, selection rounds, forced layer
+  requests and failures, queue length, jobs done, cancelled and failed, contouring time, store sizes and hit, miss and eviction
   counts. Disk cleanup counts are added with the disk store.
 
 A request using precontoured contours is counted in the request rate of its recipe but not
@@ -312,7 +329,8 @@ in its contouring cost, or precontoured recipes would soon look cheap and be dro
    across the antimeridian, and the load based back-off ignores the number of active
    requests. The contour engine also caches the full grid contours it calculates for the
    worker, so they occupy memory twice until its cache drops them.
-4. Forced recipes and CRS selection.
+4. Forced recipes and CRS selection. Done: `PrecontourSelection` and the internal requests
+   for forced layers. Forced layers must use querydata; the grid path comes in phase 6.
 5. Disk store with reuse at startup and the sweeper.
 6. Native grid path for grid producers.
 
