@@ -16,7 +16,7 @@ def cross(o, a, b):
 
 normal = 0
 folded = []
-for sp in re.split(r'(?=M)', d):
+for sp in re.findall(r'M[^M]*', d):
     nums = [float(v) for v in re.findall(r'-?\d+(?:\.\d+)?', sp)]
     pts = list(zip(nums[0::2], nums[1::2]))
     if len(pts) > 1 and pts[0] == pts[-1]:
