@@ -1145,6 +1145,25 @@ void Plugin::init()
     // StyleSheet cache
     itsStyleSheetCache.resize(itsConfig.styleSheetCacheSize());
 
+    // Contouring usage statistics
+
+    if (itsConfig.precontourStatistics())
+    {
+      itsContourUsage = std::make_unique<ContourUsage>(itsConfig.precontourMaxRecipes(),
+                                                       itsConfig.precontourHalfLife());
+
+      using AdminRequestAccess = Spine::ContentHandlerMap::AdminRequestAccess;
+      const double coverage = itsConfig.precontourLeadtimeCoverage();
+      itsReactor->addAdminTableRequestHandler(
+          this,
+          "wms:precontour",
+          AdminRequestAccess::Private,
+          [this, coverage](Spine::Reactor& /* theReactor */,
+                           const Spine::HTTP::Request& /* theRequest */)
+          { return itsContourUsage->table(coverage); },
+          "WMS contouring usage statistics for precontouring");
+    }
+
     // CONTOUR
 
     if (Spine::Reactor::isShuttingDown())

@@ -3,11 +3,13 @@
 #include "Layer.h"
 #include "AggregationUtility.h"
 #include "Config.h"
+#include "ContourUsage.h"
 #include "GridQueryTools.h"
 #include "Hash.h"
 #include "JsonTools.h"
 #include "LegendLabels.h"
 #include "ObservationReader.h"
+#include "Plugin.h"
 #include "PointData.h"
 #include "Positions.h"
 #include "Projection.h"
@@ -299,6 +301,63 @@ bool Layer::validLayer(const State& theState) const
  *
  * Note: It is not an error to request a model when the producer
  * refers to observations; we'll simply return an empty model instead.
+ */
+// ----------------------------------------------------------------------
+
+void Layer::recordContourUsage(const State& theState,
+                               const std::string& theType,
+                               const Engine::Contour::Options& theOptions,
+                               std::size_t theExtraHash,
+                               std::string theIneligible,
+                               const Fmi::SpatialReference& theCRS,
+                               const Engine::Querydata::Q& theQ,
+                               const Fmi::DateTime& theValidTime,
+                               std::chrono::steady_clock::time_point theStart) const
+{
+  // Statistics must never fail a request
+  try
+  {
+    auto* usage = theState.getPlugin().getContourUsage();
+    if (usage == nullptr)
+      return;
+
+    const double cost =
+        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - theStart)
+            .count();
+
+    // Only the latest data is precontoured
+    if (theIneligible.empty() && origintime)
+      theIneligible = "origintime";
+
+    double leadhours = 0;
+    if (theQ)
+      leadhours =
+          static_cast<double>(theValidTime.as_time_t() - theQ->originTime().EpochTime()) / 3600.0;
+
+    ContourRecipe recipe;
+    recipe.type = theType;
+    recipe.source = (paraminfo.source == std::string("grid") ? "grid" : "querydata");
+    recipe.producer =
+        (paraminfo.producer ? *paraminfo.producer : theState.getConfig().defaultModel());
+    recipe.parameter = paraminfo.parameter;
+    recipe.level = paraminfo.level;
+    recipe.crs = (projection.crs ? *projection.crs : std::string("data"));
+    recipe.crs_hash = theCRS.hashValue();
+    recipe.options_hash = ContourRecipe::optionsHash(theOptions);
+    Fmi::hash_combine(recipe.options_hash, theExtraHash);
+    recipe.ineligible = std::move(theIneligible);
+
+    usage->record(recipe, leadhours, cost);
+  }
+  catch (...)
+  {
+    Fmi::Exception(BCP, "Failed to record contouring usage", nullptr).printError();
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Establish the model for the layer
  */
 // ----------------------------------------------------------------------
 

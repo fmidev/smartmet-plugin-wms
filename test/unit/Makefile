@@ -12,7 +12,7 @@ PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation 
         test_press_unicodelayout test_press_pangomeasure test_press_hyphenation \
         test_press_paragraph test_press_blocks test_press_repeat test_press_cellfactor test_press_thinning test_press_isolinelabel \
         test_press_minstroke test_label_zero_sign \
-        test_colormap test_tile_matrix test_distance_units
+        test_colormap test_tile_matrix test_distance_units test_contour_usage
 ifeq ($(WMS_PRESS_CMYK),1)
 PROGS += press_cmyk_tool test_press_pdfcmyk
 endif
@@ -185,6 +185,19 @@ test_label_zero_sign: test_label_zero_sign.cpp ../../obj/Label.o $(JSONTOOLS_OBJ
 	  -lsmartmet-spine -lsmartmet-gis -lsmartmet-macgyver -lsmartmet-newbase \
 	  -lsmartmet-trax -ljsoncpp -lfmt -lpqxx -lboost_locale \
 	  $(if $(LIBCONFIG_LIB),-L$(LIBCONFIG_LIB) -Wl$(comma)-rpath$(comma)$(LIBCONFIG_LIB)) -lconfig++ $(LIBS)
+
+# The contouring usage statistics need ContourUsage.o, and the Options constructors of the
+# installed contour engine module
+CONTOUR_ENGINE = /usr/share/smartmet/engines/contour.so
+
+../../obj/ContourUsage.o: FORCE
+	$(MAKE) -C ../.. obj/ContourUsage.o
+
+test_contour_usage: test_contour_usage.cpp ../../obj/ContourUsage.o
+	$(CXX) $(CXXFLAGS) $(GDAL_CFLAGS) $(if $(LIBCONFIG_INC),-I$(LIBCONFIG_INC)) -o $@ $< \
+	  ../../obj/ContourUsage.o $(CONTOUR_ENGINE) -Wl$(comma)-rpath$(comma)$(dir $(CONTOUR_ENGINE)) \
+	  -lsmartmet-spine -lsmartmet-trax -lsmartmet-gis -lsmartmet-macgyver -lsmartmet-newbase \
+	  -lfmt $(GDAL_LIBS) -Wl,-rpath,$(GDAL_PREFIX)/lib $(LIBS)
 
 # Press number formatting needs press/NumberFormat.o, built by the top-level Makefile
 test_press_numberformat: test_press_numberformat.cpp ../../obj/press/NumberFormat.o ../../obj/press/TimeFormat.o $(JSONTOOLS_OBJS)
@@ -386,6 +399,7 @@ test: $(PROGS)
 	./test_animation_effects --log_level=message
 	./test_time_intervals --log_level=message
 	./test_colormap --log_level=message
+	./test_contour_usage --log_level=message
 	./test_tile_matrix --log_level=message
 	./test_distance_units --log_level=message
 	./test_press_settings --log_level=message

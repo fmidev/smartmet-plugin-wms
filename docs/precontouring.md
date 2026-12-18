@@ -1,7 +1,8 @@
 # Precontouring (design)
 
-Status: design, not implemented. Work is done on branches named `precontouring` in the
-WMS plugin, the querydata engine and the grid engine.
+Status: phases 1 and 2 implemented (see [Implementation phases](#11-implementation-phases)).
+Work is done on branches named `precontouring` in the WMS plugin, the querydata engine and
+the grid engine.
 
 ## Goal
 
@@ -82,6 +83,10 @@ void removeDataListener(std::size_t token);
   new engine versions.
 
 ## 2. Usage tracking
+
+Implemented in `wms/ContourUsage.{h,cpp}` and reported by the private admin request
+`/admin?what=wms:precontour`. Recording is enabled by `precontour.statistics` (default
+true).
 
 `ContourUsageTracker` records every isoband and isoline contour call.
 
@@ -229,6 +234,10 @@ precontour:
 {
   enabled = false;                // global default
 
+  statistics             = true;  // usage statistics (phase 2)
+  statistics_max_recipes = 2000;
+  statistics_half_life   = 3600;  // seconds
+
   producers:
   {
     ecmwf_world_surface: { enabled = true; };
@@ -275,8 +284,12 @@ length, jobs done and cancelled, store sizes, hit and miss counts, and disk clea
 
 ## 11. Implementation phases
 
-1. Engine listener APIs (querydata engine, grid engine).
-2. Usage tracker and the admin report, reporting only.
+1. Engine listener APIs (querydata engine, grid engine). Done: `Engine::addDataListener()`
+   in both engines. The grid engine reports `Added`, `Updated` and `Removed` per
+   generation, since content arrives file by file.
+2. Usage tracker and the admin report, reporting only. Done for querydata isobands and
+   isolines. Producers are recorded by the name the layer uses, aliases are not resolved
+   yet.
 3. Querydata precontouring with the memory store and clipping on request.
 4. Forced recipes and CRS selection.
 5. Disk store with reuse at startup and the sweeper.

@@ -19,6 +19,7 @@
 #include "press/Condition.h"
 #include <engines/querydata/Q.h>
 #include <json/forwards.h>
+#include <chrono>
 #include <cstddef>
 #include <map>
 #include <optional>
@@ -31,6 +32,11 @@ namespace SmartMet::Plugin::Dali
 class Projection;
 struct Warnings;
 }  // namespace SmartMet::Plugin::Dali
+
+namespace SmartMet::Engine::Contour
+{
+struct Options;
+}  // namespace SmartMet::Engine::Contour
 
 namespace CTPP
 {
@@ -188,6 +194,20 @@ class Layer : public Properties
 
  protected:
   void getFeatureValue(CTPP::CDT& theInfo, const State& theState);
+
+  // Record a querydata contouring started at theStart in the usage statistics for
+  // precontouring. The extra hash covers processing of the layer not described by the
+  // contour options, and the ineligible reason is empty if the layer itself does not
+  // prevent precontouring. Never throws.
+  void recordContourUsage(const State& theState,
+                          const std::string& theType,
+                          const Engine::Contour::Options& theOptions,
+                          std::size_t theExtraHash,
+                          std::string theIneligible,
+                          const Fmi::SpatialReference& theCRS,
+                          const Engine::Querydata::Q& theQ,
+                          const Fmi::DateTime& theValidTime,
+                          std::chrono::steady_clock::time_point theStart) const;
 
   // Add the CSS file of the layer, if any, to the globals
   void addCss(CTPP::CDT& theGlobals, const State& theState) const;

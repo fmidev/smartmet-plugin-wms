@@ -7,6 +7,7 @@
 #pragma once
 
 #include "Config.h"
+#include "ContourUsage.h"
 #include "ParameterInfo.h"
 #include "Product.h"
 #include "StyleSheet.h"
@@ -213,6 +214,9 @@ class Plugin : public SmartMetPlugin
                       std::size_t theHash,
                       const std::string& theCustomerRoot);
 
+  // Contouring usage statistics, nullptr if disabled
+  ContourUsage* getContourUsage() const { return itsContourUsage.get(); }
+
   std::shared_ptr<std::string> findInImageCache(std::size_t hash) const;
   void insertInImageCache(std::size_t hash, const std::shared_ptr<std::string>& data);
 
@@ -311,6 +315,9 @@ class Plugin : public SmartMetPlugin
 
   // Cache results
   mutable std::unique_ptr<ImageCache> itsImageCache;
+
+  // Contouring usage statistics for precontouring
+  std::unique_ptr<ContourUsage> itsContourUsage;
 
   // WMS handler (owns WMS configuration and state)
   std::unique_ptr<WMS::Handler> itsWMSHandler;

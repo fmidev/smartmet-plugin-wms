@@ -764,6 +764,36 @@
           }
         }
       },
+      "precontour": {
+        "type": "group",
+        "settings": {
+          "statistics": {
+            "type": "bool",
+            "default": true,
+            "doc": "Record the usage statistics of contouring recipes for precontouring, reported by the wms:precontour admin request."
+          },
+          "statistics_max_recipes": {
+            "type": "int",
+            "default": 2000,
+            "min": 1,
+            "doc": "Maximum number of contouring recipes tracked; the least used ones are dropped."
+          },
+          "statistics_half_life": {
+            "type": "int",
+            "default": 3600,
+            "min": 1,
+            "unit": "s",
+            "doc": "Half life of the decaying request rates, costs and lead time histograms."
+          },
+          "leadtime_coverage": {
+            "type": "float",
+            "default": 0.95,
+            "min": 0,
+            "max": 1,
+            "doc": "Fraction of the requests the reported range of lead times must cover."
+          }
+        }
+      },
       "featureinfo": {
         "type": "group",
         "settings": {

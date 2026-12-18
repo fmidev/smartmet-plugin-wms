@@ -66,6 +66,7 @@
 #include <timeseries/ParameterTools.h>
 #include <trax/SmoothOptions.h>
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstring>
 #include <functional>
@@ -971,6 +972,39 @@ Engine::Contour::Options IsobandLayer::contourOptions(const Spine::Parameter& pa
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Record the contouring in the usage statistics for precontouring
+ */
+// ----------------------------------------------------------------------
+
+void IsobandLayer::recordUsage(const State& theState,
+                               const Engine::Contour::Options& theOptions,
+                               const Fmi::SpatialReference& theCRS,
+                               const Engine::Querydata::Q& theQ,
+                               const Fmi::DateTime& theValidTime,
+                               bool theSampled,
+                               bool theTfp,
+                               std::chrono::steady_clock::time_point theStart) const
+{
+  std::string reason;
+  if (heatmap.resolution)
+    reason = "heatmap";
+  else if (theSampled)
+    reason = "sampling";
+  else if (time_aggregate)
+    reason = "time_aggregate";
+  else if (minarea && areaunit == "px^2")
+    reason = "minarea px^2";
+
+  std::size_t extra = 0;
+  if (theTfp && tfp)
+    ComputedFields::hashTfpOptions(extra, *tfp);
+
+  recordContourUsage(
+      theState, "isoband", theOptions, extra, reason, theCRS, theQ, theValidTime, theStart);
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Select the first level or the requested level of the data
  */
 // ----------------------------------------------------------------------
@@ -1214,8 +1248,17 @@ void IsobandLayer::generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersC
       options.subdivide = effective_subdivide(subdivide, subdivide_min_cell_pixels, *coords, box);
 
     Fmi::check_cancelled();
+    const auto contour_start = std::chrono::steady_clock::now();
     std::vector<OGRGeometryPtr> geoms =
         contourer.contour(qhash, crs, *matrix, *coords, clipbox, options);
+    recordUsage(theState,
+                options,
+                crs,
+                q,
+                valid_time,
+                sampleresolution.has_value(),
+                tfp_mode,
+                contour_start);
     Fmi::check_cancelled();
 
     filter.bbox(box);
@@ -1534,8 +1577,11 @@ void IsobandLayer::addMVTLayer(MVTTileBuilder& theBuilder, State& theState)
       options.subdivide = effective_subdivide(subdivide, subdivide_min_cell_pixels, *coords, box);
 
     Fmi::check_cancelled();
+    const auto contour_start = std::chrono::steady_clock::now();
     std::vector<OGRGeometryPtr> geoms =
         contourer.contour(qhash, crs, *matrix, *coords, clipbox, options);
+    recordUsage(
+        theState, options, crs, q, valid_time, sampleresolution.has_value(), false, contour_start);
     Fmi::check_cancelled();
 
     filter.bbox(box);

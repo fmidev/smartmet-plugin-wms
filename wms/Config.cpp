@@ -141,6 +141,13 @@ Config::Config(const string& configfile)
     // Trax contouring worker pool size: absolute count or "NN%" of cores, capped to cores.
     itsContourWorkerThreads = parse_threads(itsConfig, "contour.worker_threads");
 
+    itsConfig.lookupValue("precontour.statistics", itsPrecontourStatistics);
+    itsConfig.lookupValue("precontour.statistics_max_recipes", itsPrecontourMaxRecipes);
+    itsConfig.lookupValue("precontour.statistics_half_life", itsPrecontourHalfLife);
+    itsConfig.lookupValue("precontour.leadtime_coverage", itsPrecontourLeadtimeCoverage);
+    if (itsPrecontourLeadtimeCoverage <= 0 || itsPrecontourLeadtimeCoverage > 1)
+      throw Fmi::Exception(BCP, "precontour.leadtime_coverage must be in the range (0,1]");
+
     itsConfig.lookupValue("wms.url", itsWmsUrl);
     itsConfig.lookupValue("wmts.url", itsWmtsUrl);
     itsConfig.lookupValue("tiles.url", itsTilesUrl);

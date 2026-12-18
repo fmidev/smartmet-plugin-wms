@@ -86,6 +86,12 @@ class Config
   // of cores. Configured via "contour.worker_threads" (absolute count or "NN%" of cores).
   unsigned int contourWorkerThreads() const { return itsContourWorkerThreads; }
 
+  // Contouring usage statistics for precontouring, see docs/precontouring.md
+  bool precontourStatistics() const { return itsPrecontourStatistics; }
+  unsigned int precontourMaxRecipes() const { return itsPrecontourMaxRecipes; }
+  unsigned int precontourHalfLife() const { return itsPrecontourHalfLife; }
+  double precontourLeadtimeCoverage() const { return itsPrecontourLeadtimeCoverage; }
+
   const libconfig::Config& getConfig() const { return itsConfig; }
   bool quiet() const;
 
@@ -148,6 +154,10 @@ class Config
   double itsFeatureInfoSearchRadius = 50;  // km; 0 disables place-name lookup
 
   unsigned int itsContourWorkerThreads = 0;  // Trax worker pool size (0 = disabled)
+  bool itsPrecontourStatistics = true;          // record contouring usage statistics
+  unsigned int itsPrecontourMaxRecipes = 2000;  // max number of recipes tracked
+  unsigned int itsPrecontourHalfLife = 3600;    // half life of the statistics in seconds
+  double itsPrecontourLeadtimeCoverage = 0.95;  // fraction of requests the lead times cover
 
   std::string itsWmsUrl = "/wms";
   std::string itsWmtsUrl = "/wmts";

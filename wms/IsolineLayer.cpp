@@ -42,6 +42,7 @@
 #include <trax/InterpolationType.h>
 #include <trax/SmoothOptions.h>
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstring>
 #include <iterator>
@@ -748,7 +749,20 @@ std::vector<OGRGeometryPtr> IsolineLayer::getIsolinesQuerydata(const std::vector
     options.subdivide = effective_subdivide(subdivide, subdivide_min_cell_pixels, *coords, box);
 
   Fmi::check_cancelled();
+  const auto contour_start = std::chrono::steady_clock::now();
   auto geoms = contourer.contour(qhash, crs, *matrix, *coords, clipbox, options);
+  {
+    std::string reason;
+    if (sampleresolution)
+      reason = "sampling";
+    else if (minarea && areaunit == "px^2")
+      reason = "minarea px^2";
+    std::size_t extra = 0;
+    if (tfp_mode)
+      ComputedFields::hashTfpOptions(extra, *tfp);
+    recordContourUsage(
+        theState, "isoline", options, extra, reason, crs, q, valid_time, contour_start);
+  }
   Fmi::check_cancelled();
 
   return geoms;

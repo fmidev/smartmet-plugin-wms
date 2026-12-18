@@ -5828,6 +5828,10 @@ The plugin configuration file uses libconfig++ syntax.  The path to this file is
 | `max_animation_memory_bytes` | 536870912 | Maximum estimated aggregate memory for an animation. The estimate includes retained ARGB frames, encoder working memory, per-frame overhead, and SVG copies; byte-size strings such as `"512M"` are accepted. |
 | `featureinfo.location_search_radius` | 50 | Search radius in kilometers for the nearest place name in GetFeatureInfo responses. Zero disables the lookup. |
 | `contour.worker_threads` | 0 | Size of the contouring worker pool of the trax library, as a count or as a percentage of the cores (`"50%"`), capped to the number of cores. Zero disables the pool. |
+| `precontour.statistics` | `true` | Record the usage statistics of contouring recipes (data, parameter, spatial reference and contouring options) for precontouring, see [precontouring.md](precontouring.md). Reported by the private admin request `what=wms:precontour`. |
+| `precontour.statistics_max_recipes` | 2000 | Maximum number of recipes tracked. The least used ones are dropped. |
+| `precontour.statistics_half_life` | 3600 | Half life in seconds of the decaying request rates, contouring costs and lead time histograms. |
+| `precontour.leadtime_coverage` | 0.95 | Fraction of the requests the reported lead time range of a recipe must cover. |
 | `wms.url` | `/wms` | URL path of the WMS endpoint. |
 | `wms.max_layers` | 10 | Maximum number of WMS layers per GetMap request (DDoS protection). |
 | `wms.quiet` | `false` | If true, suppress WMS error stack traces in the log. Also suppresses the layer metadata update reports. |
