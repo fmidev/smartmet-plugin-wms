@@ -868,6 +868,45 @@
               }
             }
           },
+          "disk": {
+            "type": "group",
+            "settings": {
+              "enabled": {
+                "type": "bool",
+                "default": false,
+                "doc": "Store the precontoured geometries also on disk, and reuse them after a restart."
+              },
+              "path": {
+                "type": "string",
+                "default": "/var/cache/smartmet/precontour",
+                "doc": "Directory of the disk store, dedicated to it."
+              },
+              "max_size": {
+                "$ref": "byteSize",
+                "default": 53687091200,
+                "doc": "Size limit of the disk store."
+              },
+              "max_age": {
+                "type": "int",
+                "default": 86400,
+                "min": 1,
+                "unit": "s",
+                "doc": "Age after which stored files are deleted."
+              },
+              "min_free": {
+                "$ref": "byteSize",
+                "default": 10737418240,
+                "doc": "Writing stops while the free space of the filesystem is below this."
+              },
+              "cleanup_interval": {
+                "type": "int",
+                "default": 300,
+                "min": 1,
+                "unit": "s",
+                "doc": "Interval of the sweeps deleting expired and unused files."
+              }
+            }
+          },
           "force": {
             "type": "list",
             "doc": "WMS layers always precontoured, for all time steps, also when precontouring is not enabled.",

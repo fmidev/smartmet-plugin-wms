@@ -1,6 +1,6 @@
 # Precontouring (design)
 
-Status: phases 1 to 4 implemented (see [Implementation phases](#11-implementation-phases)).
+Status: phases 1 to 5 implemented (see [Implementation phases](#11-implementation-phases)).
 Work is done on branches named `precontouring` in the WMS plugin, the querydata engine and
 the grid engine.
 
@@ -184,32 +184,43 @@ replaced by newer data.
 
 ### Disk store (optional)
 
-Enabled with `disk.enabled`. Files are WKB:
+Enabled with `disk.enabled`. The disk store is a second tier behind the memory store: a
+memory miss reads the file and inserts the contours into the memory store, and the worker
+writes every result to both. Files are named
 
 ```
-<disk.path>/<producer>/<datahash>/<recipehash>_<time>.wkb
+<disk.path>/<data hash>/<store key>[-f].wkb
 ```
+
+where `-f` marks the contours of forced recipes. A file holds the WKB of each isoband or
+isoline of one recipe and time (`PCW1`, count, then size and WKB of each geometry).
 
 - Files are written to a `.tmp` name and renamed, so a crash never leaves partial files
-  that look valid.
-- An in-memory index holds size, last access time and data hash per file, plus the total
-  size. Access times are tracked in memory, since filesystem atime is unreliable.
+  that look valid. A file which fails to read is deleted and counted as a miss.
+- An in-memory index holds size, creation time and access order per file, plus the total
+  size. Access is tracked in memory, since filesystem atime is unreliable.
+- Only directories named like data hashes and files named like the store's own are ever
+  deleted, so a misconfigured path cannot destroy foreign files.
 
-**At startup** the tree is scanned and the index rebuilt. Directories whose data hash is
-still loaded in the engines are reused; everything else, including stale `.tmp` files, is
-deleted.
+**At startup** the scheduler thread scans the tree and rebuilds the index before the first
+selection round. The hashes of the data (file path and modification time) and of the
+recipes are stable across restarts. `<disk.path>/VERSION` identifies the binaries which
+produced the files: the paths, sizes and modification times of the WMS plugin, the contour
+engine and the trax library. If it differs, all files are deleted, so that an upgrade
+changing the contouring results never serves stale contours.
 
-**While running** a low priority sweeper runs every `disk.cleanup_interval` (default 5
-minutes). Removed-data events trigger a sweep immediately. Each sweep:
+**While running** the scheduler thread sweeps every `disk.cleanup_interval` (default 5
+minutes). Removed-data events delete the files of the data immediately. Each sweep:
 
-1. deletes dataset directories whose hash is no longer loaded or has been replaced by a
-   newer forecast. Live hashes are checked against the engines on each sweep in case an
-   event was missed;
+1. deletes the files of data no longer loaded, judged from the newest data of all producers
+   in the last full selection round. This is not done during the first
+   `cleanup_interval` after startup, while the engine may still be loading data;
 2. deletes files older than `disk.max_age`;
 3. while the total exceeds `disk.max_size`, deletes the least recently used files,
    statistics based recipes before forced ones;
 4. stops writing and logs a warning when filesystem free space falls below
-   `disk.min_free`, until a sweep has freed space. Misses are then contoured on the fly.
+   `disk.min_free`, until a sweep finds enough space again. Misses are then contoured on
+   the fly.
 
 Deleted file and byte counts are reported in the admin statistics.
 
@@ -331,7 +342,7 @@ in its contouring cost, or precontoured recipes would soon look cheap and be dro
    worker, so they occupy memory twice until its cache drops them.
 4. Forced recipes and CRS selection. Done: `PrecontourSelection` and the internal requests
    for forced layers. Forced layers must use querydata; the grid path comes in phase 6.
-5. Disk store with reuse at startup and the sweeper.
+5. Disk store with reuse at startup and the sweeper. Done: `PrecontourDiskStore`.
 6. Native grid path for grid producers.
 
 Phase 2 is deployed first so that thresholds can be set from real usage statistics.

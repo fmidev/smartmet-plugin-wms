@@ -5842,6 +5842,12 @@ The plugin configuration file uses libconfig++ syntax.  The path to this file is
 | `precontour.max_load` | 0 | Precontouring waits while the 1 minute load average exceeds this. 0 means the number of cores. |
 | `precontour.crs.default` | `["EPSG:3857"]` | WMS spatial references in which every selected recipe is precontoured. |
 | `precontour.crs.threshold` | 1.0 | Score (seconds of contouring per hour) a recipe needs in another spatial reference to be precontoured in it too. |
+| `precontour.disk.enabled` | false | Store the precontoured geometries also on disk, and reuse them after a restart. |
+| `precontour.disk.path` | `/var/cache/smartmet/precontour` | Directory of the disk store, dedicated to it. |
+| `precontour.disk.max_size` | 50G | Size limit of the disk store, the least recently used files are deleted first. |
+| `precontour.disk.max_age` | 86400 | Seconds after which stored files are deleted. |
+| `precontour.disk.min_free` | 10G | Writing stops while the free space of the filesystem is below this. |
+| `precontour.disk.cleanup_interval` | 300 | Seconds between the sweeps of the disk store. Data not loaded is not deleted during the first interval after startup. |
 | `precontour.force` | | List of `{ layer = "..."; crs = [...]; }` groups: WMS layers precontoured for all time steps even if precontouring is not enabled. `crs` defaults to `precontour.crs.default` and must hold EPSG codes. |
 | `wms.url` | `/wms` | URL path of the WMS endpoint. |
 | `wms.max_layers` | 10 | Maximum number of WMS layers per GetMap request (DDoS protection). |

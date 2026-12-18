@@ -152,6 +152,22 @@ void parse_precontour(const libconfig::Config& config, PrecontourSettings& setti
       }
     }
 
+    config.lookupValue("precontour.disk.enabled", settings.disk.enabled);
+    config.lookupValue("precontour.disk.path", settings.disk.path);
+    Spine::lookupSizeSetting(config, settings.disk.max_size, "precontour.disk.max_size");
+    config.lookupValue("precontour.disk.max_age", settings.disk.max_age);
+    Spine::lookupSizeSetting(config, settings.disk.min_free, "precontour.disk.min_free");
+    config.lookupValue("precontour.disk.cleanup_interval", settings.disk.cleanup_interval);
+    if (settings.disk.enabled)
+    {
+      if (settings.disk.path.empty() || settings.disk.path == "/")
+        throw Fmi::Exception(BCP, "precontour.disk.path must be a dedicated directory");
+      if (settings.disk.max_age == 0)
+        throw Fmi::Exception(BCP, "precontour.disk.max_age must be positive");
+      if (settings.disk.cleanup_interval == 0)
+        throw Fmi::Exception(BCP, "precontour.disk.cleanup_interval must be positive");
+    }
+
     if (config.exists("precontour.producers"))
     {
       const auto& producers = config.lookup("precontour.producers");

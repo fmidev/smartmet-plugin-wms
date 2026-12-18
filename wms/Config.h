@@ -50,6 +50,18 @@ struct PrecontourSettings
   };
   std::vector<ForcedLayer> force;
 
+  // Optional disk store reused after restarts
+  struct Disk
+  {
+    bool enabled = false;
+    std::string path = "/var/cache/smartmet/precontour";
+    std::size_t max_size = 50UL * 1024 * 1024 * 1024;
+    unsigned int max_age = 86400;  // seconds
+    std::size_t min_free = 10UL * 1024 * 1024 * 1024;
+    unsigned int cleanup_interval = 300;  // seconds
+  };
+  Disk disk;
+
   bool producerEnabled(const std::string& theProducer) const
   {
     auto pos = producers.find(theProducer);

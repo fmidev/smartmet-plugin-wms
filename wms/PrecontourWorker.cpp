@@ -125,6 +125,17 @@ PrecontourWorker::PrecontourWorker(const PrecontourSettings& theSettings,
                            theSettings.crs_default},
       itsStore(theSettings.max_memory)
 {
+  if (theSettings.disk.enabled)
+  {
+    PrecontourDiskStore::Settings disk;
+    disk.path = theSettings.disk.path;
+    disk.max_size = theSettings.disk.max_size;
+    disk.max_age = theSettings.disk.max_age;
+    disk.min_free = theSettings.disk.min_free;
+    disk.grace = theSettings.disk.cleanup_interval;
+    itsDisk = std::make_shared<PrecontourDiskStore>(disk, itsHooks.diskVersion);
+    itsStore.setDisk(itsDisk);
+  }
 }
 
 PrecontourWorker::~PrecontourWorker()
@@ -233,6 +244,21 @@ void PrecontourWorker::schedulerLoop()
 {
   const auto interval = std::chrono::seconds(itsSettings.interval);
   auto next_full_round = std::chrono::steady_clock::now();
+  const auto sweep_interval = std::chrono::seconds(itsSettings.disk.cleanup_interval);
+  auto next_sweep = std::chrono::steady_clock::now() + sweep_interval;
+
+  // Reuse the files of the previous run. Until opened the disk store is not used.
+  if (itsDisk)
+  {
+    try
+    {
+      itsDisk->open();
+    }
+    catch (...)
+    {
+      Fmi::Exception(BCP, "Precontour disk store disabled", nullptr).printError();
+    }
+  }
 
   while (!itsStopping)
   {
@@ -255,7 +281,11 @@ void PrecontourWorker::schedulerLoop()
     try
     {
       for (auto hash : removed)
+      {
         itsStore.removeModel(hash);
+        if (itsDisk)
+          itsDisk->removeModel(hash);
+      }
 
       if (std::chrono::steady_clock::now() >= next_full_round)
       {
@@ -268,6 +298,12 @@ void PrecontourWorker::schedulerLoop()
 
       if (!producers.empty())
         selectRound(producers, full_round);
+
+      if (itsDisk && std::chrono::steady_clock::now() >= next_sweep)
+      {
+        next_sweep = std::chrono::steady_clock::now() + sweep_interval;
+        itsDisk->sweep(itsLiveModels);
+      }
     }
     catch (...)
     {
@@ -302,7 +338,10 @@ void PrecontourWorker::selectRound(const std::set<std::string>& theProducers, bo
   // Drop the contours of data which is no longer the newest. Only full rounds
   // see the data of all producers.
   if (theFullRound)
+  {
     itsStore.retainModels(live_models);
+    itsLiveModels = live_models;
+  }
 
   std::size_t queued = 0;
   {
@@ -383,7 +422,7 @@ std::vector<PrecontourWorker::Job> PrecontourWorker::selectJobs(
       }
 
       const auto key = Precontour::storeKey(selection.recipe, q, t);
-      if (!key || itsStore.contains(*key))
+      if (!key || itsStore.contains(*key) || (itsDisk && itsDisk->contains(*key)))
         continue;
 
       Job job;
@@ -549,7 +588,7 @@ void PrecontourWorker::run(const Job& theJob)
       return;
     }
 
-    if (itsStore.contains(theJob.key))
+    if (itsStore.contains(theJob.key) || (itsDisk && itsDisk->contains(theJob.key)))
       return;
 
     const auto start = std::chrono::steady_clock::now();
@@ -575,9 +614,10 @@ void PrecontourWorker::run(const Job& theJob)
 
     auto geoms = itsContourEngine.contour(theJob.model_hash, crs, *matrix, *coords, options);
 
-    itsStore.insert(theJob.key,
-                    theJob.model_hash,
-                    std::make_shared<const PrecontourStore::Geometries>(std::move(geoms)));
+    auto stored = std::make_shared<const PrecontourStore::Geometries>(std::move(geoms));
+    itsStore.insert(theJob.key, theJob.model_hash, stored);
+    if (itsDisk)
+      itsDisk->write(theJob.model_hash, theJob.key, *stored, theJob.recipe.forced);
 
     const auto seconds =
         std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
@@ -657,6 +697,24 @@ std::unique_ptr<Spine::Table> PrecontourWorker::table() const
     add("Store misses", fmt::format("{}", store.misses));
     add("Store inserts", fmt::format("{}", store.inserts));
     add("Store evictions", fmt::format("{}", store.evictions));
+    if (itsDisk)
+    {
+      const auto d = itsDisk->statistics();
+      add("Disk store", d.open ? (d.writable ? "open" : "open, free space low") : "not open");
+      add("Disk files", fmt::format("{}", d.files));
+      add("Disk models", fmt::format("{}", d.models));
+      add("Disk bytes", fmt::format("{}", d.bytes));
+      add("Disk max bytes", fmt::format("{}", itsSettings.disk.max_size));
+      add("Disk files reused", fmt::format("{}", d.reused_files));
+      add("Disk hits", fmt::format("{}", d.hits));
+      add("Disk misses", fmt::format("{}", d.misses));
+      add("Disk writes", fmt::format("{}", d.writes));
+      add("Disk write failures", fmt::format("{}", d.write_failures));
+      add("Disk read failures", fmt::format("{}", d.read_failures));
+      add("Disk sweeps", fmt::format("{}", d.sweeps));
+      add("Disk deleted files", fmt::format("{}", d.deleted_files));
+      add("Disk deleted bytes", fmt::format("{}", d.deleted_bytes));
+    }
     return table;
   }
   catch (...)

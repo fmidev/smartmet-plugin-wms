@@ -36,6 +36,8 @@ namespace Plugin
 {
 namespace Dali
 {
+class PrecontourDiskStore;
+
 class PrecontourStore
 {
  public:
@@ -87,6 +89,10 @@ class PrecontourStore
   // Size estimate of the geometries in bytes
   static std::size_t bytes(const Geometries& theGeometries);
 
+  // The optional disk store behind the memory store, set before use
+  void setDisk(std::shared_ptr<PrecontourDiskStore> theDisk) { itsDisk = std::move(theDisk); }
+  PrecontourDiskStore* disk() const { return itsDisk.get(); }
+
  private:
   struct Entry
   {
@@ -98,6 +104,7 @@ class PrecontourStore
 
   void erase(std::unordered_map<std::size_t, Entry>::iterator theEntry);
 
+  std::shared_ptr<PrecontourDiskStore> itsDisk;
   mutable std::mutex itsMutex;
   std::size_t itsMaxBytes;
   std::size_t itsBytes = 0;

@@ -18,6 +18,7 @@
 
 #include "Config.h"
 #include "ContourUsage.h"
+#include "PrecontourDiskStore.h"
 #include "PrecontourSelection.h"
 #include "PrecontourStore.h"
 #include <macgyver/AtomicSharedPtr.h>
@@ -90,6 +91,9 @@ struct PrecontourHooks
   // Make the internal request which records the recipes of a forced layer.
   // Returns false on failure.
   std::function<bool(const std::string& theLayer, const std::string& theCRS)> requestForced;
+
+  // Identifies the binaries producing the contours, the disk store is emptied if it changes
+  std::string diskVersion;
 };
 
 class PrecontourWorker
@@ -169,6 +173,8 @@ class PrecontourWorker
   // Used only by the scheduler thread
   std::map<std::string, std::optional<CrsVariant>> itsCrsCache;
   std::map<std::string, std::chrono::steady_clock::time_point> itsNextForcedRequest;
+  std::optional<std::set<std::size_t>> itsLiveModels;  // from the last full round
+  std::shared_ptr<PrecontourDiskStore> itsDisk;
 
   PrecontourStore itsStore;
 

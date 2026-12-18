@@ -70,6 +70,8 @@
 #include <spine/SmartMet.h>
 #include <trax/Contour.h>
 #include <cstdint>
+#include <dlfcn.h>
+#include <sys/stat.h>
 #include <filesystem>
 #include <initializer_list>
 #include <iostream>
@@ -81,6 +83,34 @@
 #include <vector>
 
 using namespace boost::placeholders;
+
+namespace
+{
+// ----------------------------------------------------------------------
+/*!
+ * \brief Identify the shared object containing an address by its path, size
+ *        and modification time
+ */
+// ----------------------------------------------------------------------
+
+std::string binary_identity(const void* theAddress)
+{
+  Dl_info info;
+  if (dladdr(theAddress, &info) == 0 || info.dli_fname == nullptr)
+    return "unknown";
+  std::error_code ec;
+  auto path = std::filesystem::weakly_canonical(info.dli_fname, ec).string();
+  if (ec)
+    path = info.dli_fname;
+  struct stat st;
+  if (stat(path.c_str(), &st) != 0)
+    return path;
+  return fmt::format("{}:{}:{}", path, st.st_size, st.st_mtime);
+}
+
+void binary_identity_marker() {}
+
+}  // namespace
 
 namespace SmartMet
 {
@@ -1454,6 +1484,14 @@ void Plugin::initPrecontouring()
     hooks.resolveCRS = [this](const std::string& name) { return precontourCRS(name); };
     hooks.requestForced = [this](const std::string& layer, const std::string& crs)
     { return requestPrecontour(layer, crs); };
+
+    // Stored contours are reused after a restart only if the binaries producing them
+    // are the same. The contour engine is identified by its virtual table.
+    hooks.diskVersion = fmt::format(
+        "1 {} {} {}",
+        binary_identity(reinterpret_cast<const void*>(&binary_identity_marker)),
+        binary_identity(*reinterpret_cast<const void* const*>(itsContourEngine.get())),
+        binary_identity(reinterpret_cast<const void*>(&Trax::Contour::set_worker_threads)));
 
     auto worker = std::make_unique<PrecontourWorker>(
         precontour, *itsQEngine, *itsContourEngine, *itsContourUsage, std::move(hooks));

@@ -1,4 +1,5 @@
 #include "Precontour.h"
+#include "PrecontourDiskStore.h"
 #include <engines/contour/Options.h>
 #include <gis/EPSGInfo.h>
 #include <gis/OGR.h>
@@ -112,7 +113,23 @@ PrecontourStore::GeometriesPtr find(PrecontourStore* theStore,
     if (!key)
       return {};
 
-    return theStore->find(*key);
+    auto geoms = theStore->find(*key);
+    if (geoms)
+      return geoms;
+
+    // Load from the disk store into the memory store. Files carry no spatial reference.
+    auto* disk = theStore->disk();
+    if (disk == nullptr)
+      return {};
+    const auto model = theQ->modelHashValue(theTime);
+    auto loaded = disk->find(model, *key);
+    if (!loaded)
+      return {};
+    for (const auto& geom : *loaded)
+      if (geom)
+        geom->assignSpatialReference(theCRS.get());
+    theStore->insert(*key, model, loaded);
+    return loaded;
   }
   catch (...)
   {
