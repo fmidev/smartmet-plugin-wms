@@ -1,4 +1,5 @@
 #include "GridNative.h"
+#include "FastHash.h"
 #include "GridQueryTools.h"
 #include "Projection.h"
 #include <engines/grid/Engine.h>
@@ -18,7 +19,6 @@
 #include <macgyver/TimeParser.h>
 #include <cmath>
 #include <limits>
-#include <string_view>
 
 namespace SmartMet
 {
@@ -172,8 +172,7 @@ std::optional<Values> fetch(const Engine::Grid::Engine& theGridEngine,
     ret.ny = ny;
     ret.data = std::shared_ptr<const std::vector<float>>(pval, &pval->mValueVector);
 
-    ret.hash = std::hash<std::string_view>()(
-        std::string_view(reinterpret_cast<const char*>(v.data()), v.size() * sizeof(v[0])));
+    ret.hash = FastHash::xxh64(v.data(), v.size() * sizeof(v[0]));
     Fmi::hash_combine(ret.hash, Fmi::hash_value(ret.geometry));
     return ret;
   }

@@ -1,6 +1,7 @@
 #include "PrecontourStore.h"
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
+#include <algorithm>
 #include <ogr_geometry.h>
 #include <utility>
 
@@ -27,56 +28,96 @@ std::size_t PrecontourStore::key(std::size_t theModelHash,
 
 namespace
 {
-void add_envelope(const OGRCurve& theCurve, std::vector<OGREnvelope>& thePaths)
+void add_path(const OGRSimpleCurve& theCurve, bool theRing, PrecontourStore::Index& theIndex)
 {
-  OGREnvelope env;
-  theCurve.getEnvelope(&env);
-  thePaths.push_back(env);
+  PrecontourStore::Path path;
+  theCurve.getEnvelope(&path.envelope);
+
+  const std::size_t n = theCurve.getNumPoints();
+  const std::size_t chunk = PrecontourStore::ChunkSize;
+  if (n >= 4 * chunk)
+  {
+    path.first_chunk = theIndex.chunks.size();
+    for (std::size_t start = 0; start < n; start += chunk)
+    {
+      const std::size_t end = std::min(n, start + chunk);
+      OGREnvelope env;
+      for (std::size_t i = start; i < end; i++)
+      {
+        const double x = theCurve.getX(static_cast<int>(i));
+        const double y = theCurve.getY(static_cast<int>(i));
+        if (i == start)
+        {
+          env.MinX = env.MaxX = x;
+          env.MinY = env.MaxY = y;
+        }
+        else
+        {
+          env.MinX = std::min(env.MinX, x);
+          env.MaxX = std::max(env.MaxX, x);
+          env.MinY = std::min(env.MinY, y);
+          env.MaxY = std::max(env.MaxY, y);
+        }
+      }
+      theIndex.chunks.push_back(env);
+      ++path.chunk_count;
+    }
+
+    if (theRing)
+    {
+      double area = 0;
+      for (std::size_t i = 0; i + 1 < n; i++)
+        area += theCurve.getX(static_cast<int>(i)) * theCurve.getY(static_cast<int>(i + 1)) -
+                theCurve.getX(static_cast<int>(i + 1)) * theCurve.getY(static_cast<int>(i));
+      path.area = 0.5 * area;
+    }
+  }
+  theIndex.paths.push_back(path);
 }
 
-void add_polygon(const OGRPolygon& thePolygon, std::vector<OGREnvelope>& thePaths)
+void add_polygon(const OGRPolygon& thePolygon, PrecontourStore::Index& theIndex)
 {
   if (thePolygon.getExteriorRing() == nullptr)
     return;
-  add_envelope(*thePolygon.getExteriorRing(), thePaths);
+  add_path(*thePolygon.getExteriorRing(), true, theIndex);
   for (int i = 0, n = thePolygon.getNumInteriorRings(); i < n; i++)
-    add_envelope(*thePolygon.getInteriorRing(i), thePaths);
+    add_path(*thePolygon.getInteriorRing(i), true, theIndex);
 }
 
-std::vector<OGREnvelope> path_envelopes(const OGRGeometry* theGeom)
+PrecontourStore::Index make_index(const OGRGeometry* theGeom)
 {
-  std::vector<OGREnvelope> paths;
+  PrecontourStore::Index index;
   if (theGeom == nullptr)
-    return paths;
+    return index;
 
   switch (wkbFlatten(theGeom->getGeometryType()))
   {
     case wkbPolygon:
-      add_polygon(*theGeom->toPolygon(), paths);
+      add_polygon(*theGeom->toPolygon(), index);
       break;
     case wkbMultiPolygon:
       for (const auto* poly : *theGeom->toMultiPolygon())
-        add_polygon(*poly, paths);
+        add_polygon(*poly, index);
       break;
     case wkbLineString:
-      add_envelope(*theGeom->toLineString(), paths);
+      add_path(*theGeom->toLineString(), false, index);
       break;
     case wkbMultiLineString:
       for (const auto* line : *theGeom->toMultiLineString())
-        add_envelope(*line, paths);
+        add_path(*line, false, index);
       break;
     default:
       break;
   }
-  return paths;
+  return index;
 }
 }  // namespace
 
 PrecontourStore::Stored::Stored(Geometries theGeometries) : geometries(std::move(theGeometries))
 {
-  paths.reserve(geometries.size());
+  index.reserve(geometries.size());
   for (const auto& geom : geometries)
-    paths.push_back(path_envelopes(geom.get()));
+    index.push_back(make_index(geom.get()));
 }
 
 std::size_t PrecontourStore::bytes(const Stored& theStored)
@@ -86,8 +127,8 @@ std::size_t PrecontourStore::bytes(const Stored& theStored)
   for (const auto& geom : theStored.geometries)
     if (geom)
       n += geom->WkbSize() + EntryOverhead;
-  for (const auto& paths : theStored.paths)
-    n += paths.size() * sizeof(OGREnvelope);
+  for (const auto& index : theStored.index)
+    n += index.paths.size() * sizeof(Path) + index.chunks.size() * sizeof(OGREnvelope);
   return n;
 }
 

@@ -189,49 +189,119 @@ PrecontourStore::StoredPtr find(PrecontourStore* theStore,
 
 namespace
 {
+// True if the envelope is outside the box. It is then on the far side of an edge of the
+// box, and any path inside it can be replaced by a straight line between its ends without
+// changing the parts of the geometry inside the box: the line stays on that side.
 bool disjoint(const OGREnvelope& theEnv, const Fmi::Box& theBox)
 {
   return (theEnv.MaxX < theBox.xmin() || theEnv.MinX > theBox.xmax() ||
           theEnv.MaxY < theBox.ymin() || theEnv.MinY > theBox.ymax());
 }
 
-// The polygons meeting the box without their holes outside it. A polygon whose exterior
-// is outside the box cannot surround it either, and a hole outside the box does not
-// change what is inside it.
+double signed_area(const std::vector<OGRRawPoint>& thePoints)
+{
+  double area = 0;
+  for (std::size_t i = 0; i + 1 < thePoints.size(); i++)
+    area += thePoints[i].x * thePoints[i + 1].y - thePoints[i + 1].x * thePoints[i].y;
+  return 0.5 * area;
+}
+
+// The points of a long path with its chunks beyond the box replaced by straight lines.
+// Returns false if no chunk could be replaced.
+bool shortcut(const OGRSimpleCurve& theCurve,
+              const PrecontourStore::Path& thePath,
+              const PrecontourStore::Index& theIndex,
+              const Fmi::Box& theBox,
+              std::vector<OGRRawPoint>& thePoints)
+{
+  if (thePath.chunk_count == 0)
+    return false;
+
+  const std::size_t n = theCurve.getNumPoints();
+  const std::size_t chunk = PrecontourStore::ChunkSize;
+  if (thePath.first_chunk + thePath.chunk_count > theIndex.chunks.size() ||
+      thePath.chunk_count != (n + chunk - 1) / chunk)
+    return false;
+
+  bool changed = false;
+  thePoints.clear();
+  auto add = [&](std::size_t i)
+  { thePoints.push_back(OGRRawPoint(theCurve.getX(int(i)), theCurve.getY(int(i)))); };
+
+  for (std::size_t k = 0; k < thePath.chunk_count; k++)
+  {
+    const std::size_t start = k * chunk;
+    const std::size_t end = std::min(n, start + chunk);
+    if (end - start > 2 && disjoint(theIndex.chunks[thePath.first_chunk + k], theBox))
+    {
+      add(start);
+      add(end - 1);
+      changed = true;
+    }
+    else
+      for (std::size_t i = start; i < end; i++)
+        add(i);
+  }
+  return changed;
+}
+
+// A ring of the polygon to clip: shortened if possible. The orientation of the ring
+// decides which side of it is inside the polygon, so a shortened ring is used only if
+// its orientation is still that of the original.
+OGRLinearRing* clip_ring(const OGRLinearRing& theRing,
+                         const PrecontourStore::Path& thePath,
+                         const PrecontourStore::Index& theIndex,
+                         const Fmi::Box& theBox,
+                         std::vector<OGRRawPoint>& thePoints)
+{
+  if (thePath.area != 0 && shortcut(theRing, thePath, theIndex, theBox, thePoints) &&
+      thePoints.size() >= 4)
+  {
+    const double area = signed_area(thePoints);
+    if ((area > 0) == (thePath.area > 0) && area != 0)
+    {
+      auto* ring = new OGRLinearRing;
+      ring->setPoints(static_cast<int>(thePoints.size()), thePoints.data());
+      return ring;
+    }
+  }
+  return theRing.clone();
+}
+
+// The polygons meeting the box without their holes outside it, and with the long rings
+// shortened outside the box. A polygon whose exterior is outside the box cannot surround
+// it either, and a hole outside the box does not change what is inside it.
 OGRGeometryPtr select_polygons(const OGRGeometry& theGeom,
-                               const std::vector<OGREnvelope>& thePaths,
+                               const PrecontourStore::Index& theIndex,
                                const Fmi::Box& theBox)
 {
   auto ret = std::make_shared<OGRMultiPolygon>();
+  const auto& paths = theIndex.paths;
   std::size_t path = 0;
+  std::vector<OGRRawPoint> points;
 
   auto add = [&](const OGRPolygon& poly)
   {
     const auto nholes = static_cast<std::size_t>(poly.getNumInteriorRings());
     if (poly.getExteriorRing() == nullptr)
       return;
-    if (path + nholes >= thePaths.size() || disjoint(thePaths[path], theBox))
+    if (path + nholes >= paths.size() || disjoint(paths[path].envelope, theBox))
     {
       path += 1 + nholes;
       return;
     }
 
-    std::vector<int> holes;
-    for (std::size_t i = 0; i < nholes; i++)
-      if (!disjoint(thePaths[path + 1 + i], theBox))
-        holes.push_back(static_cast<int>(i));
-    path += 1 + nholes;
-
-    if (holes.size() == nholes)
-    {
-      ret->addGeometry(&poly);
-      return;
-    }
-
     auto* newpoly = new OGRPolygon;
-    newpoly->addRing(poly.getExteriorRing());
-    for (auto i : holes)
-      newpoly->addRing(poly.getInteriorRing(i));
+    newpoly->addRingDirectly(
+        clip_ring(*poly.getExteriorRing(), paths[path], theIndex, theBox, points));
+    for (std::size_t i = 0; i < nholes; i++)
+    {
+      const auto& hole = paths[path + 1 + i];
+      if (!disjoint(hole.envelope, theBox))
+        newpoly->addRingDirectly(
+            clip_ring(*poly.getInteriorRing(int(i)), hole, theIndex, theBox, points));
+    }
+    path += 1 + nholes;
     ret->addGeometryDirectly(newpoly);
   };
 
@@ -245,49 +315,59 @@ OGRGeometryPtr select_polygons(const OGRGeometry& theGeom,
   return ret;
 }
 
-// The linestrings meeting the box
+// The linestrings meeting the box, with the long ones shortened outside the box
 OGRGeometryPtr select_lines(const OGRGeometry& theGeom,
-                            const std::vector<OGREnvelope>& thePaths,
+                            const PrecontourStore::Index& theIndex,
                             const Fmi::Box& theBox)
 {
   auto ret = std::make_shared<OGRMultiLineString>();
-  if (wkbFlatten(theGeom.getGeometryType()) == wkbLineString)
+  std::vector<OGRRawPoint> points;
+  std::size_t path = 0;
+
+  auto add = [&](const OGRLineString& line)
   {
-    if (!thePaths.empty() && !disjoint(thePaths[0], theBox))
-      ret->addGeometry(&theGeom);
-  }
-  else
-  {
-    std::size_t path = 0;
-    for (const auto* line : *theGeom.toMultiLineString())
+    if (path < theIndex.paths.size() && !disjoint(theIndex.paths[path].envelope, theBox))
     {
-      if (path < thePaths.size() && !disjoint(thePaths[path], theBox))
-        ret->addGeometry(line);
-      ++path;
+      if (shortcut(line, theIndex.paths[path], theIndex, theBox, points))
+      {
+        auto* newline = new OGRLineString;
+        newline->setPoints(static_cast<int>(points.size()), points.data());
+        ret->addGeometryDirectly(newline);
+      }
+      else
+        ret->addGeometry(&line);
     }
-  }
+    ++path;
+  };
+
+  if (wkbFlatten(theGeom.getGeometryType()) == wkbLineString)
+    add(*theGeom.toLineString());
+  else
+    for (const auto* line : *theGeom.toMultiLineString())
+      add(*line);
+
   ret->assignSpatialReference(theGeom.getSpatialReference());
   return ret;
 }
 
-// The parts of a stored geometry meeting the box, or the geometry itself if its paths
-// are not known
+// The parts of a stored geometry needed for clipping it with the box, or the geometry
+// itself if its paths are not known
 OGRGeometryPtr select_paths(const PrecontourStore::Stored& theStored,
                             std::size_t theIndex,
                             const Fmi::Box& theBox)
 {
   const auto& geom = theStored.geometries[theIndex];
-  if (!geom || theIndex >= theStored.paths.size())
+  if (!geom || theIndex >= theStored.index.size())
     return geom;
 
   switch (wkbFlatten(geom->getGeometryType()))
   {
     case wkbPolygon:
     case wkbMultiPolygon:
-      return select_polygons(*geom, theStored.paths[theIndex], theBox);
+      return select_polygons(*geom, theStored.index[theIndex], theBox);
     case wkbLineString:
     case wkbMultiLineString:
-      return select_lines(*geom, theStored.paths[theIndex], theBox);
+      return select_lines(*geom, theStored.index[theIndex], theBox);
     default:
       return geom;
   }

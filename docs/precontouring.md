@@ -266,8 +266,10 @@ alternative to the current query server method:
 3. Contour with the contour engine as querydata layers do. The query server has already
    applied the layer multiplier and offset.
 
-The store key is made from a hash of the values instead of a model hash, since the grid
-engine has no cheap identity for the data of a time step. The model hash of the
+The store key is made from a hash of the values (XXH64, about 1.5 ms for a 2880x1441
+grid) instead of a model hash, since the grid engine has no cheap identity for the data
+of a time step. The values are fetched once per request and shared by its layers, and are
+converted into a matrix only when contouring: a hit in the store needs only the hash. The model hash of the
 generation (producer and generation id) is used to remove the contours of removed
 generations. The worker cannot know the store key before fetching the values, so its jobs
 are identified by the recipe, the generation and the time, and the jobs done are
@@ -282,6 +284,22 @@ Cache misses use the same native path, so hits and misses look identical. When
 precontouring is disabled the current method is used unchanged. Layers with an origin
 time, heatmaps, time aggregation, TFP and the `data` CRS keep using the current method,
 as does a layer whose values the query server does not return in the data geometry.
+
+### Clipping stored contours
+
+A stored global isoband set has about 1.7 million points, and clipping all of it with a
+tile took about 18 ms. The store therefore indexes the paths of each geometry
+(`PrecontourStore::Index`): the envelope of each ring and linestring, and for paths of at
+least 256 points also the envelopes of chunks of 64 points and the signed area of the
+rings. A request then
+
+- skips polygons whose exterior is outside the box, and holes outside it,
+- skips linestrings outside the box, and
+- replaces each chunk of a long path that lies outside the box by a straight line between
+  its ends. The line stays on the same side of the box, so the clipped result does not
+  change. A shortened ring is used only if its orientation remains that of the original.
+
+Clipping a tile of global isobands takes about 1-2 ms, a world map is unchanged.
 
 ## 9. Configuration
 

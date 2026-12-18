@@ -48,15 +48,32 @@ class PrecontourStore
  public:
   using Geometries = std::vector<OGRGeometryPtr>;
 
-  // The geometries and the envelopes of their paths, in the order of the paths: for
-  // polygons the exterior ring and then the holes of each polygon, for lines the
-  // linestrings. Other geometry types have no envelopes.
+  // Long paths are also divided into chunks of this many points with their own envelopes
+  static constexpr std::size_t ChunkSize = 64;
+
+  struct Path
+  {
+    OGREnvelope envelope;
+    std::size_t first_chunk = 0;  // position in Index::chunks
+    std::size_t chunk_count = 0;  // zero for short paths
+    double area = 0;              // signed area of a long ring, zero otherwise
+  };
+
+  // The paths of a geometry in their order: for polygons the exterior ring and then the
+  // holes of each polygon, for lines the linestrings. Other geometry types have no paths.
+  struct Index
+  {
+    std::vector<Path> paths;
+    std::vector<OGREnvelope> chunks;
+  };
+
+  // The geometries and the indexes of their paths
   struct Stored
   {
     explicit Stored(Geometries theGeometries);
 
     Geometries geometries;
-    std::vector<std::vector<OGREnvelope>> paths;  // one vector per geometry
+    std::vector<Index> index;  // one per geometry
   };
   using StoredPtr = std::shared_ptr<const Stored>;
 

@@ -152,13 +152,47 @@ BOOST_AUTO_TEST_CASE(path_envelopes)
   lines->addGeometry(&b);
 
   const PrecontourStore::Stored stored(PrecontourStore::Geometries{poly, nullptr, lines});
-  BOOST_REQUIRE_EQUAL(stored.paths.size(), 3U);
-  BOOST_REQUIRE_EQUAL(stored.paths[0].size(), 2U);
-  BOOST_CHECK_EQUAL(stored.paths[0][0].MaxX, 10);
-  BOOST_CHECK_EQUAL(stored.paths[0][1].MinX, 2);
-  BOOST_CHECK_EQUAL(stored.paths[0][1].MaxY, 3);
-  BOOST_CHECK(stored.paths[1].empty());
-  BOOST_REQUIRE_EQUAL(stored.paths[2].size(), 2U);
-  BOOST_CHECK_EQUAL(stored.paths[2][1].MinX, 5);
-  BOOST_CHECK_EQUAL(stored.paths[2][1].MaxY, 8);
+  BOOST_REQUIRE_EQUAL(stored.index.size(), 3U);
+  const auto& p = stored.index[0].paths;
+  BOOST_REQUIRE_EQUAL(p.size(), 2U);
+  BOOST_CHECK_EQUAL(p[0].envelope.MaxX, 10);
+  BOOST_CHECK_EQUAL(p[1].envelope.MinX, 2);
+  BOOST_CHECK_EQUAL(p[1].envelope.MaxY, 3);
+  BOOST_CHECK_EQUAL(p[0].chunk_count, 0U);  // short paths have no chunks
+  BOOST_CHECK(stored.index[1].paths.empty());
+  const auto& l = stored.index[2].paths;
+  BOOST_REQUIRE_EQUAL(l.size(), 2U);
+  BOOST_CHECK_EQUAL(l[1].envelope.MinX, 5);
+  BOOST_CHECK_EQUAL(l[1].envelope.MaxY, 8);
+}
+
+BOOST_AUTO_TEST_CASE(long_rings_have_chunks)
+{
+  // A counter-clockwise square with 1000 points on each side
+  auto ring = std::make_unique<OGRLinearRing>();
+  const int n = 1000;
+  for (int i = 0; i < n; i++)
+    ring->addPoint(i, 0);
+  for (int i = 0; i < n; i++)
+    ring->addPoint(n, i);
+  for (int i = n; i > 0; i--)
+    ring->addPoint(i, n);
+  for (int i = n; i >= 0; i--)
+    ring->addPoint(0, i);
+  auto poly = std::make_shared<OGRPolygon>();
+  poly->addRingDirectly(ring.release());
+
+  const PrecontourStore::Stored stored(PrecontourStore::Geometries{poly});
+  const auto& index = stored.index.at(0);
+  const auto& path = index.paths.at(0);
+  const auto npoints = static_cast<std::size_t>(4 * n + 1);
+  const auto nchunks = (npoints + PrecontourStore::ChunkSize - 1) / PrecontourStore::ChunkSize;
+  BOOST_CHECK_EQUAL(path.chunk_count, nchunks);
+  BOOST_CHECK_EQUAL(index.chunks.size(), nchunks);
+  BOOST_CHECK_CLOSE(path.area, 1.0 * n * n, 1e-9);  // counter-clockwise is positive
+
+  // The first chunk is on the bottom edge
+  BOOST_CHECK_EQUAL(index.chunks[0].MinY, 0);
+  BOOST_CHECK_EQUAL(index.chunks[0].MaxY, 0);
+  BOOST_CHECK_EQUAL(index.chunks[0].MaxX, PrecontourStore::ChunkSize - 1);
 }
