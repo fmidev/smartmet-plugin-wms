@@ -35,6 +35,7 @@
 #include <set>
 #include <string>
 #include <thread>
+#include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
@@ -51,6 +52,11 @@ namespace Querydata
 class Engine;
 struct DataEvent;
 }  // namespace Querydata
+namespace Grid
+{
+class Engine;
+struct DataEvent;
+}  // namespace Grid
 }  // namespace Engine
 
 namespace Spine
@@ -119,7 +125,8 @@ class PrecontourWorker
                    Engine::Querydata::Engine& theQEngine,
                    const Engine::Contour::Engine& theContourEngine,
                    const ContourUsage& theUsage,
-                   PrecontourHooks theHooks);
+                   PrecontourHooks theHooks,
+                   Engine::Grid::Engine* theGridEngine = nullptr);
 
   ~PrecontourWorker();
 
@@ -147,13 +154,23 @@ class PrecontourWorker
     std::string producer;
     Fmi::DateTime time;
     std::size_t model_hash = 0;
-    std::size_t key = 0;
+    std::size_t key = 0;  // for grid data a key for the generation, the values are not known yet
   };
 
   void onEvent(const Engine::Querydata::DataEvent& theEvent);
+  void onGridEvent(const Engine::Grid::DataEvent& theEvent);
+  std::vector<Job> selectGridJobs(const std::string& theProducer,
+                                  const std::vector<ContourUsage::Summary>& theSummaries,
+                                  std::set<std::size_t>& theLiveModels,
+                                  std::size_t& theRecipeCount);
+  void gridProducers(std::set<std::string>& theProducers) const;
+  void runGrid(const Job& theJob);
+  void forgetGridModels(const std::set<std::size_t>& theModels, bool theKeep);
   void schedulerLoop();
   void workerLoop();
-  void selectRound(const std::set<std::string>& theProducers, bool theFullRound);
+  void selectRound(const std::set<std::string>& theProducers,
+                   const std::set<std::string>& theGridProducers,
+                   bool theFullRound);
   std::vector<Job> selectJobs(const std::string& theProducer,
                               const std::vector<ContourUsage::Summary>& theSummaries,
                               std::set<std::size_t>& theLiveModels,
@@ -181,10 +198,20 @@ class PrecontourWorker
   std::size_t itsListenerToken = 0;
   bool itsListening = false;
 
+  Engine::Grid::Engine* itsGridEngine = nullptr;
+  std::size_t itsGridListenerToken = 0;
+  bool itsGridListening = false;
+
+  // Grid jobs done, by the job key to the model. The store keys of grid data are known only
+  // after fetching the values, these keys avoid fetching them again.
+  std::mutex itsGridDoneMutex;
+  std::unordered_map<std::size_t, std::size_t> itsGridDone;
+
   // Producers with new data, guarded by itsSchedulerMutex
   mutable std::mutex itsSchedulerMutex;
   std::condition_variable itsSchedulerCondition;
   std::set<std::string> itsPendingProducers;
+  std::set<std::string> itsPendingGridProducers;
   std::set<std::size_t> itsRemovedModels;
 
   // Jobs, guarded by itsJobMutex

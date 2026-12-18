@@ -1,6 +1,7 @@
 // Unit tests for the selection of the recipes to precontour
 
 #define BOOST_TEST_MODULE PrecontourSelectionTest
+#include "GridNative.h"
 #include "PrecontourSelection.h"
 #include <boost/test/unit_test.hpp>
 #include <engines/contour/Options.h>
@@ -156,4 +157,28 @@ BOOST_AUTO_TEST_CASE(groups_ordered_by_combined_score)
   auto sel = selectRecipes(sums, "ec", true, st, resolve);
   BOOST_CHECK(has(sel, "EPSG:3857", 1));
   BOOST_CHECK(!has(sel, "EPSG:3857", 2));
+}
+
+BOOST_AUTO_TEST_CASE(sources_are_selected_separately)
+{
+  // A querydata and a grid recipe of the same producer name
+  auto qd = summary("ecmwf", "EPSG:3857", 5, 1);
+  auto grid = summary("ecmwf", "EPSG:3857", 5, 2);
+  grid.recipe.source = "grid";
+  std::vector<ContourUsage::Summary> summaries{qd, grid};
+
+  auto sel = selectRecipes(summaries, "ecmwf", true, settings(), resolve);
+  BOOST_CHECK(has(sel, "EPSG:3857", 1));
+  BOOST_CHECK(!has(sel, "EPSG:3857", 2));
+
+  // A grid recipe needs to know what to fetch
+  sel = selectRecipes(summaries, "ecmwf", true, settings(), resolve, "grid");
+  BOOST_CHECK(sel.empty());
+
+  summaries[1].recipe.grid = std::make_shared<SmartMet::Plugin::Dali::GridNative::Spec>();
+  sel = selectRecipes(summaries, "ecmwf", true, settings(), resolve, "grid");
+  BOOST_CHECK(!has(sel, "EPSG:3857", 1));
+  BOOST_CHECK(has(sel, "EPSG:3857", 2));
+  BOOST_REQUIRE(!sel.empty());
+  BOOST_CHECK(sel.front().recipe.grid);
 }

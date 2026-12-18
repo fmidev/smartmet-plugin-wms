@@ -1,6 +1,6 @@
 # Precontouring (design)
 
-Status: phases 1 to 5 implemented (see [Implementation phases](#11-implementation-phases)).
+Status: phases 1 to 6 implemented (see [Implementation phases](#11-implementation-phases)).
 Work is done on branches named `precontouring` in the WMS plugin, the querydata engine and
 the grid engine.
 
@@ -254,13 +254,34 @@ until shifting stored geometries is implemented.
 When precontouring is enabled for a grid producer, its layers use a native grid path as an
 alternative to the current query server method:
 
-1. Get the native grid values and the grid coordinates projected to the target CRS from
-   the grid engine. This needs a new grid engine API, with the projected coordinates
-   cached by geometry id and CRS.
-2. Contour with the contour engine as querydata layers do.
+1. Get the native grid values from the query server with `grid.crs=data`, which returns
+   the values of the data geometry without interpolation (`GridNative::fetch`). Rows are
+   ordered from south to north as in querydata, and global grids get a column repeating
+   the first one.
+2. Project the geographic coordinates of the grid (`Identification::gridDef`) to the
+   target CRS, cached by geometry id and CRS (`GridNative::coordinates`). As with
+   querydata the coordinates are projected before contouring: the contour engine handles
+   the antimeridian, the poles and projection interrupts in the projected grid, which is
+   much easier than reprojecting contours calculated in the native grid.
+3. Contour with the contour engine as querydata layers do. The query server has already
+   applied the layer multiplier and offset.
+
+The store key is made from a hash of the values instead of a model hash, since the grid
+engine has no cheap identity for the data of a time step. The model hash of the
+generation (producer and generation id) is used to remove the contours of removed
+generations. The worker cannot know the store key before fetching the values, so its jobs
+are identified by the recipe, the generation and the time, and the jobs done are
+remembered until the generation is removed.
+
+The worker listens to the grid engine data events. Generations of enabled producers are
+scheduled when ready, and full rounds list the enabled producers of the content server.
+Only the newest ready generation is precontoured, but the contours of all generations
+are kept.
 
 Cache misses use the same native path, so hits and misses look identical. When
-precontouring is disabled the current method is used unchanged.
+precontouring is disabled the current method is used unchanged. Layers with an origin
+time, heatmaps, time aggregation, TFP and the `data` CRS keep using the current method,
+as does a layer whose values the query server does not return in the data geometry.
 
 ## 9. Configuration
 
@@ -341,8 +362,12 @@ in its contouring cost, or precontoured recipes would soon look cheap and be dro
    requests. The contour engine also caches the full grid contours it calculates for the
    worker, so they occupy memory twice until its cache drops them.
 4. Forced recipes and CRS selection. Done: `PrecontourSelection` and the internal requests
-   for forced layers. Forced layers must use querydata; the grid path comes in phase 6.
+   for forced layers. Forced grid layers need their producer to be enabled.
 5. Disk store with reuse at startup and the sweeper. Done: `PrecontourDiskStore`.
-6. Native grid path for grid producers.
+6. Native grid path for grid producers. Done: `GridNative`, the native paths of
+   `IsobandLayer` and `IsolineLayer`, and the grid jobs of `PrecontourWorker`. Native
+   contours differ from the query server ones, which interpolate to the output pixels,
+   so the expected test outputs are those of the current method with precontouring
+   disabled.
 
 Phase 2 is deployed first so that thresholds can be set from real usage statistics.

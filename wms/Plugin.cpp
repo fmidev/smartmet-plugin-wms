@@ -1493,8 +1493,10 @@ void Plugin::initPrecontouring()
         binary_identity(*reinterpret_cast<const void* const*>(itsContourEngine.get())),
         binary_identity(reinterpret_cast<const void*>(&Trax::Contour::set_worker_threads)));
 
+    auto* gridEngine =
+        (itsGridEngine && itsGridEngine->isEnabled() ? itsGridEngine.get() : nullptr);
     auto worker = std::make_unique<PrecontourWorker>(
-        precontour, *itsQEngine, *itsContourEngine, *itsContourUsage, std::move(hooks));
+        precontour, *itsQEngine, *itsContourEngine, *itsContourUsage, std::move(hooks), gridEngine);
     worker->start();
     itsPrecontourWorker = std::move(worker);
     itsPrecontourStore = &itsPrecontourWorker->store();

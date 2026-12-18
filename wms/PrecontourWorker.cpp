@@ -1,12 +1,16 @@
 #include "PrecontourWorker.h"
+#include "GridNative.h"
 #include "Precontour.h"
 #include <engines/contour/Engine.h>
+#include <engines/grid/DataEvent.h>
+#include <engines/grid/Engine.h>
 #include <engines/querydata/DataEvent.h>
 #include <engines/querydata/Engine.h>
 #include <fmt/format.h>
 #include <gis/SpatialReference.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
+#include <macgyver/TimeParser.h>
 #include <spine/Table.h>
 #include <sys/resource.h>
 #include <sys/syscall.h>
@@ -113,7 +117,8 @@ PrecontourWorker::PrecontourWorker(const PrecontourSettings& theSettings,
                                    Engine::Querydata::Engine& theQEngine,
                                    const Engine::Contour::Engine& theContourEngine,
                                    const ContourUsage& theUsage,
-                                   PrecontourHooks theHooks)
+                                   PrecontourHooks theHooks,
+                                   Engine::Grid::Engine* theGridEngine)
     : itsSettings(theSettings),
       itsQEngine(theQEngine),
       itsContourEngine(theContourEngine),
@@ -123,7 +128,8 @@ PrecontourWorker::PrecontourWorker(const PrecontourSettings& theSettings,
                            theSettings.crs_threshold,
                            theSettings.max_recipes_per_producer,
                            theSettings.crs_default},
-      itsStore(theSettings.max_memory)
+      itsStore(theSettings.max_memory),
+      itsGridEngine(theGridEngine)
 {
   if (theSettings.disk.enabled)
   {
@@ -168,6 +174,13 @@ void PrecontourWorker::start()
     itsListenerToken = itsQEngine.addDataListener([this](const Engine::Querydata::DataEvent& event)
                                                   { onEvent(event); });
     itsListening = true;
+
+    if (itsGridEngine != nullptr)
+    {
+      itsGridListenerToken = itsGridEngine->addDataListener(
+          [this](const Engine::Grid::DataEvent& event) { onGridEvent(event); });
+      itsGridListening = true;
+    }
   }
   catch (...)
   {
@@ -188,6 +201,11 @@ void PrecontourWorker::stop()
   {
     itsQEngine.removeDataListener(itsListenerToken);
     itsListening = false;
+  }
+  if (itsGridListening)
+  {
+    itsGridEngine->removeDataListener(itsGridListenerToken);
+    itsGridListening = false;
   }
 
   itsStopping = true;
@@ -233,6 +251,34 @@ void PrecontourWorker::onEvent(const Engine::Querydata::DataEvent& theEvent)
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Grid data event listener: record the event and return immediately
+ *
+ * Generations still being loaded are scheduled when they are ready. Only
+ * producers enabled for precontouring use the native grid path.
+ */
+// ----------------------------------------------------------------------
+
+void PrecontourWorker::onGridEvent(const Engine::Grid::DataEvent& theEvent)
+{
+  {
+    std::scoped_lock lock(itsSchedulerMutex);
+    if (theEvent.type == Engine::Grid::DataEvent::Type::Removed)
+      itsRemovedModels.insert(GridNative::modelHash(theEvent.producerId, theEvent.generationId));
+    else if (theEvent.status == T::GenerationInfo::Status::Ready &&
+             itsSettings.producerEnabled(theEvent.producer))
+      itsPendingGridProducers.insert(theEvent.producer);
+    else
+      return;
+  }
+  {
+    std::scoped_lock lock(itsStatisticsMutex);
+    ++itsStatistics.events;
+  }
+  itsSchedulerCondition.notify_one();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief The scheduler thread
  *
  * New data is scheduled at once. Every interval all enabled producers are
@@ -263,18 +309,23 @@ void PrecontourWorker::schedulerLoop()
   while (!itsStopping)
   {
     std::set<std::string> producers;
+    std::set<std::string> grid_producers;
     std::set<std::size_t> removed;
     bool full_round = false;
     {
       std::unique_lock<std::mutex> lock(itsSchedulerMutex);
-      itsSchedulerCondition.wait_until(
-          lock,
-          next_full_round,
-          [this]
-          { return itsStopping || !itsPendingProducers.empty() || !itsRemovedModels.empty(); });
+      itsSchedulerCondition.wait_until(lock,
+                                       next_full_round,
+                                       [this]
+                                       {
+                                         return itsStopping || !itsPendingProducers.empty() ||
+                                                !itsPendingGridProducers.empty() ||
+                                                !itsRemovedModels.empty();
+                                       });
       if (itsStopping)
         break;
       std::swap(producers, itsPendingProducers);
+      std::swap(grid_producers, itsPendingGridProducers);
       std::swap(removed, itsRemovedModels);
     }
 
@@ -286,6 +337,8 @@ void PrecontourWorker::schedulerLoop()
         if (itsDisk)
           itsDisk->removeModel(hash);
       }
+      if (!removed.empty())
+        forgetGridModels(removed, false);
 
       if (std::chrono::steady_clock::now() >= next_full_round)
       {
@@ -294,10 +347,11 @@ void PrecontourWorker::schedulerLoop()
         requestForcedLayers();
         for (const auto& producer : itsQEngine.producers())
           producers.insert(producer);
+        gridProducers(grid_producers);
       }
 
-      if (!producers.empty())
-        selectRound(producers, full_round);
+      if (!producers.empty() || !grid_producers.empty())
+        selectRound(producers, grid_producers, full_round);
 
       if (itsDisk && std::chrono::steady_clock::now() >= next_sweep)
       {
@@ -318,7 +372,9 @@ void PrecontourWorker::schedulerLoop()
  */
 // ----------------------------------------------------------------------
 
-void PrecontourWorker::selectRound(const std::set<std::string>& theProducers, bool theFullRound)
+void PrecontourWorker::selectRound(const std::set<std::string>& theProducers,
+                                   const std::set<std::string>& theGridProducers,
+                                   bool theFullRound)
 {
   const auto summaries = itsUsage.summaries(itsSettings.leadtime_coverage);
 
@@ -335,11 +391,21 @@ void PrecontourWorker::selectRound(const std::set<std::string>& theProducers, bo
       jobs.push_back(std::move(job));
   }
 
+  for (const auto& producer : theGridProducers)
+  {
+    if (itsStopping)
+      return;
+    auto new_jobs = selectGridJobs(producer, summaries, live_models, recipes);
+    for (auto& job : new_jobs)
+      jobs.push_back(std::move(job));
+  }
+
   // Drop the contours of data which is no longer the newest. Only full rounds
   // see the data of all producers.
   if (theFullRound)
   {
     itsStore.retainModels(live_models);
+    forgetGridModels(live_models, true);
     itsLiveModels = live_models;
   }
 
@@ -435,6 +501,143 @@ std::vector<PrecontourWorker::Job> PrecontourWorker::selectJobs(
     }
   }
   return jobs;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The grid producers enabled for precontouring
+ */
+// ----------------------------------------------------------------------
+
+void PrecontourWorker::gridProducers(std::set<std::string>& theProducers) const
+{
+  if (itsGridEngine == nullptr)
+    return;
+
+  try
+  {
+    auto contentServer = itsGridEngine->getContentServer_sptr();
+    T::ProducerInfoList producers;
+    if (!contentServer || contentServer->getProducerInfoList(0, producers) != 0)
+      return;
+    for (uint i = 0; i < producers.getLength(); i++)
+    {
+      const auto* info = producers.getProducerInfoByIndex(i);
+      if (info != nullptr && itsSettings.producerEnabled(info->mName))
+        theProducers.insert(info->mName);
+    }
+  }
+  catch (...)
+  {
+    Fmi::Exception(BCP, "Failed to list the grid producers", nullptr).printError();
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Select the jobs for the newest ready generation of a grid producer
+ *
+ * The store key depends on the values, which are fetched only when running
+ * the job. The jobs are identified by the recipe, the generation and the time
+ * instead, and the jobs done are remembered until the generation goes away.
+ */
+// ----------------------------------------------------------------------
+
+std::vector<PrecontourWorker::Job> PrecontourWorker::selectGridJobs(
+    const std::string& theProducer,
+    const std::vector<ContourUsage::Summary>& theSummaries,
+    std::set<std::size_t>& theLiveModels,
+    std::size_t& theRecipeCount)
+{
+  std::vector<Job> jobs;
+  if (itsGridEngine == nullptr)
+    return jobs;
+
+  auto contentServer = itsGridEngine->getContentServer_sptr();
+  T::GenerationInfoList generations;
+  if (!contentServer ||
+      contentServer->getGenerationInfoListByProducerName(0, theProducer, generations) != 0)
+    return jobs;
+
+  // Requests may use any generation, keep the contours of all of them
+  const T::GenerationInfo* newest = nullptr;
+  for (uint i = 0; i < generations.getLength(); i++)
+  {
+    const auto* info = generations.getGenerationInfoByIndex(i);
+    if (info == nullptr)
+      continue;
+    theLiveModels.insert(GridNative::modelHash(info->mProducerId, info->mGenerationId));
+    if (info->mStatus == T::GenerationInfo::Status::Ready &&
+        (newest == nullptr || info->mAnalysisTime > newest->mAnalysisTime))
+      newest = info;
+  }
+  if (newest == nullptr)
+    return jobs;
+
+  std::set<std::string> times;
+  if (contentServer->getContentTimeListByGenerationId(0, newest->mGenerationId, times) != 0)
+    return jobs;
+
+  const auto model = GridNative::modelHash(newest->mProducerId, newest->mGenerationId);
+  const auto origintime = Fmi::TimeParser::parse_iso(newest->mAnalysisTime).as_time_t();
+
+  const auto selections = selectRecipes(
+      theSummaries,
+      theProducer,
+      itsSettings.producerEnabled(theProducer),
+      itsSelectionSettings,
+      [this](const std::string& name) { return resolveCRS(name); },
+      "grid");
+  theRecipeCount += selections.size();
+
+  std::scoped_lock lock(itsGridDoneMutex);
+  for (const auto& selection : selections)
+  {
+    for (const auto& timestr : times)
+    {
+      const auto t = Fmi::TimeParser::parse_iso(timestr);
+      if (!selection.all_times)
+      {
+        const auto lead = static_cast<double>(t.as_time_t() - origintime) / 3600.0;
+        if (lead < selection.lead_first || lead >= selection.lead_last + 1)
+          continue;
+      }
+
+      auto key = selection.recipe.hash();
+      Fmi::hash_combine(key, model);
+      Fmi::hash_combine(key, Fmi::hash_value(t));
+      if (itsGridDone.find(key) != itsGridDone.end())
+        continue;
+
+      Job job;
+      job.recipe = selection.recipe;
+      job.producer = theProducer;
+      job.time = t;
+      job.model_hash = model;
+      job.key = key;
+      jobs.push_back(std::move(job));
+    }
+  }
+  return jobs;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Forget the grid jobs done for the given models, or for all but them
+ */
+// ----------------------------------------------------------------------
+
+void PrecontourWorker::forgetGridModels(const std::set<std::size_t>& theModels, bool theKeep)
+{
+  std::scoped_lock lock(itsGridDoneMutex);
+  for (auto it = itsGridDone.begin(); it != itsGridDone.end();)
+  {
+    const bool listed = (theModels.find(it->second) != theModels.end());
+    if (listed != theKeep)
+      it = itsGridDone.erase(it);
+    else
+      ++it;
+  }
 }
 
 // ----------------------------------------------------------------------
@@ -577,6 +780,12 @@ void PrecontourWorker::workerLoop()
 
 void PrecontourWorker::run(const Job& theJob)
 {
+  if (theJob.recipe.source == "grid")
+  {
+    runGrid(theJob);
+    return;
+  }
+
   try
   {
     // Cancel the job if the data has been replaced or removed meanwhile
@@ -632,6 +841,83 @@ void PrecontourWorker::run(const Job& theJob)
       ++itsStatistics.failed;
     }
     Fmi::Exception(BCP, "Precontouring failed", nullptr)
+        .addParameter("Producer", theJob.producer)
+        .addParameter("Parameter", theJob.recipe.parameter)
+        .addParameter("CRS", theJob.recipe.crs)
+        .addParameter("Time", Fmi::date_time::to_iso_string(theJob.time))
+        .printError();
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Contour the full native grid for one grid recipe and time
+ *
+ * The values are fetched as requests fetch them, so the store key matches
+ * that of the requests even if a newer generation has arrived meanwhile.
+ */
+// ----------------------------------------------------------------------
+
+void PrecontourWorker::runGrid(const Job& theJob)
+{
+  try
+  {
+    {
+      std::scoped_lock lock(itsGridDoneMutex);
+      if (itsGridDone.find(theJob.key) != itsGridDone.end())
+        return;
+    }
+
+    const auto start = std::chrono::steady_clock::now();
+
+    auto values = GridNative::fetch(*itsGridEngine, *theJob.recipe.grid, theJob.time);
+    if (!values)
+    {
+      // Not loaded yet or already removed, a later round tries again if still listed
+      std::scoped_lock lock(itsStatisticsMutex);
+      ++itsStatistics.cancelled;
+      return;
+    }
+
+    const auto key = PrecontourStore::key(values->hash, theJob.recipe.hash(), theJob.time);
+    bool contoured = false;
+    if (!itsStore.contains(key) && !(itsDisk && itsDisk->contains(key)))
+    {
+      const Fmi::SpatialReference crs(theJob.recipe.crs);
+      auto options = *theJob.recipe.options;
+      options.time = theJob.time;
+
+      auto coords = GridNative::coordinates(*values, crs);
+      auto geoms = itsContourEngine.contour(values->hash, crs, *values->matrix, *coords, options);
+
+      auto stored = std::make_shared<const PrecontourStore::Geometries>(std::move(geoms));
+      itsStore.insert(key, values->model, stored);
+      if (itsDisk)
+        itsDisk->write(values->model, key, *stored, theJob.recipe.forced);
+      contoured = true;
+    }
+
+    {
+      std::scoped_lock lock(itsGridDoneMutex);
+      itsGridDone[theJob.key] = theJob.model_hash;
+    }
+
+    if (contoured)
+    {
+      const auto seconds =
+          std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+      std::scoped_lock lock(itsStatisticsMutex);
+      ++itsStatistics.done;
+      itsStatistics.contour_seconds += seconds;
+    }
+  }
+  catch (...)
+  {
+    {
+      std::scoped_lock lock(itsStatisticsMutex);
+      ++itsStatistics.failed;
+    }
+    Fmi::Exception(BCP, "Grid precontouring failed", nullptr)
         .addParameter("Producer", theJob.producer)
         .addParameter("Parameter", theJob.recipe.parameter)
         .addParameter("CRS", theJob.recipe.crs)

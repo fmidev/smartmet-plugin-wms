@@ -21,11 +21,13 @@ struct Group
   int lead_last = 0;
 };
 
-bool candidate(const ContourUsage::Summary& theSummary, const std::string& theProducer)
+bool candidate(const ContourUsage::Summary& theSummary,
+               const std::string& theProducer,
+               const std::string& theSource)
 {
   const auto& recipe = theSummary.recipe;
-  return (recipe.producer == theProducer && recipe.source == "querydata" &&
-          recipe.ineligible.empty() && recipe.options);
+  return (recipe.producer == theProducer && recipe.source == theSource &&
+          recipe.ineligible.empty() && recipe.options && (theSource != "grid" || recipe.grid));
 }
 
 }  // namespace
@@ -35,7 +37,8 @@ std::vector<PrecontourSelection> selectRecipes(
     const std::string& theProducer,
     bool theProducerEnabled,
     const PrecontourSelectionSettings& theSettings,
-    const CrsResolver& theResolver)
+    const CrsResolver& theResolver,
+    const std::string& theSource)
 {
   try
   {
@@ -46,7 +49,7 @@ std::vector<PrecontourSelection> selectRecipes(
 
     for (const auto& summary : theSummaries)
     {
-      if (!candidate(summary, theProducer))
+      if (!candidate(summary, theProducer, theSource))
         continue;
 
       const auto base = summary.recipe.baseHash();

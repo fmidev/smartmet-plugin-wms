@@ -52,13 +52,15 @@ using CrsResolver = std::function<std::optional<CrsVariant>(const std::string& t
 
 // Select the recipes of a producer. Statistics based recipes are selected only if
 // the producer is enabled, forced ones always. The summaries must be sorted by
-// descending score, as ContourUsage::summaries() returns them.
+// descending score, as ContourUsage::summaries() returns them. Only recipes of the given
+// data source are selected, and grid recipes only with their grid specification.
 std::vector<PrecontourSelection> selectRecipes(
     const std::vector<ContourUsage::Summary>& theSummaries,
     const std::string& theProducer,
     bool theProducerEnabled,
     const PrecontourSelectionSettings& theSettings,
-    const CrsResolver& theResolver);
+    const CrsResolver& theResolver,
+    const std::string& theSource = "querydata");
 
 }  // namespace Dali
 }  // namespace Plugin
