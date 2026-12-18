@@ -76,7 +76,7 @@ class PrecontourDiskStore
   void open();
 
   // Returns an empty pointer if not found. The geometries have no spatial reference.
-  PrecontourStore::GeometriesPtr find(std::size_t theModelHash, std::size_t theKey);
+  PrecontourStore::StoredPtr find(std::size_t theModelHash, std::size_t theKey);
 
   bool contains(std::size_t theKey) const;
 

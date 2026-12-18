@@ -57,11 +57,13 @@ struct Spec
 
 using SpecPtr = std::shared_ptr<const Spec>;
 
-// The values of the native grid, in rows from south to north. Global grids have an
-// extra column repeating the first one.
+// The values of the native grid as the query server returns them. Contouring needs
+// them as a matrix, see matrix(), which a lookup of precontoured contours does not.
 struct Values
 {
-  std::shared_ptr<NFmiDataMatrix<float>> matrix;
+  std::shared_ptr<const std::vector<float>> data;  // rows of nx values
+  std::size_t nx = 0;
+  std::size_t ny = 0;
   int geometry = 0;  // grid geometry id
   bool global = false;
   bool flipped = false;   // rows were reversed to order them from south to north
@@ -80,6 +82,10 @@ std::optional<Values> fetch(const Engine::Grid::Engine& theGridEngine,
                             const Fmi::DateTime& theTime);
 
 // The coordinates of the values projected to the spatial reference, cached
+// The values as a matrix for the contour engine: rows from south to north, missing values
+// as NaN, and for a global grid an extra column repeating the first one.
+std::shared_ptr<NFmiDataMatrix<float>> matrix(const Values& theValues);
+
 std::shared_ptr<Fmi::CoordinateMatrix> coordinates(const Values& theValues,
                                                    const Fmi::SpatialReference& theCRS);
 

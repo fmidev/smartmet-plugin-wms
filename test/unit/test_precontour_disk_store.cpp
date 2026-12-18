@@ -102,7 +102,7 @@ BOOST_FIXTURE_TEST_CASE(write_find_and_reuse, Fixture)
     BOOST_CHECK(store.find(2, 100) == nullptr);  // wrong model
     auto found = store.find(1, 100);
     BOOST_REQUIRE(found);
-    BOOST_CHECK_EQUAL(found->size(), 3);
+    BOOST_CHECK_EQUAL(found->geometries.size(), 3);
   }
 
   // Same version: files are reused

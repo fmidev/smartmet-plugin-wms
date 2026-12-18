@@ -823,10 +823,10 @@ void PrecontourWorker::run(const Job& theJob)
 
     auto geoms = itsContourEngine.contour(theJob.model_hash, crs, *matrix, *coords, options);
 
-    auto stored = std::make_shared<const PrecontourStore::Geometries>(std::move(geoms));
+    auto stored = std::make_shared<const PrecontourStore::Stored>(std::move(geoms));
     itsStore.insert(theJob.key, theJob.model_hash, stored);
     if (itsDisk)
-      itsDisk->write(theJob.model_hash, theJob.key, *stored, theJob.recipe.forced);
+      itsDisk->write(theJob.model_hash, theJob.key, stored->geometries, theJob.recipe.forced);
 
     const auto seconds =
         std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
@@ -888,12 +888,13 @@ void PrecontourWorker::runGrid(const Job& theJob)
       options.time = theJob.time;
 
       auto coords = GridNative::coordinates(*values, crs);
-      auto geoms = itsContourEngine.contour(values->hash, crs, *values->matrix, *coords, options);
+      auto geoms = itsContourEngine.contour(
+          values->hash, crs, *GridNative::matrix(*values), *coords, options);
 
-      auto stored = std::make_shared<const PrecontourStore::Geometries>(std::move(geoms));
+      auto stored = std::make_shared<const PrecontourStore::Stored>(std::move(geoms));
       itsStore.insert(key, values->model, stored);
       if (itsDisk)
-        itsDisk->write(values->model, key, *stored, theJob.recipe.forced);
+        itsDisk->write(values->model, key, stored->geometries, theJob.recipe.forced);
       contoured = true;
     }
 

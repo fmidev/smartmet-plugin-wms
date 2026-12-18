@@ -18,6 +18,7 @@
 #pragma once
 
 #include "BezierCache.h"
+#include "GridNative.h"
 #include <engines/querydata/Producer.h>
 #include <engines/querydata/Q.h>
 #include <grid-files/common/Typedefs.h>
@@ -137,8 +138,8 @@ class State
   Engine::Observation::Engine& getObsEngine() const;
 
   // Flash data fingerprint for a time window and lon/lat box, memoized for the request
-  std::optional<std::uint64_t> getFlashGeneration(const Fmi::TimePeriod& thePeriod,
-                                                  const std::map<std::string, double>& theBBox) const;
+  std::optional<std::uint64_t> getFlashGeneration(
+      const Fmi::TimePeriod& thePeriod, const std::map<std::string, double>& theBBox) const;
 
   // Fingerprint of the observations of the producer in the time window for the product hash,
   // memoized for the request: 0 for a closed window, nullopt if the window is open and no
@@ -172,6 +173,11 @@ class State
   void setType(const std::string& theType) { itsType = theType; }
   // Get Q to be used in the current product
   Engine::Querydata::Q getModel(const Engine::Querydata::Producer& theProducer) const;
+
+  // The native grid values for native grid contouring, fetched once per request so that
+  // the layers of a product use the same data. Empty if not available. See GridNative.h.
+  std::optional<GridNative::Values> getGridValues(const GridNative::Spec& theSpec,
+                                                  const Fmi::DateTime& theTime) const;
   Engine::Querydata::Q getModel(const Engine::Querydata::Producer& theProducer,
                                 const Fmi::DateTime& theOriginTime) const;
 
@@ -377,6 +383,9 @@ class State
   Plugin& itsPlugin;
   const Press::Settings* itsPressSettings = nullptr;
   mutable std::map<Engine::Querydata::Producer, Engine::Querydata::Q> itsQCache;
+
+  // Native grid values of this request by the hash of the spec and the time
+  mutable std::map<std::size_t, std::optional<GridNative::Values>> itsGridValues;
 
   // Model hash values of this request, keyed exactly as itsQCache
   mutable std::map<Engine::Querydata::Producer, std::size_t> itsModelHashCache;

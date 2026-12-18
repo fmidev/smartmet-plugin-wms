@@ -210,12 +210,12 @@ class Layer : public Properties
 
   // Precontoured geometries for the recipe, or an empty pointer if there are none
   // or the request cannot use them. Never throws.
-  PrecontourStore::GeometriesPtr findPrecontoured(const State& theState,
-                                                  const ContourRecipe& theRecipe,
-                                                  const Engine::Querydata::Q& theQ,
-                                                  const Fmi::DateTime& theValidTime,
-                                                  const Fmi::SpatialReference& theCRS,
-                                                  const Engine::Contour::Options& theOptions) const;
+  PrecontourStore::StoredPtr findPrecontoured(const State& theState,
+                                              const ContourRecipe& theRecipe,
+                                              const Engine::Querydata::Q& theQ,
+                                              const Fmi::DateTime& theValidTime,
+                                              const Fmi::SpatialReference& theCRS,
+                                              const Engine::Contour::Options& theOptions) const;
 
   // Record a request of the recipe in the usage statistics. The cost is the
   // contouring time in milliseconds, or empty if precontoured geometries were
@@ -241,12 +241,12 @@ class Layer : public Properties
   GridNative::SpecPtr gridSpec(const State& theState) const;
 
   // Precontoured geometries for native grid values
-  PrecontourStore::GeometriesPtr findPrecontoured(const State& theState,
-                                                  const ContourRecipe& theRecipe,
-                                                  const GridNative::Values& theValues,
-                                                  const Fmi::DateTime& theValidTime,
-                                                  const Fmi::SpatialReference& theCRS,
-                                                  const Engine::Contour::Options& theOptions) const;
+  PrecontourStore::StoredPtr findPrecontoured(const State& theState,
+                                              const ContourRecipe& theRecipe,
+                                              const GridNative::Values& theValues,
+                                              const Fmi::DateTime& theValidTime,
+                                              const Fmi::SpatialReference& theCRS,
+                                              const Engine::Contour::Options& theOptions) const;
 
   // Milliseconds since the given time
   static double elapsedMilliseconds(std::chrono::steady_clock::time_point theStart);

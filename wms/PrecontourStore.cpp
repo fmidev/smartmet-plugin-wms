@@ -25,17 +25,73 @@ std::size_t PrecontourStore::key(std::size_t theModelHash,
   return seed;
 }
 
-std::size_t PrecontourStore::bytes(const Geometries& theGeometries)
+namespace
+{
+void add_envelope(const OGRCurve& theCurve, std::vector<OGREnvelope>& thePaths)
+{
+  OGREnvelope env;
+  theCurve.getEnvelope(&env);
+  thePaths.push_back(env);
+}
+
+void add_polygon(const OGRPolygon& thePolygon, std::vector<OGREnvelope>& thePaths)
+{
+  if (thePolygon.getExteriorRing() == nullptr)
+    return;
+  add_envelope(*thePolygon.getExteriorRing(), thePaths);
+  for (int i = 0, n = thePolygon.getNumInteriorRings(); i < n; i++)
+    add_envelope(*thePolygon.getInteriorRing(i), thePaths);
+}
+
+std::vector<OGREnvelope> path_envelopes(const OGRGeometry* theGeom)
+{
+  std::vector<OGREnvelope> paths;
+  if (theGeom == nullptr)
+    return paths;
+
+  switch (wkbFlatten(theGeom->getGeometryType()))
+  {
+    case wkbPolygon:
+      add_polygon(*theGeom->toPolygon(), paths);
+      break;
+    case wkbMultiPolygon:
+      for (const auto* poly : *theGeom->toMultiPolygon())
+        add_polygon(*poly, paths);
+      break;
+    case wkbLineString:
+      add_envelope(*theGeom->toLineString(), paths);
+      break;
+    case wkbMultiLineString:
+      for (const auto* line : *theGeom->toMultiLineString())
+        add_envelope(*line, paths);
+      break;
+    default:
+      break;
+  }
+  return paths;
+}
+}  // namespace
+
+PrecontourStore::Stored::Stored(Geometries theGeometries) : geometries(std::move(theGeometries))
+{
+  paths.reserve(geometries.size());
+  for (const auto& geom : geometries)
+    paths.push_back(path_envelopes(geom.get()));
+}
+
+std::size_t PrecontourStore::bytes(const Stored& theStored)
 {
   // The WKB size is close to the size of the coordinates in memory
   std::size_t n = EntryOverhead;
-  for (const auto& geom : theGeometries)
+  for (const auto& geom : theStored.geometries)
     if (geom)
       n += geom->WkbSize() + EntryOverhead;
+  for (const auto& paths : theStored.paths)
+    n += paths.size() * sizeof(OGREnvelope);
   return n;
 }
 
-PrecontourStore::GeometriesPtr PrecontourStore::find(std::size_t theKey)
+PrecontourStore::StoredPtr PrecontourStore::find(std::size_t theKey)
 {
   std::scoped_lock lock(itsMutex);
   auto pos = itsEntries.find(theKey);
@@ -71,16 +127,14 @@ void PrecontourStore::erase(std::unordered_map<std::size_t, Entry>::iterator the
   itsEntries.erase(theEntry);
 }
 
-void PrecontourStore::insert(std::size_t theKey,
-                             std::size_t theModelHash,
-                             GeometriesPtr theGeometries)
+void PrecontourStore::insert(std::size_t theKey, std::size_t theModelHash, StoredPtr theStored)
 {
   try
   {
-    if (!theGeometries)
+    if (!theStored)
       return;
 
-    const auto size = bytes(*theGeometries);
+    const auto size = bytes(*theStored);
 
     std::scoped_lock lock(itsMutex);
 
@@ -99,7 +153,7 @@ void PrecontourStore::insert(std::size_t theKey,
 
     itsLRU.push_front(theKey);
     Entry entry;
-    entry.geometries = std::move(theGeometries);
+    entry.geometries = std::move(theStored);
     entry.model = theModelHash;
     entry.bytes = size;
     entry.lru = itsLRU.begin();

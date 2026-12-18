@@ -6,6 +6,10 @@
  * grid of a model for one valid time. Requests clip them with their
  * bounding box instead of contouring the data themselves.
  *
+ * Each stored geometry comes with the envelopes of its paths (the rings of
+ * polygons, the linestrings of lines), so that requests can skip the paths
+ * outside their bounding box without walking through their points.
+ *
  * The store is an LRU cache with a budget in bytes. The entries of a model
  * can be removed all at once when the model is removed from the engine or
  * replaced by newer data.
@@ -21,6 +25,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <ogr_core.h>
 #include <set>
 #include <unordered_map>
 #include <vector>
@@ -42,7 +47,18 @@ class PrecontourStore
 {
  public:
   using Geometries = std::vector<OGRGeometryPtr>;
-  using GeometriesPtr = std::shared_ptr<const Geometries>;
+
+  // The geometries and the envelopes of their paths, in the order of the paths: for
+  // polygons the exterior ring and then the holes of each polygon, for lines the
+  // linestrings. Other geometry types have no envelopes.
+  struct Stored
+  {
+    explicit Stored(Geometries theGeometries);
+
+    Geometries geometries;
+    std::vector<std::vector<OGREnvelope>> paths;  // one vector per geometry
+  };
+  using StoredPtr = std::shared_ptr<const Stored>;
 
   struct Statistics
   {
@@ -69,14 +85,14 @@ class PrecontourStore
                          const Fmi::DateTime& theTime);
 
   // Returns an empty pointer if not found. Counts hits and misses.
-  GeometriesPtr find(std::size_t theKey);
+  StoredPtr find(std::size_t theKey);
 
   // Does not count as a hit or miss and does not affect the LRU order
   bool contains(std::size_t theKey) const;
 
   // Insert, evicting the least recently used entries to fit the budget.
   // Geometries larger than the whole budget are not stored.
-  void insert(std::size_t theKey, std::size_t theModelHash, GeometriesPtr theGeometries);
+  void insert(std::size_t theKey, std::size_t theModelHash, StoredPtr theStored);
 
   // Remove all entries of a model
   void removeModel(std::size_t theModelHash);
@@ -87,7 +103,7 @@ class PrecontourStore
   Statistics statistics() const;
 
   // Size estimate of the geometries in bytes
-  static std::size_t bytes(const Geometries& theGeometries);
+  static std::size_t bytes(const Stored& theStored);
 
   // The optional disk store behind the memory store, set before use
   void setDisk(std::shared_ptr<PrecontourDiskStore> theDisk) { itsDisk = std::move(theDisk); }
@@ -96,7 +112,7 @@ class PrecontourStore
  private:
   struct Entry
   {
-    GeometriesPtr geometries;
+    StoredPtr geometries;
     std::size_t model = 0;
     std::size_t bytes = 0;
     std::list<std::size_t>::iterator lru;  // position in itsLRU

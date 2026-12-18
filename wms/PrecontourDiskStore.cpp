@@ -279,8 +279,7 @@ void PrecontourDiskStore::open()
  */
 // ----------------------------------------------------------------------
 
-PrecontourStore::GeometriesPtr PrecontourDiskStore::find(std::size_t theModelHash,
-                                                         std::size_t theKey)
+PrecontourStore::StoredPtr PrecontourDiskStore::find(std::size_t theModelHash, std::size_t theKey)
 {
   if (!itsOpen)
     return {};
@@ -303,7 +302,7 @@ PrecontourStore::GeometriesPtr PrecontourDiskStore::find(std::size_t theModelHas
     std::string data;
     if (!read_file(fileName(theModelHash, theKey, forced), data))
       throw Fmi::Exception(BCP, "Failed to read a precontour file");
-    auto geoms = std::make_shared<PrecontourStore::Geometries>(deserialize(data));
+    auto geoms = std::make_shared<const PrecontourStore::Stored>(deserialize(data));
     std::scoped_lock lock(itsMutex);
     ++itsCounters.hits;
     return geoms;

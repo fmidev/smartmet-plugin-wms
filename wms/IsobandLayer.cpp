@@ -953,7 +953,7 @@ bool IsobandLayer::generate_gridNative(CTPP::CDT& theGlobals,
     const auto spec = gridSpec(theState);
     const auto valid_time = getValidTime();
 
-    auto values = GridNative::fetch(*gridEngine, *spec, valid_time);
+    auto values = theState.getGridValues(*spec, valid_time);
     if (!values)
       return false;
 
@@ -984,7 +984,8 @@ bool IsobandLayer::generate_gridNative(CTPP::CDT& theGlobals,
       Fmi::check_cancelled();
       const auto contour_start = std::chrono::steady_clock::now();
       const auto& contourer = theState.getContourEngine();
-      geoms = contourer.contour(values->hash, crs, *values->matrix, *coords, clipbox, options);
+      geoms = contourer.contour(
+          values->hash, crs, *GridNative::matrix(*values), *coords, clipbox, options);
       cost = elapsedMilliseconds(contour_start);
     }
     recordContourUsage(theState, recipe, values->origintime, valid_time, cost);

@@ -209,8 +209,8 @@ test_precontour_selection: test_precontour_selection.cpp ../../obj/PrecontourSel
 	  -lsmartmet-spine -lsmartmet-trax -lsmartmet-gis -lsmartmet-macgyver -lsmartmet-newbase \
 	  -lfmt $(GDAL_LIBS) -Wl,-rpath,$(GDAL_PREFIX)/lib $(LIBS)
 
-test_precontour_disk_store: test_precontour_disk_store.cpp ../../obj/PrecontourDiskStore.o
-	$(CXX) $(CXXFLAGS) $(GDAL_CFLAGS) -o $@ $< ../../obj/PrecontourDiskStore.o \
+test_precontour_disk_store: test_precontour_disk_store.cpp ../../obj/PrecontourDiskStore.o ../../obj/PrecontourStore.o
+	$(CXX) $(CXXFLAGS) $(GDAL_CFLAGS) -o $@ $< ../../obj/PrecontourDiskStore.o ../../obj/PrecontourStore.o \
 	  -lsmartmet-macgyver -lfmt -lboost_regex $(GDAL_LIBS) -Wl,-rpath,$(GDAL_PREFIX)/lib $(LIBS)
 
 test_precontour_store: test_precontour_store.cpp ../../obj/PrecontourStore.o

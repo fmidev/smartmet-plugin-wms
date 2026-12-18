@@ -1,9 +1,9 @@
 // ======================================================================
 
 #include "State.h"
-#include "JsonTools.h"
 #include "Attributes.h"
 #include "Config.h"
+#include "JsonTools.h"
 #include "Plugin.h"
 #include "StyleSheet.h"
 #include "gridding/Gridder.h"
@@ -485,6 +485,39 @@ const Config& State::getConfig() const
   catch (...)
   {
     throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The native grid values of this request
+ *
+ * The cache is request specific, no need for mutexes here.
+ */
+// ----------------------------------------------------------------------
+
+std::optional<GridNative::Values> State::getGridValues(const GridNative::Spec& theSpec,
+                                                       const Fmi::DateTime& theTime) const
+{
+  try
+  {
+    auto key = theSpec.hash();
+    Fmi::hash_combine(key, Fmi::hash_value(theTime));
+
+    auto pos = itsGridValues.find(key);
+    if (pos != itsGridValues.end())
+      return pos->second;
+
+    const auto* gridEngine = getGridEngine();
+    std::optional<GridNative::Values> values;
+    if (gridEngine != nullptr)
+      values = GridNative::fetch(*gridEngine, theSpec, theTime);
+    itsGridValues.emplace(key, values);
+    return values;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Failed to get native grid values");
   }
 }
 

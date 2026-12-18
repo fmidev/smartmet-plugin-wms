@@ -13,7 +13,7 @@ using SmartMet::Plugin::Dali::PrecontourStore;
 namespace
 {
 // A square polygon with n vertices on each side
-PrecontourStore::GeometriesPtr geometries(int n)
+PrecontourStore::StoredPtr geometries(int n)
 {
   auto ring = std::make_unique<OGRLinearRing>();
   for (int i = 0; i < n; i++)
@@ -27,10 +27,10 @@ PrecontourStore::GeometriesPtr geometries(int n)
   auto poly = std::make_shared<OGRPolygon>();
   poly->addRingDirectly(ring.release());
 
-  auto geoms = std::make_shared<PrecontourStore::Geometries>();
-  geoms->push_back(poly);
-  geoms->push_back(nullptr);
-  return geoms;
+  PrecontourStore::Geometries geoms;
+  geoms.push_back(poly);
+  geoms.push_back(nullptr);
+  return std::make_shared<const PrecontourStore::Stored>(std::move(geoms));
 }
 
 const Fmi::DateTime t1(Fmi::Date(2026, 12, 18), Fmi::TimeDuration(12, 0, 0));
@@ -53,7 +53,7 @@ BOOST_AUTO_TEST_CASE(find_insert_and_statistics)
   store.insert(1, 100, geometries(10));
   auto found = store.find(1);
   BOOST_REQUIRE(found);
-  BOOST_CHECK_EQUAL(found->size(), 2U);
+  BOOST_CHECK_EQUAL(found->geometries.size(), 2U);
   BOOST_CHECK(store.contains(1));
 
   const auto s = store.statistics();
@@ -121,4 +121,44 @@ BOOST_AUTO_TEST_CASE(replacing_an_entry_keeps_the_byte_count)
   const auto s = store.statistics();
   BOOST_CHECK_EQUAL(s.entries, 1U);
   BOOST_CHECK_EQUAL(s.bytes, PrecontourStore::bytes(*geometries(20)));
+}
+
+BOOST_AUTO_TEST_CASE(path_envelopes)
+{
+  // A polygon with a hole, an empty slot and two lines
+  auto exterior = std::make_unique<OGRLinearRing>();
+  exterior->addPoint(0, 0);
+  exterior->addPoint(10, 0);
+  exterior->addPoint(10, 10);
+  exterior->addPoint(0, 10);
+  exterior->addPoint(0, 0);
+  auto hole = std::make_unique<OGRLinearRing>();
+  hole->addPoint(2, 2);
+  hole->addPoint(2, 3);
+  hole->addPoint(3, 3);
+  hole->addPoint(2, 2);
+  auto poly = std::make_shared<OGRPolygon>();
+  poly->addRingDirectly(exterior.release());
+  poly->addRingDirectly(hole.release());
+
+  auto lines = std::make_shared<OGRMultiLineString>();
+  OGRLineString a;
+  a.addPoint(0, 0);
+  a.addPoint(1, 1);
+  OGRLineString b;
+  b.addPoint(5, 6);
+  b.addPoint(7, 8);
+  lines->addGeometry(&a);
+  lines->addGeometry(&b);
+
+  const PrecontourStore::Stored stored(PrecontourStore::Geometries{poly, nullptr, lines});
+  BOOST_REQUIRE_EQUAL(stored.paths.size(), 3U);
+  BOOST_REQUIRE_EQUAL(stored.paths[0].size(), 2U);
+  BOOST_CHECK_EQUAL(stored.paths[0][0].MaxX, 10);
+  BOOST_CHECK_EQUAL(stored.paths[0][1].MinX, 2);
+  BOOST_CHECK_EQUAL(stored.paths[0][1].MaxY, 3);
+  BOOST_CHECK(stored.paths[1].empty());
+  BOOST_REQUIRE_EQUAL(stored.paths[2].size(), 2U);
+  BOOST_CHECK_EQUAL(stored.paths[2][1].MinX, 5);
+  BOOST_CHECK_EQUAL(stored.paths[2][1].MaxY, 8);
 }

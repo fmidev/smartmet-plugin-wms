@@ -351,13 +351,12 @@ ContourRecipe Layer::contourRecipe(const State& theState,
   return recipe;
 }
 
-PrecontourStore::GeometriesPtr Layer::findPrecontoured(
-    const State& theState,
-    const ContourRecipe& theRecipe,
-    const Engine::Querydata::Q& theQ,
-    const Fmi::DateTime& theValidTime,
-    const Fmi::SpatialReference& theCRS,
-    const Engine::Contour::Options& theOptions) const
+PrecontourStore::StoredPtr Layer::findPrecontoured(const State& theState,
+                                                   const ContourRecipe& theRecipe,
+                                                   const Engine::Querydata::Q& theQ,
+                                                   const Fmi::DateTime& theValidTime,
+                                                   const Fmi::SpatialReference& theCRS,
+                                                   const Engine::Contour::Options& theOptions) const
 {
   return Precontour::find(
       theState.getPlugin().getPrecontourStore(), theRecipe, theQ, theValidTime, theCRS, theOptions);
@@ -424,13 +423,12 @@ GridNative::SpecPtr Layer::gridSpec(const State& theState) const
   return spec;
 }
 
-PrecontourStore::GeometriesPtr Layer::findPrecontoured(
-    const State& theState,
-    const ContourRecipe& theRecipe,
-    const GridNative::Values& theValues,
-    const Fmi::DateTime& theValidTime,
-    const Fmi::SpatialReference& theCRS,
-    const Engine::Contour::Options& theOptions) const
+PrecontourStore::StoredPtr Layer::findPrecontoured(const State& theState,
+                                                   const ContourRecipe& theRecipe,
+                                                   const GridNative::Values& theValues,
+                                                   const Fmi::DateTime& theValidTime,
+                                                   const Fmi::SpatialReference& theCRS,
+                                                   const Engine::Contour::Options& theOptions) const
 {
   return Precontour::find(theState.getPlugin().getPrecontourStore(),
                           theRecipe,

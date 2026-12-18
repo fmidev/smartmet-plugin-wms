@@ -12,6 +12,7 @@
 #include "JsonTools.h"
 #include "Layer.h"
 #include "MapboxVectorTile.h"
+#include "Precontour.h"
 #include "Projection.h"
 #include "State.h"
 #include "SubdivideGate.h"
@@ -582,11 +583,10 @@ std::optional<std::vector<OGRGeometryPtr>> IsolineLayer::getIsolinesGridNative(
 {
   try
   {
-    const auto* gridEngine = theState.getGridEngine();
     const auto spec = gridSpec(theState);
     const auto valid_time = getValidTime();
 
-    auto values = GridNative::fetch(*gridEngine, *spec, valid_time);
+    auto values = theState.getGridValues(*spec, valid_time);
     if (!values)
       return {};
 
@@ -613,13 +613,14 @@ std::optional<std::vector<OGRGeometryPtr>> IsolineLayer::getIsolinesGridNative(
     std::vector<OGRGeometryPtr> geoms;
     std::optional<double> cost;
     if (stored)
-      geoms = *stored;  // getIsolines() clips them into new geometries
+      geoms = Precontour::selectIsolines(*stored, clipbox);  // getIsolines() clips them
     else
     {
       Fmi::check_cancelled();
       const auto contour_start = std::chrono::steady_clock::now();
       const auto& contourer = theState.getContourEngine();
-      geoms = contourer.contour(values->hash, crs, *values->matrix, *coords, clipbox, options);
+      geoms = contourer.contour(
+          values->hash, crs, *GridNative::matrix(*values), *coords, clipbox, options);
       cost = elapsedMilliseconds(contour_start);
     }
     recordContourUsage(theState, recipe, values->origintime, valid_time, cost);
@@ -830,7 +831,7 @@ std::vector<OGRGeometryPtr> IsolineLayer::getIsolinesQuerydata(const std::vector
   std::optional<double> cost;
 
   if (stored)
-    geoms = *stored;
+    geoms = Precontour::selectIsolines(*stored, clipbox);  // getIsolines() clips them
   else
   {
     auto matrix = qEngine.getValues(q, options.parameter, valueshash, options.time);

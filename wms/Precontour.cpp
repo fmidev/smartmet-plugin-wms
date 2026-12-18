@@ -92,10 +92,10 @@ std::optional<std::size_t> storeKey(const ContourRecipe& theRecipe,
 
 namespace
 {
-PrecontourStore::GeometriesPtr find_key(PrecontourStore* theStore,
-                                        std::size_t theModelHash,
-                                        std::size_t theKey,
-                                        const Fmi::SpatialReference& theCRS)
+PrecontourStore::StoredPtr find_key(PrecontourStore* theStore,
+                                    std::size_t theModelHash,
+                                    std::size_t theKey,
+                                    const Fmi::SpatialReference& theCRS)
 {
   auto geoms = theStore->find(theKey);
   if (geoms)
@@ -108,7 +108,7 @@ PrecontourStore::GeometriesPtr find_key(PrecontourStore* theStore,
   auto loaded = disk->find(theModelHash, theKey);
   if (!loaded)
     return {};
-  for (const auto& geom : *loaded)
+  for (const auto& geom : loaded->geometries)
     if (geom)
       geom->assignSpatialReference(theCRS.get());
   theStore->insert(theKey, theModelHash, loaded);
@@ -132,12 +132,12 @@ bool usable(PrecontourStore* theStore,
 }
 }  // namespace
 
-PrecontourStore::GeometriesPtr find(PrecontourStore* theStore,
-                                    const ContourRecipe& theRecipe,
-                                    const Engine::Querydata::Q& theQ,
-                                    const Fmi::DateTime& theTime,
-                                    const Fmi::SpatialReference& theCRS,
-                                    const Engine::Contour::Options& theOptions)
+PrecontourStore::StoredPtr find(PrecontourStore* theStore,
+                                const ContourRecipe& theRecipe,
+                                const Engine::Querydata::Q& theQ,
+                                const Fmi::DateTime& theTime,
+                                const Fmi::SpatialReference& theCRS,
+                                const Engine::Contour::Options& theOptions)
 {
   try
   {
@@ -158,13 +158,13 @@ PrecontourStore::GeometriesPtr find(PrecontourStore* theStore,
   }
 }
 
-PrecontourStore::GeometriesPtr find(PrecontourStore* theStore,
-                                    const ContourRecipe& theRecipe,
-                                    std::size_t theModelHash,
-                                    std::size_t theDataHash,
-                                    const Fmi::DateTime& theTime,
-                                    const Fmi::SpatialReference& theCRS,
-                                    const Engine::Contour::Options& theOptions)
+PrecontourStore::StoredPtr find(PrecontourStore* theStore,
+                                const ContourRecipe& theRecipe,
+                                std::size_t theModelHash,
+                                std::size_t theDataHash,
+                                const Fmi::DateTime& theTime,
+                                const Fmi::SpatialReference& theCRS,
+                                const Engine::Contour::Options& theOptions)
 {
   try
   {
@@ -187,15 +187,123 @@ PrecontourStore::GeometriesPtr find(PrecontourStore* theStore,
  */
 // ----------------------------------------------------------------------
 
-std::vector<OGRGeometryPtr> clipIsobands(const PrecontourStore::Geometries& theGeometries,
+namespace
+{
+bool disjoint(const OGREnvelope& theEnv, const Fmi::Box& theBox)
+{
+  return (theEnv.MaxX < theBox.xmin() || theEnv.MinX > theBox.xmax() ||
+          theEnv.MaxY < theBox.ymin() || theEnv.MinY > theBox.ymax());
+}
+
+// The polygons meeting the box without their holes outside it. A polygon whose exterior
+// is outside the box cannot surround it either, and a hole outside the box does not
+// change what is inside it.
+OGRGeometryPtr select_polygons(const OGRGeometry& theGeom,
+                               const std::vector<OGREnvelope>& thePaths,
+                               const Fmi::Box& theBox)
+{
+  auto ret = std::make_shared<OGRMultiPolygon>();
+  std::size_t path = 0;
+
+  auto add = [&](const OGRPolygon& poly)
+  {
+    const auto nholes = static_cast<std::size_t>(poly.getNumInteriorRings());
+    if (poly.getExteriorRing() == nullptr)
+      return;
+    if (path + nholes >= thePaths.size() || disjoint(thePaths[path], theBox))
+    {
+      path += 1 + nholes;
+      return;
+    }
+
+    std::vector<int> holes;
+    for (std::size_t i = 0; i < nholes; i++)
+      if (!disjoint(thePaths[path + 1 + i], theBox))
+        holes.push_back(static_cast<int>(i));
+    path += 1 + nholes;
+
+    if (holes.size() == nholes)
+    {
+      ret->addGeometry(&poly);
+      return;
+    }
+
+    auto* newpoly = new OGRPolygon;
+    newpoly->addRing(poly.getExteriorRing());
+    for (auto i : holes)
+      newpoly->addRing(poly.getInteriorRing(i));
+    ret->addGeometryDirectly(newpoly);
+  };
+
+  if (wkbFlatten(theGeom.getGeometryType()) == wkbPolygon)
+    add(*theGeom.toPolygon());
+  else
+    for (const auto* poly : *theGeom.toMultiPolygon())
+      add(*poly);
+
+  ret->assignSpatialReference(theGeom.getSpatialReference());
+  return ret;
+}
+
+// The linestrings meeting the box
+OGRGeometryPtr select_lines(const OGRGeometry& theGeom,
+                            const std::vector<OGREnvelope>& thePaths,
+                            const Fmi::Box& theBox)
+{
+  auto ret = std::make_shared<OGRMultiLineString>();
+  if (wkbFlatten(theGeom.getGeometryType()) == wkbLineString)
+  {
+    if (!thePaths.empty() && !disjoint(thePaths[0], theBox))
+      ret->addGeometry(&theGeom);
+  }
+  else
+  {
+    std::size_t path = 0;
+    for (const auto* line : *theGeom.toMultiLineString())
+    {
+      if (path < thePaths.size() && !disjoint(thePaths[path], theBox))
+        ret->addGeometry(line);
+      ++path;
+    }
+  }
+  ret->assignSpatialReference(theGeom.getSpatialReference());
+  return ret;
+}
+
+// The parts of a stored geometry meeting the box, or the geometry itself if its paths
+// are not known
+OGRGeometryPtr select_paths(const PrecontourStore::Stored& theStored,
+                            std::size_t theIndex,
+                            const Fmi::Box& theBox)
+{
+  const auto& geom = theStored.geometries[theIndex];
+  if (!geom || theIndex >= theStored.paths.size())
+    return geom;
+
+  switch (wkbFlatten(geom->getGeometryType()))
+  {
+    case wkbPolygon:
+    case wkbMultiPolygon:
+      return select_polygons(*geom, theStored.paths[theIndex], theBox);
+    case wkbLineString:
+    case wkbMultiLineString:
+      return select_lines(*geom, theStored.paths[theIndex], theBox);
+    default:
+      return geom;
+  }
+}
+}  // namespace
+
+std::vector<OGRGeometryPtr> clipIsobands(const PrecontourStore::Stored& theStored,
                                          const Fmi::Box& theBox)
 {
   try
   {
     std::vector<OGRGeometryPtr> ret;
-    ret.reserve(theGeometries.size());
-    for (const auto& geom : theGeometries)
+    ret.reserve(theStored.geometries.size());
+    for (std::size_t i = 0; i < theStored.geometries.size(); i++)
     {
+      auto geom = select_paths(theStored, i, theBox);
       if (!geom || geom->IsEmpty() != 0)
         ret.emplace_back();
       else
@@ -206,6 +314,23 @@ std::vector<OGRGeometryPtr> clipIsobands(const PrecontourStore::Geometries& theG
   catch (...)
   {
     throw Fmi::Exception::Trace(BCP, "Failed to clip precontoured isobands");
+  }
+}
+
+std::vector<OGRGeometryPtr> selectIsolines(const PrecontourStore::Stored& theStored,
+                                           const Fmi::Box& theBox)
+{
+  try
+  {
+    std::vector<OGRGeometryPtr> ret;
+    ret.reserve(theStored.geometries.size());
+    for (std::size_t i = 0; i < theStored.geometries.size(); i++)
+      ret.push_back(select_paths(theStored, i, theBox));
+    return ret;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Failed to select precontoured isolines");
   }
 }
 
