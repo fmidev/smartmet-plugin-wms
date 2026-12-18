@@ -170,6 +170,9 @@ void test(SmartMet::Spine::Options& options, PreludeFunction prelude)
     reactor->init();
     if (reactor->isShuttingDown())
     {
+      // Wait for the shutdown threads to finish, or exit() would run the static destructors
+      // and unload the plugins while they still run
+      reactor->shutdown();
       throw Fmi::Exception::Trace(BCP,
                                   "SmartMet::Spine::Reactor shutdown detected while init phase.");
     }
