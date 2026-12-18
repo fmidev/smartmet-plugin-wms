@@ -1,0 +1,285 @@
+# Precontouring (design)
+
+Status: design, not implemented. Work is done on branches named `precontouring` in the
+WMS plugin, the querydata engine and the grid engine.
+
+## Goal
+
+Isobands and isolines of heavily used or expensive data (global models, MEPS, radar
+observations and nowcasts) should be ready in the cache when the first requests arrive,
+instead of each request contouring its own bounding box. The data is contoured over the
+entire grid in the most used spatial references as soon as it arrives, and normal requests
+merely clip the full contours with their bounding box.
+
+Precontouring everything would make memory use explode, hence only data that usage
+statistics or configuration select is precontoured.
+
+## Current behaviour
+
+- **Querydata layers** call `Contour::Engine::contour(hash, crs, matrix, coords, clipbox,
+  options)`. The clip box is part of the contour cache key and only the grid cells
+  overlapping the box are contoured, so two tiles of the same field share nothing in the
+  cache.
+- **Grid layers** send `grid.bbox`, `grid.width` and `grid.height` to the query server,
+  which interpolates the data onto the output pixel grid and contours that. The result
+  depends on the zoom level by design.
+- **Box dependent options**: `subdivide` is gated by the output pixel density
+  (`effective_subdivide`), `minarea` despeckling is box dependent, and global data may be
+  shifted across the antimeridian depending on `options.bbox`.
+
+## Overview
+
+```
+ querydata engine ─┐  data event (added/removed)          ┌─> memory store (LRU, bytes)
+                   ├──> WMS listener ─> queue ─> scheduler ┤
+ grid engine ──────┘   (enqueue only, returns at once)  │  └─> disk store (WKB, optional)
+                                                        v
+                                       low priority contouring pool
+                                       (full grid, no clip box, no subdivision)
+
+ WMS request ─> usage tracker ─> store lookup ─ hit ─> clip with bbox ─> render
+                                      └─ miss ─> contour on the fly as today
+```
+
+New data becomes visible to requests immediately. Nothing waits for precontouring, which
+may take minutes; until it finishes requests contour on the fly as they do now.
+
+## 1. Engine notifications
+
+Both the querydata engine and the grid engine get a listener API:
+
+```cpp
+struct DataEvent
+{
+  enum class Type { Added, Removed };
+  Type type;
+  std::string producer;
+  Fmi::DateTime origintime;                 // not_a_date_time for observations
+  std::vector<std::filesystem::path> paths; // querydata only
+  std::size_t hash;                         // same value the request path uses
+};
+
+using DataListener = std::function<void(const DataEvent&)>;
+
+std::size_t addDataListener(DataListener listener);  // returns a token
+void removeDataListener(std::size_t token);
+```
+
+- Listeners are registered on the `Engine` object, not inside the querydata
+  `RepoManager`, since the manager is replaced when the configuration is reloaded.
+- The engine removes all listeners on shutdown. The plugin removes its listener in its own
+  shutdown.
+- The listener list is a copy-on-write `std::shared_ptr` snapshot. Sending an event takes
+  no lock that requests also take.
+- Querydata events are sent from `RepoManager::update` after `itsRepo.add/remove`, once the
+  repository lock has been released. The hash is `getModelHashValue(producer)`, so it
+  matches `hash_value(q)` on the request path.
+- Grid events are sent from the background `updateProcessing()` loop based on the content
+  change events. The hash identifies the generation and its content.
+- A listener must only copy the event into a queue and return. The engine catches and logs
+  any exception a listener throws.
+- The new member functions do not break the ABI, but the WMS spec file must require the
+  new engine versions.
+
+## 2. Usage tracking
+
+`ContourUsageTracker` records every isoband and isoline contour call.
+
+**Recipe key**: source (querydata/grid), producer, parameter, level, CRS hash and the box
+independent parts of `Contour::Options`: limits or isovalues, closed range, interpolation,
+extrapolation, multiplier and offset, smoothing filters, smoother, validate, strict and
+desliver. Time, bounding box and subdivision are not part of the key. Layer specific
+processing (`time_aggregate`, TFP) is included in the key. Heatmaps, `sampleresolution`
+and `interval_start` requests are marked ineligible.
+
+**Statistics per recipe**:
+
+- request rate with exponential decay (half-life about one hour)
+- measured contouring time on cache misses
+- a decaying histogram of requested lead times, `valid_time - origintime`. For
+  observations, which have no origin time, `valid_time - latest data time`.
+
+**Score** is request rate times average contouring cost. Only producers enabled for
+precontouring are candidates.
+
+**Lead times**: the precontoured lead times are those covering `leadtime_coverage` of the
+requests (default 0.95). Other lead times are contoured on demand.
+
+The tracker is lock sharded, has a bounded number of entries, and drops the least used
+ones.
+
+## 3. Spatial references
+
+- `crs.default` lists the spatial references always used for selected recipes. The default
+  is `["EPSG:3857"]`, which is needed by the existing animators.
+- Any other CRS is precontoured only when its own usage score exceeds `crs.threshold`.
+  Finnish spatial references are expected to appear this way for radar observations and
+  nowcasts.
+- Forced layers may list their own CRSs; otherwise they use the default list plus the
+  statistics.
+
+## 4. Forced precontouring
+
+`force` lists WMS layers which are always precontoured, for example radar observations and
+radar nowcasts. The plugin builds the recipe of each forced layer from its product
+definition with the default style at startup and on configuration reload, without needing
+a request. Forced recipes are precontoured for all time steps in the new data. Usage
+statistics may add more recipes for the same producers.
+
+## 5. Precontour worker
+
+The plugin registers a listener to both engines in `init()`. The listener pushes
+`{source, producer, origintime, hash}` into a queue and returns. Duplicate events for the
+same hash are merged.
+
+A single scheduler thread processes the queue:
+
+1. Fetch the newest data and check that its hash still matches the event. If newer data
+   has arrived, drop the old job.
+2. Select the recipes for the producer: forced recipes first, then statistics based
+   recipes by score.
+3. Select the time steps and levels: all for forced recipes, otherwise lead times in order
+   of request frequency within the coverage limit.
+4. Submit `(recipe, time)` jobs to a dedicated bounded pool of `threads` workers (default
+   2) running at low priority (`setpriority` per thread). Each job contours the full grid
+   with no clip box and no subdivision, using `options.threads` for parallel bands.
+5. Back off when the server is busy (active requests or load average above a limit).
+
+Jobs for a hash that is no longer the newest are cancelled.
+
+## 6. Stores
+
+The key is `(data hash, recipe hash, time)`. The stored value is the complete geometry of
+each isoband or isoline; geometries are not split into tiles, since rejoining tile edges
+would amount to contouring again, and clipping even global data is fast.
+
+### Memory store
+
+LRU with a budget in bytes (`max_memory`). Entries are removed when the data is removed or
+replaced by newer data.
+
+### Disk store (optional)
+
+Enabled with `disk.enabled`. Files are WKB:
+
+```
+<disk.path>/<producer>/<datahash>/<recipehash>_<time>.wkb
+```
+
+- Files are written to a `.tmp` name and renamed, so a crash never leaves partial files
+  that look valid.
+- An in-memory index holds size, last access time and data hash per file, plus the total
+  size. Access times are tracked in memory, since filesystem atime is unreliable.
+
+**At startup** the tree is scanned and the index rebuilt. Directories whose data hash is
+still loaded in the engines are reused; everything else, including stale `.tmp` files, is
+deleted.
+
+**While running** a low priority sweeper runs every `disk.cleanup_interval` (default 5
+minutes). Removed-data events trigger a sweep immediately. Each sweep:
+
+1. deletes dataset directories whose hash is no longer loaded or has been replaced by a
+   newer forecast. Live hashes are checked against the engines on each sweep in case an
+   event was missed;
+2. deletes files older than `disk.max_age`;
+3. while the total exceeds `disk.max_size`, deletes the least recently used files,
+   statistics based recipes before forced ones;
+4. stops writing and logs a warning when filesystem free space falls below
+   `disk.min_free`, until a sweep has freed space. Misses are then contoured on the fly.
+
+Deleted file and byte counts are reported in the admin statistics.
+
+## 7. Request path
+
+In `IsobandLayer` and `IsolineLayer`, before calling `contourer.contour(...)`:
+
+1. Record the usage.
+2. If the recipe is eligible and the subdivision gate does not activate subdivision at this
+   zoom level, look the recipe up in the stores.
+3. On a hit, clip the full geometries with the clip box (`Fmi::OGR::polyclip` for isobands,
+   `Fmi::OGR::lineclip` for isolines) and continue exactly as today (filters,
+   `clipIsoband`, rendering).
+4. When subdivision is activated, or on a miss, contour on the fly with the clip box as
+   today. Subdivision activates only at high zoom levels, where the contoured area is
+   small.
+
+Requests never wait for precontouring in progress.
+
+Global data shifted across the antimeridian for the requested bbox is stored in the
+canonical longitude range. Requests needing a shifted variant use the on-the-fly path
+until shifting stored geometries is implemented.
+
+## 8. Grid layers
+
+When precontouring is enabled for a grid producer, its layers use a native grid path as an
+alternative to the current query server method:
+
+1. Get the native grid values and the grid coordinates projected to the target CRS from
+   the grid engine. This needs a new grid engine API, with the projected coordinates
+   cached by geometry id and CRS.
+2. Contour with the contour engine as querydata layers do.
+
+Cache misses use the same native path, so hits and misses look identical. When
+precontouring is disabled the current method is used unchanged.
+
+## 9. Configuration
+
+```
+precontour:
+{
+  enabled = false;                // global default
+
+  producers:
+  {
+    ecmwf_world_surface: { enabled = true; };
+    meps:                { enabled = true; };
+  };
+
+  threads           = 2;
+  max_memory        = "4G";
+  score_threshold   = 1.0;
+  max_recipes_per_producer = 50;
+  leadtime_coverage = 0.95;
+
+  crs:
+  {
+    default   = ["EPSG:3857"];
+    threshold = 1.0;
+  };
+
+  force =
+  (
+    { layer = "radar/dbz";         crs = ["EPSG:3857", "EPSG:3067"]; },
+    { layer = "radar/nowcast_dbz"; }
+  );
+
+  disk:
+  {
+    enabled          = false;
+    path             = "/var/cache/smartmet/precontour";
+    max_size         = "50G";
+    max_age          = 86400;     // seconds
+    min_free         = "10G";
+    cleanup_interval = 300;       // seconds
+  };
+};
+```
+
+The producer `enabled` switch overrides the global one. For grid producers it also selects
+the native grid contouring path.
+
+## 10. Monitoring
+
+An admin request reports the recipes with their scores and lead time coverage, the queue
+length, jobs done and cancelled, store sizes, hit and miss counts, and disk cleanup counts.
+
+## 11. Implementation phases
+
+1. Engine listener APIs (querydata engine, grid engine).
+2. Usage tracker and the admin report, reporting only.
+3. Querydata precontouring with the memory store and clipping on request.
+4. Forced recipes and CRS selection.
+5. Disk store with reuse at startup and the sweeper.
+6. Native grid path for grid producers.
+
+Phase 2 is deployed first so that thresholds can be set from real usage statistics.
