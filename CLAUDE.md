@@ -10,8 +10,10 @@ The WMS/Dali plugin for SmartMet Server. It implements OGC Web Map Service (WMS 
 
 ```bash
 make                    # Build wms.so plugin
-make test               # Run all ~600 integration tests (needs Redis + test databases)
-make test-dali          # Run only Dali tests (non-WMS/WMTS/tiles)
+make test               # Run all ~840 integration tests (needs Redis + test databases)
+make test-no-maps       # All but the map projection tests, enough for contouring changes
+make test-dali          # Run only Dali tests (non-WMS/WMTS/tiles/maps)
+make test-maps          # Run only the map projection tests (map_*, ~40% of the run time)
 make test-wms           # Run only WMS tests
 make test-wmts          # Run only WMTS tests
 make test-tiles         # Run only OGC API Tiles tests
@@ -22,12 +24,18 @@ make format             # clang-format all source files
 
 Override the test variable for the relevant group, and use that group's target. The plain
 `test` target runs all of `ALL_TESTS` (every test except the `full_global_osm_*` tests when no OSM
-data is installed), so it ignores these variables -- only `test-dali`, `test-wms`,
-`test-wmts` and `test-tiles` consume them.
+data is installed) in one parallel run, and `test-no-maps` all of them but `MAP_TESTS`, so they
+ignore these variables -- only `test-dali`, `test-maps`, `test-wms`, `test-wmts` and
+`test-tiles` consume them.
+
+The `map_*` tests render coastlines, graticules and WKT shapes in about 140 projections without
+any data layers. They take about 40% of the run time, so `test-no-maps` is the quicker choice
+when changing contouring or other data layers.
 
 ```bash
 cd test
 make test-dali  DALI_TESTS="input/autoclass.get"
+make test-maps  MAP_TESTS="input/map_aea.get"
 make test-wms   WMS_TESTS="input/wms_getcapabilities.get"
 make test-wmts  WMTS_TESTS="input/wmts_getcapabilities.get"
 make test-tiles TILES_TESTS="input/tiles_landing.get"

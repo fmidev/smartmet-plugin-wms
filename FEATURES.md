@@ -238,12 +238,13 @@ Multiple caches inside the plugin:
 
 Large integration-test suite under `test/`:
 
-- **~600 tests** total (`test/input/*.get`).
-- **Group runners**: `make test-dali`, `make test-wms`,
-  `make test-wmts`, `make test-tiles`.
+- **~840 tests** total (`test/input/*.get`).
+- **Group runners**: `make test-dali`, `make test-maps`, `make test-wms`,
+  `make test-wmts`, `make test-tiles`. `make test` runs all of them in one
+  parallel run, `make test-no-maps` all but the map projection tests.
 - **Per-test selection**: `make test-dali DALI_TESTS="input/foo.get"` (and
-  likewise `test-wms WMS_TESTS=...`, `test-wmts WMTS_TESTS=...`,
-  `test-tiles TILES_TESTS=...`).
+  likewise `test-maps MAP_TESTS=...`, `test-wms WMS_TESTS=...`,
+  `test-wmts WMTS_TESTS=...`, `test-tiles TILES_TESTS=...`).
 - **Format-aware comparison** — ImageMagick for raster, xmllint for
   XML, jq for JSON, protoc-decode for MVT, rasterisation for SVG.
 - **Failure capture** — `test/failures/` keeps the actual output of

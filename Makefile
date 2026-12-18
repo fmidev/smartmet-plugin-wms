@@ -110,7 +110,7 @@ OBJS += $(PROTO_OBJS)
 
 INCLUDES := -I$(SUBNAME) $(INCLUDES)
 
-.PHONY: test test-dali test-wms test-wmts test-tiles update-outputs update-schemas check-schemas rpm
+.PHONY: test test-no-maps test-dali test-maps test-wms test-wmts test-tiles update-outputs update-schemas check-schemas rpm
 
 # The rules
 
@@ -187,10 +187,10 @@ install:
 	@mkdir -p $(datadir)/smartmet/config-schema
 	$(INSTALL_DATA) cnf/config-schema.json $(datadir)/smartmet/config-schema/plugins.wms.json
 
-test: configtest
-	cd test && make test
+test test-no-maps: configtest
+	cd test && make $@
 
-test-dali test-wms test-wmts test-tiles update-outputs update-schemas check-schemas:
+test-dali test-maps test-wms test-wmts test-tiles update-outputs update-schemas check-schemas:
 	cd test && make $@
 
 objdir:

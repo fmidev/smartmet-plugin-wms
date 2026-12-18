@@ -51,7 +51,13 @@ FULL_GLOBAL_OSM_ALL_TESTS := $(wildcard input/full_global_osm_*.get)
 FULL_GLOBAL_OSM_TESTS := $(if $(wildcard $(OSM_DATA_DIR)/protomaps),$(FULL_GLOBAL_OSM_ALL_TESTS))
 ALL_TESTS := $(filter-out $(FULL_GLOBAL_OSM_ALL_TESTS), $(ALL_TESTS)) $(FULL_GLOBAL_OSM_TESTS)
 
-DALI_TESTS  := $(filter-out $(WMS_TESTS) $(WMTS_TESTS) $(TILES_TESTS), $(ALL_TESTS))
+# The map projection tests (map_*) render coastlines in about 140 projections
+# and take about 40% of the time of the whole suite. They contour nothing, hence
+# test-no-maps is enough for contouring and other data layer changes.
+MAP_TESTS   := $(wildcard input/map_*.get)
+
+DALI_TESTS  := $(filter-out $(WMS_TESTS) $(WMTS_TESTS) $(TILES_TESTS) $(MAP_TESTS), $(ALL_TESTS))
+NO_MAP_TESTS := $(filter-out $(MAP_TESTS), $(ALL_TESTS))
 
 TEST_PREPARE_TARGETS := \
 	templates \
@@ -93,9 +99,14 @@ clean:	clean-valkey
 	-if [ -f tmp-geonames-db/postmaster.pid ] ; then $(MAKE) stop-geonames-db; fi
 	rm -rf tmp-geonames-db* obj failures tmp
 
-test: $(PROG) $(TEST_PREPARE_TARGETS)
+# test runs all the groups (dali, maps, wms, wmts and tiles) in one parallel run,
+# since each run starts its own servers. test-no-maps leaves out the map group.
+test: TESTS_TO_RUN = $(ALL_TESTS)
+test-no-maps: TESTS_TO_RUN = $(NO_MAP_TESTS)
+
+test test-no-maps: $(PROG) $(TEST_PREPARE_TARGETS)
 	@rm -f failures/*
-	@if ./ParallelTestRunner.sh $(WMS_TEST_SHARDS) $(ALL_TESTS); then \
+	@if ./ParallelTestRunner.sh $(WMS_TEST_SHARDS) $(TESTS_TO_RUN); then \
 		ok=true; $(MAKE) $(TEST_FINISH_TARGETS); \
 	else \
 		ok=false; $(MAKE) $(TEST_FINISH_TARGETS); \
@@ -108,6 +119,16 @@ test-dali: $(PROG) $(TEST_PREPARE_TARGETS)
 	@if [ -z "$(DALI_TESTS)" ]; then \
 		echo "No Dali tests found."; $(MAKE) $(TEST_FINISH_TARGETS); \
 	elif ./ParallelTestRunner.sh $(WMS_TEST_SHARDS) $(DALI_TESTS); then \
+		$(MAKE) $(TEST_FINISH_TARGETS); \
+	else \
+		$(MAKE) $(TEST_FINISH_TARGETS); false; \
+	fi
+
+test-maps: $(PROG) $(TEST_PREPARE_TARGETS)
+	@rm -f failures/*
+	@if [ -z "$(MAP_TESTS)" ]; then \
+		echo "No map tests found."; $(MAKE) $(TEST_FINISH_TARGETS); \
+	elif ./ParallelTestRunner.sh $(WMS_TEST_SHARDS) $(MAP_TESTS); then \
 		$(MAKE) $(TEST_FINISH_TARGETS); \
 	else \
 		$(MAKE) $(TEST_FINISH_TARGETS); false; \
@@ -311,6 +332,6 @@ objdir:
 	mkdir -p $(objdir)
 
 .PHONY: test-osm FORCE validate-openapi cnf/authentication.conf cnf/geonames.conf cnf/gis.conf cnf/avi.conf cnf/observation.conf dummy \
-        test test-dali test-wms test-wmts test-tiles update-outputs
+        test test-no-maps test-dali test-maps test-wms test-wmts test-tiles update-outputs
 
 -include $(wildcard obj/*.d)
