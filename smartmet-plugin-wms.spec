@@ -4,8 +4,8 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
-Version: 26.12.17
-Release: 2%{?dist}.fmi
+Version: 26.12.18
+Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -47,7 +47,7 @@ BuildRequires: smartmet-engine-geonames-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-querydata-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
 BuildRequires: smartmet-engine-osm-devel >= 26.12.6
-BuildRequires: smartmet-engine-contour-devel >= 26.12.17-2
+BuildRequires: smartmet-engine-contour-devel >= 26.12.18
 BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
 BuildRequires: smartmet-library-gis-devel >= 26.12.17-1
 BuildRequires: smartmet-library-trax-devel >= 26.12.3-3
@@ -132,7 +132,7 @@ Requires: smartmet-engine-observation >= 26.12.3-2
 Requires: smartmet-engine-avi >= 26.12.3
 Requires: smartmet-engine-querydata >= 26.12.3-2
 Requires: smartmet-engine-satellite >= 26.12.3
-Requires: smartmet-engine-contour >= 26.12.17-2
+Requires: smartmet-engine-contour >= 26.12.18
 Requires: smartmet-engine-gis >= 26.12.4-1
 Requires: smartmet-engine-grid >= 26.12.12
 Requires: smartmet-engine-geonames >= 26.12.3-2
@@ -162,7 +162,7 @@ Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: ImageMagick-perl
 #TestRequires: bc
 #TestRequires: smartmet-engine-avi-devel >= 26.12.3
-#TestRequires: smartmet-engine-contour-devel >= 26.12.17-2
+#TestRequires: smartmet-engine-contour-devel >= 26.12.18
 #TestRequires: smartmet-engine-geonames-devel >= 26.12.3-2
 #TestRequires: smartmet-engine-gis-devel >= 26.12.4-1
 #TestRequires: smartmet-engine-satellite >= 26.12.3
@@ -230,12 +230,12 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
-* Thu Dec 17 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.17-2.fmi
+* Fri Dec 18 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.18-1.fmi
 - GetCapabilities gives the EPSG:4326 and EPSG:4258 bounding boxes of the layers latitude first as WMS 1.3.0 and GetMap do, not longitude first
 - WMS 1.3.0 GetMap, GetFeatureInfo and GetCapabilities give the boxes of systems which EPSG defines northing first, such as EPSG:3035, EPSG:3047 and EPSG:2393, northing first as the standard requires, not easting first
 - The WMTS TopLeftCorner and the OGC API Tiles pointOfOrigin of tile matrix sets are in the axis order of their CRS, for example latitude first in EPSG:4326 and northing first in EPSG:3035
 - Fixed the OGC API Tiles tile matrix sets to give pointOfOrigin as an array and the CRS as crs as Tile Matrix Set 2.0 requires, not as a GeoJSON point and supportedCRS
-- Requires contour engine 26.12.17-2, which draws the grid cell cut by the edges of a world map of global data at both edges of the map
+- Requires contour engine 26.12.18, which draws the grid cell cut by the edges of a world map of global data at both edges of the map
 - Fixed the tile matrix sets of WMTS and OGC API Tiles derived for EPSG codes without a standard set to cover the whole area of use: the tiles at the top level were sized by the width of the area only, which left for example the southernmost 51 km of EPSG:3047 without tiles. Requires gis 26.12.17-1 for the bounds of the areas of use
 - Fixed the metadata of grid layers whose producer is an alias of the grid engine, such as pal: GetCapabilities listed them with an empty bounding box and without time dimensions, and the times and reference times requested for them were not validated. The producers of the alias are now searched in order for the parameter as in GetMap
 - Fixed maps which reach beyond the antimeridian, such as the Pacific view (longitudes 0...360) in WebMercator, to draw the shapes of map, PostGIS and OSM layers and to apply the inside and outside masks of isoband, isoline and symbol layers around the globe like the data: they were placed at longitudes -180...180 only, which left for example Alaska and the eastern tip of Russia out of the Pacific view. The intersections with global data are turned around the globe like the isobands they limit
