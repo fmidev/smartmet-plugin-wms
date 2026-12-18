@@ -125,6 +125,9 @@ class IsolineLayer : public Layer
                   const Fmi::Box& box,
                   bool topojson);
 
+  std::optional<std::vector<OGRGeometryPtr>> getIsolinesGridNative(
+      const std::vector<double>& isovalues, const State& theState);
+
   std::vector<OGRGeometryPtr> getIsolinesGrid(const std::vector<double>& isovalues,
                                               const State& theState);
   std::vector<OGRGeometryPtr> getIsolinesQuerydata(const std::vector<double>& isovalues,

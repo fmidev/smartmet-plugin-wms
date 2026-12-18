@@ -119,6 +119,9 @@ class IsobandLayer : public Layer
 
  private:
   virtual void generate_gridEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
+
+  // Contour grid data on its native grid, returns false if the data is not available so
+  bool generate_gridNative(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
   virtual void generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
 
   void selectLevel(const Engine::Querydata::Q& q) const;

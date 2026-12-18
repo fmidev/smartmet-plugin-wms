@@ -389,6 +389,14 @@ std::vector<OGRGeometryPtr> IsolineLayer::getIsolinesGrid(const std::vector<doub
     throw Fmi::Exception(BCP, "The TFP metaparameter is not supported for grid engine data")
         .addParameter("Parameter", paraminfo.parameter);
 
+  // The alternative used when precontouring is enabled for the producer
+  if (useNativeGrid(theState))
+  {
+    auto native = getIsolinesGridNative(isovalues, theState);
+    if (native)
+      return *native;
+  }
+
   std::shared_ptr<QueryServer::Query> originalGridQuery(new QueryServer::Query());
   QueryServer::QueryConfigurator queryConfigurator;
   T::AttributeList attributeList;
@@ -563,6 +571,69 @@ void IsolineLayer::selectLevel() const
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Contour grid data on its native grid with the contour engine
+ *
+ * Returns nothing if the values are not available on the native grid.
+ */
+// ----------------------------------------------------------------------
+
+std::optional<std::vector<OGRGeometryPtr>> IsolineLayer::getIsolinesGridNative(
+    const std::vector<double>& isovalues, const State& theState)
+{
+  try
+  {
+    const auto* gridEngine = theState.getGridEngine();
+    const auto spec = gridSpec(theState);
+    const auto valid_time = getValidTime();
+
+    auto values = GridNative::fetch(*gridEngine, *spec, valid_time);
+    if (!values)
+      return {};
+
+    const auto& crs = projection.getCRS();
+    const auto& box = projection.getBox();
+    const auto clipbox = getClipBox(box);
+
+    // The query server has applied the multiplier and offset
+    auto param = TS::ParameterFactory::instance().parse(paraminfo.parameter, true);
+    Engine::Contour::Options options = contourOptions(param, valid_time, isovalues, box);
+    options.multiplier.reset();
+    options.offset.reset();
+
+    auto coords = GridNative::coordinates(*values, crs);
+    options.subdivide = effective_subdivide(subdivide, subdivide_min_cell_pixels, *coords, box);
+
+    std::string reason;
+    if (minarea && areaunit == "px^2")
+      reason = "minarea px^2";
+    auto recipe = contourRecipe(theState, "isoline", options, spec->hash(), reason, crs);
+    recipe.grid = spec;
+    const auto stored = findPrecontoured(theState, recipe, *values, valid_time, crs, options);
+
+    std::vector<OGRGeometryPtr> geoms;
+    std::optional<double> cost;
+    if (stored)
+      geoms = *stored;  // getIsolines() clips them into new geometries
+    else
+    {
+      Fmi::check_cancelled();
+      const auto contour_start = std::chrono::steady_clock::now();
+      const auto& contourer = theState.getContourEngine();
+      geoms = contourer.contour(values->hash, crs, *values->matrix, *coords, clipbox, options);
+      cost = elapsedMilliseconds(contour_start);
+    }
+    recordContourUsage(theState, recipe, values->origintime, valid_time, cost);
+    Fmi::check_cancelled();
+    return geoms;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Native grid isolines failed");
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Fetch the inside and outside map shapes clipped to the clipping box
  */
 // ----------------------------------------------------------------------
@@ -612,18 +683,16 @@ Engine::Contour::Options IsolineLayer::contourOptions(const Spine::Parameter& pa
 
   options.bbox = Fmi::BBox(box);
 
-  // Set the requested level
+  // Set the requested level. Grid data has no querydata, the query server selects the level.
 
-  if (!q->firstLevel())
-    throw Fmi::Exception(BCP, "Unable to set first level in querydata.");
-
-  if (options.level)
+  if (q)
   {
-    if (!q->selectLevel(*options.level))
-    {
+    if (!q->firstLevel())
+      throw Fmi::Exception(BCP, "Unable to set first level in querydata.");
+
+    if (options.level && !q->selectLevel(*options.level))
       throw Fmi::Exception(BCP,
                            "Level value " + Fmi::to_string(*options.level) + " is not available.");
-    }
   }
 
   // Alter units if requested

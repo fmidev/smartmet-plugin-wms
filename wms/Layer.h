@@ -14,6 +14,7 @@
 #include "AnimationEffects.h"
 #include "Attributes.h"
 #include "ContourUsage.h"
+#include "GridNative.h"
 #include "Layers.h"
 #include "ParameterInfo.h"
 #include "PrecontourStore.h"
@@ -224,6 +225,28 @@ class Layer : public Properties
                           const Engine::Querydata::Q& theQ,
                           const Fmi::DateTime& theValidTime,
                           std::optional<double> theCost) const;
+
+  // The same with the origin time of grid data
+  void recordContourUsage(const State& theState,
+                          const ContourRecipe& theRecipe,
+                          const std::optional<Fmi::DateTime>& theOriginTime,
+                          const Fmi::DateTime& theValidTime,
+                          std::optional<double> theCost) const;
+
+  // True if grid data is contoured on its native grid by the contour engine, which is
+  // done when precontouring is enabled for the grid producer. See GridNative.h.
+  bool useNativeGrid(const State& theState) const;
+
+  // What the query server must fetch for native grid contouring
+  GridNative::SpecPtr gridSpec(const State& theState) const;
+
+  // Precontoured geometries for native grid values
+  PrecontourStore::GeometriesPtr findPrecontoured(const State& theState,
+                                                  const ContourRecipe& theRecipe,
+                                                  const GridNative::Values& theValues,
+                                                  const Fmi::DateTime& theValidTime,
+                                                  const Fmi::SpatialReference& theCRS,
+                                                  const Engine::Contour::Options& theOptions) const;
 
   // Milliseconds since the given time
   static double elapsedMilliseconds(std::chrono::steady_clock::time_point theStart);

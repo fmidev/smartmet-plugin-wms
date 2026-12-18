@@ -707,6 +707,11 @@ void IsobandLayer::generate_gridEngine(CTPP::CDT& theGlobals,
       throw Fmi::Exception(BCP, "The TFP metaparameter is not supported for grid engine data")
           .addParameter("Parameter", paraminfo.parameter);
 
+    // The alternative used when precontouring is enabled for the producer
+    if (!heatmap.resolution && !time_aggregate && useNativeGrid(theState) &&
+        generate_gridNative(theGlobals, theLayersCdt, theState))
+      return;
+
     std::unique_ptr<boost::timer::auto_cpu_timer> timer;
     if (theState.useTimer())
     {
@@ -918,6 +923,126 @@ void IsobandLayer::generate_gridEngine(CTPP::CDT& theGlobals,
   catch (...)
   {
     throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Contour grid data on its native grid with the contour engine
+ *
+ * The query server fetches the values in the data geometry, and the contour
+ * engine contours them in the projected coordinates of the grid as with
+ * querydata. Precontoured isobands are used when available.
+ */
+// ----------------------------------------------------------------------
+
+bool IsobandLayer::generate_gridNative(CTPP::CDT& theGlobals,
+                                       CTPP::CDT& theLayersCdt,
+                                       State& theState)
+{
+  try
+  {
+    std::unique_ptr<boost::timer::auto_cpu_timer> timer;
+    if (theState.useTimer())
+    {
+      std::string report = "IsobandLayer::generate finished in %t sec CPU, %w sec real\n";
+      timer = std::make_unique<boost::timer::auto_cpu_timer>(2, report);
+    }
+
+    const auto* gridEngine = theState.getGridEngine();
+    const auto spec = gridSpec(theState);
+    const auto valid_time = getValidTime();
+
+    auto values = GridNative::fetch(*gridEngine, *spec, valid_time);
+    if (!values)
+      return false;
+
+    const auto& crs = projection.getCRS();
+    const auto& box = projection.getBox();
+    const auto clipbox = getClipBox(box);
+
+    // The query server has applied the multiplier and offset
+    auto param = TS::ParameterFactory::instance().parse(paraminfo.parameter, true);
+    Engine::Contour::Options options = contourOptions(param, valid_time, box);
+    options.multiplier.reset();
+    options.offset.reset();
+
+    auto coords = GridNative::coordinates(*values, crs);
+    options.subdivide = effective_subdivide(subdivide, subdivide_min_cell_pixels, *coords, box);
+
+    auto recipe = makeRecipe(theState, options, crs, false, false);
+    Fmi::hash_combine(recipe.options_hash, spec->hash());
+    recipe.grid = spec;
+    const auto stored = findPrecontoured(theState, recipe, *values, valid_time, crs, options);
+
+    std::vector<OGRGeometryPtr> geoms;
+    std::optional<double> cost;
+    if (stored)
+      geoms = Precontour::clipIsobands(*stored, clipbox);
+    else
+    {
+      Fmi::check_cancelled();
+      const auto contour_start = std::chrono::steady_clock::now();
+      const auto& contourer = theState.getContourEngine();
+      geoms = contourer.contour(values->hash, crs, *values->matrix, *coords, clipbox, options);
+      cost = elapsedMilliseconds(contour_start);
+    }
+    recordContourUsage(theState, recipe, values->origintime, valid_time, cost);
+    Fmi::check_cancelled();
+
+    filter.bbox(box);
+    filter.apply(geoms, true);
+
+    const auto& gis = theState.getGisEngine();
+    OGRGeometryPtr inshape;
+    OGRGeometryPtr outshape;
+    getMapShapes(gis, crs, box, clipbox, inshape, outshape);
+
+    intersections.init(paraminfo.producer, gridEngine, projection, valid_time, theState);
+
+    CTPP::CDT object_cdt;
+    std::string objectKey = "isoband:" + paraminfo.parameter + ":" + qid;
+    object_cdt["objectKey"] = objectKey;
+
+    addClipRect(theLayersCdt, theGlobals, box, theState);
+
+    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    group_cdt["start"] = "<g";
+    group_cdt["end"] = "</g>";
+    theState.addAttributes(theGlobals, group_cdt, attributes);
+
+    for (unsigned int i = 0; i < geoms.size(); i++)
+    {
+      Fmi::check_cancelled();
+      const OGRGeometryPtr& geom = geoms[i];
+      if (geom && geom->IsEmpty() == 0)
+      {
+        OGRGeometryPtr geom2 = clipIsoband(*geom, clipbox, inshape, outshape);
+        if (geom2 && geom2->IsEmpty() == 0)
+          addIsoband(theGlobals,
+                     object_cdt,
+                     group_cdt,
+                     theState,
+                     *geom2,
+                     isobands[i],
+                     valid_time,
+                     crs,
+                     box);
+      }
+    }
+
+    theGlobals["objects"][objectKey] = object_cdt;
+    theGlobals["bbox"] = Fmi::to_string(box.xmin()) + "," + Fmi::to_string(box.ymin()) + "," +
+                         Fmi::to_string(box.xmax()) + "," + Fmi::to_string(box.ymax());
+    if (precision >= 1.0)
+      theGlobals["precision"] = pow(10.0, -static_cast<int>(precision));
+
+    theLayersCdt.PushBack(group_cdt);
+    return true;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Native grid isobands failed");
   }
 }
 

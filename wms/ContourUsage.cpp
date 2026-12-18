@@ -209,6 +209,8 @@ void ContourUsage::record(const ContourRecipe& theRecipe,
       entry.recipe.options = theRecipe.options;
     if (theRecipe.forced)
       entry.recipe.forced = true;
+    if (theRecipe.grid)
+      entry.recipe.grid = theRecipe.grid;
     entry.leads[lead_bin(theLeadHours)] += 1;
     ++entry.count;
   }

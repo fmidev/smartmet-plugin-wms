@@ -39,6 +39,11 @@ namespace Plugin
 {
 namespace Dali
 {
+namespace GridNative
+{
+struct Spec;
+}  // namespace GridNative
+
 struct ContourRecipe
 {
   std::string type;      // isoband or isoline
@@ -60,6 +65,10 @@ struct ContourRecipe
   // The contouring options of a request with the time and bounding box
   // cleared, for precontouring the recipe. Not part of the hash.
   std::shared_ptr<const Engine::Contour::Options> options;
+
+  // What the query server must fetch for a grid recipe, see GridNative.h. Not part of
+  // the hash, the recipe hash includes its hash.
+  std::shared_ptr<const GridNative::Spec> grid;
 
   std::size_t hash() const;
 

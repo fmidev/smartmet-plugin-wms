@@ -63,6 +63,16 @@ PrecontourStore::GeometriesPtr find(PrecontourStore* theStore,
                                     const Fmi::SpatialReference& theCRS,
                                     const Engine::Contour::Options& theOptions);
 
+// The same for grid data: the model identifies the generation for removing the contours,
+// the data hash the values
+PrecontourStore::GeometriesPtr find(PrecontourStore* theStore,
+                                    const ContourRecipe& theRecipe,
+                                    std::size_t theModelHash,
+                                    std::size_t theDataHash,
+                                    const Fmi::DateTime& theTime,
+                                    const Fmi::SpatialReference& theCRS,
+                                    const Engine::Contour::Options& theOptions);
+
 // Clip stored isobands with the box into new geometries. Empty results are kept as
 // null pointers so that the indices still match the isobands.
 std::vector<OGRGeometryPtr> clipIsobands(const PrecontourStore::Geometries& theGeometries,

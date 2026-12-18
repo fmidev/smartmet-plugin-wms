@@ -322,8 +322,15 @@ ContourRecipe Layer::contourRecipe(const State& theState,
 
     recipe.type = theType;
     recipe.source = (paraminfo.source == std::string("grid") ? "grid" : "querydata");
-    recipe.producer = plugin.resolveProducer(
-        paraminfo.producer ? *paraminfo.producer : theState.getConfig().defaultModel());
+    const auto& producer =
+        (paraminfo.producer ? *paraminfo.producer : theState.getConfig().defaultModel());
+    if (recipe.source == "grid")
+    {
+      const auto* gridEngine = theState.getGridEngine();
+      recipe.producer = (gridEngine ? gridEngine->getProducerName(producer) : producer);
+    }
+    else
+      recipe.producer = plugin.resolveProducer(producer);
     recipe.parameter = paraminfo.parameter;
     recipe.level = paraminfo.level;
     recipe.crs = (projection.crs ? *projection.crs : std::string("data"));
@@ -354,6 +361,84 @@ PrecontourStore::GeometriesPtr Layer::findPrecontoured(
 {
   return Precontour::find(
       theState.getPlugin().getPrecontourStore(), theRecipe, theQ, theValidTime, theCRS, theOptions);
+}
+
+void Layer::recordContourUsage(const State& theState,
+                               const ContourRecipe& theRecipe,
+                               const std::optional<Fmi::DateTime>& theOriginTime,
+                               const Fmi::DateTime& theValidTime,
+                               std::optional<double> theCost) const
+{
+  try
+  {
+    auto* usage = theState.getPlugin().getContourUsage();
+    if (usage == nullptr || theRecipe.type.empty())
+      return;
+
+    double leadhours = 0;
+    if (theOriginTime)
+      leadhours =
+          static_cast<double>(theValidTime.as_time_t() - theOriginTime->as_time_t()) / 3600.0;
+
+    usage->record(theRecipe, leadhours, theCost);
+  }
+  catch (...)
+  {
+    Fmi::Exception(BCP, "Failed to record contouring usage", nullptr).printError();
+  }
+}
+
+bool Layer::useNativeGrid(const State& theState) const
+{
+  try
+  {
+    if (paraminfo.source != std::string("grid") || origintime || !projection.crs ||
+        *projection.crs == "data" || paraminfo.parameter.empty())
+      return false;
+
+    const auto* gridEngine = theState.getGridEngine();
+    if (gridEngine == nullptr || !gridEngine->isEnabled())
+      return false;
+
+    const auto& settings = theState.getConfig().precontour();
+    const auto& producer =
+        (paraminfo.producer ? *paraminfo.producer : theState.getConfig().defaultModel());
+    return settings.producerEnabled(gridEngine->getProducerName(producer));
+  }
+  catch (...)
+  {
+    return false;
+  }
+}
+
+GridNative::SpecPtr Layer::gridSpec(const State& theState) const
+{
+  auto spec = std::make_shared<GridNative::Spec>();
+  const auto& producer =
+      (paraminfo.producer ? *paraminfo.producer : theState.getConfig().defaultModel());
+  spec->producer = theState.getGridEngine()->getProducerName(producer);
+  spec->parameter = paraminfo.parameter;
+  spec->multiplier = multiplier;
+  spec->offset = offset;
+  spec->paraminfo = paraminfo;
+  return spec;
+}
+
+PrecontourStore::GeometriesPtr Layer::findPrecontoured(
+    const State& theState,
+    const ContourRecipe& theRecipe,
+    const GridNative::Values& theValues,
+    const Fmi::DateTime& theValidTime,
+    const Fmi::SpatialReference& theCRS,
+    const Engine::Contour::Options& theOptions) const
+{
+  return Precontour::find(theState.getPlugin().getPrecontourStore(),
+                          theRecipe,
+                          theValues.model,
+                          theValues.hash,
+                          theValidTime,
+                          theCRS,
+                          theOptions);
 }
 
 void Layer::recordContourUsage(const State& theState,

@@ -90,6 +90,48 @@ std::optional<std::size_t> storeKey(const ContourRecipe& theRecipe,
  */
 // ----------------------------------------------------------------------
 
+namespace
+{
+PrecontourStore::GeometriesPtr find_key(PrecontourStore* theStore,
+                                        std::size_t theModelHash,
+                                        std::size_t theKey,
+                                        const Fmi::SpatialReference& theCRS)
+{
+  auto geoms = theStore->find(theKey);
+  if (geoms)
+    return geoms;
+
+  // Load from the disk store into the memory store. Files carry no spatial reference.
+  auto* disk = theStore->disk();
+  if (disk == nullptr)
+    return {};
+  auto loaded = disk->find(theModelHash, theKey);
+  if (!loaded)
+    return {};
+  for (const auto& geom : *loaded)
+    if (geom)
+      geom->assignSpatialReference(theCRS.get());
+  theStore->insert(theKey, theModelHash, loaded);
+  return loaded;
+}
+
+// True if the request may use precontoured geometries
+bool usable(PrecontourStore* theStore,
+            const ContourRecipe& theRecipe,
+            const Fmi::SpatialReference& theCRS,
+            const Engine::Contour::Options& theOptions)
+{
+  if (theStore == nullptr || !theRecipe.ineligible.empty())
+    return false;
+
+  // Subdivision is active only at high zoom levels, where contouring on the fly is cheap
+  if (theOptions.subdivide > 0)
+    return false;
+
+  return !needsGlobeShift(theCRS, theOptions);
+}
+}  // namespace
+
 PrecontourStore::GeometriesPtr find(PrecontourStore* theStore,
                                     const ContourRecipe& theRecipe,
                                     const Engine::Querydata::Q& theQ,
@@ -99,41 +141,41 @@ PrecontourStore::GeometriesPtr find(PrecontourStore* theStore,
 {
   try
   {
-    if (theStore == nullptr || !theRecipe.ineligible.empty() || theRecipe.source != "querydata")
-      return {};
-
-    // Subdivision is active only at high zoom levels, where contouring on the fly is cheap
-    if (theOptions.subdivide > 0)
-      return {};
-
-    if (needsGlobeShift(theCRS, theOptions))
+    if (theRecipe.source != "querydata" || !usable(theStore, theRecipe, theCRS, theOptions))
       return {};
 
     const auto key = storeKey(theRecipe, theQ, theTime);
     if (!key)
       return {};
 
-    auto geoms = theStore->find(*key);
-    if (geoms)
-      return geoms;
-
-    // Load from the disk store into the memory store. Files carry no spatial reference.
-    auto* disk = theStore->disk();
-    if (disk == nullptr)
-      return {};
-    const auto model = theQ->modelHashValue(theTime);
-    auto loaded = disk->find(model, *key);
-    if (!loaded)
-      return {};
-    for (const auto& geom : *loaded)
-      if (geom)
-        geom->assignSpatialReference(theCRS.get());
-    theStore->insert(*key, model, loaded);
-    return loaded;
+    return find_key(theStore, theQ->modelHashValue(theTime), *key, theCRS);
   }
   catch (...)
   {
     // The store is only an optimization
+    Fmi::Exception(BCP, "Precontoured geometry lookup failed", nullptr).printError();
+    return {};
+  }
+}
+
+PrecontourStore::GeometriesPtr find(PrecontourStore* theStore,
+                                    const ContourRecipe& theRecipe,
+                                    std::size_t theModelHash,
+                                    std::size_t theDataHash,
+                                    const Fmi::DateTime& theTime,
+                                    const Fmi::SpatialReference& theCRS,
+                                    const Engine::Contour::Options& theOptions)
+{
+  try
+  {
+    if (theRecipe.source != "grid" || !usable(theStore, theRecipe, theCRS, theOptions))
+      return {};
+
+    const auto key = PrecontourStore::key(theDataHash, theRecipe.hash(), theTime);
+    return find_key(theStore, theModelHash, key, theCRS);
+  }
+  catch (...)
+  {
     Fmi::Exception(BCP, "Precontoured geometry lookup failed", nullptr).printError();
     return {};
   }
