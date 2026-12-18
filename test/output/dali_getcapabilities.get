@@ -2315,6 +2315,38 @@
         {
           "image" : 
           {
+            "height" : 234,
+            "width" : 720
+          },
+          "name" : "gfs_pacific_masks",
+          "path" : 
+          [
+            "test",
+            "gfs_pacific_masks"
+          ],
+          "producer" : "gfs",
+          "projection" : 
+          {
+            "crs" : "EPSG:3857",
+            "x1" : 0,
+            "x2" : 40075016.68,
+            "xsize" : 720,
+            "y1" : 2000000,
+            "y2" : 15000000,
+            "ysize" : 234
+          },
+          "time" : 
+          {
+            "default" : "20170323T060000",
+            "origintime" : "20170323T000000",
+            "values" : "20170323T060000"
+          },
+          "title" : "GFS temperature inside Russia and the United States in a Pacific view",
+          "url_template" : "/dali?customer=test&product=gfs_pacific_masks&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 800,
             "width" : 800
           },
@@ -3036,6 +3068,38 @@
           },
           "title" : "Grid cells",
           "url_template" : "/dali?customer=test&product=grid_cells&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 460,
+            "width" : 60
+          },
+          "name" : "grid_cells_laea_antipode",
+          "path" : 
+          [
+            "test",
+            "grid_cells_laea_antipode"
+          ],
+          "producer" : "gfs",
+          "projection" : 
+          {
+            "crs" : "EPSG:3035",
+            "x1" : 16950000,
+            "x2" : 17100000,
+            "xsize" : 60,
+            "y1" : 1700000,
+            "y2" : 2850000,
+            "ysize" : 460
+          },
+          "time" : 
+          {
+            "default" : "20170323T060000",
+            "origintime" : "20170323T000000",
+            "values" : "20170323T060000"
+          },
+          "title" : "Grid cells of global data next to the antipode of the center of EPSG:3035",
+          "url_template" : "/dali?customer=test&product=grid_cells_laea_antipode&time={time}"
         },
         {
           "abstract" : 
