@@ -1,6 +1,6 @@
 # Precontouring (design)
 
-Status: phases 1 and 2 implemented (see [Implementation phases](#11-implementation-phases)).
+Status: phases 1 to 3 implemented (see [Implementation phases](#11-implementation-phases)).
 Work is done on branches named `precontouring` in the WMS plugin, the querydata engine and
 the grid engine.
 
@@ -88,24 +88,26 @@ Implemented in `wms/ContourUsage.{h,cpp}` and reported by the private admin requ
 `/admin?what=wms:precontour`. Recording is enabled by `precontour.statistics` (default
 true).
 
-`ContourUsageTracker` records every isoband and isoline contour call.
+`ContourUsage` records every querydata isoband and isoline contour call.
 
 **Recipe key**: source (querydata/grid), producer, parameter, level, CRS hash and the box
 independent parts of `Contour::Options`: limits or isovalues, closed range, interpolation,
 extrapolation, multiplier and offset, smoothing filters, smoother, validate, strict and
-desliver. Time, bounding box and subdivision are not part of the key. Layer specific
-processing (`time_aggregate`, TFP) is included in the key. Heatmaps, `sampleresolution`
-and `interval_start` requests are marked ineligible.
+desliver. Time, bounding box and subdivision are not part of the key. Producer aliases are
+resolved to the producer names of the querydata engine. Layer specific processing (TFP) is
+included in the key. Heatmaps, sampling, `time_aggregate`, TFP, `minarea` in pixels and
+requests for a specific origin time are marked ineligible.
 
 **Statistics per recipe**:
 
 - request rate with exponential decay (half-life about one hour)
-- measured contouring time on cache misses
+- measured contouring time of the requests which contoured the data themselves
 - a decaying histogram of requested lead times, `valid_time - origintime`. For
   observations, which have no origin time, `valid_time - latest data time`.
 
-**Score** is request rate times average contouring cost. Only producers enabled for
-precontouring are candidates.
+**Score** is request rate times average contouring cost, i.e. milliseconds of contouring
+per hour. Only producers enabled for precontouring are candidates, and the score must
+exceed `score_threshold` seconds per hour.
 
 **Lead times**: the precontoured lead times are those covering `leadtime_coverage` of the
 requests (default 0.95). Other lead times are contoured on demand.
@@ -210,6 +212,11 @@ In `IsobandLayer` and `IsolineLayer`, before calling `contourer.contour(...)`:
 
 Requests never wait for precontouring in progress.
 
+Clipped precontoured geometries are the same as those contoured for the clip box, but the
+order of the polygons and lines within a multi-geometry and the starting vertices of rings
+may differ. Images are identical, while text outputs such as GeoJSON may list the parts in
+a different order.
+
 Global data shifted across the antimeridian for the requested bbox is stored in the
 canonical longitude range. Requests needing a shifted variant use the on-the-fly path
 until shifting stored geometries is implemented.
@@ -246,9 +253,11 @@ precontour:
 
   threads           = 2;
   max_memory        = "4G";
-  score_threshold   = 1.0;
+  score_threshold   = 1.0;       // seconds of contouring per hour
   max_recipes_per_producer = 50;
   leadtime_coverage = 0.95;
+  interval          = 60;        // seconds between selection rounds
+  max_load          = 0;         // load average limit, 0 = number of cores
 
   crs:
   {
@@ -279,8 +288,15 @@ the native grid contouring path.
 
 ## 10. Monitoring
 
-An admin request reports the recipes with their scores and lead time coverage, the queue
-length, jobs done and cancelled, store sizes, hit and miss counts, and disk cleanup counts.
+Two private admin requests:
+
+- `what=wms:precontour` lists the recipes with their scores and lead time coverage.
+- `what=wms:precontour-status` reports the data events, selection rounds, queue length,
+  jobs done, cancelled and failed, contouring time, store sizes and hit, miss and eviction
+  counts. Disk cleanup counts are added with the disk store.
+
+A request using precontoured contours is counted in the request rate of its recipe but not
+in its contouring cost, or precontoured recipes would soon look cheap and be dropped.
 
 ## 11. Implementation phases
 
@@ -290,7 +306,12 @@ length, jobs done and cancelled, store sizes, hit and miss counts, and disk clea
 2. Usage tracker and the admin report, reporting only. Done for querydata isobands and
    isolines. Producers are recorded by the name the layer uses, aliases are not resolved
    yet.
-3. Querydata precontouring with the memory store and clipping on request.
+3. Querydata precontouring with the memory store and clipping on request. Done:
+   `PrecontourWorker`, `PrecontourStore` and the lookups in `IsobandLayer` and
+   `IsolineLayer`. Not yet: TFP layers (ineligible for now), shifting stored geometries
+   across the antimeridian, and the load based back-off ignores the number of active
+   requests. The contour engine also caches the full grid contours it calculates for the
+   worker, so they occupy memory twice until its cache drops them.
 4. Forced recipes and CRS selection.
 5. Disk store with reuse at startup and the sweeper.
 6. Native grid path for grid producers.

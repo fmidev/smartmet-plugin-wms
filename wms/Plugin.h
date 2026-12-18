@@ -9,6 +9,7 @@
 #include "Config.h"
 #include "ContourUsage.h"
 #include "ParameterInfo.h"
+#include "PrecontourWorker.h"
 #include "Product.h"
 #include "StyleSheet.h"
 #include "press/ConverterCache.h"
@@ -22,6 +23,7 @@
 #include <spine/SmartMetCache.h>
 #include <spine/SmartMetPlugin.h>
 #include <spine/Thread.h>
+#include <atomic>
 #include <chrono>
 #include <cstddef>
 #include <list>
@@ -216,6 +218,10 @@ class Plugin : public SmartMetPlugin
 
   // Contouring usage statistics, nullptr if disabled
   ContourUsage* getContourUsage() const { return itsContourUsage.get(); }
+  PrecontourStore* getPrecontourStore() const { return itsPrecontourStore.load(); }
+
+  // The querydata producer name of a name or an alias
+  std::string resolveProducer(const std::string& theProducer) const;
 
   std::shared_ptr<std::string> findInImageCache(std::size_t hash) const;
   void insertInImageCache(std::size_t hash, const std::shared_ptr<std::string>& data);
@@ -316,8 +322,12 @@ class Plugin : public SmartMetPlugin
   // Cache results
   mutable std::unique_ptr<ImageCache> itsImageCache;
 
-  // Contouring usage statistics for precontouring
+  // Contouring usage statistics and precontouring, see docs/precontouring.md
   std::unique_ptr<ContourUsage> itsContourUsage;
+  std::unique_ptr<ProducerAliases> itsProducerAliases;
+  std::unique_ptr<PrecontourWorker> itsPrecontourWorker;
+  std::atomic<PrecontourStore*> itsPrecontourStore{nullptr};  // null unless running
+  void initPrecontouring();
 
   // WMS handler (owns WMS configuration and state)
   std::unique_ptr<WMS::Handler> itsWMSHandler;

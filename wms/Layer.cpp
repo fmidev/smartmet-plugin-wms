@@ -12,6 +12,7 @@
 #include "Plugin.h"
 #include "PointData.h"
 #include "Positions.h"
+#include "Precontour.h"
 #include "Projection.h"
 #include "State.h"
 #include "Station.h"
@@ -297,48 +298,32 @@ bool Layer::validLayer(const State& theState) const
 
 // ----------------------------------------------------------------------
 /*!
- * \brief Get the model data
- *
- * Note: It is not an error to request a model when the producer
- * refers to observations; we'll simply return an empty model instead.
+ * \brief Precontouring recipes, lookups and usage statistics
  */
 // ----------------------------------------------------------------------
 
-void Layer::recordContourUsage(const State& theState,
-                               const std::string& theType,
-                               const Engine::Contour::Options& theOptions,
-                               std::size_t theExtraHash,
-                               std::string theIneligible,
-                               const Fmi::SpatialReference& theCRS,
-                               const Engine::Querydata::Q& theQ,
-                               const Fmi::DateTime& theValidTime,
-                               std::chrono::steady_clock::time_point theStart) const
+ContourRecipe Layer::contourRecipe(const State& theState,
+                                   const std::string& theType,
+                                   const Engine::Contour::Options& theOptions,
+                                   std::size_t theExtraHash,
+                                   std::string theIneligible,
+                                   const Fmi::SpatialReference& theCRS) const
 {
-  // Statistics must never fail a request
+  ContourRecipe recipe;
   try
   {
-    auto* usage = theState.getPlugin().getContourUsage();
-    if (usage == nullptr)
-      return;
-
-    const double cost =
-        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - theStart)
-            .count();
+    auto& plugin = theState.getPlugin();
+    if (plugin.getContourUsage() == nullptr && plugin.getPrecontourStore() == nullptr)
+      return recipe;
 
     // Only the latest data is precontoured
     if (theIneligible.empty() && origintime)
       theIneligible = "origintime";
 
-    double leadhours = 0;
-    if (theQ)
-      leadhours =
-          static_cast<double>(theValidTime.as_time_t() - theQ->originTime().EpochTime()) / 3600.0;
-
-    ContourRecipe recipe;
     recipe.type = theType;
     recipe.source = (paraminfo.source == std::string("grid") ? "grid" : "querydata");
-    recipe.producer =
-        (paraminfo.producer ? *paraminfo.producer : theState.getConfig().defaultModel());
+    recipe.producer = plugin.resolveProducer(
+        paraminfo.producer ? *paraminfo.producer : theState.getConfig().defaultModel());
     recipe.parameter = paraminfo.parameter;
     recipe.level = paraminfo.level;
     recipe.crs = (projection.crs ? *projection.crs : std::string("data"));
@@ -346,8 +331,49 @@ void Layer::recordContourUsage(const State& theState,
     recipe.options_hash = ContourRecipe::optionsHash(theOptions);
     Fmi::hash_combine(recipe.options_hash, theExtraHash);
     recipe.ineligible = std::move(theIneligible);
+    if (recipe.ineligible.empty())
+      recipe.options =
+          std::make_shared<Engine::Contour::Options>(Precontour::precontourOptions(theOptions));
+  }
+  catch (...)
+  {
+    Fmi::Exception(BCP, "Failed to establish the contouring recipe", nullptr).printError();
+    recipe.ineligible = "error";
+  }
+  return recipe;
+}
 
-    usage->record(recipe, leadhours, cost);
+PrecontourStore::GeometriesPtr Layer::findPrecontoured(
+    const State& theState,
+    const ContourRecipe& theRecipe,
+    const Engine::Querydata::Q& theQ,
+    const Fmi::DateTime& theValidTime,
+    const Fmi::SpatialReference& theCRS,
+    const Engine::Contour::Options& theOptions) const
+{
+  return Precontour::find(
+      theState.getPlugin().getPrecontourStore(), theRecipe, theQ, theValidTime, theCRS, theOptions);
+}
+
+void Layer::recordContourUsage(const State& theState,
+                               const ContourRecipe& theRecipe,
+                               const Engine::Querydata::Q& theQ,
+                               const Fmi::DateTime& theValidTime,
+                               std::optional<double> theCost) const
+{
+  // Statistics must never fail a request
+  try
+  {
+    auto* usage = theState.getPlugin().getContourUsage();
+    if (usage == nullptr || theRecipe.type.empty())
+      return;
+
+    double leadhours = 0;
+    if (theQ)
+      leadhours =
+          static_cast<double>(theValidTime.as_time_t() - theQ->originTime().EpochTime()) / 3600.0;
+
+    usage->record(theRecipe, leadhours, theCost);
   }
   catch (...)
   {
@@ -355,9 +381,18 @@ void Layer::recordContourUsage(const State& theState,
   }
 }
 
+double Layer::elapsedMilliseconds(std::chrono::steady_clock::time_point theStart)
+{
+  return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - theStart)
+      .count();
+}
+
 // ----------------------------------------------------------------------
 /*!
- * \brief Establish the model for the layer
+ * \brief Get the model data
+ *
+ * Note: It is not an error to request a model when the producer
+ * refers to observations; we'll simply return an empty model instead.
  */
 // ----------------------------------------------------------------------
 

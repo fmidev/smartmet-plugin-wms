@@ -791,6 +791,62 @@
             "min": 0,
             "max": 1,
             "doc": "Fraction of the requests the reported range of lead times must cover."
+          },
+          "enabled": {
+            "type": "bool",
+            "default": false,
+            "doc": "Precontour the data of all querydata producers selected by the usage statistics. Producers may override this in precontour.producers."
+          },
+          "producers": {
+            "type": "group",
+            "doc": "Producer specific settings by querydata producer name.",
+            "map": {
+              "node": {
+                "type": "group",
+                "settings": {
+                  "enabled": {
+                    "type": "bool",
+                    "doc": "Precontour the producer, overrides precontour.enabled."
+                  }
+                }
+              }
+            }
+          },
+          "threads": {
+            "type": "int",
+            "default": 2,
+            "min": 1,
+            "doc": "Number of low priority precontouring threads."
+          },
+          "max_memory": {
+            "$ref": "byteSize",
+            "default": 4294967296,
+            "doc": "Memory budget of the precontoured geometries; the least recently used ones are dropped."
+          },
+          "score_threshold": {
+            "type": "float",
+            "default": 1.0,
+            "min": 0,
+            "doc": "Minimum score of a recipe for precontouring, in seconds of contouring per hour."
+          },
+          "max_recipes_per_producer": {
+            "type": "int",
+            "default": 50,
+            "min": 1,
+            "doc": "Maximum number of recipes precontoured per producer."
+          },
+          "interval": {
+            "type": "int",
+            "default": 60,
+            "min": 1,
+            "unit": "s",
+            "doc": "Interval of the selection rounds which precontour the recipes the statistics have selected since the data arrived."
+          },
+          "max_load": {
+            "type": "float",
+            "default": 0,
+            "min": 0,
+            "doc": "Precontouring waits while the 1 minute load average exceeds this; 0 means the number of cores."
           }
         }
       },

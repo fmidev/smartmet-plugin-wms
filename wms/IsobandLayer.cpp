@@ -13,6 +13,7 @@
 #include "JsonTools.h"
 #include "Layer.h"
 #include "MapboxVectorTile.h"
+#include "Precontour.h"
 #include "Projection.h"
 #include "Properties.h"
 #include "State.h"
@@ -972,18 +973,15 @@ Engine::Contour::Options IsobandLayer::contourOptions(const Spine::Parameter& pa
 
 // ----------------------------------------------------------------------
 /*!
- * \brief Record the contouring in the usage statistics for precontouring
+ * \brief The precontouring recipe of the layer
  */
 // ----------------------------------------------------------------------
 
-void IsobandLayer::recordUsage(const State& theState,
-                               const Engine::Contour::Options& theOptions,
-                               const Fmi::SpatialReference& theCRS,
-                               const Engine::Querydata::Q& theQ,
-                               const Fmi::DateTime& theValidTime,
-                               bool theSampled,
-                               bool theTfp,
-                               std::chrono::steady_clock::time_point theStart) const
+ContourRecipe IsobandLayer::makeRecipe(const State& theState,
+                                       const Engine::Contour::Options& theOptions,
+                                       const Fmi::SpatialReference& theCRS,
+                                       bool theSampled,
+                                       bool theTfp) const
 {
   std::string reason;
   if (heatmap.resolution)
@@ -992,6 +990,8 @@ void IsobandLayer::recordUsage(const State& theState,
     reason = "sampling";
   else if (time_aggregate)
     reason = "time_aggregate";
+  else if (theTfp)
+    reason = "tfp";  // the worker does not calculate TFP fields yet
   else if (minarea && areaunit == "px^2")
     reason = "minarea px^2";
 
@@ -999,8 +999,7 @@ void IsobandLayer::recordUsage(const State& theState,
   if (theTfp && tfp)
     ComputedFields::hashTfpOptions(extra, *tfp);
 
-  recordContourUsage(
-      theState, "isoband", theOptions, extra, reason, theCRS, theQ, theValidTime, theStart);
+  return contourRecipe(theState, "isoband", theOptions, extra, reason, theCRS);
 }
 
 // ----------------------------------------------------------------------
@@ -1220,26 +1219,10 @@ void IsobandLayer::generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersC
     }
 
     const auto& qEngine = theState.getQEngine();
-    auto matrix = qEngine.getValues(q, options.parameter, valueshash, options.time);
-
-    // The sum of the time steps of the interval; the contour cache key is salted with it
-    if (time_aggregate)
-    {
-      matrix = sumValues(q, qEngine, options.parameter, valueshash, valid_time);
-      Fmi::hash_combine(qhash, Fmi::hash_value(*time_aggregate));
-      Fmi::hash_combine(qhash, Fmi::hash_value(*interval_start));
-    }
 
     // Avoid reprojecting data when sampling has been used for better speed (and accuracy)
     CoordinatesPtr coords =
         (sampleresolution ? qEngine.getWorldCoordinates(q) : qEngine.getWorldCoordinates(q, crs));
-
-    // When TFP mode is active, replace the fetched underlying field with
-    // its Thermal Front Parameter derivative before contouring. The
-    // contour cache key gets salted with the TFP options so different
-    // TFP configs don't share cache entries.
-    if (tfp_mode && matrix)
-      ComputedFields::applyTfp(matrix, qhash, q, qEngine, *tfp);
 
     // Gate bilinear subdivision on output pixel density: if the projected data
     // cells are sub-pixel the interior samples cannot possibly be visible, so
@@ -1247,18 +1230,41 @@ void IsobandLayer::generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersC
     if (coords)
       options.subdivide = effective_subdivide(subdivide, subdivide_min_cell_pixels, *coords, box);
 
-    Fmi::check_cancelled();
-    const auto contour_start = std::chrono::steady_clock::now();
-    std::vector<OGRGeometryPtr> geoms =
-        contourer.contour(qhash, crs, *matrix, *coords, clipbox, options);
-    recordUsage(theState,
-                options,
-                crs,
-                q,
-                valid_time,
-                sampleresolution.has_value(),
-                tfp_mode,
-                contour_start);
+    // Use precontoured isobands if available, see docs/precontouring.md
+
+    const auto recipe = makeRecipe(theState, options, crs, sampleresolution.has_value(), tfp_mode);
+    const auto stored = findPrecontoured(theState, recipe, q, valid_time, crs, options);
+
+    std::vector<OGRGeometryPtr> geoms;
+    std::optional<double> cost;
+
+    if (stored)
+      geoms = Precontour::clipIsobands(*stored, clipbox);
+    else
+    {
+      auto matrix = qEngine.getValues(q, options.parameter, valueshash, options.time);
+
+      // The sum of the time steps of the interval; the contour cache key is salted with it
+      if (time_aggregate)
+      {
+        matrix = sumValues(q, qEngine, options.parameter, valueshash, valid_time);
+        Fmi::hash_combine(qhash, Fmi::hash_value(*time_aggregate));
+        Fmi::hash_combine(qhash, Fmi::hash_value(*interval_start));
+      }
+
+      // When TFP mode is active, replace the fetched underlying field with
+      // its Thermal Front Parameter derivative before contouring. The
+      // contour cache key gets salted with the TFP options so different
+      // TFP configs don't share cache entries.
+      if (tfp_mode && matrix)
+        ComputedFields::applyTfp(matrix, qhash, q, qEngine, *tfp);
+
+      Fmi::check_cancelled();
+      const auto contour_start = std::chrono::steady_clock::now();
+      geoms = contourer.contour(qhash, crs, *matrix, *coords, clipbox, options);
+      cost = elapsedMilliseconds(contour_start);
+    }
+    recordContourUsage(theState, recipe, q, valid_time, cost);
     Fmi::check_cancelled();
 
     filter.bbox(box);
@@ -1560,15 +1566,6 @@ void IsobandLayer::addMVTLayer(MVTTileBuilder& theBuilder, State& theState)
     Fmi::hash_combine(valueshash, options.data_hash_value());
 
     const auto& qEngine = theState.getQEngine();
-    auto matrix = qEngine.getValues(q, options.parameter, valueshash, options.time);
-
-    // The sum of the time steps of the interval; the contour cache key is salted with it
-    if (time_aggregate)
-    {
-      matrix = sumValues(q, qEngine, options.parameter, valueshash, valid_time);
-      Fmi::hash_combine(qhash, Fmi::hash_value(*time_aggregate));
-      Fmi::hash_combine(qhash, Fmi::hash_value(*interval_start));
-    }
 
     CoordinatesPtr coords =
         (sampleresolution ? qEngine.getWorldCoordinates(q) : qEngine.getWorldCoordinates(q, crs));
@@ -1576,12 +1573,32 @@ void IsobandLayer::addMVTLayer(MVTTileBuilder& theBuilder, State& theState)
     if (coords)
       options.subdivide = effective_subdivide(subdivide, subdivide_min_cell_pixels, *coords, box);
 
-    Fmi::check_cancelled();
-    const auto contour_start = std::chrono::steady_clock::now();
-    std::vector<OGRGeometryPtr> geoms =
-        contourer.contour(qhash, crs, *matrix, *coords, clipbox, options);
-    recordUsage(
-        theState, options, crs, q, valid_time, sampleresolution.has_value(), false, contour_start);
+    const auto recipe = makeRecipe(theState, options, crs, sampleresolution.has_value(), false);
+    const auto stored = findPrecontoured(theState, recipe, q, valid_time, crs, options);
+
+    std::vector<OGRGeometryPtr> geoms;
+    std::optional<double> cost;
+
+    if (stored)
+      geoms = Precontour::clipIsobands(*stored, clipbox);
+    else
+    {
+      auto matrix = qEngine.getValues(q, options.parameter, valueshash, options.time);
+
+      // The sum of the time steps of the interval; the contour cache key is salted with it
+      if (time_aggregate)
+      {
+        matrix = sumValues(q, qEngine, options.parameter, valueshash, valid_time);
+        Fmi::hash_combine(qhash, Fmi::hash_value(*time_aggregate));
+        Fmi::hash_combine(qhash, Fmi::hash_value(*interval_start));
+      }
+
+      Fmi::check_cancelled();
+      const auto contour_start = std::chrono::steady_clock::now();
+      geoms = contourer.contour(qhash, crs, *matrix, *coords, clipbox, options);
+      cost = elapsedMilliseconds(contour_start);
+    }
+    recordContourUsage(theState, recipe, q, valid_time, cost);
     Fmi::check_cancelled();
 
     filter.bbox(box);

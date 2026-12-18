@@ -1,0 +1,174 @@
+// ======================================================================
+/*!
+ * \brief Precontours querydata as it arrives, see docs/precontouring.md
+ *
+ * A listener registered to the querydata engine merely records which
+ * producers have new data and wakes up the scheduler thread, so that the
+ * engine can continue immediately. The scheduler selects the recipes worth
+ * precontouring from the usage statistics and queues a job for each
+ * (recipe, time) whose contours are not yet stored. A small pool of low
+ * priority threads contours the full grids into the memory store.
+ *
+ * Requests never wait for precontouring: until the contours are stored
+ * requests contour their own bounding boxes as usual.
+ */
+// ======================================================================
+
+#pragma once
+
+#include "Config.h"
+#include "ContourUsage.h"
+#include "PrecontourStore.h"
+#include <macgyver/AtomicSharedPtr.h>
+#include <macgyver/DateTime.h>
+#include <atomic>
+#include <condition_variable>
+#include <deque>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <set>
+#include <string>
+#include <thread>
+#include <unordered_set>
+#include <vector>
+
+namespace SmartMet
+{
+namespace Engine
+{
+namespace Contour
+{
+class Engine;
+}
+namespace Querydata
+{
+class Engine;
+struct DataEvent;
+}  // namespace Querydata
+}  // namespace Engine
+
+namespace Spine
+{
+class Table;
+}
+
+namespace Plugin
+{
+namespace Dali
+{
+// Resolves producer aliases to the producer names used by the querydata engine
+class ProducerAliases
+{
+ public:
+  explicit ProducerAliases(const Engine::Querydata::Engine* theEngine);
+
+  // The producer name for the name or alias, or the name itself if unknown. Never throws.
+  std::string resolve(const std::string& theName) const;
+
+ private:
+  using Aliases = std::map<std::string, std::string>;
+
+  void refresh() const;
+
+  const Engine::Querydata::Engine* itsEngine;
+  mutable Fmi::AtomicSharedPtr<const Aliases> itsAliases;
+  mutable std::atomic<std::time_t> itsUpdateTime{0};
+  mutable std::mutex itsRefreshMutex;
+};
+
+class PrecontourWorker
+{
+ public:
+  struct Statistics
+  {
+    std::size_t events = 0;      // data events received
+    std::size_t rounds = 0;      // selection rounds
+    std::size_t queued = 0;      // jobs queued
+    std::size_t done = 0;        // jobs contoured and stored
+    std::size_t cancelled = 0;   // jobs dropped since the data changed
+    std::size_t failed = 0;      // jobs failed
+    std::size_t busy_waits = 0;  // seconds waited for the load to go down
+    double contour_seconds = 0;  // total time used for contouring
+    std::size_t queue_length = 0;
+    std::size_t recipes = 0;  // recipes selected in the last round
+  };
+
+  PrecontourWorker(const PrecontourSettings& theSettings,
+                   Engine::Querydata::Engine& theQEngine,
+                   const Engine::Contour::Engine& theContourEngine,
+                   const ContourUsage& theUsage);
+
+  ~PrecontourWorker();
+
+  PrecontourWorker(const PrecontourWorker&) = delete;
+  PrecontourWorker& operator=(const PrecontourWorker&) = delete;
+  PrecontourWorker(PrecontourWorker&&) = delete;
+  PrecontourWorker& operator=(PrecontourWorker&&) = delete;
+
+  // Register the data listener and start the threads
+  void start();
+
+  // Remove the listener, cancel the queued jobs and join the threads
+  void stop();
+
+  PrecontourStore& store() { return itsStore; }
+
+  Statistics statistics() const;
+
+  std::unique_ptr<Spine::Table> table() const;
+
+ private:
+  struct Job
+  {
+    ContourRecipe recipe;
+    std::string producer;
+    Fmi::DateTime time;
+    std::size_t model_hash = 0;
+    std::size_t key = 0;
+  };
+
+  void onEvent(const Engine::Querydata::DataEvent& theEvent);
+  void schedulerLoop();
+  void workerLoop();
+  void selectRound(const std::set<std::string>& theProducers, bool theFullRound);
+  std::vector<Job> selectJobs(const std::string& theProducer,
+                              const std::vector<ContourUsage::Summary>& theSummaries,
+                              std::set<std::size_t>& theLiveModels,
+                              std::size_t& theRecipeCount);
+  void run(const Job& theJob);
+  bool waitWhileBusy();
+
+  const PrecontourSettings itsSettings;
+  Engine::Querydata::Engine& itsQEngine;
+  const Engine::Contour::Engine& itsContourEngine;
+  const ContourUsage& itsUsage;
+
+  PrecontourStore itsStore;
+
+  std::size_t itsListenerToken = 0;
+  bool itsListening = false;
+
+  // Producers with new data, guarded by itsSchedulerMutex
+  mutable std::mutex itsSchedulerMutex;
+  std::condition_variable itsSchedulerCondition;
+  std::set<std::string> itsPendingProducers;
+  std::set<std::size_t> itsRemovedModels;
+
+  // Jobs, guarded by itsJobMutex
+  mutable std::mutex itsJobMutex;
+  std::condition_variable itsJobCondition;
+  std::deque<Job> itsJobs;
+  std::unordered_set<std::size_t> itsQueuedKeys;  // queued or running
+
+  std::atomic<bool> itsStopping{false};
+  std::thread itsScheduler;
+  std::vector<std::thread> itsWorkers;
+
+  mutable std::mutex itsStatisticsMutex;
+  Statistics itsStatistics;
+};
+
+}  // namespace Dali
+}  // namespace Plugin
+}  // namespace SmartMet

@@ -23,7 +23,6 @@
 #include <macgyver/DateTime.h>
 #include <timeseries/TimeSeries.h>
 #include <timeseries/TimeSeriesInclude.h>
-#include <chrono>
 #include <cstddef>
 #include <memory>
 #include <optional>
@@ -123,14 +122,11 @@ class IsobandLayer : public Layer
   virtual void generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
 
   void selectLevel(const Engine::Querydata::Q& q) const;
-  void recordUsage(const State& theState,
-                   const Engine::Contour::Options& theOptions,
-                   const Fmi::SpatialReference& theCRS,
-                   const Engine::Querydata::Q& theQ,
-                   const Fmi::DateTime& theValidTime,
-                   bool theSampled,
-                   bool theTfp,
-                   std::chrono::steady_clock::time_point theStart) const;
+  ContourRecipe makeRecipe(const State& theState,
+                           const Engine::Contour::Options& theOptions,
+                           const Fmi::SpatialReference& theCRS,
+                           bool theSampled,
+                           bool theTfp) const;
   ValuesPtr sumValues(const Engine::Querydata::Q& theQ,
                       const Engine::Querydata::Engine& theEngine,
                       const Spine::Parameter& theParam,

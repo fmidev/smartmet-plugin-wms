@@ -5832,6 +5832,14 @@ The plugin configuration file uses libconfig++ syntax.  The path to this file is
 | `precontour.statistics_max_recipes` | 2000 | Maximum number of recipes tracked. The least used ones are dropped. |
 | `precontour.statistics_half_life` | 3600 | Half life in seconds of the decaying request rates, contouring costs and lead time histograms. |
 | `precontour.leadtime_coverage` | 0.95 | Fraction of the requests the reported lead time range of a recipe must cover. |
+| `precontour.enabled` | `false` | Precontour the querydata selected by the usage statistics as soon as it arrives. Requests then clip the stored full grid contours instead of contouring. Requires `precontour.statistics`. Status: private admin request `what=wms:precontour-status`. |
+| `precontour.producers.<name>.enabled` | `precontour.enabled` | Producer specific override of `precontour.enabled`. |
+| `precontour.threads` | 2 | Number of low priority precontouring threads. |
+| `precontour.max_memory` | 4G | Memory budget of the precontoured geometries. The least recently used ones are dropped. |
+| `precontour.score_threshold` | 1.0 | Minimum score of a recipe for precontouring, in seconds of contouring per hour (request rate times the average contouring time). |
+| `precontour.max_recipes_per_producer` | 50 | Maximum number of recipes precontoured per producer. |
+| `precontour.interval` | 60 | Seconds between the selection rounds which also precontour recipes selected after the data arrived. |
+| `precontour.max_load` | 0 | Precontouring waits while the 1 minute load average exceeds this. 0 means the number of cores. |
 | `wms.url` | `/wms` | URL path of the WMS endpoint. |
 | `wms.max_layers` | 10 | Maximum number of WMS layers per GetMap request (DDoS protection). |
 | `wms.quiet` | `false` | If true, suppress WMS error stack traces in the log. Also suppresses the layer metadata update reports. |

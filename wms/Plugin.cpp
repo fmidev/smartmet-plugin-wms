@@ -1147,13 +1147,14 @@ void Plugin::init()
 
     // Contouring usage statistics
 
-    if (itsConfig.precontourStatistics())
+    const auto& precontour = itsConfig.precontour();
+    if (precontour.statistics)
     {
-      itsContourUsage = std::make_unique<ContourUsage>(itsConfig.precontourMaxRecipes(),
-                                                       itsConfig.precontourHalfLife());
+      itsContourUsage =
+          std::make_unique<ContourUsage>(precontour.max_recipes, precontour.half_life);
 
       using AdminRequestAccess = Spine::ContentHandlerMap::AdminRequestAccess;
-      const double coverage = itsConfig.precontourLeadtimeCoverage();
+      const double coverage = precontour.leadtime_coverage;
       itsReactor->addAdminTableRequestHandler(
           this,
           "wms:precontour",
@@ -1397,11 +1398,71 @@ void Plugin::init()
                    Spine::HTTP::Response &theResponse)
             { callRequestHandler(theReactor, theRequest, theResponse); }))
       throw Fmi::Exception(BCP, "Failed to register OGC API - Tiles content handler");
+
+    initPrecontouring();
   }
   catch (...)
   {
     throw Fmi::Exception::Trace(BCP, "Init failed!");
   }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Start precontouring if enabled, see docs/precontouring.md
+ */
+// ----------------------------------------------------------------------
+
+void Plugin::initPrecontouring()
+{
+  try
+  {
+    if (itsQEngine)
+      itsProducerAliases = std::make_unique<ProducerAliases>(itsQEngine.get());
+
+    const auto& precontour = itsConfig.precontour();
+    if (!precontour.anyEnabled() || Spine::Reactor::isShuttingDown())
+      return;
+
+    if (!itsContourUsage)
+    {
+      std::cerr << "Warning: WMS precontouring is disabled since precontour.statistics is "
+                   "false\n";
+      return;
+    }
+    if (!itsQEngine || !itsContourEngine)
+    {
+      std::cerr << "Warning: WMS precontouring is disabled since the querydata or contour "
+                   "engine is not available\n";
+      return;
+    }
+
+    auto worker = std::make_unique<PrecontourWorker>(
+        precontour, *itsQEngine, *itsContourEngine, *itsContourUsage);
+    worker->start();
+    itsPrecontourWorker = std::move(worker);
+    itsPrecontourStore = &itsPrecontourWorker->store();
+
+    using AdminRequestAccess = Spine::ContentHandlerMap::AdminRequestAccess;
+    itsReactor->addAdminTableRequestHandler(
+        this,
+        "wms:precontour-status",
+        AdminRequestAccess::Private,
+        [this](Spine::Reactor& /* theReactor */, const Spine::HTTP::Request& /* theRequest */)
+        { return itsPrecontourWorker->table(); },
+        "WMS precontouring status");
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Failed to start precontouring");
+  }
+}
+
+std::string Plugin::resolveProducer(const std::string& theProducer) const
+{
+  if (!itsProducerAliases)
+    return theProducer;
+  return itsProducerAliases->resolve(theProducer);
 }
 
 // ----------------------------------------------------------------------
@@ -1415,6 +1476,11 @@ void Plugin::shutdown()
   try
   {
     std::cout << "  -- Shutdown requested (dali)\n" << std::flush;
+
+    // Stop precontouring first, requests will no longer find stored contours
+    itsPrecontourStore = nullptr;
+    if (itsPrecontourWorker)
+      itsPrecontourWorker->stop();
 
     if (itsImageCache != nullptr)
       itsImageCache->shutdown();

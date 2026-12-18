@@ -729,18 +729,10 @@ std::vector<OGRGeometryPtr> IsolineLayer::getIsolinesQuerydata(const std::vector
   Fmi::hash_combine(valueshash, options.data_hash_value());
 
   const auto& qEngine = theState.getQEngine();
-  auto matrix = qEngine.getValues(q, options.parameter, valueshash, options.time);
 
   // Avoid reprojecting data when sampling has been used for better speed (and accuracy)
   CoordinatesPtr coords =
       (sampleresolution ? qEngine.getWorldCoordinates(q) : qEngine.getWorldCoordinates(q, crs));
-
-  // When TFP mode is active, replace the fetched underlying field with
-  // its Thermal Front Parameter derivative before contouring. The contour
-  // cache key gets salted with the TFP options so different TFP configs
-  // don't share cache entries.
-  if (tfp_mode && matrix)
-    ComputedFields::applyTfp(matrix, qhash, q, qEngine, *tfp);
 
   // Gate bilinear subdivision on output pixel density: if the projected data
   // cells are sub-pixel the interior samples cannot possibly be visible, so
@@ -748,21 +740,45 @@ std::vector<OGRGeometryPtr> IsolineLayer::getIsolinesQuerydata(const std::vector
   if (coords)
     options.subdivide = effective_subdivide(subdivide, subdivide_min_cell_pixels, *coords, box);
 
-  Fmi::check_cancelled();
-  const auto contour_start = std::chrono::steady_clock::now();
-  auto geoms = contourer.contour(qhash, crs, *matrix, *coords, clipbox, options);
+  // Use precontoured isolines if available, see docs/precontouring.md. The isolines
+  // are clipped by getIsolines() into new geometries.
+
+  std::string reason;
+  if (sampleresolution)
+    reason = "sampling";
+  else if (tfp_mode)
+    reason = "tfp";  // the worker does not calculate TFP fields yet
+  else if (minarea && areaunit == "px^2")
+    reason = "minarea px^2";
+  std::size_t extra = 0;
+  if (tfp_mode)
+    ComputedFields::hashTfpOptions(extra, *tfp);
+
+  const auto recipe = contourRecipe(theState, "isoline", options, extra, reason, crs);
+  const auto stored = findPrecontoured(theState, recipe, q, valid_time, crs, options);
+
+  std::vector<OGRGeometryPtr> geoms;
+  std::optional<double> cost;
+
+  if (stored)
+    geoms = *stored;
+  else
   {
-    std::string reason;
-    if (sampleresolution)
-      reason = "sampling";
-    else if (minarea && areaunit == "px^2")
-      reason = "minarea px^2";
-    std::size_t extra = 0;
-    if (tfp_mode)
-      ComputedFields::hashTfpOptions(extra, *tfp);
-    recordContourUsage(
-        theState, "isoline", options, extra, reason, crs, q, valid_time, contour_start);
+    auto matrix = qEngine.getValues(q, options.parameter, valueshash, options.time);
+
+    // When TFP mode is active, replace the fetched underlying field with
+    // its Thermal Front Parameter derivative before contouring. The contour
+    // cache key gets salted with the TFP options so different TFP configs
+    // don't share cache entries.
+    if (tfp_mode && matrix)
+      ComputedFields::applyTfp(matrix, qhash, q, qEngine, *tfp);
+
+    Fmi::check_cancelled();
+    const auto contour_start = std::chrono::steady_clock::now();
+    geoms = contourer.contour(qhash, crs, *matrix, *coords, clipbox, options);
+    cost = elapsedMilliseconds(contour_start);
   }
+  recordContourUsage(theState, recipe, q, valid_time, cost);
   Fmi::check_cancelled();
 
   return geoms;

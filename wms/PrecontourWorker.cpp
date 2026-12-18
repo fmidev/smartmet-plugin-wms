@@ -1,0 +1,586 @@
+#include "PrecontourWorker.h"
+#include "Precontour.h"
+#include <engines/contour/Engine.h>
+#include <engines/querydata/DataEvent.h>
+#include <engines/querydata/Engine.h>
+#include <fmt/format.h>
+#include <gis/SpatialReference.h>
+#include <macgyver/Exception.h>
+#include <macgyver/Hash.h>
+#include <spine/Table.h>
+#include <sys/resource.h>
+#include <sys/syscall.h>
+#include <algorithm>
+#include <chrono>
+#include <cstdlib>
+#include <ctime>
+#include <iostream>
+#include <unistd.h>
+
+namespace SmartMet
+{
+namespace Plugin
+{
+namespace Dali
+{
+namespace
+{
+// Seconds between refreshes of the producer aliases
+constexpr std::time_t AliasRefreshInterval = 60;
+
+// Maximum number of queued jobs. Further jobs are selected in later rounds.
+constexpr std::size_t MaxQueuedJobs = 10000;
+
+// Lower the priority of the calling thread
+void lower_thread_priority()
+{
+  // On Linux the nice value is per thread
+  const auto tid = static_cast<id_t>(syscall(SYS_gettid));
+  if (setpriority(PRIO_PROCESS, tid, 19) != 0)
+    std::cerr << "Warning: failed to lower the priority of a precontouring thread\n";
+}
+
+double load_limit(double theMaxLoad)
+{
+  if (theMaxLoad > 0)
+    return theMaxLoad;
+  return std::max(1U, std::thread::hardware_concurrency());
+}
+
+}  // namespace
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Producer alias resolution
+ */
+// ----------------------------------------------------------------------
+
+ProducerAliases::ProducerAliases(const Engine::Querydata::Engine* theEngine) : itsEngine(theEngine)
+{
+}
+
+void ProducerAliases::refresh() const
+{
+  std::unique_lock<std::mutex> lock(itsRefreshMutex, std::try_to_lock);
+  if (!lock.owns_lock())
+    return;  // someone else is refreshing, use the old map meanwhile
+
+  auto aliases = std::make_shared<Aliases>();
+  for (const auto& producer : itsEngine->producers())
+  {
+    const auto config = itsEngine->getProducerConfig(producer);
+    for (const auto& alias : config.aliases)
+      aliases->emplace(alias, producer);
+  }
+  // Producer names take precedence over aliases as in the engine
+  for (const auto& producer : itsEngine->producers())
+    (*aliases)[producer] = producer;
+
+  itsAliases.store(aliases);
+  itsUpdateTime = std::time(nullptr);
+}
+
+std::string ProducerAliases::resolve(const std::string& theName) const
+{
+  try
+  {
+    if (itsEngine == nullptr)
+      return theName;
+
+    if (std::time(nullptr) - itsUpdateTime.load() >= AliasRefreshInterval || !itsAliases.load())
+      refresh();
+
+    const auto aliases = itsAliases.load();
+    if (!aliases)
+      return theName;
+
+    auto pos = aliases->find(theName);
+    return (pos != aliases->end() ? pos->second : theName);
+  }
+  catch (...)
+  {
+    return theName;
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Constructor
+ */
+// ----------------------------------------------------------------------
+
+PrecontourWorker::PrecontourWorker(const PrecontourSettings& theSettings,
+                                   Engine::Querydata::Engine& theQEngine,
+                                   const Engine::Contour::Engine& theContourEngine,
+                                   const ContourUsage& theUsage)
+    : itsSettings(theSettings),
+      itsQEngine(theQEngine),
+      itsContourEngine(theContourEngine),
+      itsUsage(theUsage),
+      itsStore(theSettings.max_memory)
+{
+}
+
+PrecontourWorker::~PrecontourWorker()
+{
+  try
+  {
+    stop();
+  }
+  catch (...)
+  {
+    Fmi::Exception(BCP, "Failed to stop precontouring", nullptr).printError();
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Start listening to data events and start the threads
+ */
+// ----------------------------------------------------------------------
+
+void PrecontourWorker::start()
+{
+  try
+  {
+    itsScheduler = std::thread([this] { schedulerLoop(); });
+    for (unsigned int i = 0; i < itsSettings.threads; i++)
+      itsWorkers.emplace_back([this] { workerLoop(); });
+
+    // The replay announces the data already loaded
+    itsListenerToken = itsQEngine.addDataListener([this](const Engine::Querydata::DataEvent& event)
+                                                  { onEvent(event); });
+    itsListening = true;
+  }
+  catch (...)
+  {
+    stop();
+    throw Fmi::Exception::Trace(BCP, "Failed to start precontouring");
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Stop the threads
+ */
+// ----------------------------------------------------------------------
+
+void PrecontourWorker::stop()
+{
+  if (itsListening)
+  {
+    itsQEngine.removeDataListener(itsListenerToken);
+    itsListening = false;
+  }
+
+  itsStopping = true;
+  {
+    std::scoped_lock lock(itsSchedulerMutex);
+    itsSchedulerCondition.notify_all();
+  }
+  {
+    std::scoped_lock lock(itsJobMutex);
+    itsJobs.clear();
+    itsJobCondition.notify_all();
+  }
+
+  if (itsScheduler.joinable())
+    itsScheduler.join();
+  for (auto& worker : itsWorkers)
+    if (worker.joinable())
+      worker.join();
+  itsWorkers.clear();
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Data event listener: record the event and return immediately
+ */
+// ----------------------------------------------------------------------
+
+void PrecontourWorker::onEvent(const Engine::Querydata::DataEvent& theEvent)
+{
+  {
+    std::scoped_lock lock(itsSchedulerMutex);
+    if (theEvent.type == Engine::Querydata::DataEvent::Type::Added)
+      itsPendingProducers.insert(theEvent.producer);
+    else
+      itsRemovedModels.insert(theEvent.hash);
+  }
+  {
+    std::scoped_lock lock(itsStatisticsMutex);
+    ++itsStatistics.events;
+  }
+  itsSchedulerCondition.notify_one();
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The scheduler thread
+ *
+ * New data is scheduled at once. Every interval all enabled producers are
+ * scheduled again, since the usage statistics may have selected new recipes.
+ */
+// ----------------------------------------------------------------------
+
+void PrecontourWorker::schedulerLoop()
+{
+  const auto interval = std::chrono::seconds(itsSettings.interval);
+  auto next_full_round = std::chrono::steady_clock::now();
+
+  while (!itsStopping)
+  {
+    std::set<std::string> producers;
+    std::set<std::size_t> removed;
+    bool full_round = false;
+    {
+      std::unique_lock<std::mutex> lock(itsSchedulerMutex);
+      itsSchedulerCondition.wait_until(
+          lock,
+          next_full_round,
+          [this]
+          { return itsStopping || !itsPendingProducers.empty() || !itsRemovedModels.empty(); });
+      if (itsStopping)
+        break;
+      std::swap(producers, itsPendingProducers);
+      std::swap(removed, itsRemovedModels);
+    }
+
+    try
+    {
+      for (auto hash : removed)
+        itsStore.removeModel(hash);
+
+      if (std::chrono::steady_clock::now() >= next_full_round)
+      {
+        full_round = true;
+        next_full_round = std::chrono::steady_clock::now() + interval;
+        for (const auto& producer : itsQEngine.producers())
+          producers.insert(producer);
+      }
+
+      if (!producers.empty())
+        selectRound(producers, full_round);
+    }
+    catch (...)
+    {
+      Fmi::Exception(BCP, "Precontouring scheduler round failed", nullptr).printError();
+    }
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Select and queue the jobs for the given producers
+ */
+// ----------------------------------------------------------------------
+
+void PrecontourWorker::selectRound(const std::set<std::string>& theProducers, bool theFullRound)
+{
+  const auto summaries = itsUsage.summaries(itsSettings.leadtime_coverage);
+
+  std::set<std::size_t> live_models;
+  std::vector<Job> jobs;
+  std::size_t recipes = 0;
+
+  for (const auto& producer : theProducers)
+  {
+    if (itsStopping)
+      return;
+    if (!itsSettings.producerEnabled(producer))
+      continue;
+    auto new_jobs = selectJobs(producer, summaries, live_models, recipes);
+    for (auto& job : new_jobs)
+      jobs.push_back(std::move(job));
+  }
+
+  // Drop the contours of data which is no longer the newest. Only full rounds
+  // see the data of all producers.
+  if (theFullRound)
+    itsStore.retainModels(live_models);
+
+  std::size_t queued = 0;
+  {
+    std::scoped_lock lock(itsJobMutex);
+    for (auto& job : jobs)
+    {
+      if (itsJobs.size() >= MaxQueuedJobs)
+        break;
+      if (!itsQueuedKeys.insert(job.key).second)
+        continue;
+      itsJobs.push_back(std::move(job));
+      ++queued;
+    }
+  }
+  if (queued > 0)
+    itsJobCondition.notify_all();
+
+  std::scoped_lock lock(itsStatisticsMutex);
+  ++itsStatistics.rounds;
+  itsStatistics.queued += queued;
+  if (theFullRound)
+    itsStatistics.recipes = recipes;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Select the jobs for the newest data of a producer
+ *
+ * The recipes are taken in order of descending score, and the time steps
+ * within the lead time range covering most requests in chronological order.
+ */
+// ----------------------------------------------------------------------
+
+std::vector<PrecontourWorker::Job> PrecontourWorker::selectJobs(
+    const std::string& theProducer,
+    const std::vector<ContourUsage::Summary>& theSummaries,
+    std::set<std::size_t>& theLiveModels,
+    std::size_t& theRecipeCount)
+{
+  std::vector<Job> jobs;
+
+  Engine::Querydata::Q q;
+  try
+  {
+    q = itsQEngine.get(theProducer);
+  }
+  catch (...)
+  {
+    return jobs;  // no data
+  }
+  if (!q || !q->isGrid())
+    return jobs;
+
+  const auto validtimes = q->validTimes();
+  const auto origintime = q->originTime().EpochTime();
+
+  for (const auto& t : *validtimes)
+    theLiveModels.insert(q->modelHashValue(t));
+
+  std::size_t nrecipes = 0;
+  for (const auto& summary : theSummaries)
+  {
+    const auto& recipe = summary.recipe;
+    if (recipe.producer != theProducer || recipe.source != "querydata" ||
+        !recipe.ineligible.empty() || !recipe.options)
+      continue;
+
+    // The score is in milliseconds of contouring per hour, the threshold in seconds
+    if (summary.score < 1000 * itsSettings.score_threshold)
+      break;  // sorted by score
+
+    if (++nrecipes > itsSettings.max_recipes_per_producer)
+      break;
+    ++theRecipeCount;
+
+    for (const auto& t : *validtimes)
+    {
+      const auto lead = static_cast<double>(t.as_time_t() - origintime) / 3600.0;
+      if (lead < summary.lead_first || lead >= summary.lead_last + 1)
+        continue;
+
+      const auto key = Precontour::storeKey(recipe, q, t);
+      if (!key || itsStore.contains(*key))
+        continue;
+
+      Job job;
+      job.recipe = recipe;
+      job.producer = theProducer;
+      job.time = t;
+      job.model_hash = q->modelHashValue(t);
+      job.key = *key;
+      jobs.push_back(std::move(job));
+    }
+  }
+  return jobs;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Wait while the server is busy. Returns false if stopping.
+ */
+// ----------------------------------------------------------------------
+
+bool PrecontourWorker::waitWhileBusy()
+{
+  const double limit = load_limit(itsSettings.max_load);
+  while (!itsStopping)
+  {
+    double load[1] = {0};
+    if (getloadavg(load, 1) != 1 || load[0] <= limit)
+      return true;
+    {
+      std::scoped_lock lock(itsStatisticsMutex);
+      ++itsStatistics.busy_waits;
+    }
+    std::this_thread::sleep_for(std::chrono::seconds(1));
+  }
+  return false;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief A contouring thread
+ */
+// ----------------------------------------------------------------------
+
+void PrecontourWorker::workerLoop()
+{
+  lower_thread_priority();
+
+  while (!itsStopping)
+  {
+    Job job;
+    {
+      std::unique_lock<std::mutex> lock(itsJobMutex);
+      itsJobCondition.wait(lock, [this] { return itsStopping || !itsJobs.empty(); });
+      if (itsStopping)
+        break;
+      job = std::move(itsJobs.front());
+      itsJobs.pop_front();
+    }
+
+    if (waitWhileBusy())
+      run(job);
+
+    std::scoped_lock lock(itsJobMutex);
+    itsQueuedKeys.erase(job.key);
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Contour the full grid for one recipe and time
+ */
+// ----------------------------------------------------------------------
+
+void PrecontourWorker::run(const Job& theJob)
+{
+  try
+  {
+    // Cancel the job if the data has been replaced or removed meanwhile
+    auto q = itsQEngine.get(theJob.producer);
+    if (!q || q->modelHashValue(theJob.time) != theJob.model_hash)
+    {
+      std::scoped_lock lock(itsStatisticsMutex);
+      ++itsStatistics.cancelled;
+      return;
+    }
+
+    if (itsStore.contains(theJob.key))
+      return;
+
+    const auto start = std::chrono::steady_clock::now();
+
+    if (!q->firstLevel())
+      throw Fmi::Exception(BCP, "Unable to set first level in querydata");
+    if (theJob.recipe.level && !q->selectLevel(*theJob.recipe.level))
+      throw Fmi::Exception(BCP, "Level is not available")
+          .addParameter("Level", fmt::format("{}", *theJob.recipe.level));
+
+    const Fmi::SpatialReference crs(theJob.recipe.crs);
+
+    auto options = *theJob.recipe.options;
+    options.time = theJob.time;
+
+    auto valueshash = theJob.model_hash;
+    Fmi::hash_combine(valueshash, options.data_hash_value());
+
+    auto matrix = itsQEngine.getValues(q, options.parameter, valueshash, options.time);
+    auto coords = itsQEngine.getWorldCoordinates(q, crs);
+    if (!matrix || !coords)
+      throw Fmi::Exception(BCP, "Failed to get the values or the coordinates");
+
+    auto geoms = itsContourEngine.contour(theJob.model_hash, crs, *matrix, *coords, options);
+
+    itsStore.insert(theJob.key,
+                    theJob.model_hash,
+                    std::make_shared<const PrecontourStore::Geometries>(std::move(geoms)));
+
+    const auto seconds =
+        std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    std::scoped_lock lock(itsStatisticsMutex);
+    ++itsStatistics.done;
+    itsStatistics.contour_seconds += seconds;
+  }
+  catch (...)
+  {
+    {
+      std::scoped_lock lock(itsStatisticsMutex);
+      ++itsStatistics.failed;
+    }
+    Fmi::Exception(BCP, "Precontouring failed", nullptr)
+        .addParameter("Producer", theJob.producer)
+        .addParameter("Parameter", theJob.recipe.parameter)
+        .addParameter("CRS", theJob.recipe.crs)
+        .addParameter("Time", Fmi::date_time::to_iso_string(theJob.time))
+        .printError();
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Statistics for the admin report
+ */
+// ----------------------------------------------------------------------
+
+PrecontourWorker::Statistics PrecontourWorker::statistics() const
+{
+  Statistics s;
+  {
+    std::scoped_lock lock(itsStatisticsMutex);
+    s = itsStatistics;
+  }
+  std::scoped_lock lock(itsJobMutex);
+  s.queue_length = itsJobs.size();
+  return s;
+}
+
+std::unique_ptr<Spine::Table> PrecontourWorker::table() const
+{
+  try
+  {
+    const auto s = statistics();
+    const auto store = itsStore.statistics();
+
+    auto table = std::make_unique<Spine::Table>();
+    table->setTitle("Precontouring");
+    table->setNames({"Name", "Value"});
+
+    std::size_t row = 0;
+    auto add = [&table, &row](const std::string& name, const std::string& value)
+    {
+      table->set(0, row, name);
+      table->set(1, row, value);
+      ++row;
+    };
+
+    add("Data events", fmt::format("{}", s.events));
+    add("Selection rounds", fmt::format("{}", s.rounds));
+    add("Selected recipes", fmt::format("{}", s.recipes));
+    add("Queued jobs", fmt::format("{}", s.queued));
+    add("Queue length", fmt::format("{}", s.queue_length));
+    add("Jobs done", fmt::format("{}", s.done));
+    add("Jobs cancelled", fmt::format("{}", s.cancelled));
+    add("Jobs failed", fmt::format("{}", s.failed));
+    add("Contouring seconds", fmt::format("{:.1f}", s.contour_seconds));
+    add("Busy waits", fmt::format("{}", s.busy_waits));
+    add("Store entries", fmt::format("{}", store.entries));
+    add("Store models", fmt::format("{}", store.models));
+    add("Store bytes", fmt::format("{}", store.bytes));
+    add("Store max bytes", fmt::format("{}", store.max_bytes));
+    add("Store hits", fmt::format("{}", store.hits));
+    add("Store misses", fmt::format("{}", store.misses));
+    add("Store inserts", fmt::format("{}", store.inserts));
+    add("Store evictions", fmt::format("{}", store.evictions));
+    return table;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Failed to report precontouring statistics");
+  }
+}
+
+}  // namespace Dali
+}  // namespace Plugin
+}  // namespace SmartMet

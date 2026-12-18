@@ -53,7 +53,15 @@ struct ContourRecipe
   // Why the recipe cannot be precontoured, empty if it can be
   std::string ineligible;
 
+  // The contouring options of a request with the time and bounding box
+  // cleared, for precontouring the recipe. Not part of the hash.
+  std::shared_ptr<const Engine::Contour::Options> options;
+
   std::size_t hash() const;
+
+  // The hash without the spatial reference: recipes differing only by the
+  // spatial reference share the request statistics for selecting them
+  std::size_t baseHash() const;
 
   // Hash of the contouring options which do not depend on the bounding box
   // or the time. Subdivision is excluded since the precontoured cache never
@@ -91,15 +99,17 @@ class ContourUsage
   ContourUsage(ContourUsage&&) = delete;
   ContourUsage& operator=(ContourUsage&&) = delete;
 
-  // Record one contouring of the recipe. The lead time is the valid time
+  // Record one request of the recipe. The lead time is the valid time
   // minus the origin time of the data in hours. The cost is the time taken
-  // by the contouring in milliseconds.
-  void record(const ContourRecipe& theRecipe, double theLeadHours, double theCost);
+  // by the contouring in milliseconds, or empty if the contours came from the
+  // precontoured store. Such requests count in the rate but not in the cost,
+  // or precontoured recipes would soon look cheap.
+  void record(const ContourRecipe& theRecipe, double theLeadHours, std::optional<double> theCost);
 
   // Same with the clock given, for tests
   void record(const ContourRecipe& theRecipe,
               double theLeadHours,
-              double theCost,
+              std::optional<double> theCost,
               std::time_t theTime);
 
   // Recipes sorted by descending score. The lead time range covers the
@@ -117,6 +127,7 @@ class ContourUsage
     ContourRecipe recipe;
     std::time_t updated = 0;  // time of the last decay
     double requests = 0;      // decayed request count
+    double contourings = 0;   // decayed count of the requests with a cost
     double cost = 0;          // decayed sum of contouring times
     std::size_t count = 0;
     std::array<float, LeadBins> leads{};  // decayed lead time histogram

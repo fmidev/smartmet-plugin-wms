@@ -147,3 +147,24 @@ BOOST_AUTO_TEST_CASE(admin_table)
   BOOST_CHECK_EQUAL(table->get(6, 0), "meps");
   BOOST_CHECK_EQUAL(table->get(11, 0), "sampling");
 }
+
+BOOST_AUTO_TEST_CASE(precontoured_requests_do_not_lower_the_cost)
+{
+  ContourUsage usage(100, 3600);
+  usage.record(recipe("meps"), 0, 100, t0);
+  for (int i = 0; i < 9; i++)
+    usage.record(recipe("meps"), 0, std::nullopt, t0);
+
+  auto s = usage.summaries(0.95, t0);
+  BOOST_REQUIRE_EQUAL(s.size(), 1U);
+  BOOST_CHECK_CLOSE(s[0].cost, 100.0, 1e-6);
+  BOOST_CHECK_EQUAL(s[0].count, 10U);
+}
+
+BOOST_AUTO_TEST_CASE(base_hash_ignores_the_crs)
+{
+  auto a = recipe("meps", "EPSG:3857");
+  auto b = recipe("meps", "EPSG:3067");
+  BOOST_CHECK_EQUAL(a.baseHash(), b.baseHash());
+  BOOST_CHECK_NE(a.hash(), b.hash());
+}

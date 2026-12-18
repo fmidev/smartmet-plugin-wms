@@ -68,6 +68,75 @@ unsigned int parse_threads(const libconfig::Config& config, const char* name)
   return std::min(static_cast<unsigned int>(std::max(0, num)), max_threads);
 }
 
+// Read a floating point setting which may also be given as an integer
+void lookup_number(const libconfig::Config& config, const char* name, double& value)
+{
+  if (!config.exists(name))
+    return;
+  const auto& setting = config.lookup(name);
+  switch (setting.getType())
+  {
+    case libconfig::Setting::TypeInt:
+      value = static_cast<int>(setting);
+      break;
+    case libconfig::Setting::TypeInt64:
+      value = static_cast<double>(static_cast<long long>(setting));
+      break;
+    case libconfig::Setting::TypeFloat:
+      value = static_cast<double>(setting);
+      break;
+    default:
+      throw Fmi::Exception(BCP, "Setting must be a number").addParameter("Setting", name);
+  }
+}
+
+// Read the precontour settings, see docs/precontouring.md
+void parse_precontour(const libconfig::Config& config, PrecontourSettings& settings)
+{
+  try
+  {
+    config.lookupValue("precontour.statistics", settings.statistics);
+    config.lookupValue("precontour.statistics_max_recipes", settings.max_recipes);
+    config.lookupValue("precontour.statistics_half_life", settings.half_life);
+    lookup_number(config, "precontour.leadtime_coverage", settings.leadtime_coverage);
+    if (settings.leadtime_coverage <= 0 || settings.leadtime_coverage > 1)
+      throw Fmi::Exception(BCP, "precontour.leadtime_coverage must be in the range (0,1]");
+    if (settings.half_life == 0)
+      throw Fmi::Exception(BCP, "precontour.statistics_half_life must be positive");
+
+    config.lookupValue("precontour.enabled", settings.enabled);
+    config.lookupValue("precontour.threads", settings.threads);
+    Spine::lookupSizeSetting(config, settings.max_memory, "precontour.max_memory");
+    lookup_number(config, "precontour.score_threshold", settings.score_threshold);
+    config.lookupValue("precontour.max_recipes_per_producer", settings.max_recipes_per_producer);
+    config.lookupValue("precontour.interval", settings.interval);
+    lookup_number(config, "precontour.max_load", settings.max_load);
+
+    if (settings.threads == 0)
+      throw Fmi::Exception(BCP, "precontour.threads must be positive");
+    if (settings.interval == 0)
+      throw Fmi::Exception(BCP, "precontour.interval must be positive");
+
+    if (config.exists("precontour.producers"))
+    {
+      const auto& producers = config.lookup("precontour.producers");
+      if (!producers.isGroup())
+        throw Fmi::Exception(BCP, "precontour.producers must be a group");
+      for (int i = 0; i < producers.getLength(); i++)
+      {
+        const auto& producer = producers[i];
+        bool enabled = settings.enabled;
+        producer.lookupValue("enabled", enabled);
+        settings.producers[producer.getName()] = enabled;
+      }
+    }
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Failed to parse the precontour settings");
+  }
+}
+
 }  // namespace
 // ----------------------------------------------------------------------
 /*!
@@ -141,12 +210,7 @@ Config::Config(const string& configfile)
     // Trax contouring worker pool size: absolute count or "NN%" of cores, capped to cores.
     itsContourWorkerThreads = parse_threads(itsConfig, "contour.worker_threads");
 
-    itsConfig.lookupValue("precontour.statistics", itsPrecontourStatistics);
-    itsConfig.lookupValue("precontour.statistics_max_recipes", itsPrecontourMaxRecipes);
-    itsConfig.lookupValue("precontour.statistics_half_life", itsPrecontourHalfLife);
-    itsConfig.lookupValue("precontour.leadtime_coverage", itsPrecontourLeadtimeCoverage);
-    if (itsPrecontourLeadtimeCoverage <= 0 || itsPrecontourLeadtimeCoverage > 1)
-      throw Fmi::Exception(BCP, "precontour.leadtime_coverage must be in the range (0,1]");
+    parse_precontour(itsConfig, itsPrecontour);
 
     itsConfig.lookupValue("wms.url", itsWmsUrl);
     itsConfig.lookupValue("wmts.url", itsWmtsUrl);

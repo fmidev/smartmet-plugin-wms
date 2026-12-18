@@ -13,8 +13,10 @@
 
 #include "AnimationEffects.h"
 #include "Attributes.h"
+#include "ContourUsage.h"
 #include "Layers.h"
 #include "ParameterInfo.h"
+#include "PrecontourStore.h"
 #include "Properties.h"
 #include "press/Condition.h"
 #include <engines/querydata/Q.h>
@@ -195,19 +197,36 @@ class Layer : public Properties
  protected:
   void getFeatureValue(CTPP::CDT& theInfo, const State& theState);
 
-  // Record a querydata contouring started at theStart in the usage statistics for
-  // precontouring. The extra hash covers processing of the layer not described by the
-  // contour options, and the ineligible reason is empty if the layer itself does not
-  // prevent precontouring. Never throws.
+  // The precontouring recipe of a querydata contouring. The extra hash covers
+  // processing of the layer not described by the contour options, and the
+  // ineligible reason is empty if the layer itself does not prevent precontouring.
+  ContourRecipe contourRecipe(const State& theState,
+                              const std::string& theType,
+                              const Engine::Contour::Options& theOptions,
+                              std::size_t theExtraHash,
+                              std::string theIneligible,
+                              const Fmi::SpatialReference& theCRS) const;
+
+  // Precontoured geometries for the recipe, or an empty pointer if there are none
+  // or the request cannot use them. Never throws.
+  PrecontourStore::GeometriesPtr findPrecontoured(const State& theState,
+                                                  const ContourRecipe& theRecipe,
+                                                  const Engine::Querydata::Q& theQ,
+                                                  const Fmi::DateTime& theValidTime,
+                                                  const Fmi::SpatialReference& theCRS,
+                                                  const Engine::Contour::Options& theOptions) const;
+
+  // Record a request of the recipe in the usage statistics. The cost is the
+  // contouring time in milliseconds, or empty if precontoured geometries were
+  // used. Never throws.
   void recordContourUsage(const State& theState,
-                          const std::string& theType,
-                          const Engine::Contour::Options& theOptions,
-                          std::size_t theExtraHash,
-                          std::string theIneligible,
-                          const Fmi::SpatialReference& theCRS,
+                          const ContourRecipe& theRecipe,
                           const Engine::Querydata::Q& theQ,
                           const Fmi::DateTime& theValidTime,
-                          std::chrono::steady_clock::time_point theStart) const;
+                          std::optional<double> theCost) const;
+
+  // Milliseconds since the given time
+  static double elapsedMilliseconds(std::chrono::steady_clock::time_point theStart);
 
   // Add the CSS file of the layer, if any, to the globals
   void addCss(CTPP::CDT& theGlobals, const State& theState) const;

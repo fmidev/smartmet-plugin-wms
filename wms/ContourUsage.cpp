@@ -71,15 +71,21 @@ std::string format_time(std::time_t theTime)
 
 // ----------------------------------------------------------------------
 
-std::size_t ContourRecipe::hash() const
+std::size_t ContourRecipe::baseHash() const
 {
   auto seed = Fmi::hash_value(type);
   Fmi::hash_combine(seed, Fmi::hash_value(source));
   Fmi::hash_combine(seed, Fmi::hash_value(producer));
   Fmi::hash_combine(seed, Fmi::hash_value(parameter));
   Fmi::hash_combine(seed, Fmi::hash_value(level));
-  Fmi::hash_combine(seed, crs_hash);
   Fmi::hash_combine(seed, options_hash);
+  return seed;
+}
+
+std::size_t ContourRecipe::hash() const
+{
+  auto seed = baseHash();
+  Fmi::hash_combine(seed, crs_hash);
   return seed;
 }
 
@@ -133,14 +139,16 @@ double ContourUsage::decay(std::time_t theFrom, std::time_t theTo) const
   return std::exp(-static_cast<double>(theTo - theFrom) / itsTau);
 }
 
-void ContourUsage::record(const ContourRecipe& theRecipe, double theLeadHours, double theCost)
+void ContourUsage::record(const ContourRecipe& theRecipe,
+                          double theLeadHours,
+                          std::optional<double> theCost)
 {
   record(theRecipe, theLeadHours, theCost, std::time(nullptr));
 }
 
 void ContourUsage::record(const ContourRecipe& theRecipe,
                           double theLeadHours,
-                          double theCost,
+                          std::optional<double> theCost,
                           std::time_t theTime)
 {
   try
@@ -180,13 +188,21 @@ void ContourUsage::record(const ContourRecipe& theRecipe,
     if (factor < 1.0)
     {
       entry.requests *= factor;
+      entry.contourings *= factor;
       entry.cost *= factor;
       for (auto& v : entry.leads)
         v = static_cast<float>(v * factor);
     }
     entry.updated = std::max(entry.updated, theTime);
     entry.requests += 1;
-    entry.cost += theCost;
+    if (theCost)
+    {
+      entry.contourings += 1;
+      entry.cost += *theCost;
+    }
+    // Keep the latest options, they may change with configuration updates
+    if (theRecipe.options)
+      entry.recipe.options = theRecipe.options;
     entry.leads[lead_bin(theLeadHours)] += 1;
     ++entry.count;
   }
@@ -221,7 +237,7 @@ std::vector<ContourUsage::Summary> ContourUsage::summaries(double theCoverage,
         s.recipe = entry.recipe;
         // A steady rate r per hour accumulates r * tau_hours decayed requests
         s.rate = entry.requests * factor / tau_hours;
-        s.cost = (entry.requests > 0 ? entry.cost / entry.requests : 0);
+        s.cost = (entry.contourings > 0 ? entry.cost / entry.contourings : 0);
         s.score = s.rate * s.cost;
         s.count = entry.count;
         s.last_used = entry.updated;

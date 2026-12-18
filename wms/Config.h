@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <libconfig.h++>
 #include <map>
 #include <set>
@@ -17,6 +18,42 @@ namespace Plugin
 {
 namespace Dali
 {
+struct PrecontourSettings
+{
+  // Usage statistics
+  bool statistics = true;           // record contouring usage statistics
+  unsigned int max_recipes = 2000;  // max number of recipes tracked
+  unsigned int half_life = 3600;    // half life of the statistics in seconds
+  double leadtime_coverage = 0.95;  // fraction of requests the lead times cover
+
+  // Precontouring
+  bool enabled = false;                   // global default
+  std::map<std::string, bool> producers;  // producer specific overrides
+  unsigned int threads = 2;               // contouring threads
+  std::size_t max_memory = 4ULL << 30;    // memory store budget in bytes
+  double score_threshold = 1.0;           // seconds of contouring per hour
+  unsigned int max_recipes_per_producer = 50;
+  unsigned int interval = 60;  // seconds between selection rounds
+  double max_load = 0;         // load average limit, 0 = number of cores
+
+  bool producerEnabled(const std::string& theProducer) const
+  {
+    auto pos = producers.find(theProducer);
+    return (pos != producers.end() ? pos->second : enabled);
+  }
+
+  // True if any producer may be precontoured
+  bool anyEnabled() const
+  {
+    if (enabled)
+      return true;
+    for (const auto& producer : producers)
+      if (producer.second)
+        return true;
+    return false;
+  }
+};
+
 class Config
 {
  public:
@@ -86,11 +123,8 @@ class Config
   // of cores. Configured via "contour.worker_threads" (absolute count or "NN%" of cores).
   unsigned int contourWorkerThreads() const { return itsContourWorkerThreads; }
 
-  // Contouring usage statistics for precontouring, see docs/precontouring.md
-  bool precontourStatistics() const { return itsPrecontourStatistics; }
-  unsigned int precontourMaxRecipes() const { return itsPrecontourMaxRecipes; }
-  unsigned int precontourHalfLife() const { return itsPrecontourHalfLife; }
-  double precontourLeadtimeCoverage() const { return itsPrecontourLeadtimeCoverage; }
+  // Precontouring and its usage statistics, see docs/precontouring.md
+  const PrecontourSettings& precontour() const { return itsPrecontour; }
 
   const libconfig::Config& getConfig() const { return itsConfig; }
   bool quiet() const;
@@ -154,10 +188,7 @@ class Config
   double itsFeatureInfoSearchRadius = 50;  // km; 0 disables place-name lookup
 
   unsigned int itsContourWorkerThreads = 0;  // Trax worker pool size (0 = disabled)
-  bool itsPrecontourStatistics = true;          // record contouring usage statistics
-  unsigned int itsPrecontourMaxRecipes = 2000;  // max number of recipes tracked
-  unsigned int itsPrecontourHalfLife = 3600;    // half life of the statistics in seconds
-  double itsPrecontourLeadtimeCoverage = 0.95;  // fraction of requests the lead times cover
+  PrecontourSettings itsPrecontour;
 
   std::string itsWmsUrl = "/wms";
   std::string itsWmtsUrl = "/wmts";
