@@ -22,6 +22,7 @@
 #include <macgyver/TimeParser.h>
 #include <cmath>
 #include <limits>
+#include <string>
 
 namespace SmartMet
 {
@@ -33,8 +34,9 @@ namespace GridNative
 {
 namespace
 {
-// Projected coordinates by geometry, wrap, flip and spatial reference
-Fmi::Cache::Cache<std::size_t, std::shared_ptr<Fmi::CoordinateMatrix>> coordinate_cache(100);
+// Projected coordinates by geometry, wrap, flip and spatial reference. A global grid of
+// 2881x1441 points takes 66 MB, hence only a few are kept.
+Fmi::Cache::Cache<std::size_t, std::shared_ptr<Fmi::CoordinateMatrix>> coordinate_cache(32);
 
 // The longitudes of the columns of a regular latitude-longitude grid made continuous and
 // centred on the range -180...180, or nothing if the longitudes depend on the row. Grid
@@ -468,6 +470,40 @@ std::shared_ptr<NFmiDataMatrix<float>> matrix(const Values& theValues)
   }
 }
 
+namespace
+{
+// ----------------------------------------------------------------------
+/*!
+ * \brief Continue the seam column of a global grid east of the last column
+ *
+ * The column closing a global grid lies at the longitude of the first column plus
+ * 360 degrees. Cylindrical projections such as EPSG:3857 wrap that back to the west
+ * edge of the world, which would make the cells of the last column span the whole
+ * map. If the projected x grows along the row, the seam column is continued one
+ * step east of the last column instead. Elsewhere, for example in polar projections,
+ * the seam column correctly coincides with the first one and is kept.
+ */
+// ----------------------------------------------------------------------
+
+void close_seam(std::vector<double>& theX, std::size_t theWidth, std::size_t theHeight)
+{
+  if (theWidth < 3)
+    return;
+  for (std::size_t j = 0; j < theHeight; j++)
+  {
+    double* x = &theX[j * theWidth];
+    const auto last = theWidth - 2;
+    if (!std::isfinite(x[last + 1]) || x[last + 1] > x[last])
+      continue;
+    bool increasing = true;
+    for (std::size_t i = 1; i <= last && increasing; i++)
+      increasing = (std::isfinite(x[i]) && std::isfinite(x[i - 1]) && x[i] > x[i - 1]);
+    if (increasing)
+      x[last + 1] = x[last] + (x[last] - x[last - 1]);
+  }
+}
+}  // namespace
+
 // ----------------------------------------------------------------------
 /*!
  * \brief The coordinates of the values projected to the spatial reference
@@ -500,7 +536,8 @@ std::shared_ptr<Fmi::CoordinateMatrix> coordinates(const Values& theValues,
 
     const auto& ll = *latlons;
     const auto lons = column_longitudes(ll, nx, ny);
-    auto coords = std::make_shared<Fmi::CoordinateMatrix>(width, ny);
+    std::vector<double> x(width * ny);
+    std::vector<double> y(width * ny);
     for (std::size_t j = 0; j < ny; j++)
     {
       const std::size_t row = (theValues.flipped ? ny - 1 - j : j) * nx;
@@ -510,12 +547,27 @@ std::shared_ptr<Fmi::CoordinateMatrix> coordinates(const Values& theValues,
         double lon = (lons ? (*lons)[col] : ll[row + col].x());
         if (i >= nx)
           lon += 360;
-        coords->set(i, j, lon, ll[row + col].y());
+        x[j * width + i] = lon;
+        y[j * width + i] = ll[row + col].y();
       }
     }
 
     Fmi::CoordinateTransformation transformation("WGS84", theCRS);
-    coords->transform(transformation);
+    transformation.transform(x, y);
+
+    if (theValues.global)
+      close_seam(x, width, ny);
+
+    // The coordinates are identified by how they were made, which lets the contour engine
+    // cache its work on them
+    auto hash = Fmi::hash_value(std::string("GridNative::coordinates"));
+    Fmi::hash_combine(hash, Fmi::hash_value(theValues.geometry));
+    Fmi::hash_combine(hash, Fmi::hash_value(theValues.global));
+    Fmi::hash_combine(hash, Fmi::hash_value(theValues.flipped));
+    Fmi::hash_combine(hash, transformation.hashValue());
+
+    auto coords =
+        std::make_shared<Fmi::CoordinateMatrix>(width, ny, std::move(x), std::move(y), hash);
 
     coordinate_cache.insert(key, coords);
     return coords;
