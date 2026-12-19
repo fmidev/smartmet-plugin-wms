@@ -176,8 +176,12 @@ class State
 
   // The native grid values for native grid contouring, fetched once per request so that
   // the layers of a product use the same data. Empty if not available. See GridNative.h.
+  // The values themselves (data) may be left out if their hash is known, see
+  // GridNative::lookup. getGridValuesWithData always includes them.
   std::optional<GridNative::Values> getGridValues(const GridNative::Spec& theSpec,
                                                   const Fmi::DateTime& theTime) const;
+  std::optional<GridNative::Values> getGridValuesWithData(const GridNative::Spec& theSpec,
+                                                          const Fmi::DateTime& theTime) const;
   Engine::Querydata::Q getModel(const Engine::Querydata::Producer& theProducer,
                                 const Fmi::DateTime& theOriginTime) const;
 

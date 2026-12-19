@@ -61,7 +61,7 @@ using SpecPtr = std::shared_ptr<const Spec>;
 // them as a matrix, see matrix(), which a lookup of precontoured contours does not.
 struct Values
 {
-  std::shared_ptr<const std::vector<float>> data;  // rows of nx values
+  std::shared_ptr<const std::vector<float>> data;  // rows of nx values, empty after lookup()
   std::size_t nx = 0;
   std::size_t ny = 0;
   int geometry = 0;  // grid geometry id
@@ -80,6 +80,13 @@ std::size_t modelHash(unsigned int theProducerId, unsigned int theGenerationId);
 std::optional<Values> fetch(const Engine::Grid::Engine& theGridEngine,
                             const Spec& theSpec,
                             const Fmi::DateTime& theTime);
+
+// As fetch, but if the values are known to equal those of an earlier fetch, the values
+// themselves (data) are left out: only their hash and properties are returned. Use fetch
+// to get the values when needed.
+std::optional<Values> lookup(const Engine::Grid::Engine& theGridEngine,
+                             const Spec& theSpec,
+                             const Fmi::DateTime& theTime);
 
 // The coordinates of the values projected to the spatial reference, cached
 // The values as a matrix for the contour engine: rows from south to north, missing values

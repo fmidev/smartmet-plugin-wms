@@ -981,6 +981,24 @@ bool IsobandLayer::generate_gridNative(CTPP::CDT& theGlobals,
       geoms = Precontour::clipIsobands(*stored, clipbox);
     else
     {
+      // Only the hash of the values may be known so far
+      if (!values->data)
+      {
+        const auto known = *values;
+        values = theState.getGridValuesWithData(*spec, valid_time);
+        if (!values)
+          return false;
+        if (values->geometry != known.geometry || values->global != known.global ||
+            values->flipped != known.flipped)
+        {
+          coords = GridNative::coordinates(*values, crs);
+          options.subdivide =
+              effective_subdivide(subdivide, subdivide_min_cell_pixels, *coords, box);
+          recipe = makeRecipe(theState, options, crs, false, false);
+          Fmi::hash_combine(recipe.options_hash, spec->hash());
+          recipe.grid = spec;
+        }
+      }
       Fmi::check_cancelled();
       const auto contour_start = std::chrono::steady_clock::now();
       const auto& contourer = theState.getContourEngine();

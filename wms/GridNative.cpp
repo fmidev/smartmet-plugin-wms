@@ -5,14 +5,17 @@
 #include <engines/grid/Engine.h>
 #include <gis/CoordinateTransformation.h>
 #include <gis/SpatialReference.h>
+#include <grid-content/dataServer/implementation/ServiceImplementation.h>
 #include <grid-content/queryServer/definition/ParameterValues.h>
 #include <grid-content/queryServer/definition/Query.h>
 #include <grid-content/queryServer/definition/QueryConfigurator.h>
 #include <grid-content/queryServer/definition/QueryParameter.h>
+#include <grid-content/queryServer/implementation/ServiceImplementation.h>
 #include <grid-files/common/AttributeList.h>
 #include <grid-files/grid/Typedefs.h>
 #include <grid-files/identification/GridDef.h>
 #include <macgyver/Cache.h>
+#include <macgyver/Cancellation.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -87,6 +90,229 @@ std::size_t modelHash(unsigned int theProducerId, unsigned int theGenerationId)
   return seed;
 }
 
+namespace
+{
+// ----------------------------------------------------------------------
+/*!
+ * \brief A vector query for the native values in the data geometry
+ *
+ * With theMetadataOnly the query server selects the data as usual but does
+ * not read the values.
+ */
+// ----------------------------------------------------------------------
+
+std::shared_ptr<QueryServer::Query> make_query(const Engine::Grid::Engine& theGridEngine,
+                                               const Spec& theSpec,
+                                               const Fmi::DateTime& theTime,
+                                               bool theMetadataOnly)
+{
+  auto query = std::make_shared<QueryServer::Query>();
+  QueryServer::QueryConfigurator configurator;
+  T::AttributeList attributes;
+  Projection projection;  // add_grid_parameter may set its projection parameter
+
+  add_grid_parameter(theGridEngine,
+                     theSpec.producer,
+                     theSpec.parameter,
+                     theSpec.multiplier,
+                     theSpec.offset,
+                     projection,
+                     attributes,
+                     *query);
+  add_time_attributes(attributes, theTime, std::nullopt);
+  configurator.configure(*query, attributes);
+
+  for (auto& p : query->mQueryParameterList)
+  {
+    p.mLocationType = QueryServer::QueryParameter::LocationType::Geometry;
+    p.mType = QueryServer::QueryParameter::Type::Vector;
+    set_query_parameter_selections(p, theSpec.paraminfo);
+    if (theMetadataOnly)
+      p.mFlags |= QueryServer::QueryParameter::Flags::NoReturnValues;
+  }
+  query->mSearchType = QueryServer::Query::SearchType::TimeSteps;
+  query->mAttributeList.addAttribute("grid.crs", "data");
+  return query;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The native values of a query result, or nothing
+ */
+// ----------------------------------------------------------------------
+
+std::optional<Values> values_from(const QueryServer::Query& theResult)
+{
+  const T::Coordinate_vec* unused = nullptr;
+  auto pval = first_value_vector(theResult, unused);
+  if (!pval || pval->mGeometryId <= 0)
+    return {};
+
+  // The values must be on the native grid of the geometry
+
+  uint nx = 0;
+  uint ny = 0;
+  if (!Identification::gridDef.getGridDimensionsByGeometryId(pval->mGeometryId, nx, ny) || nx < 2 ||
+      ny < 2 || pval->mValueVector.size() != std::size_t(nx) * ny)
+    return {};
+
+  auto latlons = Identification::gridDef.getGridLatLonCoordinatesByGeometryId(pval->mGeometryId);
+  if (!latlons || latlons->size() != pval->mValueVector.size())
+    return {};
+
+  const auto& ll = *latlons;
+  const auto& v = pval->mValueVector;
+
+  Values ret;
+  ret.geometry = pval->mGeometryId;
+  ret.model = modelHash(pval->mProducerId, pval->mGenerationId);
+  if (pval->mAnalysisTime.length() >= 15)
+    ret.origintime = Fmi::TimeParser::parse_iso(pval->mAnalysisTime);
+
+  // Order the rows from south to north as in querydata
+  const std::size_t mid = nx / 2;
+  ret.flipped = (ll[mid].y() > ll[(ny - 1) * nx + mid].y());
+
+  // A global grid needs a column repeating the first one to close the seam, unless
+  // its last column already repeats the first meridian
+  const auto lons = column_longitudes(ll, nx, ny);
+  if (lons)
+  {
+    const double step = std::abs(((*lons)[nx - 1] - (*lons)[0]) / (nx - 1));
+    const double width = std::abs((*lons)[nx - 1] - (*lons)[0]);
+    ret.global = (step > 0 && std::abs(width + step - 360) < 0.5 * step);
+  }
+
+  ret.nx = nx;
+  ret.ny = ny;
+  ret.data = std::shared_ptr<const std::vector<float>>(pval, &pval->mValueVector);
+
+  ret.hash = FastHash::xxh64(v.data(), v.size() * sizeof(v[0]));
+  Fmi::hash_combine(ret.hash, Fmi::hash_value(ret.geometry));
+  return ret;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief What exactly decides the values of a query
+ *
+ * The values come from a single message read as such: no interpolation in
+ * time or level, no function of several parameters. The data server has
+ * cached the decoded values of the message under a key and an insert stamp
+ * which is never reused, and the conversion files have not been reloaded
+ * since. Equal identities therefore mean equal values.
+ */
+// ----------------------------------------------------------------------
+
+struct Identity
+{
+  std::size_t spec = 0;
+  std::string producer;
+  std::string parameter;
+  std::optional<double> multiplier;
+  std::optional<double> offset;
+  Fmi::DateTime time;
+  UInt64 conversion = 0;  // the query server conversion generation
+
+  unsigned int producerId = 0;
+  unsigned int generationId = 0;
+  int geometryId = 0;
+  unsigned int fileId = 0;
+  unsigned int messageIndex = 0;
+  unsigned int cacheKey = 0;
+  UInt64 cacheStamp = 0;
+  std::string analysisTime;
+  int forecastType = 0;
+  int forecastNumber = 0;
+  unsigned int parameterKeyType = 0;
+  std::string parameterKey;
+  int levelId = 0;
+  int level = 0;
+
+  bool operator==(const Identity& theOther) const
+  {
+    return (
+        spec == theOther.spec && producer == theOther.producer && parameter == theOther.parameter &&
+        multiplier == theOther.multiplier && offset == theOther.offset && time == theOther.time &&
+        conversion == theOther.conversion && producerId == theOther.producerId &&
+        generationId == theOther.generationId && geometryId == theOther.geometryId &&
+        fileId == theOther.fileId && messageIndex == theOther.messageIndex &&
+        cacheKey == theOther.cacheKey && cacheStamp == theOther.cacheStamp &&
+        analysisTime == theOther.analysisTime && forecastType == theOther.forecastType &&
+        forecastNumber == theOther.forecastNumber &&
+        parameterKeyType == theOther.parameterKeyType && parameterKey == theOther.parameterKey &&
+        levelId == theOther.levelId && level == theOther.level);
+  }
+
+  std::size_t hash() const
+  {
+    auto seed = spec;
+    Fmi::hash_combine(seed, Fmi::hash_value(time));
+    Fmi::hash_combine(seed, Fmi::hash_value(fileId));
+    Fmi::hash_combine(seed, Fmi::hash_value(messageIndex));
+    Fmi::hash_combine(seed, Fmi::hash_value(cacheKey));
+    Fmi::hash_combine(seed, Fmi::hash_value(cacheStamp));
+    return seed;
+  }
+};
+
+// The identity of the values of a query result, or nothing if the values do not come
+// from a single cached message as such
+std::optional<Identity> identity(const QueryServer::Query& theResult,
+                                 DataServer::ServiceImplementation& theDataServer,
+                                 const Spec& theSpec,
+                                 const Fmi::DateTime& theTime,
+                                 UInt64 theConversion)
+{
+  if (theResult.mQueryParameterList.size() != 1)
+    return {};
+  const auto& qp = theResult.mQueryParameterList.front();
+  if (!qp.mFunction.empty() || !qp.mFunctionParams.empty() || qp.mValueList.size() != 1 ||
+      !qp.mValueList.front())
+    return {};
+
+  const auto& v = *qp.mValueList.front();
+  if (v.mFlags != QueryServer::ParameterValues::Flags::DataAvailable || v.mGeometryId <= 0 ||
+      v.mFileId[0] == 0 || v.mFileId[1] != 0 || v.mFileId[2] != 0 || v.mFileId[3] != 0)
+    return {};
+
+  Identity id;
+  if (!theDataServer.getValueCacheKey(v.mFileId[0], v.mMessageIndex[0], id.cacheKey, id.cacheStamp))
+    return {};
+
+  id.spec = theSpec.hash();
+  id.producer = theSpec.producer;
+  id.parameter = theSpec.parameter;
+  id.multiplier = theSpec.multiplier;
+  id.offset = theSpec.offset;
+  id.time = theTime;
+  id.conversion = theConversion;
+  id.producerId = v.mProducerId;
+  id.generationId = v.mGenerationId;
+  id.geometryId = v.mGeometryId;
+  id.fileId = v.mFileId[0];
+  id.messageIndex = v.mMessageIndex[0];
+  id.analysisTime = v.mAnalysisTime;
+  id.forecastType = v.mForecastType;
+  id.forecastNumber = v.mForecastNumber;
+  id.parameterKeyType = v.mParameterKeyType;
+  id.parameterKey = v.mParameterKey;
+  id.levelId = v.mParameterLevelId;
+  id.level = v.mParameterLevel;
+  return id;
+}
+
+// The values of known identities without the values themselves
+struct Known
+{
+  Identity identity;
+  Values values;
+};
+
+Fmi::Cache::Cache<std::size_t, Known> known_cache(10000);
+
+}  // namespace
+
 // ----------------------------------------------------------------------
 /*!
  * \brief Fetch the native values with a vector query in the data geometry
@@ -99,86 +325,98 @@ std::optional<Values> fetch(const Engine::Grid::Engine& theGridEngine,
 {
   try
   {
-    auto query = std::make_shared<QueryServer::Query>();
-    QueryServer::QueryConfigurator configurator;
-    T::AttributeList attributes;
-    Projection projection;  // add_grid_parameter may set its projection parameter
-
-    add_grid_parameter(theGridEngine,
-                       theSpec.producer,
-                       theSpec.parameter,
-                       theSpec.multiplier,
-                       theSpec.offset,
-                       projection,
-                       attributes,
-                       *query);
-    add_time_attributes(attributes, theTime, std::nullopt);
-    configurator.configure(*query, attributes);
-
-    for (auto& p : query->mQueryParameterList)
-    {
-      p.mLocationType = QueryServer::QueryParameter::LocationType::Geometry;
-      p.mType = QueryServer::QueryParameter::Type::Vector;
-      set_query_parameter_selections(p, theSpec.paraminfo);
-    }
-    query->mSearchType = QueryServer::Query::SearchType::TimeSteps;
-    query->mAttributeList.addAttribute("grid.crs", "data");
-
-    auto result = theGridEngine.executeQuery(query);
+    auto result = theGridEngine.executeQuery(make_query(theGridEngine, theSpec, theTime, false));
     if (!result)
       return {};
-
-    const T::Coordinate_vec* unused = nullptr;
-    auto pval = first_value_vector(*result, unused);
-    if (!pval || pval->mGeometryId <= 0)
-      return {};
-
-    // The values must be on the native grid of the geometry
-
-    uint nx = 0;
-    uint ny = 0;
-    if (!Identification::gridDef.getGridDimensionsByGeometryId(pval->mGeometryId, nx, ny) ||
-        nx < 2 || ny < 2 || pval->mValueVector.size() != std::size_t(nx) * ny)
-      return {};
-
-    auto latlons = Identification::gridDef.getGridLatLonCoordinatesByGeometryId(pval->mGeometryId);
-    if (!latlons || latlons->size() != pval->mValueVector.size())
-      return {};
-
-    const auto& ll = *latlons;
-    const auto& v = pval->mValueVector;
-
-    Values ret;
-    ret.geometry = pval->mGeometryId;
-    ret.model = modelHash(pval->mProducerId, pval->mGenerationId);
-    if (pval->mAnalysisTime.length() >= 15)
-      ret.origintime = Fmi::TimeParser::parse_iso(pval->mAnalysisTime);
-
-    // Order the rows from south to north as in querydata
-    const std::size_t mid = nx / 2;
-    ret.flipped = (ll[mid].y() > ll[(ny - 1) * nx + mid].y());
-
-    // A global grid needs a column repeating the first one to close the seam, unless
-    // its last column already repeats the first meridian
-    const auto lons = column_longitudes(ll, nx, ny);
-    if (lons)
-    {
-      const double step = std::abs(((*lons)[nx - 1] - (*lons)[0]) / (nx - 1));
-      const double width = std::abs((*lons)[nx - 1] - (*lons)[0]);
-      ret.global = (step > 0 && std::abs(width + step - 360) < 0.5 * step);
-    }
-
-    ret.nx = nx;
-    ret.ny = ny;
-    ret.data = std::shared_ptr<const std::vector<float>>(pval, &pval->mValueVector);
-
-    ret.hash = FastHash::xxh64(v.data(), v.size() * sizeof(v[0]));
-    Fmi::hash_combine(ret.hash, Fmi::hash_value(ret.geometry));
-    return ret;
+    return values_from(*result);
   }
   catch (...)
   {
     throw Fmi::Exception::Trace(BCP, "Failed to fetch native grid values")
+        .addParameter("Producer", theSpec.producer)
+        .addParameter("Parameter", theSpec.parameter);
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Fetch the native values, or only their hash if the values are known
+ *
+ * The values are known if an earlier fetch had the same identity: then only the
+ * metadata is queried, and the values themselves are left out. Otherwise the
+ * values are fetched, and remembered if both the metadata query before and the
+ * full query after it give the same identity.
+ */
+// ----------------------------------------------------------------------
+
+std::optional<Values> lookup(const Engine::Grid::Engine& theGridEngine,
+                             const Spec& theSpec,
+                             const Fmi::DateTime& theTime)
+{
+  try
+  {
+    auto* dataServer =
+        dynamic_cast<DataServer::ServiceImplementation*>(theGridEngine.getDataServer_sptr().get());
+    auto* queryServer = dynamic_cast<QueryServer::ServiceImplementation*>(
+        theGridEngine.getQueryServer_sptr().get());
+
+    // Only local servers can tell the identity of the values
+    if (dataServer == nullptr || queryServer == nullptr)
+      return fetch(theGridEngine, theSpec, theTime);
+
+    // Any problem in identifying the values only means they are fetched
+    const auto conversion = queryServer->getConversionGeneration();
+    std::optional<Identity> id;
+    try
+    {
+      auto meta = theGridEngine.executeQuery(make_query(theGridEngine, theSpec, theTime, true));
+      if (meta)
+        id = identity(*meta, *dataServer, theSpec, theTime, conversion);
+    }
+    catch (...)
+    {
+      Fmi::rethrow_if_cancelled();
+      id.reset();
+    }
+
+    if (id && queryServer->getConversionGeneration() == conversion)
+    {
+      auto known = known_cache.find(id->hash());
+      if (known && known->identity == *id)
+        return known->values;
+    }
+
+    auto result = theGridEngine.executeQuery(make_query(theGridEngine, theSpec, theTime, false));
+    if (!result)
+      return {};
+    auto values = values_from(*result);
+
+    // Remember the values only if the selection, the cached values and the conversions
+    // remained the same over the full query
+    if (values && id)
+    {
+      std::optional<Identity> after;
+      try
+      {
+        after = identity(
+            *result, *dataServer, theSpec, theTime, queryServer->getConversionGeneration());
+      }
+      catch (...)
+      {
+        Fmi::rethrow_if_cancelled();
+      }
+      if (after && *after == *id)
+      {
+        Known known{*id, *values};
+        known.values.data.reset();
+        known_cache.upsert(id->hash(), std::move(known));
+      }
+    }
+    return values;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Failed to look up native grid values")
         .addParameter("Producer", theSpec.producer)
         .addParameter("Parameter", theSpec.parameter);
   }
@@ -197,6 +435,8 @@ std::shared_ptr<NFmiDataMatrix<float>> matrix(const Values& theValues)
 {
   try
   {
+    if (!theValues.data)
+      throw Fmi::Exception(BCP, "The native grid values have not been fetched");
     const auto nx = theValues.nx;
     const auto ny = theValues.ny;
     const auto& v = *theValues.data;

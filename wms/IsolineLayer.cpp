@@ -616,6 +616,23 @@ std::optional<std::vector<OGRGeometryPtr>> IsolineLayer::getIsolinesGridNative(
       geoms = Precontour::selectIsolines(*stored, clipbox);  // getIsolines() clips them
     else
     {
+      // Only the hash of the values may be known so far
+      if (!values->data)
+      {
+        const auto known = *values;
+        values = theState.getGridValuesWithData(*spec, valid_time);
+        if (!values)
+          return {};
+        if (values->geometry != known.geometry || values->global != known.global ||
+            values->flipped != known.flipped)
+        {
+          coords = GridNative::coordinates(*values, crs);
+          options.subdivide =
+              effective_subdivide(subdivide, subdivide_min_cell_pixels, *coords, box);
+          recipe = contourRecipe(theState, "isoline", options, spec->hash(), reason, crs);
+          recipe.grid = spec;
+        }
+      }
       Fmi::check_cancelled();
       const auto contour_start = std::chrono::steady_clock::now();
       const auto& contourer = theState.getContourEngine();

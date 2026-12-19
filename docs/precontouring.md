@@ -269,7 +269,30 @@ alternative to the current query server method:
 The store key is made from a hash of the values (XXH64, about 1.5 ms for a 2880x1441
 grid) instead of a model hash, since the grid engine has no cheap identity for the data
 of a time step. The values are fetched once per request and shared by its layers, and are
-converted into a matrix only when contouring: a hit in the store needs only the hash. The model hash of the
+converted into a matrix only when contouring: a hit in the store needs only the hash.
+
+Fetching and hashing a global grid still costs about 3 ms per request, more than a tile
+of stored contours otherwise takes. Requests therefore first identify the values without
+fetching them (`GridNative::lookup`):
+
+1. A metadata-only query (`NoReturnValues`) makes the same selection as the full query
+   but does not read the values. Only a single message read as such qualifies: no time
+   or level interpolation, no function of several parameters.
+2. The local data server tells the value cache key and insert stamp of the decoded
+   values of the message (`DataServer::ServiceImplementation::getValueCacheKey`). The
+   cache never reuses an insert stamp, so the same key and stamp mean the same values.
+   Values not in the cache, remote servers and other than GRIB messages have no
+   identity.
+3. The identity also includes the layer settings, the time, the selected producer,
+   generation, geometry, file, message, level and forecast, and the conversion generation
+   of the query server, which changes whenever the parameter mapping, Lua or alias files
+   are reloaded.
+
+A known identity gives the hash and properties of the values without the values. Any
+other case runs the full query, and its values hash is remembered only if the identity
+was the same before and after it. When the stored contours miss, the values are fetched
+for contouring as before. Identities are kept in a bounded cache in memory, so a restart
+starts from full fetches. The model hash of the
 generation (producer and generation id) is used to remove the contours of removed
 generations. The worker cannot know the store key before fetching the values, so its jobs
 are identified by the recipe, the generation and the time, and the jobs done are
