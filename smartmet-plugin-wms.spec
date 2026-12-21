@@ -5,7 +5,7 @@
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
 Version: 26.12.21
-Release: 2%{?dist}.fmi
+Release: 3%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -31,7 +31,7 @@ BuildRequires: smartmet-library-dynlib-devel >= 26.12.3-2
 BuildRequires: smartmet-library-giza-devel >= 26.12.3-2
 BuildRequires: smartmet-library-grid-content-devel >= 26.12.12
 BuildRequires: smartmet-library-grid-files-devel >= 26.12.17
-BuildRequires: smartmet-library-macgyver-devel >= 26.12.11
+BuildRequires: smartmet-library-macgyver-devel >= 26.12.21
 BuildRequires: smartmet-library-spine-devel >= 26.12.3
 BuildRequires: smartmet-library-timeseries-devel >= 26.12.3
 %if %{with authentication}
@@ -118,7 +118,7 @@ Requires: smartmet-library-grid-content >= 26.12.12
 Requires: smartmet-library-grid-files >= 26.12.17
 Requires: smartmet-library-gis >= 26.12.21-2
 Requires: smartmet-library-trax >= 26.12.3-3
-Requires: smartmet-library-macgyver >= 26.12.11
+Requires: smartmet-library-macgyver >= 26.12.21
 Requires: smartmet-library-spine >= 26.12.3
 Requires: smartmet-swagger-ui
 Requires: smartmet-library-timeseries >= 26.12.3
@@ -172,7 +172,7 @@ Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: smartmet-library-giza-devel >= 26.12.3-2
 #TestRequires: smartmet-library-trax-devel >= 26.12.3-3
 #TestRequires: smartmet-library-newbase-devel >= 26.12.3
-#TestRequires: smartmet-library-macgyver-devel >= 26.12.3
+#TestRequires: smartmet-library-macgyver-devel >= 26.12.21
 #TestRequires: smartmet-library-spine-devel >= 26.12.3
 #TestRequires: smartmet-library-timeseries-devel >= 26.12.3
 #TestRequires: smartmet-engine-grid-devel >= 26.12.12
@@ -230,6 +230,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Mon Dec 21 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.21-3.fmi
+- Answer with 503 Service Unavailable instead of 400 Bad Request when a database or another service the request depends on is unavailable, with a generic message instead of the connection error
+
 * Mon Dec 21 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.21-2.fmi
 - Register the GDAL drivers through Fmi::gdalRegisterAll(): concurrent GDALAllRegister() calls from parallel engine and plugin threads corrupted the heap
 - The plugin tests register the GDAL drivers before the engines initialize, as smartmetd does
