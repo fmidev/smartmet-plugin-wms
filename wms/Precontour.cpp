@@ -66,7 +66,20 @@ Engine::Contour::Options precontourOptions(const Engine::Contour::Options& theOp
 
 // ----------------------------------------------------------------------
 /*!
- * \brief The store key for the data and time
+ * \brief The store key of full grid contours
+ */
+// ----------------------------------------------------------------------
+
+std::size_t fullGridKey(const ContourRecipe& theRecipe,
+                        std::size_t theDataHash,
+                        const Fmi::DateTime& theTime)
+{
+  return PrecontourStore::key(theDataHash, theRecipe.hash(), theTime);
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The store key for the querydata and time
  */
 // ----------------------------------------------------------------------
 
@@ -81,7 +94,7 @@ std::optional<std::size_t> storeKey(const ContourRecipe& theRecipe,
   if (model_hash == 0)
     return {};
 
-  return PrecontourStore::key(model_hash, theRecipe.hash(), theTime);
+  return fullGridKey(theRecipe, model_hash, theTime);
 }
 
 // ----------------------------------------------------------------------
@@ -171,7 +184,7 @@ PrecontourStore::StoredPtr find(PrecontourStore* theStore,
     if (theRecipe.source != "grid" || !usable(theStore, theRecipe, theCRS, theOptions))
       return {};
 
-    const auto key = PrecontourStore::key(theDataHash, theRecipe.hash(), theTime);
+    const auto key = fullGridKey(theRecipe, theDataHash, theTime);
     return find_key(theStore, theModelHash, key, theCRS);
   }
   catch (...)

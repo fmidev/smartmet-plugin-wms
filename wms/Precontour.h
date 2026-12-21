@@ -47,7 +47,18 @@ bool needsGlobeShift(const Fmi::SpatialReference& theCRS,
 // bounding box and subdivision. The time is set per time step.
 Engine::Contour::Options precontourOptions(const Engine::Contour::Options& theOptions);
 
-// The store key of the recipe for the given data and time, empty if the data
+// The store key of full grid contours, the only one: precontouring, the jobs queued by
+// requests and the lookups of requests must all use it, or they would not find each
+// other's contours. The recipe hash covers the contouring options normalized by
+// ContourRecipe::optionsHash(), that is without the time, the bounding box, subdivision
+// and threads, so a request and a precontouring job of the same field get the same key.
+// The data hash identifies the values: the model hash of querydata for the time, the
+// values hash of grid data (GridNative::Values::hash).
+std::size_t fullGridKey(const ContourRecipe& theRecipe,
+                        std::size_t theDataHash,
+                        const Fmi::DateTime& theTime);
+
+// The store key of the recipe for the given querydata and time, empty if the data
 // does not have the time
 std::optional<std::size_t> storeKey(const ContourRecipe& theRecipe,
                                     const Engine::Querydata::Q& theQ,
