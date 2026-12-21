@@ -171,16 +171,47 @@ A single scheduler thread processes the queue:
 
 Jobs for a hash that is no longer the newest are cancelled.
 
+### Job queue
+
+All jobs go through one queue (`PrecontourQueue`) with three priorities:
+
+1. **Requested**: queued by a request that found nothing stored, so that the next
+   requests for the same field find it. A user is looking at the area right now. These
+   jobs do not wait for the load to go down.
+2. **Forced**: the recipes of forced layers.
+3. **Selected**: the recipes selected by the usage statistics.
+
+A key is queued or running only once. A job queued again with a higher priority moves up,
+for example when a request wants a field that the statistics already queued. Requested
+jobs have a small queue of their own (8 jobs). When it is full, requests just contour
+their own bounding boxes. Forced and selected jobs share a limit of 10000 jobs. Further
+jobs are selected in later rounds.
+
+A failed job is not queued again for 60 seconds. Otherwise every request for a field that
+cannot be contoured would queue it again.
+
+Queued jobs are dropped as soon as their data is removed, and in full rounds also when
+their data is no longer loaded. Running jobs check their data themselves.
+
 ## 6. Stores
 
-The key is `(data hash, recipe hash, time)`. The stored value is the complete geometry of
+The key is `(data hash, recipe hash, time)`, made by `Precontour::fullGridKey()`.
+Precontouring, the jobs queued by requests and the lookups of requests must all use it.
+Otherwise they would not find each other's contours. The recipe hash covers the
+contouring options normalized by `ContourRecipe::optionsHash()`: without the time, the
+bounding box, subdivision and threads. A request and a precontouring job of the same
+field therefore get the same key. The data hash is the model hash of querydata for the
+time, or the values hash of grid data. The stored value is the complete geometry of
 each isoband or isoline; geometries are not split into tiles, since rejoining tile edges
 would amount to contouring again, and clipping even global data is fast.
 
 ### Memory store
 
 LRU with a budget in bytes (`max_memory`). Entries are removed when the data is removed or
-replaced by newer data.
+replaced by newer data. Contours stored for requests are removed the same way. For grid
+data, a full round keeps the contours of all generations that the content server still
+lists, whether their producer is enabled for precontouring or not. If the generations
+cannot be listed, that round removes nothing.
 
 ### Disk store (optional)
 
@@ -382,8 +413,9 @@ Two private admin requests:
 
 - `what=wms:precontour` lists the recipes with their scores and lead time coverage.
 - `what=wms:precontour-status` reports the data events, selection rounds, forced layer
-  requests and failures, queue length, jobs done, cancelled and failed, contouring time, store sizes and hit, miss and eviction
-  counts. Disk cleanup counts are added with the disk store.
+  requests and failures, queue lengths per priority, running jobs, jobs queued by requests
+  and requests that found the queue full, jobs backed off after failures, jobs done,
+  cancelled and failed, contouring time, store sizes and hit, miss and eviction counts. Disk cleanup counts are added with the disk store.
 
 A request using precontoured contours is counted in the request rate of its recipe but not
 in its contouring cost, or precontoured recipes would soon look cheap and be dropped.

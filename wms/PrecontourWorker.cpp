@@ -32,8 +32,24 @@ namespace
 // Seconds between refreshes of the producer aliases
 constexpr std::time_t AliasRefreshInterval = 60;
 
-// Maximum number of queued jobs. Further jobs are selected in later rounds.
+// Maximum number of queued forced and selected jobs. Further jobs are selected in later
+// rounds.
 constexpr std::size_t MaxQueuedJobs = 10000;
+
+// Maximum number of queued requested jobs. Further requests contour their own boxes.
+constexpr std::size_t MaxRequestedJobs = 8;
+
+// A failed job is not queued again for this long
+constexpr std::chrono::seconds FailureBackoff{60};
+
+PrecontourQueue::Settings queue_settings()
+{
+  PrecontourQueue::Settings settings;
+  settings.max_jobs = MaxQueuedJobs;
+  settings.max_requested = MaxRequestedJobs;
+  settings.failure_backoff = FailureBackoff;
+  return settings;
+}
 
 // Lower the priority of the calling thread
 void lower_thread_priority()
@@ -129,7 +145,8 @@ PrecontourWorker::PrecontourWorker(const PrecontourSettings& theSettings,
                            theSettings.max_recipes_per_producer,
                            theSettings.crs_default},
       itsStore(theSettings.max_memory),
-      itsGridEngine(theGridEngine)
+      itsGridEngine(theGridEngine),
+      itsQueue(queue_settings())
 {
   if (theSettings.disk.enabled)
   {
@@ -213,11 +230,7 @@ void PrecontourWorker::stop()
     std::scoped_lock lock(itsSchedulerMutex);
     itsSchedulerCondition.notify_all();
   }
-  {
-    std::scoped_lock lock(itsJobMutex);
-    itsJobs.clear();
-    itsJobCondition.notify_all();
-  }
+  itsQueue.stop();
 
   if (itsScheduler.joinable())
     itsScheduler.join();
@@ -338,7 +351,15 @@ void PrecontourWorker::schedulerLoop()
           itsDisk->removeModel(hash);
       }
       if (!removed.empty())
+      {
         forgetGridModels(removed, false);
+        const auto dropped = itsQueue.removeModels(removed);
+        if (dropped > 0)
+        {
+          std::scoped_lock lock(itsStatisticsMutex);
+          itsStatistics.cancelled += dropped;
+        }
+      }
 
       if (std::chrono::steady_clock::now() >= next_full_round)
       {
@@ -400,34 +421,38 @@ void PrecontourWorker::selectRound(const std::set<std::string>& theProducers,
       jobs.push_back(std::move(job));
   }
 
-  // Drop the contours of data which is no longer the newest. Only full rounds
-  // see the data of all producers.
-  if (theFullRound)
+  // Drop the contours of data which is no longer the newest. Only full rounds see the
+  // data of all producers. Requests may have queued or stored the contours of grid
+  // producers not enabled for precontouring, hence all grid generations are live.
+  std::size_t cancelled = 0;
+  if (theFullRound && gridLiveModels(live_models))
   {
     itsStore.retainModels(live_models);
     forgetGridModels(live_models, true);
+    cancelled = itsQueue.retainModels(live_models);
     itsLiveModels = live_models;
   }
 
   std::size_t queued = 0;
+  std::size_t backed_off = 0;
+  for (auto& job : jobs)
   {
-    std::scoped_lock lock(itsJobMutex);
-    for (auto& job : jobs)
-    {
-      if (itsJobs.size() >= MaxQueuedJobs)
-        break;
-      if (!itsQueuedKeys.insert(job.key).second)
-        continue;
-      itsJobs.push_back(std::move(job));
+    job.priority = (job.recipe.forced ? PrecontourQueue::Priority::Forced
+                                      : PrecontourQueue::Priority::Selected);
+    const auto result = itsQueue.push(std::move(job));
+    if (result == PrecontourQueue::Result::Queued || result == PrecontourQueue::Result::Promoted)
       ++queued;
-    }
+    else if (result == PrecontourQueue::Result::BackedOff)
+      ++backed_off;
+    else if (result == PrecontourQueue::Result::Full || result == PrecontourQueue::Result::Stopped)
+      break;
   }
-  if (queued > 0)
-    itsJobCondition.notify_all();
 
   std::scoped_lock lock(itsStatisticsMutex);
   ++itsStatistics.rounds;
   itsStatistics.queued += queued;
+  itsStatistics.backed_off += backed_off;
+  itsStatistics.cancelled += cancelled;
   if (theFullRound)
     itsStatistics.recipes = recipes;
 }
@@ -531,6 +556,62 @@ void PrecontourWorker::gridProducers(std::set<std::string>& theProducers) const
   {
     Fmi::Exception(BCP, "Failed to list the grid producers", nullptr).printError();
   }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Add the models of all grid generations, enabled for precontouring or not
+ *
+ * Returns false if the generations could not be listed. The caller then keeps all
+ * contours rather than drop those of the grid data.
+ */
+// ----------------------------------------------------------------------
+
+bool PrecontourWorker::gridLiveModels(std::set<std::size_t>& theModels) const
+{
+  if (itsGridEngine == nullptr)
+    return true;
+
+  try
+  {
+    auto contentServer = itsGridEngine->getContentServer_sptr();
+    T::GenerationInfoList generations;
+    if (!contentServer || contentServer->getGenerationInfoList(0, generations) != 0)
+      throw Fmi::Exception(BCP, "Failed to list the grid generations");
+    for (uint i = 0; i < generations.getLength(); i++)
+    {
+      const auto* info = generations.getGenerationInfoByIndex(i);
+      if (info != nullptr)
+        theModels.insert(GridNative::modelHash(info->mProducerId, info->mGenerationId));
+    }
+    return true;
+  }
+  catch (...)
+  {
+    Fmi::Exception(BCP, "Failed to list the live grid models", nullptr).printError();
+    return false;
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Queue a job for a request which found nothing stored
+ */
+// ----------------------------------------------------------------------
+
+PrecontourQueue::Result PrecontourWorker::queueRequested(Job theJob)
+{
+  theJob.priority = PrecontourQueue::Priority::Requested;
+  const auto result = itsQueue.push(std::move(theJob));
+
+  std::scoped_lock lock(itsStatisticsMutex);
+  if (result == PrecontourQueue::Result::Queued || result == PrecontourQueue::Result::Promoted)
+    ++itsStatistics.requested;
+  else if (result == PrecontourQueue::Result::Full)
+    ++itsStatistics.requested_full;
+  else if (result == PrecontourQueue::Result::BackedOff)
+    ++itsStatistics.backed_off;
+  return result;
 }
 
 // ----------------------------------------------------------------------
@@ -754,21 +835,16 @@ void PrecontourWorker::workerLoop()
 
   while (!itsStopping)
   {
-    Job job;
-    {
-      std::unique_lock<std::mutex> lock(itsJobMutex);
-      itsJobCondition.wait(lock, [this] { return itsStopping || !itsJobs.empty(); });
-      if (itsStopping)
-        break;
-      job = std::move(itsJobs.front());
-      itsJobs.pop_front();
-    }
+    auto job = itsQueue.pop();
+    if (!job)
+      break;
 
-    if (waitWhileBusy())
-      run(job);
+    // Requested jobs do not wait for the load to go down: a user is waiting for the area
+    bool ok = true;
+    if (job->priority == PrecontourQueue::Priority::Requested || waitWhileBusy())
+      ok = run(*job);
 
-    std::scoped_lock lock(itsJobMutex);
-    itsQueuedKeys.erase(job.key);
+    itsQueue.done(job->key, ok);
   }
 }
 
@@ -778,13 +854,10 @@ void PrecontourWorker::workerLoop()
  */
 // ----------------------------------------------------------------------
 
-void PrecontourWorker::run(const Job& theJob)
+bool PrecontourWorker::run(const Job& theJob)
 {
   if (theJob.recipe.source == "grid")
-  {
-    runGrid(theJob);
-    return;
-  }
+    return runGrid(theJob);
 
   try
   {
@@ -794,11 +867,11 @@ void PrecontourWorker::run(const Job& theJob)
     {
       std::scoped_lock lock(itsStatisticsMutex);
       ++itsStatistics.cancelled;
-      return;
+      return true;
     }
 
     if (itsStore.contains(theJob.key) || (itsDisk && itsDisk->contains(theJob.key)))
-      return;
+      return true;
 
     const auto start = std::chrono::steady_clock::now();
 
@@ -825,7 +898,7 @@ void PrecontourWorker::run(const Job& theJob)
 
     auto stored = std::make_shared<const PrecontourStore::Stored>(std::move(geoms));
     itsStore.insert(theJob.key, theJob.model_hash, stored);
-    if (itsDisk)
+    if (itsDisk && theJob.disk)
       itsDisk->write(theJob.model_hash, theJob.key, stored->geometries, theJob.recipe.forced);
 
     const auto seconds =
@@ -833,6 +906,7 @@ void PrecontourWorker::run(const Job& theJob)
     std::scoped_lock lock(itsStatisticsMutex);
     ++itsStatistics.done;
     itsStatistics.contour_seconds += seconds;
+    return true;
   }
   catch (...)
   {
@@ -846,6 +920,7 @@ void PrecontourWorker::run(const Job& theJob)
         .addParameter("CRS", theJob.recipe.crs)
         .addParameter("Time", Fmi::date_time::to_iso_string(theJob.time))
         .printError();
+    return false;
   }
 }
 
@@ -858,14 +933,14 @@ void PrecontourWorker::run(const Job& theJob)
  */
 // ----------------------------------------------------------------------
 
-void PrecontourWorker::runGrid(const Job& theJob)
+bool PrecontourWorker::runGrid(const Job& theJob)
 {
   try
   {
     {
       std::scoped_lock lock(itsGridDoneMutex);
       if (itsGridDone.find(theJob.key) != itsGridDone.end())
-        return;
+        return true;
     }
 
     const auto start = std::chrono::steady_clock::now();
@@ -876,10 +951,10 @@ void PrecontourWorker::runGrid(const Job& theJob)
       // Not loaded yet or already removed, a later round tries again if still listed
       std::scoped_lock lock(itsStatisticsMutex);
       ++itsStatistics.cancelled;
-      return;
+      return true;
     }
 
-    const auto key = PrecontourStore::key(values->hash, theJob.recipe.hash(), theJob.time);
+    const auto key = Precontour::fullGridKey(theJob.recipe, values->hash, theJob.time);
     bool contoured = false;
     if (!itsStore.contains(key) && !(itsDisk && itsDisk->contains(key)))
     {
@@ -893,7 +968,7 @@ void PrecontourWorker::runGrid(const Job& theJob)
 
       auto stored = std::make_shared<const PrecontourStore::Stored>(std::move(geoms));
       itsStore.insert(key, values->model, stored);
-      if (itsDisk)
+      if (itsDisk && theJob.disk)
         itsDisk->write(values->model, key, stored->geometries, theJob.recipe.forced);
       contoured = true;
     }
@@ -911,6 +986,7 @@ void PrecontourWorker::runGrid(const Job& theJob)
       ++itsStatistics.done;
       itsStatistics.contour_seconds += seconds;
     }
+    return true;
   }
   catch (...)
   {
@@ -924,6 +1000,7 @@ void PrecontourWorker::runGrid(const Job& theJob)
         .addParameter("CRS", theJob.recipe.crs)
         .addParameter("Time", Fmi::date_time::to_iso_string(theJob.time))
         .printError();
+    return false;
   }
 }
 
@@ -940,8 +1017,10 @@ PrecontourWorker::Statistics PrecontourWorker::statistics() const
     std::scoped_lock lock(itsStatisticsMutex);
     s = itsStatistics;
   }
-  std::scoped_lock lock(itsJobMutex);
-  s.queue_length = itsJobs.size();
+  s.queue = itsQueue.counts();
+  s.queue_length = 0;
+  for (auto n : s.queue.queued)
+    s.queue_length += n;
   return s;
 }
 
@@ -971,6 +1050,17 @@ std::unique_ptr<Spine::Table> PrecontourWorker::table() const
     add("Forced layer failures", fmt::format("{}", s.forced_failures));
     add("Queued jobs", fmt::format("{}", s.queued));
     add("Queue length", fmt::format("{}", s.queue_length));
+    add("Queued requested jobs",
+        fmt::format("{}", s.queue.queued[static_cast<int>(PrecontourQueue::Priority::Requested)]));
+    add("Queued forced jobs",
+        fmt::format("{}", s.queue.queued[static_cast<int>(PrecontourQueue::Priority::Forced)]));
+    add("Queued selected jobs",
+        fmt::format("{}", s.queue.queued[static_cast<int>(PrecontourQueue::Priority::Selected)]));
+    add("Running jobs", fmt::format("{}", s.queue.running));
+    add("Requested jobs", fmt::format("{}", s.requested));
+    add("Requests with a full queue", fmt::format("{}", s.requested_full));
+    add("Jobs backed off after failures", fmt::format("{}", s.backed_off));
+    add("Keys backed off now", fmt::format("{}", s.queue.backed_off));
     add("Jobs done", fmt::format("{}", s.done));
     add("Jobs cancelled", fmt::format("{}", s.cancelled));
     add("Jobs failed", fmt::format("{}", s.failed));

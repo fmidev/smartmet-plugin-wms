@@ -19,6 +19,7 @@
 #include "Config.h"
 #include "ContourUsage.h"
 #include "PrecontourDiskStore.h"
+#include "PrecontourQueue.h"
 #include "PrecontourSelection.h"
 #include "PrecontourStore.h"
 #include <macgyver/AtomicSharedPtr.h>
@@ -26,7 +27,6 @@
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
-#include <deque>
 #include <functional>
 #include <map>
 #include <memory>
@@ -36,7 +36,6 @@
 #include <string>
 #include <thread>
 #include <unordered_map>
-#include <unordered_set>
 #include <vector>
 
 namespace SmartMet
@@ -107,15 +106,19 @@ class PrecontourWorker
  public:
   struct Statistics
   {
-    std::size_t events = 0;      // data events received
-    std::size_t rounds = 0;      // selection rounds
-    std::size_t queued = 0;      // jobs queued
-    std::size_t done = 0;        // jobs contoured and stored
-    std::size_t cancelled = 0;   // jobs dropped since the data changed
-    std::size_t failed = 0;      // jobs failed
-    std::size_t busy_waits = 0;  // seconds waited for the load to go down
-    double contour_seconds = 0;  // total time used for contouring
-    std::size_t queue_length = 0;
+    std::size_t events = 0;           // data events received
+    std::size_t rounds = 0;           // selection rounds
+    std::size_t queued = 0;           // jobs queued
+    std::size_t done = 0;             // jobs contoured and stored
+    std::size_t cancelled = 0;        // jobs dropped since the data changed
+    std::size_t failed = 0;           // jobs failed
+    std::size_t busy_waits = 0;       // seconds waited for the load to go down
+    double contour_seconds = 0;       // total time used for contouring
+    std::size_t queue_length = 0;     // all priorities
+    std::size_t requested = 0;        // jobs queued or promoted by requests
+    std::size_t requested_full = 0;   // requests not queued since the queue was full
+    std::size_t backed_off = 0;       // jobs not queued since they failed recently
+    PrecontourQueue::Counts queue;    // current state of the queue
     std::size_t recipes = 0;          // recipes selected in the last round
     std::size_t forced_requests = 0;  // internal requests for forced layers
     std::size_t forced_failures = 0;
@@ -143,20 +146,18 @@ class PrecontourWorker
 
   PrecontourStore& store() { return itsStore; }
 
+  using Job = PrecontourQueue::Job;
+
+  // Queue a job for a request which found nothing stored. The priority of the job is
+  // set to Requested. Never blocks: when the queue is full the request contours its own
+  // bounding box. The key is the store key, see Precontour::fullGridKey().
+  PrecontourQueue::Result queueRequested(Job theJob);
+
   Statistics statistics() const;
 
   std::unique_ptr<Spine::Table> table() const;
 
  private:
-  struct Job
-  {
-    ContourRecipe recipe;
-    std::string producer;
-    Fmi::DateTime time;
-    std::size_t model_hash = 0;
-    std::size_t key = 0;  // for grid data a key for the generation, the values are not known yet
-  };
-
   void onEvent(const Engine::Querydata::DataEvent& theEvent);
   void onGridEvent(const Engine::Grid::DataEvent& theEvent);
   std::vector<Job> selectGridJobs(const std::string& theProducer,
@@ -164,7 +165,8 @@ class PrecontourWorker
                                   std::set<std::size_t>& theLiveModels,
                                   std::size_t& theRecipeCount);
   void gridProducers(std::set<std::string>& theProducers) const;
-  void runGrid(const Job& theJob);
+  bool gridLiveModels(std::set<std::size_t>& theModels) const;
+  bool runGrid(const Job& theJob);
   void forgetGridModels(const std::set<std::size_t>& theModels, bool theKeep);
   void schedulerLoop();
   void workerLoop();
@@ -177,7 +179,7 @@ class PrecontourWorker
                               std::size_t& theRecipeCount);
   void requestForcedLayers();
   std::optional<CrsVariant> resolveCRS(const std::string& theName);
-  void run(const Job& theJob);
+  bool run(const Job& theJob);
   bool waitWhileBusy();
 
   const PrecontourSettings itsSettings;
@@ -214,11 +216,10 @@ class PrecontourWorker
   std::set<std::string> itsPendingGridProducers;
   std::set<std::size_t> itsRemovedModels;
 
-  // Jobs, guarded by itsJobMutex
-  mutable std::mutex itsJobMutex;
-  std::condition_variable itsJobCondition;
-  std::deque<Job> itsJobs;
-  std::unordered_set<std::size_t> itsQueuedKeys;  // queued or running
+  // Jobs of all priorities. For querydata the key of a job is its store key. For grid
+  // data selected jobs use a key for the generation, since the values are not known yet,
+  // while requested jobs use the store key of the values the request fetched.
+  PrecontourQueue itsQueue;
 
   std::atomic<bool> itsStopping{false};
   std::thread itsScheduler;
