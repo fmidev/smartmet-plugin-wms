@@ -12,6 +12,7 @@
 #include <gis/Box.h>
 #include <gis/CoordinateMatrix.h>
 #include <gis/CoordinateTransformation.h>
+#include <gis/GdalRegister.h>
 #include <gis/SpatialReference.h>
 #include <grid-content/queryServer/definition/ParameterValues.h>
 #include <grid-content/queryServer/definition/Query.h>
@@ -76,7 +77,7 @@ std::string writeGeoTiffBands(const Projection& projection,
                                  " size mismatch: got " + Fmi::to_string(bands[b].size()) +
                                  " expected " + Fmi::to_string(width * height));
 
-    GDALAllRegister();
+    Fmi::gdalRegisterAll();
 
     // North-up GeoTransform. The pixels are areas centred on the sampled points: the grid
     // engine samples the box edges with spacing bbox/(size-1), so its pixels extend half a

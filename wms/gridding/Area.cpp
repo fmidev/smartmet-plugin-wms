@@ -7,6 +7,7 @@
 #include "Area.h"
 #include <fmt/format.h>
 #include <gis/CoordinateTransformation.h>
+#include <gis/GdalRegister.h>
 #include <gis/SpatialReference.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
@@ -138,7 +139,7 @@ Area::Area(const std::string& theDemFile,
 {
   try
   {
-    GDALAllRegister();
+    Fmi::gdalRegisterAll();
     CPLErrorReset();
     Dataset ds(static_cast<GDALDataset*>(GDALOpen(theDemFile.c_str(), GA_ReadOnly)));
     if (!ds)

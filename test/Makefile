@@ -19,6 +19,7 @@ LIBS += $(PREFIX_LDFLAGS) \
 	$(REQUIRED_LIBS) \
 	-lsmartmet-grid-files \
 	-lsmartmet-spine  \
+	-lsmartmet-gis \
 	-lsmartmet-newbase \
 	-lsmartmet-macgyver \
 	-lsmartmet-giza \

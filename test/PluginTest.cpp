@@ -1,5 +1,6 @@
 #include <boost/algorithm/string.hpp>
 #include <macgyver/Exception.h>
+#include <gis/GdalRegister.h>
 #include <macgyver/StaticCleanup.h>
 #include <spine/HTTP.h>
 #include <spine/HandlerView.h>
@@ -162,6 +163,8 @@ void test(SmartMet::Spine::Options& options, PreludeFunction prelude)
   try
   {
     Fmi::StaticCleanup::AtExit cleanup;
+    // Register the GDAL drivers before the engines initialize in parallel, as smartmetd does
+    Fmi::gdalRegisterAll();
     options.parseConfig();
     auto* reactor = new SmartMet::Spine::Reactor(options);
     reactor->init();
