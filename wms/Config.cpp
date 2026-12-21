@@ -104,6 +104,7 @@ void parse_precontour(const libconfig::Config& config, PrecontourSettings& setti
     if (settings.half_life == 0)
       throw Fmi::Exception(BCP, "precontour.statistics_half_life must be positive");
 
+    config.lookupValue("precontour.native_grid", settings.native_grid);
     config.lookupValue("precontour.enabled", settings.enabled);
     config.lookupValue("precontour.threads", settings.threads);
     Spine::lookupSizeSetting(config, settings.max_memory, "precontour.max_memory");

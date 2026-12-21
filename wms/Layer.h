@@ -234,7 +234,7 @@ class Layer : public Properties
                           std::optional<double> theCost) const;
 
   // True if grid data is contoured on its native grid by the contour engine, which is
-  // done when precontouring is enabled for the grid producer. See GridNative.h.
+  // the default for all grid producers (precontour.native_grid). See GridNative.h.
   bool useNativeGrid(const State& theState) const;
 
   // What the query server must fetch for native grid contouring

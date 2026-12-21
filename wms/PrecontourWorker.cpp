@@ -145,7 +145,9 @@ PrecontourWorker::PrecontourWorker(const PrecontourSettings& theSettings,
                            theSettings.max_recipes_per_producer,
                            theSettings.crs_default},
       itsStore(theSettings.max_memory),
-      itsGridEngine(theGridEngine),
+      // Requests contour grid data in the native grid only if enabled, otherwise they
+      // would never use the contours
+      itsGridEngine(theSettings.native_grid ? theGridEngine : nullptr),
       itsQueue(queue_settings())
 {
   if (theSettings.disk.enabled)

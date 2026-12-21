@@ -27,6 +27,10 @@ struct PrecontourSettings
   unsigned int half_life = 3600;    // half life of the statistics in seconds
   double leadtime_coverage = 0.95;  // fraction of requests the lead times cover
 
+  // Contour grid data in its native grid instead of a grid resampled for the request.
+  // Applies to all grid producers whether precontoured or not, see docs/precontouring.md.
+  bool native_grid = true;
+
   // Precontouring
   bool enabled = false;                   // global default
   std::map<std::string, bool> producers;  // producer specific overrides

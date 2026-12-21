@@ -282,8 +282,11 @@ until shifting stored geometries is implemented.
 
 ## 8. Grid layers
 
-When precontouring is enabled for a grid producer, its layers use a native grid path as an
-alternative to the current query server method:
+Grid layers are contoured in the native grid of the data, whether their producer is
+precontoured or not. Formerly the query server interpolated the values to a grid fitted to
+the request, and the layer contoured that. Each interpolation smooths away local extrema,
+such as precipitation maxima, and the contours depended on the bounding box of the request,
+so they could not be precontoured. The native grid path:
 
 1. Get the native grid values from the query server with `grid.crs=data`, which returns
    the values of the data geometry without interpolation (`GridNative::fetch`). Rows are
@@ -334,9 +337,9 @@ scheduled when ready, and full rounds list the enabled producers of the content 
 Only the newest ready generation is precontoured, but the contours of all generations
 are kept.
 
-Cache misses use the same native path, so hits and misses look identical. When
-precontouring is disabled the current method is used unchanged. Layers with an origin
-time, heatmaps, time aggregation, TFP and the `data` CRS keep using the current method,
+Cache misses use the same native path, so hits and misses look identical. Setting
+`native_grid = false` restores the former method for all grid layers, which also disables
+precontouring of grid data. Layers with an origin time, heatmaps, time aggregation, TFP and the `data` CRS keep using the current method,
 as does a layer whose values the query server does not return in the data geometry.
 
 ### Clipping stored contours
@@ -360,6 +363,7 @@ Clipping a tile of global isobands takes about 1-2 ms, a world map is unchanged.
 ```
 precontour:
 {
+  native_grid = true;             // contour grid data in its native grid
   enabled = false;                // global default
 
   statistics             = true;  // usage statistics (phase 2)

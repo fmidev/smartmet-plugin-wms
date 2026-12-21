@@ -395,14 +395,11 @@ bool Layer::useNativeGrid(const State& theState) const
         *projection.crs == "data" || paraminfo.parameter.empty())
       return false;
 
-    const auto* gridEngine = theState.getGridEngine();
-    if (gridEngine == nullptr || !gridEngine->isEnabled())
+    if (!theState.getConfig().precontour().native_grid)
       return false;
 
-    const auto& settings = theState.getConfig().precontour();
-    const auto& producer =
-        (paraminfo.producer ? *paraminfo.producer : theState.getConfig().defaultModel());
-    return settings.producerEnabled(gridEngine->getProducerName(producer));
+    const auto* gridEngine = theState.getGridEngine();
+    return (gridEngine != nullptr && gridEngine->isEnabled());
   }
   catch (...)
   {
