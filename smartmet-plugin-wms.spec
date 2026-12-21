@@ -5,7 +5,7 @@
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
 Version: 26.12.21
-Release: 5%{?dist}.fmi
+Release: 6%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -230,6 +230,11 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Mon Dec 21 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.21-6.fmi
+- Request triggered contouring (precontour.triggered): a request finding no stored contours queues the full grid contours of its field for later requests
+- Layers with a smoothing or Bezier filter no longer use full grid contours
+- Native grid coordinates are projected once for concurrent cold tiles
+
 * Mon Dec 21 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.21-5.fmi
 - Contour grid data in its native grid by default; "native_grid" layer setting and precontour.native_grid restore interpolation
 - Precontouring: usage statistics, contouring heavily used fields as data arrives, forced layers, disk store, see docs/precontouring.md
