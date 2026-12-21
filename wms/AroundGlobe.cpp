@@ -6,6 +6,7 @@
 #include <gis/OGR.h>
 #include <gis/SpatialReference.h>
 #include <macgyver/Exception.h>
+#include <macgyver/Cache.h>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -301,23 +302,46 @@ OGRGeometryPtr clip(const OGRGeometry& theGeom, const Fmi::Box& theBox, bool the
                                  : Fmi::OGR::polyclip(theGeom, theBox));
 }
 
+// The GIS cache publishes immutable projected maps. Store only envelopes,
+// in traversal order. A weak owner check prevents reuse after eviction even
+// if a replacement map is allocated at the same address.
+struct MapBounds
+{
+  std::weak_ptr<OGRGeometry> source;
+  std::vector<OGREnvelope> envelopes;
+};
+
 // The box clipper visits collection members in order and puts their results
 // into one builder. Keep that order, including holes with their owning polygon.
-void collect_candidates(const OGRGeometry& shape, const Fmi::Box& box, OGRGeometryCollection& out)
+void collect_candidates(const OGRGeometry& shape,
+                        const Fmi::Box& box,
+                        OGRGeometryCollection& out,
+                        const MapBounds* known,
+                        MapBounds& pending,
+                        std::size_t& index)
 {
   const auto type = wkbFlatten(shape.getGeometryType());
   if (type == wkbGeometryCollection || type == wkbMultiPolygon || type == wkbMultiLineString)
   {
     const auto& parts = dynamic_cast<const OGRGeometryCollection&>(shape);
     for (int i = 0; i < parts.getNumGeometries(); ++i)
-      collect_candidates(*parts.getGeometryRef(i), box, out);
+      collect_candidates(*parts.getGeometryRef(i), box, out, known, pending, index);
     return;
   }
 
   if (type == wkbPolygon || type == wkbLineString)
   {
     OGREnvelope bounds;
-    shape.getEnvelope(&bounds);
+    if (known && index < known->envelopes.size())
+      bounds = known->envelopes[index];
+    else
+    {
+      shape.getEnvelope(&bounds);
+      // Cap retained envelope payload at 512 KiB per map.
+      if (!known && index < 16384)
+        pending.envelopes.push_back(bounds);
+    }
+    ++index;
     if (bounds.MaxX < box.xmin() || bounds.MinX > box.xmax() ||
         bounds.MaxY < box.ymin() || bounds.MinY > box.ymax())
       return;
@@ -338,7 +362,17 @@ OGRGeometryPtr clip_map(const OGRGeometryPtr& shape,
   if (!globe_beyond(crs, mapBox) && dynamic_cast<const OGRGeometryCollection*>(shape.get()))
   {
     OGRGeometryCollection candidates;
-    collect_candidates(*shape, clipBox, candidates);
+    static Fmi::Cache::Cache<const OGRGeometry*, std::shared_ptr<const MapBounds>> cache(16);
+    auto hit = cache.find(shape.get());
+    const auto* known = hit && (*hit)->source.lock() == shape ? hit->get() : nullptr;
+    MapBounds pending;
+    std::size_t index = 0;
+    collect_candidates(*shape, clipBox, candidates, known, pending, index);
+    if (!known && !pending.envelopes.empty())
+    {
+      pending.source = shape;
+      cache.upsert(shape.get(), std::make_shared<const MapBounds>(std::move(pending)));
+    }
     candidates.assignSpatialReference(shape->getSpatialReference());
     Fmi::OGR::normalizeWindingOrder(&candidates);
     return clip(candidates, clipBox, lines);

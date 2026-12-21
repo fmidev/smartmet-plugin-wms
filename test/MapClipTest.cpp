@@ -42,5 +42,23 @@ int main()
         ++cases;
       }
   }
+  // Reuse an address after the previous GIS owner disappears. Old bounds
+  // would incorrectly reject the new line, which is inside this tile.
+  OGRGeometryCollection slot;
+  const Fmi::Box tile(0, 0, 10, 10, 256, 256);
+  for (int x : {20, 2})
+  {
+    slot.empty();
+    OGRLineString line;
+    line.addPoint(x, 2);
+    line.addPoint(x, 8);
+    slot.addGeometry(&line);
+    OGRGeometryPtr owner(&slot, [](OGRGeometry*) {});
+    std::weak_ptr<OGRGeometry> weak = owner;
+    const auto result = clip_map(owner, crs, tile, tile, true);
+    owner.reset();
+    if (!weak.expired() || (result && !result->IsEmpty()) != (x == 2))
+      throw std::runtime_error("Map cache reused a stale envelope or retained a source");
+  }
   std::cout << cases << " map clipping comparisons passed\n";
 }

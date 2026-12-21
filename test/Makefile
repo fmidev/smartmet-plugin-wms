@@ -94,6 +94,16 @@ endif
 
 all: $(PROG)
 
+.PHONY: test-map-clip
+test-map-clip: obj/MapClipTest
+	./obj/MapClipTest
+
+obj/MapClipTest: MapClipTest.cpp ../wms/AroundGlobe.cpp ../wms/AroundGlobe.h
+	@mkdir -p obj
+	$(CXX) $(CFLAGS) $(INCLUDES) -o $@ MapClipTest.cpp ../wms/AroundGlobe.cpp $(PREFIX_LDFLAGS) $(REQUIRED_LIBS) -lsmartmet-gis -lsmartmet-macgyver
+
+test test-maps: test-map-clip
+
 clean:	clean-valkey
 	rm -f $(PROG) *~
 	rm -f cnf/authentication.conf cnf/geonames.conf cnf/gis.conf cnf/observation.conf cnf/osm.conf
