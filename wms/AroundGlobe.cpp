@@ -301,7 +301,54 @@ OGRGeometryPtr clip(const OGRGeometry& theGeom, const Fmi::Box& theBox, bool the
                                  : Fmi::OGR::polyclip(theGeom, theBox));
 }
 
+// The box clipper visits collection members in order and puts their results
+// into one builder. Keep that order, including holes with their owning polygon.
+void collect_candidates(const OGRGeometry& shape, const Fmi::Box& box, OGRGeometryCollection& out)
+{
+  const auto type = wkbFlatten(shape.getGeometryType());
+  if (type == wkbGeometryCollection || type == wkbMultiPolygon || type == wkbMultiLineString)
+  {
+    const auto& parts = dynamic_cast<const OGRGeometryCollection&>(shape);
+    for (int i = 0; i < parts.getNumGeometries(); ++i)
+      collect_candidates(*parts.getGeometryRef(i), box, out);
+    return;
+  }
+
+  if (type == wkbPolygon || type == wkbLineString)
+  {
+    OGREnvelope bounds;
+    shape.getEnvelope(&bounds);
+    if (bounds.MaxX < box.xmin() || bounds.MinX > box.xmax() ||
+        bounds.MaxY < box.ymin() || bounds.MinY > box.ymax())
+      return;
+  }
+  if (out.addGeometry(&shape) != OGRERR_NONE)
+    throw Fmi::Exception(BCP, "Could not copy a map feature");
+}
+
 }  // namespace
+
+OGRGeometryPtr clip_map(const OGRGeometryPtr& shape,
+                        const Fmi::SpatialReference& crs,
+                        const Fmi::Box& mapBox,
+                        const Fmi::Box& clipBox,
+                        bool lines)
+{
+  // Outside the canonical world a distant polygon may wrap into the tile.
+  if (!globe_beyond(crs, mapBox) && dynamic_cast<const OGRGeometryCollection*>(shape.get()))
+  {
+    OGRGeometryCollection candidates;
+    collect_candidates(*shape, clipBox, candidates);
+    candidates.assignSpatialReference(shape->getSpatialReference());
+    Fmi::OGR::normalizeWindingOrder(&candidates);
+    return clip(candidates, clipBox, lines);
+  }
+
+  std::unique_ptr<OGRGeometry> copy(shape->clone());
+  Fmi::OGR::normalizeWindingOrder(copy.get());
+  return clip_around_globe(*copy, crs, mapBox, clipBox, lines);
+}
+
 
 // ----------------------------------------------------------------------
 /*!

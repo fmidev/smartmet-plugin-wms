@@ -26,6 +26,13 @@ namespace Plugin
 {
 namespace Dali
 {
+// Normalize and clip a shared map without modifying the GIS cache.
+OGRGeometryPtr clip_map(const OGRGeometryPtr& shape,
+                        const Fmi::SpatialReference& crs,
+                        const Fmi::Box& mapBox,
+                        const Fmi::Box& clipBox,
+                        bool lines);
+
 // Clip a shape to the clipping box of a map. If the map reaches beyond the antimeridian, the
 // parts of the shape are moved into the box by whole widths of the globe and joined where they
 // meet, otherwise the shape is just clipped. Polygons become their boundaries if lines are
