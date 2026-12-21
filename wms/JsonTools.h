@@ -83,6 +83,46 @@ void remove_double(std::optional<double>& theValue,
                    const std::string& theName,
                    const std::optional<double>& theDefault = {});
 
+// Geographic lengths and areas. A number is in the default unit of the setting (kilometres,
+// square kilometres or the units of the coordinate system), a string is a number followed by
+// a unit: "m", "km" or "deg" for lengths and "m2", "km2" or "deg2" (also "m^2" etc) for areas,
+// for example "5000m", "5km", "0.01deg" or "1.5km2". A degree is 111.195 km, one degree of
+// latitude on the mean Earth radius, a square degree that squared.
+
+enum class QuantityUnit
+{
+  None,    // a plain number in the default unit of the setting
+  Metre,   // metres, for areas square metres
+  Degree,  // degrees, for areas square degrees
+};
+
+struct Quantity
+{
+  double value = 0;
+  QuantityUnit unit = QuantityUnit::None;
+};
+
+Quantity parse_length(const Json::Value& theJson, const std::string& theName);
+Quantity parse_area(const Json::Value& theJson, const std::string& theName);
+
+// Lengths in kilometres and areas in square kilometres; a plain number is taken as is
+double parse_length_km(const Json::Value& theJson, const std::string& theName);
+double parse_area_km2(const Json::Value& theJson, const std::string& theName);
+
+void remove_length_km(double& theValue, Json::Value& theJson, const std::string& theName);
+void remove_length_km(std::optional<double>& theValue,
+                      Json::Value& theJson,
+                      const std::string& theName);
+void remove_area_km2(std::optional<double>& theValue,
+                     Json::Value& theJson,
+                     const std::string& theName);
+
+// The minarea and areaunit settings of isobands and isolines. minarea may also be given with a
+// unit: "10px2" (or "10px^2") sets areaunit to px^2, geographic units such as "2km2" to km^2.
+void remove_contour_minarea(std::optional<double>& theMinArea,
+                            std::string& theAreaUnit,
+                            Json::Value& theJson);
+
 void remove_bool(bool& theValue, Json::Value& theJson, const std::string& theName);
 
 void remove_bool(bool& theValue, Json::Value& theJson, const std::string& theName, bool theDefault);

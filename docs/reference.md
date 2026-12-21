@@ -4,6 +4,7 @@ Table of Contents
 - [Table of Contents](#table-of-contents)
 - [Product definition](#product-definition)
   - [Product configuration](#product-configuration)
+    - [Lengths and areas](#lengths-and-areas)
     - [Shared attributes](#shared-attributes)
       - [Time intervals](#time-intervals)
       - [Clipping and margins](#clipping-and-margins)
@@ -183,6 +184,22 @@ The attribute description for each attribute  consists of the attribute name, th
 | [_Structure_]          | An array of structures. The type of the structure is defined inside the brackets. For example an attribute which type is [Layer] contains an array of Layer structures.                                                                                                                                                |
 | {string:string}        | A map from names to values.                                                                                                                                                                                                                                                                                            |
 | {string:string:string} | A map from principal names to a map of name-value pairs.                                                                                                                                                                                                                                                               |
+| length                 | A geographic length: a number in the unit the description gives, or a string with a unit, see [Lengths and areas](#lengths-and-areas). (length) has no default value.                                                                                                                                                  |
+| area                   | A geographic area: a number in the unit the description gives, or a string with a unit, see [Lengths and areas](#lengths-and-areas).                                                                                                                                                                                  |
+
+#### Lengths and areas
+
+Settings of type length or area accept a unit, which makes the value independent of the spatial reference and of the default unit of the setting:
+
+| Unit             | Lengths              | Areas                                  |
+| ---------------- | -------------------- | -------------------------------------- |
+| metres           | `"5000m"`            | `"5000m2"` or `"5000m^2"`              |
+| kilometres       | `"5km"`              | `"2km2"` or `"2km^2"`                  |
+| degrees          | `"0.01deg"`, `"0.01°"` | `"0.0001deg2"` or `"0.0001deg^2"`  |
+
+A degree is 111.195 km, one degree of latitude on the mean Earth radius, and a square degree that squared. Spaces between the number and the unit are allowed. A plain number, also in a string such as `"5"`, keeps the default unit of the setting given in its description: usually kilometres or square kilometres, but for `amalgamation_length` and `amalgamation_area` of the [Map structure](#map-structure) the units of the coordinate system of the map data, degrees for `EPSG:4326` and metres for most projected systems. Give a unit whenever the default unit is not obvious; the configuration editor warns of plain numbers.
+
+Pixel distances (for example `mindistance` of symbols) are not lengths in this sense and are given as plain numbers. The `minarea` of isobands and isolines may be given in pixels too: `"10px2"` sets `areaunit` to `px^2`.
    
 
 
@@ -410,8 +427,8 @@ All the layers share some common attributes. In addition, each layer type has it
 <tr><td>weather_objects</td><td>WeatherObjectsLayer</td></tr>
 <tr><td>windrose</td><td>WindRoseLayer</td></tr>
 <tr><td>wkt</td><td>WKTLayer</td></tr>
-<tr><td>minresolution</td><td>(double)</td><td>-</td><td colspan="2">The layer is generated only if the projection resolution (km/pixel) is at least this, i.e. the map is at least this coarse.</td></tr>
-<tr><td>maxresolution</td><td>(double)</td><td>-</td><td colspan="2">The layer is generated only if the projection resolution (km/pixel) is less than this, i.e. the map is finer than this.</td></tr>
+<tr><td>minresolution</td><td>(length)</td><td>-</td><td colspan="2">The layer is generated only if the projection resolution (km/pixel) is at least this, i.e. the map is at least this coarse.</td></tr>
+<tr><td>maxresolution</td><td>(length)</td><td>-</td><td colspan="2">The layer is generated only if the projection resolution (km/pixel) is less than this, i.e. the map is finer than this.</td></tr>
 <tr><td>enable</td><td>[string]</td><td>-</td><td colspan="2">The output formats (for example "png") for which the layer is generated. Setting both enable and disable is an error.</td></tr>
 <tr><td>disable</td><td>[string]</td><td>-</td><td colspan="2">The output formats for which the layer is not generated.</td></tr>
 <tr><td>visible</td><td>(bool)</td><td>true</td><td colspan="2">If false, the layer is not generated.</td></tr>
@@ -419,7 +436,7 @@ All the layers share some common attributes. In addition, each layer type has it
 <tr><td>multiplier</td><td>(double)</td><td>-</td><td colspan="2">A multiplier for the data values, used by layers that read data.</td></tr>
 <tr><td>offset</td><td>(double)</td><td>-</td><td colspan="2">An offset for the data values, used by layers that read data.</td></tr>
 <tr><td>unit_conversion</td><td>(string)</td><td>-</td><td colspan="2">Name of a unit conversion defined in the configuration file. Overrides multiplier and offset.</td></tr>
-<tr><td>maxdistance</td><td>(double)</td><td>5</td><td colspan="2">Maximum distance in kilometers for a station to be accepted close enough to a position.</td></tr>
+<tr><td>maxdistance</td><td>(length)</td><td>5</td><td colspan="2">Maximum distance (plain numbers in kilometres) for a station to be accepted close enough to a position.</td></tr>
 <tr><td>legend_url_layer</td><td>(string)</td><td>-</td><td colspan="2">A legend product ("customer:path:to:product", or a product path of the current customer) whose label conversions are used to add a text label for the value in GetFeatureInfo responses.</td></tr>
 <tr><td>animation_enabled</td><td>(bool)</td><td>true</td><td colspan="2">If false, a raster layer renders the same image in all animation loop steps.</td></tr>
 <tr><td>animation_effects</td><td>[object]</td><td>-</td><td colspan="2">Animation effects of raster and satellite layers in animated WebP images, each an object with "effect" (only "hide"), "enabled" (default true), "start_step" (default 0) and "end_step" (default 10000). A "hide" effect hides the layer during the given animation loop steps. An effect with "enabled" false is not applied, and an unknown effect is an error.</td></tr>
@@ -869,7 +886,7 @@ The table below contains a list of attributes that can be defined for the isoban
 <tr><td>smoother</td><td><i>Smoother</i></td><td>-</td><td colspan="2">Smoother settings for the 2D grid data.</tr>
 <tr><td>sampling</td><td><i>Sampling<i></td><td>-</td><td colspan="2">Sampling settings for the 2D grid data.</tr>
 <tr><td>extrapolation</td><td><i>int</i></td><td>0</td><td colspan="2">How many grid cells to extrapolate data into regions with unknown values</tr>
-<tr><td>minarea</td><td><i>double</i></td><td>-</td><td colspan="2">Minimum area for polygons, including holes</tr>
+<tr><td>minarea</td><td><i>area</i></td><td>-</td><td colspan="2">Minimum area for polygons, including holes, in the unit of areaunit. A value with a unit such as "2km2" or "10px2" sets areaunit itself.</tr>
 <tr><td>areaunit</td><td><i>(string)</i></td><td>km^2</td><td colspan="2">Units for minarea setting. km^2 or px^2</tr>
 <tr><td>filter</td><td><i>Isofilter</i></td><td>-</td><td>Lowpass filter for isolines/isobands. Preferable to smoother settings when data resolution is high.</td></tr>
 <tr><td>tfp</td><td><i>object</i></td><td>-</td><td colspan="2">Thermal Front Parameter settings, see <a href="#tfp-metaparameter-isoband-and-isoline-layers">TFP metaparameter</a>.</td></tr>
@@ -964,7 +981,7 @@ The table below contains a list of attributes that can be defined for the isolin
 | smoother        | _Smoother_                   | -             | Smoother settings for the 2D grid data.                                                                                                        |
 | sampling        | _Sampling_                   | -             | Sampling settings for the 2D grid data.                                                                                                        |
 | extrapolation   | int                          | 0             | How many grid cells to extrapolate data into regions with unknown values.                                                                      |
-| minarea         | double                       | -             | Minimum area for closed linestrings in km^2.                                                                                                   |
+| minarea         | area                         | -             | Minimum area for closed linestrings in the unit of areaunit (km^2). "2km2" or "10px2" set the unit.                                                                                                   |
 | areaunit        | (string)                     | km^2          | Units for minarea setting. km^2 or px^2|
 | inside          | _Map_                        | -             | Intersect isoband with a map                                                                                                                   |
 | outside         | _Map_                        | -             | Subtract map from isoband                                                                                                                     |
@@ -1277,7 +1294,7 @@ The table below contains a list of attributes that can be defined for the symbol
 | level           | (double)                | -             | The querydata level value. By default the first level is used.                                |
 | positions       | _Positions_             | -             | The positions for the symbols.                                                                |
 | minvalues       | int                     | 0             | Minimum required number of valid values (or return error response)                            |
-| maxdistance     | double                  | 5             | Maximum distance for a station to be accepted close enough to the position.                   |
+| maxdistance     | length                  | 5             | Maximum distance for a station to be accepted close enough to the position (plain numbers in kilometres).                   |
 | dx              | (int)                   | -             | Common positional adjustment for all symbols.                                                 |
 | dy              | (int)                   | -             | Common positional adjustment for all symbols.                                                 |
 | scale           | (double)                | -             | Scale factor for the symbols.                                                                 |
@@ -1443,7 +1460,7 @@ The table below contains a list of attributes that can be defined for the arrow 
 | flip             | boolean                 | false         | Set to true if the arrow symbol should always be flipped vertically.                                                                       |
 | positions        | _Positions_             | -             | Arrow position generation definitions.                                                                                                     |
 | minvalues        | int                     | 0             | Minimum required number of valid values (or return error response)                                                                         |
-| maxdistance      | double                  | 5             | Maximum distance for a station to be accepted close enough to the position.                                                                |
+| maxdistance      | length                  | 5             | Maximum distance for a station to be accepted close enough to the position (plain numbers in kilometres).                                                                |
 | arrows           | _[AttributeSelection]_  | -             | SVG attribute selection for speed dependent arrows.                                                                                        |
 | mindistance      | int                     | -             | Minimum distance in pixels between arrows.                                                                                                 |
 | rendering_order  | string                  | "normal"      | Rendering order of the symbol is normal or reverse with respect to priority                                                                |
@@ -1520,7 +1537,7 @@ The table below contains a list of attributes that can be defined for the number
 | level           | (double)                | -             | The querydata level value. By default the first level is used.                          |
 | positions       | _Positions_             | -             | The positions for the numbers.                                                          |
 | minvalues       | int                     | 0             | Minimum required number of valid values (or return error response)                      |
-| maxdistance     | double                  | 5             | Maximum distance for a station to be accepted close enough to the position.             |
+| maxdistance     | length                  | 5             | Maximum distance for a station to be accepted close enough to the position (plain numbers in kilometres).             |
 | label           | _Label_                 | -             | Label definitions.                                                                      |
 | numbers         | _[AttributeSelection]_  | -             | SVG attribute selection based on the value of the label.                                |
 | symbol          | (string)                | -             | A symbol drawn below each number. The numbers selection may override it with its own symbol. |
@@ -2347,7 +2364,7 @@ The table below contains a list of attributes that can be defined for the WKT la
 | ------------------ | -------- | ------------- | ------------------------------------------ |
 | wkt                | (string) | -             | The Well Known Text for the geometry.      |
 | precision          | (double) | 1.0           | Precision of printed SVG coordinates.      |
-| resolution         | (double) | -             | The segmentation resolution in kilometers. |
+| resolution         | (length) | -             | The segmentation resolution (plain numbers in kilometres). |
 | relativeresolution | (double) | -             | The segmentation resolution in pixels.     |
 
 By default the WKT is not segmented into smaller linesegments. However, if the CRS of the image is not geographic, long straight lines in the WKT will not curve as expected unless the WKT is segmented into multiple parts in a resolution suitable for the output image. In the example above the black WKT is not segmented at all, the red one is segmented to 100 km resolution, and the green one to 20 pixel resolution.
@@ -2867,7 +2884,7 @@ The image generated from the configuration file:
 
  |Name|Type|Default value|Description|
  |----|----|-------------|-----------|
- |radius|(double)|-|Circle radius in kilometers|
+ |radius|(length)|-|Circle radius (plain numbers in kilometres)|
  |attributes|(Attributes)|-|Presentation attributes for the circle|
  
 
@@ -3268,8 +3285,8 @@ A layer with `dataset` renders a vector tile dataset of the OSM engine (see abov
 | fieldnames       | [string]          | []              | OSM tag columns to fetch and include as MVT feature attributes (e.g. `["name","highway"]`). `"name"` is added automatically when `labels` is true. |
 | lines            | boolean           | false           | `true` → apply line clipping (for road/river geometries); `false` → apply polygon clipping. |
 | labels           | boolean           | false           | Render the `name` attribute as SVG `<text>` labels. Simple pixel-distance collision avoidance skips overlapping labels. In MVT output the `name` attribute is always included as a feature property for client-side label rendering. |
-| minarea          | double            | -               | Minimum polygon area (m²) filter passed to the GIS engine. |
-| mindistance      | double            | -               | Minimum distance simplification filter passed to the GIS engine. |
+| minarea          | area              | -               | Minimum polygon area (plain numbers in km²) filter passed to the GIS engine. |
+| mindistance      | length            | -               | Minimum distance simplification filter (plain numbers in kilometres) passed to the GIS engine. |
 | mvt_layer_name   | string            | table name      | Name of the layer in MVT output. Defaults to the `table` value. |
 | css              | string            | -               | CSS stylesheet file to load for this feature set. Combine with `attributes.class` to select which class from the file is applied to SVG elements. |
 | attributes       | _Attributes_      | -               | SVG attributes for the `<g>` group containing this feature set. Use `"class"` here to name the CSS class from the stylesheet; other attributes (e.g. `"opacity"`) override or supplement the CSS. |
@@ -3616,7 +3633,7 @@ The table below contains a list of attributes that can be defined for finnish ro
 | ----------- | ----------- | ------------- | --------------------------------------------------------------------------------- |
 | positions   | _Positions_ | -             | The positions for the symbols.                                                    |
 | label       | _Label_     | -             | Label definitions.                                                                |
-| maxdistance | double      | 5             | Maximum distance for a station to be accepted close enough to the position.       |
+| maxdistance | length      | 5             | Maximum distance for a station to be accepted close enough to the position (plain numbers in kilometres).       |
 | mindistance | int         | -             | Minimum distance in pixels between symbols.                                       |
 | missing     | int         | 106           | Synop-font symbol for missing observations. Zero disables showing missing values. |
 | keyword     | (string)    | -             | The geonames keyword identifying the stations, used instead of positions.         |
@@ -3910,7 +3927,7 @@ The table below contains a list of attributes that can be defined for present we
 | ----------- | ----------- | ------------- | --------------------------------------------------------------------------------- |
 | positions   | _Positions_ | -             | The positions for the symbols.                                                    |
 | label       | _Label_     | -             | Label definitions.                                                                |
-| maxdistance | double      | 5             | Maximum distance for a station to be accepted close enough to the position.       |
+| maxdistance | length      | 5             | Maximum distance for a station to be accepted close enough to the position (plain numbers in kilometres).       |
 | mindistance | int         | -             | Minimum distance in pixels between symbols.                                       |
 | missing     | int         | 106           | Synop-font symbol for missing observations. Zero disables showing missing values. |
 | keyword     | (string)    | -             | The geonames keyword identifying the stations, used instead of positions.         |
@@ -4438,7 +4455,7 @@ The table below contains a list of attributes that can be defined in the Project
 | y2         | (double) | -             | Top right Y-coordinate of the bounding box.                                                                                                                                                                                        |
 | cx         | (double) | -             | Center coordinate of the bounding box.                                                                                                                                                                                             |
 | cy         | (double) | -             | Center coordinate of the bounding box.                                                                                                                                                                                             |
-| resolution | (double) | -             | The resolution of the image in kilometers. A resolution of 2.5 means one pixel is approximately 2.5 kilometers in the projection used. The description is not valid if the projection is geographic (latlon) instead of geometric. |
+| resolution | (length) | -             | The resolution of the image, plain numbers in kilometres per pixel. A resolution of 2.5 means one pixel is approximately 2.5 kilometers in the projection used. The description is not valid if the projection is geographic (latlon) instead of geometric. |
 | geoid      | (int)    | -             | A geonames id whose coordinates are used as the center point, overriding cx and cy.                                                                                                                                                |
 | place      | (string) | -             | A location name whose coordinates are used as the center point, overriding cx and cy.                                                                                                                                              |
 | bbox       | (string) | -             | The bounding box as "x1,y1,x2,y2" in bboxcrs (or crs) coordinates. Geographic systems are given in the axis order of their EPSG definition, for example latitude first for EPSG:4326. Projected systems are given easting first, also those which EPSG defines northing first such as EPSG:3035, unlike in WMS 1.3.0 GetMap requests.                                                                   |
@@ -4544,10 +4561,10 @@ Sampling is applied to querydata only, not to grid engine data. See `docs/grid-s
 
 | Name               | Type   | Default value | Description                                                                         |
 | ------------------ | ------ | ------------- | ----------------------------------------------------------------------------------- |
-| resolution         | double | -             | Desired resolution in kilometers per pixel                                          |
+| resolution         | length | -             | Desired resolution per pixel (plain numbers in kilometres)                                          |
 | relativeresolution | double | -             | Desired relative resolution with respect to the resolution of the image resolution. |
-| minresolution      | double | -             | Sampling is applied only if the image resolution (km/pixel) is at least this        |
-| maxresolution      | double | -             | Sampling is applied only if the image resolution (km/pixel) is less than this       |
+| minresolution      | length | -             | Sampling is applied only if the image resolution (km/pixel) is at least this        |
+| maxresolution      | length | -             | Sampling is applied only if the image resolution (km/pixel) is less than this       |
 
 #### Heatmap structure
 
@@ -4558,8 +4575,8 @@ The table below contains a list of attributes used in this structure.
 <pre><b>Heatmap</b></pre>
 | Name       | Type     | Default value | Description                                                 |
 | ---------- | -------- | ------------- | ----------------------------------------------------------- |
-| resolution | int      | -             | Heatmap resolution.                                         |
-| radius     | int      | -             | Stamp radius.                                               |
+| resolution | length   | -             | Heatmap grid resolution (plain numbers in kilometres).                                         |
+| radius     | length   | -             | Stamp radius (plain numbers in kilometres).                                               |
 | kernel     | (string) | exp           | Stamp generation: linear, sqrt or exp (standard deviation). |
 | deviation  | (double) | 10.0          | Deviation for exp.                                          |
 
@@ -4708,11 +4725,11 @@ The table below contains a list of attributes used in the Map structure.
 | table               | string  | ""            | The database table.                                                                                                                                                                                          |
 | where               | string  | ""            | The optional where clause for the PostGIS query. For example "cntryname='Finland'"                                                                                                                           |
 | lines               | boolean | false         | Should the data be handled as if it would be stroked or filled. This will alter how the data will be clipped to the view - polygons will either be preserved for filling or cut into polylines for stroking. |
-| minarea             | double  | -             | Minimum area for polygons in square kilometers. For Finland useful values are around 10-100.                                                                                                                 |
-| mindistance         | double  | -             | Feature generalization tolerance in kilometers. For Finland useful values are around 1-4.                                                                                                                    |
-| amalgamation_length | double  | -             | Maximum gap length the polygon amalgamator may bridge to merge nearby polygons (e.g. archipelago islands). **In CRS coordinate units** — for `EPSG:4326` that means decimal degrees, not metres or kilometres. At 60° N, 0.05° ≈ 3 km. See [Map amalgamation and simplification](#map-amalgamation-and-simplification). |
-| amalgamation_area   | double  | -             | After amalgamation, drop polygons whose area is below this threshold. **In CRS coordinate units squared** — for `EPSG:4326` at 60° N, 0.0005°² ≈ 1.5 km². |
-| amalgamation_mainland_area | double | -        | Optional speedup: polygons whose individual geographic area (km²) is at or above this threshold bypass the amalgamation triangulation entirely and are emitted unchanged. The intent is "the mainland" — a few huge polygons that would otherwise dominate the CDT input vertex count without benefiting from amalgamation. Typical archipelago value: 1000 km². The amalgamated island outlines may slightly overlap the mainland coastline — visually they abut at the coastline anyway. |
+| minarea             | area    | -             | Minimum area for polygons (plain numbers in square kilometres). For Finland useful values are around 10-100.                                                                                                                 |
+| mindistance         | length  | -             | Feature generalization tolerance (plain numbers in kilometres). For Finland useful values are around 1-4.                                                                                                                    |
+| amalgamation_length | length  | -             | Maximum gap length the polygon amalgamator may bridge to merge nearby polygons (e.g. archipelago islands). Give a unit, for example `"1km"` or `"0.01deg"`: a plain number is **in the coordinate units of the map data** — for `EPSG:4326` decimal degrees, not metres or kilometres (at 60° N, 0.05° ≈ 3 km). See [Map amalgamation and simplification](#map-amalgamation-and-simplification). |
+| amalgamation_area   | area    | -             | After amalgamation, drop polygons whose area is below this threshold. Give a unit, for example `"1.5km2"` or `"0.0005deg2"`: a plain number is **in the coordinate units of the map data squared** — for `EPSG:4326` at 60° N, 0.0005°² ≈ 1.5 km². |
+| amalgamation_mainland_area | area   | -        | Optional speedup: polygons whose individual geographic area (plain numbers in km²) is at or above this threshold bypass the amalgamation triangulation entirely and are emitted unchanged. The intent is "the mainland" — a few huge polygons that would otherwise dominate the CDT input vertex count without benefiting from amalgamation. Typical archipelago value: 1000 km². The amalgamated island outlines may slightly overlap the mainland coastline — visually they abut at the coastline anyway. |
 | amalgamation_mainland_amalgamate | boolean | false | When true, mainland polygons identified by `amalgamation_mainland_area` are individually run through the constrained Delaunay triangulation instead of being emitted unchanged. The single-polygon CDT pass closes concavities — small bays and inlets whose gap triangles all have edges shorter than `amalgamation_length` — producing a visibly more solid coastline that recognisably matches what residents would expect. Pays the per-mainland CDT cost (≈ 220 ms extra on the gshhg-h Northern-Baltic test) but is still much cheaper than putting the mainland into the global cluster CDT, since there is no clustering or neighbour search. Has no effect unless `amalgamation_mainland_area` is also set. |
 | simplifier          | string  | -             | Polygon/line simplification algorithm. Only `visvalingam_whyatt` (area-based vertex removal) is supported; `none` disables simplification.                                                                  |
 | tolerance           | double  | -             | Simplification tolerance in **pixels**. Converted to a CRS coordinate-unit² area threshold using the projection box before being applied (Visvalingam-Whyatt removes vertices whose triangle-with-neighbours area is below this). Typical useful values are 1–3 px. |
@@ -4750,7 +4767,7 @@ Rules of thumb:
 
 - For an archipelago or a coastline with thousands of small islands, run the amalgamator first; the simplifier alone will leave you with thousands of separate triangles instead of fewer, recognisable outlines.
 - `minarea` after amalgamation is still useful to trim the small islands that were too far from a neighbour to be merged.
-- For amalgamator parameters (`amalgamation_length`, `amalgamation_area`) the units are CRS coordinate units (degrees in `EPSG:4326`, metres in projected CRS), **not km**. At 60° N, 1° lat ≈ 111 km and 1° lon ≈ 56 km — so `amalgamation_length=0.05` ≈ 3 km and `amalgamation_area=0.0005` ≈ 1.5 km².
+- Give the amalgamator parameters with units, for example `"amalgamation_length": "1km"`. A plain number for `amalgamation_length` or `amalgamation_area` is in the coordinate units of the map data (degrees in `EPSG:4326`, metres in projected CRS), **not km**. At 60° N, 1° lat ≈ 111 km and 1° lon ≈ 56 km — so `amalgamation_length=0.05` ≈ 3 km and `amalgamation_area=0.0005` ≈ 1.5 km².
 
 The seven examples below are drawn from the regression suite (`test/dali/customers/test/products/map_*.json`) and double as reference outputs. All seven render the same Northern-Baltic view (lon 18°–27°, lat 59°–65°, 900×600 px) of the high-resolution `gshhg.gshhs_h_l1` table (GSHHG-h L1 land polygons, ≈ 200 m vertex spacing, ~14 000 polygons in the bbox prefilter). They are directly comparable so that the visual effect of each option is easy to read. The four amalgamation rows (`map_amalgamate`, `map_amalgamate_wide`, `map_amalgamate_extreme`, `map_amalgamate_pathological`) form a deliberate calibration sequence — `amalgamation_length` 0.01 → 0.02 → 0.05 → 0.1 — showing how the silhouette degrades as the gap distance grows past a sensible value for the rendering pixel scale, all the way to "the algorithm still produces valid topology but the output is nonsensical."
 
@@ -4762,6 +4779,7 @@ The seven examples below are drawn from the regression suite (`test/dali/custome
 | `map_amalgamate_wide.json` — same as above but `amalgamation_length` doubled to `0.02` (≈ 1.2 km gap). Demonstrates how the visual silhouette degrades as the gap distance grows: the Finnish coast still reads cleanly, the Stockholm and Åland archipelagos dissolve further into bigger blobs, and individual skerry clusters in the southern bbox start to merge into single landmasses. Useful as a calibration reference for how aggressive `amalgamation_length` should be at a given pixel scale. | `{ ..., "amalgamation_length": 0.02, "amalgamation_mainland_area": 1000, "amalgamation_mainland_amalgamate": true, "minarea": 2 }`                       |
 | `map_amalgamate_extreme.json` — same as above but `amalgamation_length` raised to `0.05` (≈ 3 km gap), 5× the recommended default. Demonstrates what "too aggressive" looks like: the Stockholm archipelago has dissolved into the Swedish mainland, Åland is a single solid blob no longer recognisable as an archipelago, the Estonian and Latvian coasts have lost most of their detail, and southern Finnish bays have filled in. The output is no longer a faithful representation of the source dataset. Use as a "do not exceed" reference. | `{ ..., "amalgamation_length": 0.05, "amalgamation_mainland_area": 1000, "amalgamation_mainland_amalgamate": true, "minarea": 2 }`                       |
 | `map_amalgamate_pathological.json` — `amalgamation_length=0.1` (≈ 6 km gap), 10× the recommended default. Demonstrates outright algorithm breakdown at a gap distance much larger than the source data's natural island spacing: mainland coastlines reduce to cartoonish silhouettes and the gap-triangle pass starts producing scattered "ghost" white spots (narrow interior holes inside the merged region that survive the boundary walk) in the Bothnian Sea and Gulf of Finland. Useful only to show that the algorithm degrades gracefully rather than failing — it still produces valid topology, just nonsensical output. | `{ ..., "amalgamation_length": 0.1, "amalgamation_mainland_area": 1000, "amalgamation_mainland_amalgamate": true, "minarea": 2 }`                        |
+| `map_amalgamate_units.json` — the settings of `map_amalgamate.json` with units: `"amalgamation_length": "0.01deg"`, `"amalgamation_mainland_area": "1000km2"`, `"minarea": "2000000m2"`. Renders identically to `map_amalgamate.json`. In a projected table `"0.01deg"` would be converted to 1112 m. | `{ ..., "amalgamation_length": "0.01deg", "amalgamation_mainland_area": "1000km2", "amalgamation_mainland_amalgamate": true, "minarea": "2000000m2" }` |
 | `map_amalgamate_simplified.json` — same amalgamation + `minarea` followed by Visvalingam-Whyatt @ 1.5 px. The recommended pipeline for archipelago / dense-coastline rendering. | `{ ..., "amalgamation_length": 0.01, "amalgamation_mainland_area": 1000, "amalgamation_mainland_amalgamate": true, "minarea": 2, "simplifier": "visvalingam_whyatt", "tolerance": 1.5 }`                                                    |
 
 #### MapStyles structure

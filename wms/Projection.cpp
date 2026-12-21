@@ -224,7 +224,7 @@ void Projection::init(Json::Value& theJson, const State& theState, const Config&
     JsonTools::remove_double(y2, theJson, "y2");
     JsonTools::remove_double(cx, theJson, "cx");
     JsonTools::remove_double(cy, theJson, "cy");
-    JsonTools::remove_double(resolution, theJson, "resolution");
+    JsonTools::remove_length_km(resolution, theJson, "resolution");
 
     // Note: intentionally after cx,cy parsing to enable name overrides
 

@@ -625,8 +625,8 @@ OSMLayer::FeatureSet OSMLayer::parseFeatureSet(Json::Value& theJson, const Confi
   JsonTools::remove_string(fs.mapOptions.schema, theJson, "schema");
   JsonTools::remove_string(fs.mapOptions.table, theJson, "table");
   JsonTools::remove_string(fs.mapOptions.where, theJson, "where");
-  JsonTools::remove_double(fs.mapOptions.minarea, theJson, "minarea");
-  JsonTools::remove_double(fs.mapOptions.mindistance, theJson, "mindistance");
+  JsonTools::remove_area_km2(fs.mapOptions.minarea, theJson, "minarea");
+  JsonTools::remove_length_km(fs.mapOptions.mindistance, theJson, "mindistance");
 
   if (fs.mapOptions.pgname.empty())
     throw Fmi::Exception(BCP, "OSMLayer feature_set requires 'pgname'");

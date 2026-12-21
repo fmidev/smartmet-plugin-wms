@@ -189,8 +189,8 @@ void Layer::init(Json::Value& theJson,
 
     JsonTools::remove_string(qid, theJson, "qid");
     State::validateId(qid);
-    JsonTools::remove_double(minresolution, theJson, "minresolution");
-    JsonTools::remove_double(maxresolution, theJson, "maxresolution");
+    JsonTools::remove_length_km(minresolution, theJson, "minresolution");
+    JsonTools::remove_length_km(maxresolution, theJson, "maxresolution");
 
     auto json = JsonTools::remove(theJson, "enable");
     if (!json.isNull())
@@ -222,7 +222,7 @@ void Layer::init(Json::Value& theJson,
       offset = conv.offset;
     }
 
-    JsonTools::remove_double(maxdistance_km, theJson, "maxdistance");
+    JsonTools::remove_length_km(maxdistance_km, theJson, "maxdistance");
 
     if (paraminfo.producer)
     {

@@ -31,7 +31,7 @@ void Circle::init(Json::Value& theJson, const Config& theConfig)
     if (!theJson.isObject())
       throw Fmi::Exception(BCP, "Circle JSON must be an object");
 
-    JsonTools::remove_double(radius, theJson, "radius");
+    JsonTools::remove_length_km(radius, theJson, "radius");
 
     auto json = JsonTools::remove(theJson, "attributes");
     attributes.init(json, theConfig);

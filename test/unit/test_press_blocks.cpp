@@ -134,6 +134,8 @@ BOOST_AUTO_TEST_CASE(smoothing_rule)
   BOOST_CHECK(failsWith([&] { areaMetresPerPixel(p); }, "projected"));
   p = parse(R"({"crs":"EPSG:3067","resolution":2.5})");
   BOOST_CHECK_EQUAL(areaMetresPerPixel(p), 2500);
+  p = parse(R"({"crs":"EPSG:3067","resolution":"2500m"})");
+  BOOST_CHECK_CLOSE(areaMetresPerPixel(p), 2500, 1e-9);
   p = parse(R"({"crs":"EPSG:3067"})");
   BOOST_CHECK(failsWith([&] { areaMetresPerPixel(p); }, "resolution"));
 }

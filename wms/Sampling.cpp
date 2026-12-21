@@ -1,4 +1,5 @@
 #include "Sampling.h"
+#include "JsonTools.h"
 #include "Projection.h"
 #include <json/value.h>
 #include <macgyver/Exception.h>
@@ -36,11 +37,11 @@ void Sampling::init(Json::Value& theJson, const Config& /* theConfig */)
       Json::Value& json = theJson[name];
 
       if (name == "maxresolution")
-        maxresolution = json.asDouble();
+        maxresolution = JsonTools::parse_length_km(json, name);
       else if (name == "minresolution")
-        minresolution = json.asDouble();
+        minresolution = JsonTools::parse_length_km(json, name);
       else if (name == "resolution")
-        resolution = json.asDouble();
+        resolution = JsonTools::parse_length_km(json, name);
       else if (name == "relativeresolution")
         relativeresolution = json.asDouble();
       else

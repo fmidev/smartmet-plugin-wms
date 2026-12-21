@@ -1509,7 +1509,7 @@ The four amalgamation examples (`map_amalgamate`, `map_amalgamate_wide`, `map_am
 
 Apart from the baseline (which keeps every vertex), every other example applies `minarea=2` (km²) after simplification / amalgamation. This is the standard "drop islands that are below ~2 px² at the rendered scale" filter; the point of running the amalgamator first is that nearby small islands first merge into one larger landmass and only then face the area filter, so an archipelago survives as a chunky shape instead of being thrown away entirely.
 
-> **Units.** `amalgamation_length` is in **CRS coordinate units** — at this latitude (≈ 60° N), 1° lat ≈ 111 km and 1° lon ≈ 56 km, so `amalgamation_length=0.01` ≈ 0.6 km. The simplifier's `tolerance` is in **pixels** at the active projection. `minarea` is in **km²**.
+> **Units.** A plain number for `amalgamation_length` is in **CRS coordinate units** of the map data — at this latitude (≈ 60° N), 1° lat ≈ 111 km and 1° lon ≈ 56 km, so `amalgamation_length=0.01` ≈ 0.6 km. Prefer explicit units such as `"amalgamation_length": "0.01deg"` or `"1km"`, see [Lengths and areas](../reference.md#lengths-and-areas); `map_amalgamate_units` renders `map_amalgamate` with units and gives the identical image. The simplifier's `tolerance` is in **pixels** at the active projection. `minarea` is in **km²** unless given with a unit.
 
 #### map_baseline — No simplification (reference image)
 

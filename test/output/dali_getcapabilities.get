@@ -4280,6 +4280,31 @@
             "height" : 600,
             "width" : 900
           },
+          "name" : "map_amalgamate_units",
+          "path" : 
+          [
+            "test",
+            "map_amalgamate_units"
+          ],
+          "projection" : 
+          {
+            "crs" : "EPSG:4326",
+            "x1" : 18,
+            "x2" : 27,
+            "xsize" : 900,
+            "y1" : 59,
+            "y2" : 65,
+            "ysize" : 600
+          },
+          "title" : "Northern Baltic archipelago amalgamation, settings with units",
+          "url_template" : "/dali?customer=test&product=map_amalgamate_units&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 600,
+            "width" : 900
+          },
           "name" : "map_amalgamate_wide",
           "path" : 
           [

@@ -1,4 +1,5 @@
 #include "press/Blocks.h"
+#include "JsonTools.h"
 #include <fmt/format.h>
 #include <macgyver/Exception.h>
 #include <macgyver/StringConversion.h>
@@ -617,7 +618,7 @@ double areaMetresPerPixel(const Json::Value& theProjection)
     return std::fabs(theProjection["x2"].asDouble() - theProjection["x1"].asDouble()) / xsize;
   }
   if (theProjection.isMember("resolution"))
-    return theProjection["resolution"].asDouble() * 1000.0;
+    return JsonTools::parse_length_km(theProjection["resolution"], "resolution") * 1000.0;
   throw Fmi::Exception(BCP, "The smoothing needs an area with x1, x2 or with a resolution");
 }
 

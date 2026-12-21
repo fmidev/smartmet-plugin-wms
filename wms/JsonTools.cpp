@@ -1,17 +1,18 @@
 #include "JsonTools.h"
 #include "CaseInsensitiveComparator.h"
 #include "Time.h"
+#include <boost/algorithm/string/trim.hpp>
 #include <json/json.h>
 #include <macgyver/Exception.h>
 #include <macgyver/StringConversion.h>
 #include <macgyver/TimeParser.h>
 #include <spine/Json.h>
 #include <cctype>
+#include <cmath>
 #include <cstddef>
 #include <map>
 #include <set>
 #include <string>
-#include <cmath>
 
 namespace Fmi
 {
@@ -242,6 +243,253 @@ void remove_double(std::optional<double>& theValue,
   catch (...)
   {
     throw Fmi::Exception::Trace(BCP, "Failed to extract JSON field '" + theName + "' as a double");
+  }
+}
+
+namespace
+{
+// Kilometres in one degree: one degree of latitude on the mean Earth radius
+constexpr double km_per_degree = 6371.0088 * M_PI / 180.0;
+
+struct UnitSuffix
+{
+  const char* suffix;
+  QuantityUnit unit;
+  double scale;  // to metres or degrees, for areas to square metres or square degrees
+};
+
+// Longer suffixes first so that "km" is not taken as "m"
+const UnitSuffix length_units[] = {{"km", QuantityUnit::Metre, 1000.0},
+                                   {"m", QuantityUnit::Metre, 1.0},
+                                   {"deg", QuantityUnit::Degree, 1.0},
+                                   {"\u00b0", QuantityUnit::Degree, 1.0}};
+
+const UnitSuffix area_units[] = {{"km^2", QuantityUnit::Metre, 1e6},
+                                 {"km2", QuantityUnit::Metre, 1e6},
+                                 {"m^2", QuantityUnit::Metre, 1.0},
+                                 {"m2", QuantityUnit::Metre, 1.0},
+                                 {"deg^2", QuantityUnit::Degree, 1.0},
+                                 {"deg2", QuantityUnit::Degree, 1.0}};
+
+template <std::size_t N>
+Quantity parse_quantity(const Json::Value& theJson,
+                        const std::string& theName,
+                        const UnitSuffix (&theUnits)[N],
+                        const char* theExpected)
+{
+  if (theJson.isNumeric())
+  {
+    const double value = theJson.asDouble();
+    if (!std::isfinite(value))
+      throw Fmi::Exception(BCP, "Setting '" + theName + "' must be finite");
+    return {value, QuantityUnit::None};
+  }
+
+  if (!theJson.isString())
+    throw Fmi::Exception(
+        BCP, "Setting '" + theName + "' must be a number or a string such as " + theExpected);
+
+  const std::string text = theJson.asString();
+  std::string str = text;
+  boost::algorithm::trim(str);
+
+  for (const auto& u : theUnits)
+  {
+    const std::string suffix = u.suffix;
+    if (str.size() > suffix.size() &&
+        str.compare(str.size() - suffix.size(), suffix.size(), suffix) == 0)
+    {
+      std::string number = str.substr(0, str.size() - suffix.size());
+      boost::algorithm::trim(number);
+      auto value = Fmi::stod_opt(number);
+      if (value)
+        return {*value * u.scale, u.unit};
+      break;
+    }
+  }
+
+  // A plain number in a string, for example from the query string
+  if (auto value = Fmi::stod_opt(str))
+    return {*value, QuantityUnit::None};
+
+  throw Fmi::Exception(BCP,
+                       "Setting '" + theName + "' has an invalid value '" + text +
+                           "', expected a number or a value such as " + theExpected);
+}
+
+}  // namespace
+
+Quantity parse_length(const Json::Value& theJson, const std::string& theName)
+{
+  try
+  {
+    return parse_quantity(theJson, theName, length_units, "\"5000m\", \"5km\" or \"0.01deg\"");
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+Quantity parse_area(const Json::Value& theJson, const std::string& theName)
+{
+  try
+  {
+    return parse_quantity(theJson, theName, area_units, "\"2km2\", \"5000m2\" or \"0.001deg2\"");
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+double parse_length_km(const Json::Value& theJson, const std::string& theName)
+{
+  try
+  {
+    const auto q = parse_length(theJson, theName);
+    switch (q.unit)
+    {
+      case QuantityUnit::None:
+        return q.value;
+      case QuantityUnit::Metre:
+        return q.value / 1000.0;
+      case QuantityUnit::Degree:
+        return q.value * km_per_degree;
+    }
+    return q.value;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+double parse_area_km2(const Json::Value& theJson, const std::string& theName)
+{
+  try
+  {
+    const auto q = parse_area(theJson, theName);
+    switch (q.unit)
+    {
+      case QuantityUnit::None:
+        return q.value;
+      case QuantityUnit::Metre:
+        return q.value / 1e6;
+      case QuantityUnit::Degree:
+        return q.value * km_per_degree * km_per_degree;
+    }
+    return q.value;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+void remove_length_km(double& theValue, Json::Value& theJson, const std::string& theName)
+{
+  try
+  {
+    auto json = remove(theJson, theName);
+    if (!json.isNull())
+      theValue = parse_length_km(json, theName);
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Failed to extract JSON field '" + theName + "' as a length");
+  }
+}
+
+void remove_length_km(std::optional<double>& theValue,
+                      Json::Value& theJson,
+                      const std::string& theName)
+{
+  try
+  {
+    auto json = remove(theJson, theName);
+    if (!json.isNull())
+      theValue = parse_length_km(json, theName);
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Failed to extract JSON field '" + theName + "' as a length");
+  }
+}
+
+void remove_area_km2(std::optional<double>& theValue,
+                     Json::Value& theJson,
+                     const std::string& theName)
+{
+  try
+  {
+    auto json = remove(theJson, theName);
+    if (!json.isNull())
+      theValue = parse_area_km2(json, theName);
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Failed to extract JSON field '" + theName + "' as an area");
+  }
+}
+
+void remove_contour_minarea(std::optional<double>& theMinArea,
+                            std::string& theAreaUnit,
+                            Json::Value& theJson)
+{
+  try
+  {
+    auto json = remove(theJson, "minarea");
+    auto unitjson = remove(theJson, "areaunit");
+    const bool has_areaunit = !unitjson.isNull();
+    if (has_areaunit)
+      theAreaUnit = unitjson.asString();
+
+    if (theAreaUnit != "km^2" && theAreaUnit != "px^2")
+      throw Fmi::Exception(BCP, "Unknown areaunit '" + theAreaUnit + "'");
+
+    if (json.isNull())
+      return;
+
+    // Pixel areas
+    if (json.isString())
+    {
+      std::string str = json.asString();
+      boost::algorithm::trim(str);
+      for (const std::string suffix : {"px^2", "px2"})
+      {
+        if (str.size() > suffix.size() &&
+            str.compare(str.size() - suffix.size(), suffix.size(), suffix) == 0)
+        {
+          std::string number = str.substr(0, str.size() - suffix.size());
+          boost::algorithm::trim(number);
+          auto value = Fmi::stod_opt(number);
+          if (!value)
+            throw Fmi::Exception(BCP, "Invalid minarea value '" + json.asString() + "'");
+          if (has_areaunit && theAreaUnit != "px^2")
+            throw Fmi::Exception(BCP, "minarea is in pixels but areaunit is " + theAreaUnit);
+          theMinArea = *value;
+          theAreaUnit = "px^2";
+          return;
+        }
+      }
+    }
+
+    const auto q = parse_area(json, "minarea");
+    if (q.unit == QuantityUnit::None)
+    {
+      theMinArea = q.value;
+      return;
+    }
+    if (has_areaunit && theAreaUnit != "km^2")
+      throw Fmi::Exception(
+          BCP, "minarea '" + json.asString() + "' has a unit but areaunit is " + theAreaUnit);
+    theMinArea = parse_area_km2(json, "minarea");
+    theAreaUnit = "km^2";
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Failed to extract the minarea setting");
   }
 }
 

@@ -48,7 +48,7 @@ void WKTLayer::init(Json::Value& theJson,
     // Extract member values
 
     JsonTools::remove_string(wkt, theJson, "wkt");
-    JsonTools::remove_double(resolution, theJson, "resolution");
+    JsonTools::remove_length_km(resolution, theJson, "resolution");
     JsonTools::remove_double(relativeresolution, theJson, "relativeresolution");
     JsonTools::remove_precision(precision, theJson, "precision");
   }

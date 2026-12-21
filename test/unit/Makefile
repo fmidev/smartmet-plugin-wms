@@ -12,7 +12,7 @@ PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation 
         test_press_unicodelayout test_press_pangomeasure test_press_hyphenation \
         test_press_paragraph test_press_blocks test_press_repeat test_press_cellfactor test_press_thinning test_press_isolinelabel \
         test_press_minstroke test_label_zero_sign \
-        test_colormap test_tile_matrix
+        test_colormap test_tile_matrix test_distance_units
 ifeq ($(WMS_PRESS_CMYK),1)
 PROGS += press_cmyk_tool test_press_pdfcmyk
 endif
@@ -80,6 +80,13 @@ $(ANIMATIONEFFECTS_OBJS):
 
 test_animation_effects: test_animation_effects.cpp $(ANIMATIONEFFECTS_OBJS)
 	$(CXX) $(CXXFLAGS) -o $@ $< $(ANIMATIONEFFECTS_OBJS) \
+	  -lsmartmet-spine -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
+
+# JsonTools and the times it parses
+JSONTOOLS_OBJS = ../../obj/JsonTools.o ../../obj/Time.o
+
+test_distance_units: test_distance_units.cpp $(JSONTOOLS_OBJS)
+	$(CXX) $(CXXFLAGS) -o $@ $< $(JSONTOOLS_OBJS) \
 	  -lsmartmet-spine -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
 
 # Smoother::init() parsing only needs Smoother.o + Config.o (Config("") is a
@@ -171,16 +178,18 @@ test_press_settings: test_press_settings.cpp $(PRESS_SETTINGS_OBJS)
 	  -lsmartmet-trax -ljsoncpp -lfmt -lpqxx \
 	  $(if $(LIBCONFIG_LIB),-L$(LIBCONFIG_LIB) -Wl$(comma)-rpath$(comma)$(LIBCONFIG_LIB)) -lconfig++ $(LIBS)
 
-# The press zero sign of labels needs Label.o and the press settings objects
-test_label_zero_sign: test_label_zero_sign.cpp ../../obj/Label.o $(PRESS_SETTINGS_OBJS)
-	$(CXX) $(CXXFLAGS) $(if $(LIBCONFIG_INC),-I$(LIBCONFIG_INC)) -o $@ $< ../../obj/Label.o $(PRESS_SETTINGS_OBJS) \
+# The press zero sign of labels needs Label.o and the press settings objects; Label checks its
+# precision with JsonTools
+test_label_zero_sign: test_label_zero_sign.cpp ../../obj/Label.o $(JSONTOOLS_OBJS) $(PRESS_SETTINGS_OBJS)
+	$(CXX) $(CXXFLAGS) $(if $(LIBCONFIG_INC),-I$(LIBCONFIG_INC)) -o $@ $< ../../obj/Label.o $(JSONTOOLS_OBJS) $(PRESS_SETTINGS_OBJS) \
 	  -lsmartmet-spine -lsmartmet-gis -lsmartmet-macgyver -lsmartmet-newbase \
 	  -lsmartmet-trax -ljsoncpp -lfmt -lpqxx -lboost_locale \
 	  $(if $(LIBCONFIG_LIB),-L$(LIBCONFIG_LIB) -Wl$(comma)-rpath$(comma)$(LIBCONFIG_LIB)) -lconfig++ $(LIBS)
 
 # Press number formatting needs press/NumberFormat.o, built by the top-level Makefile
-test_press_numberformat: test_press_numberformat.cpp ../../obj/press/NumberFormat.o ../../obj/press/TimeFormat.o
-	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/NumberFormat.o ../../obj/press/TimeFormat.o -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
+test_press_numberformat: test_press_numberformat.cpp ../../obj/press/NumberFormat.o ../../obj/press/TimeFormat.o $(JSONTOOLS_OBJS)
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/NumberFormat.o ../../obj/press/TimeFormat.o $(JSONTOOLS_OBJS) \
+	  -lsmartmet-spine -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
 
 # Press time formatting needs press/TimeFormat.o, built by the top-level Makefile
 test_press_timeformat: test_press_timeformat.cpp ../../obj/press/TimeFormat.o
@@ -203,9 +212,11 @@ test_press_cellfactor: test_press_cellfactor.cpp $(CELLFACTOR_OBJS)
 	  $(if $(LIBCONFIG_LIB),-Wl$(comma)-rpath$(comma)$(LIBCONFIG_LIB)) $(LIBS)
 
 # Press multisymbol rules need press/MultiSymbol.o, built by the top-level Makefile
-# Press block helpers need press/Blocks.o, built by the top-level Makefile
-test_press_blocks: test_press_blocks.cpp ../../obj/press/Blocks.o
-	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/Blocks.o -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
+# Press block helpers need press/Blocks.o, built by the top-level Makefile, which reads lengths
+# with JsonTools
+test_press_blocks: test_press_blocks.cpp ../../obj/press/Blocks.o $(JSONTOOLS_OBJS)
+	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/Blocks.o $(JSONTOOLS_OBJS) \
+	  -lsmartmet-spine -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
 
 test_press_repeat: test_press_repeat.cpp ../../obj/press/Repeat.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/Repeat.o -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
@@ -268,11 +279,11 @@ test_press_page: test_press_page.cpp ../../obj/press/Page.o ../../obj/press/Page
 # press/TimeFormat.o and press/TableModel.o (class rules), built by the top-level Makefile
 PRESS_EXTREME_OBJS = ../../obj/press/ExtremeText.o ../../obj/press/NumberFormat.o \
                      ../../obj/press/TimeFormat.o ../../obj/press/TableModel.o \
-                     ../../obj/press/TimeWindow.o
+                     ../../obj/press/TimeWindow.o $(JSONTOOLS_OBJS)
 
 test_press_extreme: test_press_extreme.cpp $(PRESS_EXTREME_OBJS)
 	$(CXX) $(CXXFLAGS) -o $@ $< $(PRESS_EXTREME_OBJS) \
-	  -lsmartmet-newbase -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
+	  -lsmartmet-spine -lsmartmet-newbase -lsmartmet-macgyver -ljsoncpp -lfmt $(LIBS)
 
 test_press_minstroke: test_press_minstroke.cpp ../../obj/press/MinStroke.o
 	$(CXX) $(CXXFLAGS) -o $@ $< ../../obj/press/MinStroke.o -lsmartmet-macgyver -lfmt $(LIBS)
@@ -376,6 +387,7 @@ test: $(PROGS)
 	./test_time_intervals --log_level=message
 	./test_colormap --log_level=message
 	./test_tile_matrix --log_level=message
+	./test_distance_units --log_level=message
 	./test_press_settings --log_level=message
 	./test_label_zero_sign --log_level=message
 	./test_press_timewindow --log_level=message

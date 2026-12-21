@@ -1,5 +1,6 @@
 #include "Heatmap.h"
 #include "Config.h"
+#include "JsonTools.h"
 #include <json/value.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
@@ -56,9 +57,9 @@ void Heatmap::init(Json::Value& theJson, const Config& theConfig)
       Json::Value& json = theJson[name];
 
       if (name == "resolution")
-        resolution = json.asDouble();
+        resolution = JsonTools::parse_length_km(json, name);
       else if (name == "radius")
-        radius = json.asDouble();
+        radius = JsonTools::parse_length_km(json, name);
       else if (name == "kernel")
         kernel = json.asString();
       else if (name == "deviation")

@@ -5,7 +5,7 @@
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
 Version: 26.12.21
-Release: 3%{?dist}.fmi
+Release: 4%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -41,7 +41,7 @@ BuildRequires: smartmet-engine-authentication-devel >= 26.12.3
 BuildRequires: smartmet-engine-observation-devel >= 26.12.3-2
 %endif
 BuildRequires: smartmet-engine-avi-devel >= 26.12.3
-BuildRequires: smartmet-engine-gis-devel >= 26.12.4-1
+BuildRequires: smartmet-engine-gis-devel >= 26.12.21-2
 BuildRequires: smartmet-engine-grid-devel >= 26.12.12
 BuildRequires: smartmet-engine-geonames-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-querydata-devel >= 26.12.21
@@ -49,7 +49,7 @@ BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
 BuildRequires: smartmet-engine-osm-devel >= 26.12.6
 BuildRequires: smartmet-engine-contour-devel >= 26.12.18
 BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
-BuildRequires: smartmet-library-gis-devel >= 26.12.21-2
+BuildRequires: smartmet-library-gis-devel >= 26.12.21-3
 BuildRequires: smartmet-library-trax-devel >= 26.12.3-3
 BuildRequires: %{smartmet_fmt_devel}
 BuildRequires: ctpp2 >= 2.8.8
@@ -116,7 +116,7 @@ Requires: google-roboto-fonts
 Requires: smartmet-library-dynlib >= 26.12.3-2
 Requires: smartmet-library-grid-content >= 26.12.12
 Requires: smartmet-library-grid-files >= 26.12.17
-Requires: smartmet-library-gis >= 26.12.21-2
+Requires: smartmet-library-gis >= 26.12.21-3
 Requires: smartmet-library-trax >= 26.12.3-3
 Requires: smartmet-library-macgyver >= 26.12.21
 Requires: smartmet-library-spine >= 26.12.3
@@ -133,7 +133,7 @@ Requires: smartmet-engine-avi >= 26.12.3
 Requires: smartmet-engine-querydata >= 26.12.21
 Requires: smartmet-engine-satellite >= 26.12.3
 Requires: smartmet-engine-contour >= 26.12.18
-Requires: smartmet-engine-gis >= 26.12.4-1
+Requires: smartmet-engine-gis >= 26.12.21-2
 Requires: smartmet-engine-grid >= 26.12.12
 Requires: smartmet-engine-geonames >= 26.12.3-2
 Requires: smartmet-engine-satellite >= 26.12.3
@@ -164,7 +164,7 @@ Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: smartmet-engine-avi-devel >= 26.12.3
 #TestRequires: smartmet-engine-contour-devel >= 26.12.18
 #TestRequires: smartmet-engine-geonames-devel >= 26.12.3-2
-#TestRequires: smartmet-engine-gis-devel >= 26.12.4-1
+#TestRequires: smartmet-engine-gis-devel >= 26.12.21-2
 #TestRequires: smartmet-engine-satellite >= 26.12.3
 #TestRequires: smartmet-engine-querydata-devel >= 26.12.21
 #TestRequires: smartmet-engine-authentication-devel >= 26.12.3
@@ -230,6 +230,8 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Mon Dec 21 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.21-4.fmi
+- Geographic lengths and areas of the product JSON accept units: "5000m", "5km", "0.01deg"; "2km2", "5000m2", "0.001deg2". A plain number keeps its old meaning. Covers Map mindistance, minarea, amalgamation_length, amalgamation_area and amalgamation_mainland_area, OSM feature set minarea and mindistance, Projection resolution, layer maxdistance, minresolution and maxresolution, Sampling resolution, minresolution and maxresolution, Heatmap resolution and radius, circle radius, WKT resolution and isoband and isoline minarea ("10px2" sets areaunit px^2). The amalgamation limits with a unit no longer depend on the coordinate system of the map data. Requires smartmet-library-gis >= 26.12.21-3 and smartmet-engine-gis >= 26.12.21-2 (ABI change)
 * Mon Dec 21 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.21-3.fmi
 - Answer with 503 Service Unavailable instead of 400 Bad Request when a database or another service the request depends on is unavailable, with a generic message instead of the connection error
 

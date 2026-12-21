@@ -1,4 +1,5 @@
 #include "Map.h"
+#include "JsonTools.h"
 #include <gis/Box.h>
 #include <gis/GeometryAmalgamator.h>
 #include <gis/GeometrySimplifier.h>
@@ -16,6 +17,23 @@ namespace Plugin
 {
 namespace Dali
 {
+namespace
+{
+Fmi::GeometryAmalgamator::Unit amalgamator_unit(JsonTools::QuantityUnit theUnit)
+{
+  switch (theUnit)
+  {
+    case JsonTools::QuantityUnit::None:
+      return Fmi::GeometryAmalgamator::Unit::Coordinate;
+    case JsonTools::QuantityUnit::Metre:
+      return Fmi::GeometryAmalgamator::Unit::Metre;
+    case JsonTools::QuantityUnit::Degree:
+      return Fmi::GeometryAmalgamator::Unit::Degree;
+  }
+  return Fmi::GeometryAmalgamator::Unit::Coordinate;
+}
+}  // namespace
+
 // ----------------------------------------------------------------------
 /*!
  * \brief Initialize from JSON
@@ -50,15 +68,21 @@ void Map::init(Json::Value& theJson, const Config& /* theConfig */)
       else if (name == "where")
         options.where = json.asString();
       else if (name == "mindistance")
-        options.mindistance = json.asDouble();
+        options.mindistance = JsonTools::parse_length_km(json, name);
       else if (name == "minarea")
-        options.minarea = json.asDouble();
+        options.minarea = JsonTools::parse_area_km2(json, name);
       else if (name == "amalgamation_length")
-        options.amalgamator.lengthLimit(json.asDouble());
+      {
+        const auto q = JsonTools::parse_length(json, name);
+        options.amalgamator.lengthLimit(q.value, amalgamator_unit(q.unit));
+      }
       else if (name == "amalgamation_area")
-        options.amalgamator.areaLimit(json.asDouble());
+      {
+        const auto q = JsonTools::parse_area(json, name);
+        options.amalgamator.areaLimit(q.value, amalgamator_unit(q.unit));
+      }
       else if (name == "amalgamation_mainland_area")
-        options.amalgamator.mainlandArea(json.asDouble());
+        options.amalgamator.mainlandArea(JsonTools::parse_area_km2(json, name));
       else if (name == "amalgamation_mainland_amalgamate")
         options.amalgamator.mainlandAmalgamate(json.asBool());
       else if (name == "simplifier")
