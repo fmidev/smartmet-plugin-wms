@@ -184,7 +184,7 @@ void MapLayer::generate_full_map(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt,
         std::string report = "polyclip finished in %t sec CPU, %w sec real\n";
         mytimer = std::make_unique<boost::timer::auto_cpu_timer>(2, report);
       }
-      geom = clip_map(geom, crs, box, clipbox, map.lines);
+      geom = clip_map(gis, geom, crs, box, clipbox, map.lines);
     }
 
     // We might zoom in so close that some geometry becomes invisible - just don't generate anything

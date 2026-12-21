@@ -20,6 +20,11 @@ class Box;
 class SpatialReference;
 }  // namespace Fmi
 
+namespace SmartMet::Engine::Gis
+{
+class Engine;
+}
+
 namespace SmartMet
 {
 namespace Plugin
@@ -27,7 +32,8 @@ namespace Plugin
 namespace Dali
 {
 // Normalize and clip a shared map without modifying the GIS cache.
-OGRGeometryPtr clip_map(const OGRGeometryPtr& shape,
+OGRGeometryPtr clip_map(const Engine::Gis::Engine& gis,
+                        const OGRGeometryPtr& shape,
                         const Fmi::SpatialReference& crs,
                         const Fmi::Box& mapBox,
                         const Fmi::Box& clipBox,

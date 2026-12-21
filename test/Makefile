@@ -100,7 +100,7 @@ test-map-clip: obj/MapClipTest
 
 obj/MapClipTest: MapClipTest.cpp ../wms/AroundGlobe.cpp ../wms/AroundGlobe.h
 	@mkdir -p obj
-	$(CXX) $(CFLAGS) $(INCLUDES) -o $@ MapClipTest.cpp ../wms/AroundGlobe.cpp $(PREFIX_LDFLAGS) $(REQUIRED_LIBS) -lsmartmet-gis -lsmartmet-macgyver
+	$(CXX) $(CFLAGS) $(INCLUDES) -o $@ MapClipTest.cpp ../wms/AroundGlobe.cpp $(PREFIX_LDFLAGS) $(REQUIRED_LIBS) $(enginedir)/gis.so -lsmartmet-spine -lsmartmet-gis -lsmartmet-macgyver
 
 test test-maps: test-map-clip
 
