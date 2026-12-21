@@ -5,7 +5,7 @@
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
 Version: 26.12.21
-Release: 1%{?dist}.fmi
+Release: 2%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -49,7 +49,7 @@ BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
 BuildRequires: smartmet-engine-osm-devel >= 26.12.6
 BuildRequires: smartmet-engine-contour-devel >= 26.12.18
 BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
-BuildRequires: smartmet-library-gis-devel >= 26.12.21
+BuildRequires: smartmet-library-gis-devel >= 26.12.21-2
 BuildRequires: smartmet-library-trax-devel >= 26.12.3-3
 BuildRequires: %{smartmet_fmt_devel}
 BuildRequires: ctpp2 >= 2.8.8
@@ -116,7 +116,7 @@ Requires: google-roboto-fonts
 Requires: smartmet-library-dynlib >= 26.12.3-2
 Requires: smartmet-library-grid-content >= 26.12.12
 Requires: smartmet-library-grid-files >= 26.12.17
-Requires: smartmet-library-gis >= 26.12.21
+Requires: smartmet-library-gis >= 26.12.21-2
 Requires: smartmet-library-trax >= 26.12.3-3
 Requires: smartmet-library-macgyver >= 26.12.11
 Requires: smartmet-library-spine >= 26.12.3
@@ -230,9 +230,13 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Mon Dec 21 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.21-2.fmi
+- Register the GDAL drivers through Fmi::gdalRegisterAll(): concurrent GDALAllRegister() calls from parallel engine and plugin threads corrupted the heap
+- The plugin tests register the GDAL drivers before the engines initialize, as smartmetd does
+
 * Mon Dec 21 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.21-1.fmi
 - Limit settings which the query string can set and which multiply the memory or the work of a request: positions margins to 1000 pixels, label padding_length to 100, label and press number format precision to 20, interval_start and interval_end to 31 days, the heatmap stamp to 1000 times the resolution, and stream max_length, line_length and trace_length_max to 10000
-- Requires smartmet-engine-querydata >= 26.12.21 (sampling at most 50 million cells) and smartmet-library-gis >= 26.12.21 (amalgamation at most 10 million vertices)
+- Requires smartmet-engine-querydata >= 26.12.21 (sampling at most 50 million cells) and smartmet-library-gis >= 26.12.21-2 (amalgamation at most 10 million vertices)
 
 * Fri Dec 18 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.18-1.fmi
 - GetCapabilities gives the EPSG:4326 and EPSG:4258 bounding boxes of the layers latitude first as WMS 1.3.0 and GetMap do, not longitude first
@@ -870,11 +874,11 @@ o- WMTS dimensions list one Value element per value instead of a WMS-style comma
 * Fri May  8 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.5.8-15.fmi
 - Map regression suite: enable amalgamation_mainland_amalgamate=true in both map_amalgamate.json and map_amalgamate_simplified.json so the gallery shows the recommended pipeline (mainland bays close along with the inter-island merges). The standalone map_amalgamate_mainland comparison test introduced in 26.5.14 is dropped now that its output matches map_amalgamate; reference output, gallery PNG, product JSON and dali.md section removed. Reference docs ("Choosing an algorithm" + Map amalgamation gallery) and the Dali example descriptions updated to describe the bay-closing default. No code changes — the gis-library flag was already in place.
 * Fri May  8 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.5.8-14.fmi
-- MapLayer: expose the new amalgamation_mainland_amalgamate Map JSON boolean. When true (and amalgamation_mainland_area is also set), each above-threshold mainland polygon is run through the CDT by itself instead of being emitted unchanged. The bay-closing effect of the gap-triangle pass thus applies to the coastline too, producing a visibly more solid shoreline that recognisably matches what residents would expect. Costs about 220 ms extra on the gshhg.gshhs_h_l1 Northern-Baltic regression test (1.28 s -> 1.50 s) — much cheaper than putting the mainland into the global cluster CDT. Default false preserves the bypass-unchanged behaviour shipped in 26.5.13. New regression test map_amalgamate_mainland with reference output and gallery PNG; reference docs updated to describe both variants. Requires smartmet-library-gis >= 26.5.8-10.
+- MapLayer: expose the new amalgamation_mainland_amalgamate Map JSON boolean. When true (and amalgamation_mainland_area is also set), each above-threshold mainland polygon is run through the CDT by itself instead of being emitted unchanged. The bay-closing effect of the gap-triangle pass thus applies to the coastline too, producing a visibly more solid shoreline that recognisably matches what residents would expect. Costs about 220 ms extra on the gshhg.gshhs_h_l1 Northern-Baltic regression test (1.28 s -> 1.50 s) — much cheaper than putting the mainland into the global cluster CDT. Default false preserves the bypass-unchanged behaviour shipped in 26.5.13. New regression test map_amalgamate_mainland with reference output and gallery PNG; reference docs updated to describe both variants. Requires smartmet-library-gis >= 26.12.21-2
 * Fri May  8 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.5.8-13.fmi
-- MapLayer: expose the new amalgamation_mainland_area Map JSON setting (km^2) that bypasses the amalgamation triangulation for huge polygons (typically continental landmasses). On dense archipelago datasets where the mainland holds most of the input vertices but cannot benefit from amalgamation anyway, dropping it from the CDT input speeds amalgamation up by another ~4.7x on the gshhg.gshhs_h_l1 Northern-Baltic regression test (1.58 s -> 0.34 s). Reference docs ("Map amalgamation and simplification") and the map_amalgamate / map_amalgamate_simplified gallery entries updated; both regression tests now use amalgamation_mainland_area=1000 km^2 with regenerated reference outputs and PNGs. Caveat: amalgamated island outlines may slightly cross into the mainland near the coastline — visually they abut at the coastline anyway. Requires smartmet-library-gis >= 26.5.8-9.
+- MapLayer: expose the new amalgamation_mainland_area Map JSON setting (km^2) that bypasses the amalgamation triangulation for huge polygons (typically continental landmasses). On dense archipelago datasets where the mainland holds most of the input vertices but cannot benefit from amalgamation anyway, dropping it from the CDT input speeds amalgamation up by another ~4.7x on the gshhg.gshhs_h_l1 Northern-Baltic regression test (1.58 s -> 0.34 s). Reference docs ("Map amalgamation and simplification") and the map_amalgamate / map_amalgamate_simplified gallery entries updated; both regression tests now use amalgamation_mainland_area=1000 km^2 with regenerated reference outputs and PNGs. Caveat: amalgamated island outlines may slightly cross into the mainland near the coastline — visually they abut at the coastline anyway. Requires smartmet-library-gis >= 26.12.21-2
 * Fri May  8 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.5.8-12.fmi
-- MapLayer: drop Douglas-Peucker support from the Map.simplifier JSON setting. Only "visvalingam_whyatt" and "none" are accepted now; "douglas_peucker" raises an error. DP was unfit for production map rendering — visibly spiky output on natural coastlines and an O(n^2) per-ring synthetic-anchor selection that took 30+ seconds on the gshhg.gshhs_h_l1 Northern-Baltic test. The map_simplifier_dp regression test, its product JSON, saved output and reference PNG are removed; reference docs ("Choosing an algorithm" + Dali examples gallery) updated to mention VW only with a note about why DP was dropped. Requires smartmet-library-gis >= 26.5.8-6.
+- MapLayer: drop Douglas-Peucker support from the Map.simplifier JSON setting. Only "visvalingam_whyatt" and "none" are accepted now; "douglas_peucker" raises an error. DP was unfit for production map rendering — visibly spiky output on natural coastlines and an O(n^2) per-ring synthetic-anchor selection that took 30+ seconds on the gshhg.gshhs_h_l1 Northern-Baltic test. The map_simplifier_dp regression test, its product JSON, saved output and reference PNG are removed; reference docs ("Choosing an algorithm" + Dali examples gallery) updated to mention VW only with a note about why DP was dropped. Requires smartmet-library-gis >= 26.12.21-2
 * Fri May  8 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.5.8-4.fmi
 - Map simplification regression tests now use the new gshhg.gshhs_h_l1 GSHHG-h coastline polygons (~200 m vertex spacing) instead of natural_earth.admin_0_countries (~1850 m / vertex). The previous source was already pre-generalised to roughly the rendering pixel size at this view, which prevented the simplifier from showing visible thinning at conservative tolerances. Requires smartmet-test-db >= 26.5.8 for the new schema.
 * Fri May  8 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.5.8-3.fmi
