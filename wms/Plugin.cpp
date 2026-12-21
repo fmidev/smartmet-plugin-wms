@@ -1500,6 +1500,7 @@ void Plugin::initPrecontouring()
     worker->start();
     itsPrecontourWorker = std::move(worker);
     itsPrecontourStore = &itsPrecontourWorker->store();
+    itsPrecontourWorkerPtr = itsPrecontourWorker.get();
 
     using AdminRequestAccess = Spine::ContentHandlerMap::AdminRequestAccess;
     itsReactor->addAdminTableRequestHandler(
@@ -1633,6 +1634,7 @@ void Plugin::shutdown()
 
     // Stop precontouring first, requests will no longer find stored contours
     itsPrecontourStore = nullptr;
+    itsPrecontourWorkerPtr = nullptr;
     if (itsPrecontourWorker)
       itsPrecontourWorker->stop();
 

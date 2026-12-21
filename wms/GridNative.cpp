@@ -20,8 +20,10 @@
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
 #include <macgyver/TimeParser.h>
+#include <array>
 #include <cmath>
 #include <limits>
+#include <mutex>
 #include <string>
 
 namespace SmartMet
@@ -524,6 +526,14 @@ std::shared_ptr<Fmi::CoordinateMatrix> coordinates(const Values& theValues,
     Fmi::hash_combine(key, theCRS.hashValue());
 
     auto cached = coordinate_cache.find(key);
+    if (cached)
+      return *cached;
+
+    // Cold tiles of a new view ask for the same projection on many threads at once. Let
+    // one of them project the coordinates while the others wait for the result.
+    static std::array<std::mutex, 64> projection_locks;
+    std::lock_guard<std::mutex> guard(projection_locks[key % projection_locks.size()]);
+    cached = coordinate_cache.find(key);
     if (cached)
       return *cached;
 

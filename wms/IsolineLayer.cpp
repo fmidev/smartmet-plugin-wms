@@ -607,6 +607,8 @@ std::optional<std::vector<OGRGeometryPtr>> IsolineLayer::getIsolinesGridNative(
     std::string reason;
     if (minarea && areaunit == "px^2")
       reason = "minarea px^2";
+    else if (filter.needsTileGeometry())
+      reason = "smoothing or Bezier filter";
     auto recipe = contourRecipe(theState, "isoline", options, spec->hash(), reason, crs);
     recipe.grid = spec;
     const auto stored = findPrecontoured(theState, recipe, *values, valid_time, crs, options);
@@ -617,6 +619,8 @@ std::optional<std::vector<OGRGeometryPtr>> IsolineLayer::getIsolinesGridNative(
       geoms = Precontour::selectIsolines(*stored, clipbox);  // getIsolines() clips them
     else
     {
+      queueFullGrid(theState, recipe, *values, valid_time, crs, options);
+
       // Only the hash of the values may be known so far
       if (!values->data)
       {
@@ -838,6 +842,8 @@ std::vector<OGRGeometryPtr> IsolineLayer::getIsolinesQuerydata(const std::vector
     reason = "tfp";  // the worker does not calculate TFP fields yet
   else if (minarea && areaunit == "px^2")
     reason = "minarea px^2";
+  else if (filter.needsTileGeometry())
+    reason = "smoothing or Bezier filter";
   std::size_t extra = 0;
   if (tfp_mode)
     ComputedFields::hashTfpOptions(extra, *tfp);
@@ -852,6 +858,7 @@ std::vector<OGRGeometryPtr> IsolineLayer::getIsolinesQuerydata(const std::vector
     geoms = Precontour::selectIsolines(*stored, clipbox);  // getIsolines() clips them
   else
   {
+    queueFullGrid(theState, recipe, q, valid_time, crs, options);
     auto matrix = qEngine.getValues(q, options.parameter, valueshash, options.time);
 
     // When TFP mode is active, replace the fetched underlying field with

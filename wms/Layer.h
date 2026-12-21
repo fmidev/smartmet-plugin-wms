@@ -259,6 +259,23 @@ class Layer : public Properties
                                               const Fmi::SpatialReference& theCRS,
                                               const Engine::Contour::Options& theOptions) const;
 
+  // Queue the full grid contours of the recipe for later requests when the request found
+  // nothing stored, if request triggered contouring is enabled for the producer and the
+  // request could use them. Never blocks and never throws, see docs/precontouring.md.
+  void queueFullGrid(const State& theState,
+                     const ContourRecipe& theRecipe,
+                     const Engine::Querydata::Q& theQ,
+                     const Fmi::DateTime& theValidTime,
+                     const Fmi::SpatialReference& theCRS,
+                     const Engine::Contour::Options& theOptions) const;
+
+  void queueFullGrid(const State& theState,
+                     const ContourRecipe& theRecipe,
+                     const GridNative::Values& theValues,
+                     const Fmi::DateTime& theValidTime,
+                     const Fmi::SpatialReference& theCRS,
+                     const Engine::Contour::Options& theOptions) const;
+
   // Milliseconds since the given time
   static double elapsedMilliseconds(std::chrono::steady_clock::time_point theStart);
 

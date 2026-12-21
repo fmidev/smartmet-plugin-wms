@@ -13,6 +13,7 @@
 #include "PointData.h"
 #include "Positions.h"
 #include "Precontour.h"
+#include "PrecontourWorker.h"
 #include "Projection.h"
 #include "State.h"
 #include "Station.h"
@@ -474,6 +475,88 @@ PrecontourStore::StoredPtr Layer::findPrecontoured(const State& theState,
                           theValidTime,
                           theCRS,
                           theOptions);
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Queue the full grid contours of a request which found nothing stored
+ */
+// ----------------------------------------------------------------------
+
+namespace
+{
+PrecontourWorker* triggered_worker(const State& theState,
+                                   const ContourRecipe& theRecipe,
+                                   const Fmi::SpatialReference& theCRS,
+                                   const Engine::Contour::Options& theOptions)
+{
+  auto* worker = theState.getPlugin().getPrecontourWorker();
+  if (worker == nullptr || !theRecipe.options ||
+      !theState.getConfig().precontour().triggeredEnabled(theRecipe.producer) ||
+      !Precontour::usable(theRecipe, theCRS, theOptions))
+    return nullptr;
+  return worker;
+}
+}  // namespace
+
+void Layer::queueFullGrid(const State& theState,
+                          const ContourRecipe& theRecipe,
+                          const Engine::Querydata::Q& theQ,
+                          const Fmi::DateTime& theValidTime,
+                          const Fmi::SpatialReference& theCRS,
+                          const Engine::Contour::Options& theOptions) const
+{
+  try
+  {
+    auto* worker = triggered_worker(theState, theRecipe, theCRS, theOptions);
+    if (worker == nullptr || theRecipe.source != "querydata")
+      return;
+
+    const auto key = Precontour::storeKey(theRecipe, theQ, theValidTime);
+    if (!key)
+      return;
+
+    PrecontourWorker::Job job;
+    job.recipe = theRecipe;
+    job.producer = theRecipe.producer;
+    job.time = theValidTime;
+    job.model_hash = theQ->modelHashValue(theValidTime);
+    job.key = *key;
+    job.disk = false;
+    worker->queueRequested(std::move(job));
+  }
+  catch (...)
+  {
+    Fmi::Exception(BCP, "Failed to queue full grid contours", nullptr).printError();
+  }
+}
+
+void Layer::queueFullGrid(const State& theState,
+                          const ContourRecipe& theRecipe,
+                          const GridNative::Values& theValues,
+                          const Fmi::DateTime& theValidTime,
+                          const Fmi::SpatialReference& theCRS,
+                          const Engine::Contour::Options& theOptions) const
+{
+  try
+  {
+    auto* worker = triggered_worker(theState, theRecipe, theCRS, theOptions);
+    if (worker == nullptr || theRecipe.source != "grid" || !theRecipe.grid)
+      return;
+
+    PrecontourWorker::Job job;
+    job.recipe = theRecipe;
+    job.producer = theRecipe.producer;
+    job.time = theValidTime;
+    job.model_hash = theValues.model;
+    job.key = Precontour::fullGridKey(theRecipe, theValues.hash, theValidTime);
+    job.disk = false;
+    worker->queueRequested(std::move(job));
+  }
+  catch (...)
+  {
+    Fmi::Exception(BCP, "Failed to queue full grid contours", nullptr).printError();
+  }
 }
 
 void Layer::recordContourUsage(const State& theState,

@@ -36,17 +36,14 @@ constexpr std::time_t AliasRefreshInterval = 60;
 // rounds.
 constexpr std::size_t MaxQueuedJobs = 10000;
 
-// Maximum number of queued requested jobs. Further requests contour their own boxes.
-constexpr std::size_t MaxRequestedJobs = 8;
-
 // A failed job is not queued again for this long
 constexpr std::chrono::seconds FailureBackoff{60};
 
-PrecontourQueue::Settings queue_settings()
+PrecontourQueue::Settings queue_settings(const PrecontourSettings& theSettings)
 {
   PrecontourQueue::Settings settings;
   settings.max_jobs = MaxQueuedJobs;
-  settings.max_requested = MaxRequestedJobs;
+  settings.max_requested = theSettings.triggered.queue;
   settings.failure_backoff = FailureBackoff;
   return settings;
 }
@@ -148,7 +145,7 @@ PrecontourWorker::PrecontourWorker(const PrecontourSettings& theSettings,
       // Requests contour grid data in the native grid only if enabled, otherwise they
       // would never use the contours
       itsGridEngine(theSettings.native_grid ? theGridEngine : nullptr),
-      itsQueue(queue_settings())
+      itsQueue(queue_settings(theSettings))
 {
   if (theSettings.disk.enabled)
   {

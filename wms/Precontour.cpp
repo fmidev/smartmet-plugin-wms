@@ -134,7 +134,15 @@ bool usable(PrecontourStore* theStore,
             const Fmi::SpatialReference& theCRS,
             const Engine::Contour::Options& theOptions)
 {
-  if (theStore == nullptr || !theRecipe.ineligible.empty())
+  return theStore != nullptr && Precontour::usable(theRecipe, theCRS, theOptions);
+}
+}  // namespace
+
+bool usable(const ContourRecipe& theRecipe,
+            const Fmi::SpatialReference& theCRS,
+            const Engine::Contour::Options& theOptions)
+{
+  if (!theRecipe.ineligible.empty())
     return false;
 
   // Subdivision is active only at high zoom levels, where contouring on the fly is cheap
@@ -143,7 +151,6 @@ bool usable(PrecontourStore* theStore,
 
   return !needsGlobeShift(theCRS, theOptions);
 }
-}  // namespace
 
 PrecontourStore::StoredPtr find(PrecontourStore* theStore,
                                 const ContourRecipe& theRecipe,

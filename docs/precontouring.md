@@ -1,8 +1,8 @@
 # Precontouring (design)
 
-Status: phases 1 to 6 implemented (see [Implementation phases](#11-implementation-phases)).
-Work is done on branches named `precontouring` in the WMS plugin, the querydata engine and
-the grid engine.
+Status: phases 1 to 6 implemented (see [Implementation phases](#11-implementation-phases))
+and on master. Request triggered contouring (see [below](#request-triggered-contouring)) is
+done on the branch `request-triggered-contours` of the WMS plugin.
 
 ## Goal
 
@@ -27,6 +27,31 @@ statistics or configuration select is precontoured.
 - **Box dependent options**: `subdivide` is gated by the output pixel density
   (`effective_subdivide`), `minarea` despeckling is box dependent, and global data may be
   shifted across the antimeridian depending on `options.bbox`.
+
+## Request triggered contouring
+
+Precontouring prepares only the data that the statistics or the configuration select, and
+only as the data arrives. With `triggered.enabled`, a request finding no stored contours
+also queues the full grid contours of its field and spatial reference, so that the next
+requests for any part of the field find them:
+
+1. The request contours its own bounding box as before. It never waits for the job.
+2. The job is queued with the highest priority (see [Job queue](#job-queue)) under the same
+   key as precontouring uses (`Precontour::fullGridKey()`), so a field already queued or
+   stored by precontouring is not contoured twice.
+3. Only requests that could use full grid contours queue them: the recipe must be eligible
+   (no sampling, heatmap, time aggregation, TFP, pixel based `minarea`, smoothing or Bezier
+   filter), subdivision must not be active at the zoom level, and the data must not need
+   shifting across the antimeridian.
+4. The contours are kept in the memory store only, never on disk: frontends cache the tiles
+   themselves. They are removed with their data like precontoured contours.
+
+When the queue of requested jobs is full (`triggered.queue`, default 8), further requests
+just contour their tiles. A failing field is not queued again for 60 seconds.
+
+Layers with a smoothing or Bezier filter never use full grid contours, precontoured or not:
+the filters depend on the vertices of whole rings and lines, and those differ near the edges
+between contours of the tile and full grid contours clipped to it.
 
 ## Overview
 
@@ -398,6 +423,13 @@ precontour:
     { layer = "radar/nowcast_dbz"; }
   );
 
+  triggered:
+  {
+    enabled   = false;           // queue full grid contours on request
+    producers = [];              // all producers if empty
+    queue     = 8;               // max queued requested jobs
+  };
+
   disk:
   {
     enabled          = false;
@@ -410,8 +442,9 @@ precontour:
 };
 ```
 
-The producer `enabled` switch overrides the global one. For grid producers it also selects
-the native grid contouring path.
+The producer `enabled` switch overrides the global one. The native grid contouring path of
+grid producers is selected by `native_grid` (default true) and the `native_grid` setting of
+the layers.
 
 ## 10. Monitoring
 

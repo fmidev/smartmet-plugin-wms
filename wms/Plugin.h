@@ -220,6 +220,7 @@ class Plugin : public SmartMetPlugin
   // Contouring usage statistics, nullptr if disabled
   ContourUsage* getContourUsage() const { return itsContourUsage.get(); }
   PrecontourStore* getPrecontourStore() const { return itsPrecontourStore.load(); }
+  PrecontourWorker* getPrecontourWorker() const { return itsPrecontourWorkerPtr.load(); }
 
   // The querydata producer name of a name or an alias
   std::string resolveProducer(const std::string& theProducer) const;
@@ -330,7 +331,8 @@ class Plugin : public SmartMetPlugin
   std::unique_ptr<ContourUsage> itsContourUsage;
   std::unique_ptr<ProducerAliases> itsProducerAliases;
   std::unique_ptr<PrecontourWorker> itsPrecontourWorker;
-  std::atomic<PrecontourStore*> itsPrecontourStore{nullptr};  // null unless running
+  std::atomic<PrecontourStore*> itsPrecontourStore{nullptr};       // null unless running
+  std::atomic<PrecontourWorker*> itsPrecontourWorkerPtr{nullptr};  // null unless running
   std::string itsPrecontourToken;  // marks the internal requests for forced layers
   void initPrecontouring();
   std::optional<CrsVariant> precontourCRS(const std::string& theName) const;

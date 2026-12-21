@@ -987,6 +987,8 @@ bool IsobandLayer::generate_gridNative(CTPP::CDT& theGlobals,
       geoms = Precontour::clipIsobands(*stored, clipbox);
     else
     {
+      queueFullGrid(theState, recipe, *values, valid_time, crs, options);
+
       // Only the hash of the values may be known so far
       if (!values->data)
       {
@@ -1144,6 +1146,8 @@ ContourRecipe IsobandLayer::makeRecipe(const State& theState,
     reason = "tfp";  // the worker does not calculate TFP fields yet
   else if (minarea && areaunit == "px^2")
     reason = "minarea px^2";
+  else if (filter.needsTileGeometry())
+    reason = "smoothing or Bezier filter";
 
   std::size_t extra = 0;
   if (theTfp && tfp)
@@ -1392,6 +1396,7 @@ void IsobandLayer::generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersC
       geoms = Precontour::clipIsobands(*stored, clipbox);
     else
     {
+      queueFullGrid(theState, recipe, q, valid_time, crs, options);
       auto matrix = qEngine.getValues(q, options.parameter, valueshash, options.time);
 
       // The sum of the time steps of the interval; the contour cache key is salted with it
@@ -1733,6 +1738,7 @@ void IsobandLayer::addMVTLayer(MVTTileBuilder& theBuilder, State& theState)
       geoms = Precontour::clipIsobands(*stored, clipbox);
     else
     {
+      queueFullGrid(theState, recipe, q, valid_time, crs, options);
       auto matrix = qEngine.getValues(q, options.parameter, valueshash, options.time);
 
       // The sum of the time steps of the interval; the contour cache key is salted with it

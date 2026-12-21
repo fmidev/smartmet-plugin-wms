@@ -64,6 +64,13 @@ std::optional<std::size_t> storeKey(const ContourRecipe& theRecipe,
                                     const Engine::Querydata::Q& theQ,
                                     const Fmi::DateTime& theTime);
 
+// True if a request may use full grid contours of the recipe: the recipe is eligible,
+// subdivision is not active at this zoom level and the data need not be shifted across
+// the antimeridian
+bool usable(const ContourRecipe& theRecipe,
+            const Fmi::SpatialReference& theCRS,
+            const Engine::Contour::Options& theOptions);
+
 // Look up precontoured geometries for a request. Returns an empty pointer if the
 // recipe is not eligible, the options need box dependent processing, or nothing
 // has been stored.

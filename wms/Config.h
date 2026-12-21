@@ -66,6 +66,22 @@ struct PrecontourSettings
   };
   Disk disk;
 
+  // Request triggered contouring: a request finding nothing stored queues the full grid
+  // contours of its field, so that later requests find them. Never written to disk.
+  struct Triggered
+  {
+    bool enabled = false;
+    std::set<std::string> producers;  // empty: all producers
+    unsigned int queue = 8;           // max queued jobs, further requests contour their tiles
+  };
+  Triggered triggered;
+
+  bool triggeredEnabled(const std::string& theProducer) const
+  {
+    return triggered.enabled &&
+           (triggered.producers.empty() || triggered.producers.count(theProducer) > 0);
+  }
+
   bool producerEnabled(const std::string& theProducer) const
   {
     auto pos = producers.find(theProducer);
@@ -75,7 +91,7 @@ struct PrecontourSettings
   // True if any producer may be precontoured
   bool anyEnabled() const
   {
-    if (enabled || !force.empty())
+    if (enabled || !force.empty() || triggered.enabled)
       return true;
     for (const auto& producer : producers)
       if (producer.second)
@@ -203,10 +219,12 @@ class Config
   unsigned long long itsMaxMemoryCacheSize = 104857600;      // 100 MB
   unsigned long long itsMaxFilesystemCacheSize = 209715200;  // 200 MB
   unsigned int itsStyleSheetCacheSize = 1000;                // 1000 objects
-  unsigned int itsFlashExpirationSeconds = 30;   // Expires for frames with open flash windows
+  unsigned int itsFlashExpirationSeconds = 30;    // Expires for frames with open flash windows
   unsigned int itsFlashDataLatencySeconds = 120;  // flash windows ending earlier are closed
-  unsigned int itsObservationExpirationSeconds = 60;  // Expires for frames with open observation windows
-  unsigned int itsObservationDataLatencySeconds = 10800;  // observation windows ending earlier are closed
+  unsigned int itsObservationExpirationSeconds =
+      60;  // Expires for frames with open observation windows
+  unsigned int itsObservationDataLatencySeconds =
+      10800;  // observation windows ending earlier are closed
 
   unsigned int itsMaxImageSize = 20 * 1024 * 1024;  // 20M pixels
   unsigned int itsMaxAnimationFrames = 400;

@@ -46,6 +46,14 @@ class IsolineFilter
   // Bezier fitting support
   bool bezierEnabled() const { return m_bezierAccuracy > 0; }
 
+  // Fitting and smoothing depend on the vertices of whole rings and lines, which differ
+  // near the edges between contours of the tile and full grid contours clipped to it.
+  // Such layers do not use full grid contours.
+  bool needsTileGeometry() const
+  {
+    return bezierEnabled() || m_type != Fmi::GeometrySmoother::Type::None;
+  }
+
   // Export geometry to SVG with Bezier curves.
   // Must be called after apply() which populates the vertex counter.
   // The box transforms from projection to pixel coordinates.

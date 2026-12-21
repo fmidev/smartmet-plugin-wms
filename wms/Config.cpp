@@ -153,6 +153,19 @@ void parse_precontour(const libconfig::Config& config, PrecontourSettings& setti
       }
     }
 
+    config.lookupValue("precontour.triggered.enabled", settings.triggered.enabled);
+    config.lookupValue("precontour.triggered.queue", settings.triggered.queue);
+    if (settings.triggered.queue == 0)
+      throw Fmi::Exception(BCP, "precontour.triggered.queue must be positive");
+    if (config.exists("precontour.triggered.producers"))
+    {
+      const auto& producers = config.lookup("precontour.triggered.producers");
+      if (!producers.isArray())
+        throw Fmi::Exception(BCP, "precontour.triggered.producers must be an array of strings");
+      for (int i = 0; i < producers.getLength(); i++)
+        settings.triggered.producers.insert(static_cast<const char*>(producers[i]));
+    }
+
     config.lookupValue("precontour.disk.enabled", settings.disk.enabled);
     config.lookupValue("precontour.disk.path", settings.disk.path);
     Spine::lookupSizeSetting(config, settings.disk.max_size, "precontour.disk.max_size");

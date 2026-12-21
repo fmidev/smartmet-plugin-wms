@@ -792,6 +792,35 @@
             "max": 1,
             "doc": "Fraction of the requests the reported range of lead times must cover."
           },
+          "native_grid": {
+            "type": "bool",
+            "default": true,
+            "doc": "Contour grid engine data in its native grid instead of values interpolated to a grid fitted to the request. Applies to all grid producers; false also stops precontouring grid data. Layers may override it with native_grid."
+          },
+          "triggered": {
+            "type": "group",
+            "settings": {
+              "enabled": {
+                "type": "bool",
+                "default": false,
+                "doc": "A request finding no stored contours queues the full grid contours of its field for later requests. Requests never wait for them. The contours are kept in memory only."
+              },
+              "producers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": [],
+                "doc": "Producers whose requests queue full grid contours, all if empty."
+              },
+              "queue": {
+                "type": "int",
+                "default": 8,
+                "min": 1,
+                "doc": "Maximum number of queued request triggered jobs. When it is full, requests just contour their own bounding boxes."
+              }
+            }
+          },
           "enabled": {
             "type": "bool",
             "default": false,
