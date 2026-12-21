@@ -1,10 +1,12 @@
 #include "Label.h"
 #include "Config.h"
+#include "JsonTools.h"
 #include "State.h"
 #include "press/Settings.h"
 #include <boost/locale.hpp>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
+#include <macgyver/StringConversion.h>
 #include <cfenv>
 #include <cmath>
 #include <iomanip>
@@ -197,7 +199,10 @@ void Label::initSetting(const std::string& name, const Json::Value& json)
   else if (name == "locale")
     this->setLocale(json.asString());
   else if (name == "precision")
+  {
     precision = json.asInt();
+    JsonTools::check_precision(precision, "precision");
+  }
   else if (name == "multiple")
     multiple = json.asDouble();
   else if (name == "rounding")
@@ -226,7 +231,12 @@ void Label::initSetting(const std::string& name, const Json::Value& json)
   }
   else if (name == "padding_length")
   {
-    padding_length = json.asInt();
+    // Every label is padded to this length, hence a limit
+    const auto length = json.asInt();
+    if (length < 0 || length > 100)
+      throw Fmi::Exception(BCP, "Label padding_length must be in the range 0...100")
+          .addParameter("padding_length", Fmi::to_string(length));
+    padding_length = length;
   }
   else
     throw Fmi::Exception(BCP, "Unknown setting '" + name + "'!");

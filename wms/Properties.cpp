@@ -32,6 +32,10 @@ namespace
 // limits, we must limit them separately to prevent excessive work.
 const int max_margin = 1000;
 
+// The interval around the valid time selects the observations read from the database, for
+// example lightning flashes. It can be set from the query string, hence a limit of 31 days.
+const int max_interval_minutes = 31 * 24 * 60;
+
 void check_margins(int xmargin, int ymargin)
 {
   if (xmargin < -max_margin || xmargin > max_margin || ymargin < -max_margin ||
@@ -39,6 +43,17 @@ void check_margins(int xmargin, int ymargin)
     throw Fmi::Exception(BCP, "Margin size must not exceed 1000 pixels")
         .addParameter("xmargin", Fmi::to_string(xmargin))
         .addParameter("ymargin", Fmi::to_string(ymargin));
+}
+
+void check_interval(const std::optional<int>& theStart, const std::optional<int>& theEnd)
+{
+  const auto outside = [](const std::optional<int>& value)
+  { return value && (*value < -max_interval_minutes || *value > max_interval_minutes); };
+
+  if (outside(theStart) || outside(theEnd))
+    throw Fmi::Exception(BCP, "Time interval must not exceed 31 days (44640 minutes)")
+        .addParameter("interval_start", theStart ? Fmi::to_string(*theStart) : "-")
+        .addParameter("interval_end", theEnd ? Fmi::to_string(*theEnd) : "-");
 }
 
 void getProducersFromParameter(const char* param, std::set<std::string>& producers)
@@ -112,6 +127,7 @@ void Properties::init(Json::Value& theJson, const State& theState, const Config&
     JsonTools::remove_int(time_offset, theJson, "time_offset");
     JsonTools::remove_int(interval_start, theJson, "interval_start");
     JsonTools::remove_int(interval_end, theJson, "interval_end");
+    check_interval(interval_start, interval_end);
 
     // Margin overrides xmargin and ymargin
     JsonTools::remove_int(xmargin, theJson, "xmargin");
@@ -205,6 +221,7 @@ void Properties::init(Json::Value& theJson,
     JsonTools::remove_int(time_offset, theJson, "time_offset", theProperties.time_offset);
     JsonTools::remove_int(interval_start, theJson, "interval_start", theProperties.interval_start);
     JsonTools::remove_int(interval_end, theJson, "interval_end", theProperties.interval_end);
+    check_interval(interval_start, interval_end);
 
     JsonTools::remove_string(paraminfo.parameter, theJson, "parameter", extinfo.parameter);
     JsonTools::remove_string(paraminfo.source, theJson, "source", extinfo.source);

@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=ecmwf_data_numbers&time=201503131200&l2.label.precision=1000000&quiet=1 HTTP/1.0

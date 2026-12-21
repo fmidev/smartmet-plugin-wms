@@ -516,6 +516,11 @@ void Positions::validate() const
   if (180 % step != 0)
     throw Fmi::Exception(BCP, "Positions step-size must divide 180 degrees evenly");
 
+  // The grid layouts cover the margins too, so a huge margin would generate a huge number of
+  // points. The layer margins have the same limit.
+  if (std::abs(xmargin) > 1000 || std::abs(ymargin) > 1000)
+    throw Fmi::Exception(BCP, "Positions margins must not exceed 1000 pixels");
+
   // we cannot allow stuff like 1e-6, that'll generate a huge amounts of points
   if (mindistance < 2)
     throw Fmi::Exception(BCP, "Minimum distance between positions must be at least 2 pixels!");
@@ -588,7 +593,7 @@ void Positions::init(const std::optional<std::string>& theProducer,
     if (insidemap)
     {
       inshape = gisengine->getShape(&theProjection.getCRS(),
-                                       insidemap->optionsFor(theProjection.getBox()));
+                                    insidemap->optionsFor(theProjection.getBox()));
       if (!inshape)
         throw Fmi::Exception(BCP, "Positions received empty inside-shape from database!");
 
@@ -602,7 +607,7 @@ void Positions::init(const std::optional<std::string>& theProducer,
     if (outsidemap)
     {
       outshape = gisengine->getShape(&theProjection.getCRS(),
-                                        outsidemap->optionsFor(theProjection.getBox()));
+                                     outsidemap->optionsFor(theProjection.getBox()));
       outshape = copy_around_globe(outshape, theProjection.getCRS(), theProjection.getBox());
 
       // This does not obey layer margins, hence we disable this speed optimization

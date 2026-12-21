@@ -1,4 +1,5 @@
 #include "press/NumberFormat.h"
+#include "JsonTools.h"
 #include "press/IcuLocale.h"
 #include "press/Settings.h"
 #include "press/TimeFormat.h"
@@ -6,12 +7,12 @@
 #include <json/json.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
-#include <cmath>
-#include <map>
-#include <mutex>
 #include <unicode/decimfmt.h>
 #include <unicode/locid.h>
 #include <unicode/unistr.h>
+#include <cmath>
+#include <map>
+#include <mutex>
 #include <set>
 #include <string>
 
@@ -87,8 +88,9 @@ LocaleSymbols makeSymbols(const std::string& theLanguage)
   out.minus = utf8(symbols.getSymbol(icu::DecimalFormatSymbols::kMinusSignSymbol));
   out.digits.push_back(utf8(symbols.getSymbol(icu::DecimalFormatSymbols::kZeroDigitSymbol)));
   for (int d = 0; d < 9; d++)
-    out.digits.push_back(utf8(symbols.getSymbol(static_cast<icu::DecimalFormatSymbols::ENumberFormatSymbol>(
-        icu::DecimalFormatSymbols::kOneDigitSymbol + d))));
+    out.digits.push_back(
+        utf8(symbols.getSymbol(static_cast<icu::DecimalFormatSymbols::ENumberFormatSymbol>(
+            icu::DecimalFormatSymbols::kOneDigitSymbol + d))));
   return out;
 }
 
@@ -123,7 +125,9 @@ void NumberFormat::applyLocale(const std::string& theLanguage)
   digits = symbols.digits;
 }
 
-void NumberFormat::init(const Json::Value& theJson, const Settings* thePage, const std::string& theLanguage)
+void NumberFormat::init(const Json::Value& theJson,
+                        const Settings* thePage,
+                        const std::string& theLanguage)
 {
   try
   {
@@ -157,7 +161,10 @@ void NumberFormat::init(const Json::Value& theJson, const Settings* thePage, con
         throw Fmi::Exception(BCP, "Table layer: unknown setting '" + name + "' in format");
 
     if (const auto& j = theJson["precision"]; !j.isNull())
+    {
       precision = j.asInt();
+      JsonTools::check_precision(precision, "precision");
+    }
     if (const auto& j = theJson["whole_from"]; !j.isNull())
       whole_from = j.asDouble();
     if (const auto& j = theJson["plus"]; !j.isNull())

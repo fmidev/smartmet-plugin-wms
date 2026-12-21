@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=heatmap&time=20130805T1500&l.heatmap.radius=1000000000&quiet=1 HTTP/1.0

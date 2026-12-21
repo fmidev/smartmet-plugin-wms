@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=map_amalgamate&map.map.amalgamation_length=0.000001&quiet=1 HTTP/1.0

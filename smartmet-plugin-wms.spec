@@ -4,7 +4,7 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
-Version: 26.12.18
+Version: 26.12.21
 Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
@@ -44,12 +44,12 @@ BuildRequires: smartmet-engine-avi-devel >= 26.12.3
 BuildRequires: smartmet-engine-gis-devel >= 26.12.4-1
 BuildRequires: smartmet-engine-grid-devel >= 26.12.12
 BuildRequires: smartmet-engine-geonames-devel >= 26.12.3-2
-BuildRequires: smartmet-engine-querydata-devel >= 26.12.3-2
+BuildRequires: smartmet-engine-querydata-devel >= 26.12.21
 BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
 BuildRequires: smartmet-engine-osm-devel >= 26.12.6
 BuildRequires: smartmet-engine-contour-devel >= 26.12.18
 BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
-BuildRequires: smartmet-library-gis-devel >= 26.12.17-1
+BuildRequires: smartmet-library-gis-devel >= 26.12.21
 BuildRequires: smartmet-library-trax-devel >= 26.12.3-3
 BuildRequires: %{smartmet_fmt_devel}
 BuildRequires: ctpp2 >= 2.8.8
@@ -116,7 +116,7 @@ Requires: google-roboto-fonts
 Requires: smartmet-library-dynlib >= 26.12.3-2
 Requires: smartmet-library-grid-content >= 26.12.12
 Requires: smartmet-library-grid-files >= 26.12.17
-Requires: smartmet-library-gis >= 26.12.17-1
+Requires: smartmet-library-gis >= 26.12.21
 Requires: smartmet-library-trax >= 26.12.3-3
 Requires: smartmet-library-macgyver >= 26.12.11
 Requires: smartmet-library-spine >= 26.12.3
@@ -130,7 +130,7 @@ Requires: smartmet-engine-authentication >= 26.12.3
 Requires: smartmet-engine-observation >= 26.12.3-2
 %endif
 Requires: smartmet-engine-avi >= 26.12.3
-Requires: smartmet-engine-querydata >= 26.12.3-2
+Requires: smartmet-engine-querydata >= 26.12.21
 Requires: smartmet-engine-satellite >= 26.12.3
 Requires: smartmet-engine-contour >= 26.12.18
 Requires: smartmet-engine-gis >= 26.12.4-1
@@ -166,7 +166,7 @@ Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: smartmet-engine-geonames-devel >= 26.12.3-2
 #TestRequires: smartmet-engine-gis-devel >= 26.12.4-1
 #TestRequires: smartmet-engine-satellite >= 26.12.3
-#TestRequires: smartmet-engine-querydata-devel >= 26.12.3-2
+#TestRequires: smartmet-engine-querydata-devel >= 26.12.21
 #TestRequires: smartmet-engine-authentication-devel >= 26.12.3
 #TestRequires: smartmet-engine-satellite-devel >= 26.12.3
 #TestRequires: smartmet-library-giza-devel >= 26.12.3-2
@@ -230,6 +230,10 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Mon Dec 21 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.21-1.fmi
+- Limit settings which the query string can set and which multiply the memory or the work of a request: positions margins to 1000 pixels, label padding_length to 100, label and press number format precision to 20, interval_start and interval_end to 31 days, the heatmap stamp to 1000 times the resolution, and stream max_length, line_length and trace_length_max to 10000
+- Requires smartmet-engine-querydata >= 26.12.21 (sampling at most 50 million cells) and smartmet-library-gis >= 26.12.21 (amalgamation at most 10 million vertices)
+
 * Fri Dec 18 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.18-1.fmi
 - GetCapabilities gives the EPSG:4326 and EPSG:4258 bounding boxes of the layers latitude first as WMS 1.3.0 and GetMap do, not longitude first
 - WMS 1.3.0 GetMap, GetFeatureInfo and GetCapabilities give the boxes of systems which EPSG defines northing first, such as EPSG:3035, EPSG:3047 and EPSG:2393, northing first as the standard requires, not easting first

@@ -108,6 +108,12 @@ void ColorPainter_stream::initStream(Json::Value &theJson,const State& theState)
     JsonTools::remove_int(trace_length_min, theJson, "trace_length_min");
     JsonTools::remove_int(trace_length_max, theJson, "trace_length_max");
 
+    // Streamlines are traced recursively one grid cell at a time, so the length is limited
+    // by the stack size
+    if (trace_length_max < 1 || trace_length_max > 10000)
+      throw Fmi::Exception(BCP, "Stream trace_length_max must be in the range 1...10000")
+          .addParameter("trace_length_max", std::to_string(trace_length_max));
+
     JsonTools::remove_int(line_length, theJson, "line_length");
     if (line_length <= 0)
       throw Fmi::Exception(BCP, "The stream line_length must be positive")

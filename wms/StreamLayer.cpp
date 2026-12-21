@@ -241,6 +241,15 @@ void StreamLayer::init(Json::Value& theJson,
     JsonTools::remove_int(lineLen, theJson, "line_length");
     JsonTools::remove_int(xStep, theJson, "xstep");
     JsonTools::remove_int(yStep, theJson, "ystep");
+
+    // Streamlines are traced recursively one grid cell at a time, so the length is limited
+    // by the stack size. The settings can be set from the query string.
+    if (maxStreamLen < 1 || maxStreamLen > 10000)
+      throw Fmi::Exception(BCP, "Stream max_length must be in the range 1...10000")
+          .addParameter("max_length", Fmi::to_string(maxStreamLen));
+    if (lineLen < 1 || lineLen > 10000)
+      throw Fmi::Exception(BCP, "Stream line_length must be in the range 1...10000")
+          .addParameter("line_length", Fmi::to_string(lineLen));
     JsonTools::remove_precision(precision, theJson, "precision");
   }
   catch (...)

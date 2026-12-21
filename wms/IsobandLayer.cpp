@@ -42,8 +42,6 @@
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
-#include <functional>
-#include <string_view>
 #include <newbase/NFmiArea.h>
 #include <newbase/NFmiDataIdent.h>
 #include <newbase/NFmiFastQueryInfo.h>
@@ -70,9 +68,11 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <functional>
 #include <limits>
 #include <map>
 #include <ogr_geometry.h>
+#include <string_view>
 #include <utility>
 
 namespace SmartMet
@@ -415,9 +415,13 @@ std::shared_ptr<Engine::Querydata::QImpl> IsobandLayer::buildHeatmap(
         if (!hm)
           throw Fmi::Exception(BCP, "Heatmap allocation failed");
 
-        radius = lround(*heatmap.radius / *heatmap.resolution);
-        if (radius == 0)
-          radius = 1;
+        // The stamp has (2*radius+1)^2 cells, and both settings can be set in the query string
+        const double stamp_radius = std::round(*heatmap.radius / *heatmap.resolution);
+        if (!(stamp_radius <= 1000))
+          throw Fmi::Exception(BCP, "Heatmap radius must not exceed 1000 times the resolution")
+              .addParameter("radius", Fmi::to_string(*heatmap.radius))
+              .addParameter("resolution", Fmi::to_string(*heatmap.resolution));
+        radius = static_cast<unsigned>(std::max(stamp_radius, 1.0));
 
         auto hms = heatmap.getStamp(radius);
         if (!hms)
@@ -1360,8 +1364,7 @@ std::size_t IsobandLayer::hash_value(const State& theState) const
             fingerprint = theState.getFlashGeneration(period, bbox);
             const auto& config = theState.getConfig();
             const auto now = Fmi::SecondClock::universal_time();
-            if (fingerprint &&
-                period.end() + Fmi::Seconds(config.flashDataLatencySeconds()) > now)
+            if (fingerprint && period.end() + Fmi::Seconds(config.flashDataLatencySeconds()) > now)
               theState.updateExpirationTime(now + Fmi::Seconds(config.flashExpirationSeconds()));
           }
         }
