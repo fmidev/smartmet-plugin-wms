@@ -42,6 +42,7 @@
 #include <engines/geonames/Engine.h>
 #include <engines/gis/Engine.h>
 #include <engines/grid/Engine.h>
+#include <engines/grid/ProjectedGrid.h>
 #include <engines/observation/Engine.h>
 #include <engines/osm/Engine.h>
 #include <engines/querydata/Engine.h>
@@ -1263,6 +1264,24 @@ void Plugin::init()
       itsGridEngine = itsReactor->getEngine<Engine::Grid::Engine>("grid", nullptr);
       itsGridEngine->setDem(itsGeoEngine->dem());
       itsGridEngine->setLandCover(itsGeoEngine->landCover());
+
+      // Both engines are ready. Share only explicitly preloaded coordinate grids.
+      for (const auto& grid : Engine::Grid::preloadedGrids())
+      {
+        if (Spine::Reactor::isShuttingDown())
+          return;
+        if (auto coordinates = grid.coordinates.lock())
+        {
+          try
+          {
+            itsContourEngine->preloadAnalysis(*coordinates, *grid.crs);
+          }
+          catch (const std::exception& e)
+          {
+            std::cerr << "Warning: Grid coordinate analysis preload failed: " << e.what() << '\n';
+          }
+        }
+      }
     }
 
     // OBSERVATION

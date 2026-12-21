@@ -164,3 +164,17 @@ Observation producers still return `Fmi::bad_hash` (no caching) as before.
 * **Attribute-key typos.** `grid.*` and `contour.*` keys are not validated.
 * **Engine disabled.** The grid hash functions throw `The grid-engine is disabled!` when
   a grid layer is rendered with the engine turned off, and the request fails.
+
+## Startup analysis for native grids
+
+When Grid is enabled, WMS waits until both Grid and Contour engines are ready,
+then prepares coordinate analysis for the resident entries selected by Grid's
+`projectedCoordinates.preload`. For example, `["5100:EPSG:3857"]` selects
+one geometry and output projection. Use only frequently requested pairs.
+An empty list or a zero coordinate budget disables preparation.
+
+Preparation runs during WMS initialization. Monitor startup time and memory
+when adding grids. Expired matrices are skipped. A failed analysis is logged
+and can be retried on demand. This does not load weather fields, resample
+values or change smoothing. Deploy with matching Grid and Contour engine
+versions providing `preloadedGrids` and `preloadAnalysis`.
