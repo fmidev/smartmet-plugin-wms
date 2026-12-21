@@ -162,6 +162,11 @@ class Layer : public Properties
   // Press condition: the layer generates nothing when it does not hold
   std::optional<Press::Condition> condition;
 
+  // Contour grid data in its native grid: true requires the original values and fails
+  // if they cannot be used, false uses values interpolated for the request. Unset means
+  // precontour.native_grid, falling back to interpolation if needed.
+  std::optional<bool> native_grid;
+
   // Controlling animation on the layer level
   bool animation_enabled = true;
   std::string animation_effect;
@@ -235,7 +240,13 @@ class Layer : public Properties
 
   // True if grid data is contoured on its native grid by the contour engine, which is
   // the default for all grid producers (precontour.native_grid). See GridNative.h.
-  bool useNativeGrid(const State& theState) const;
+  // The obstacle is a reason of the caller why the native grid cannot be used. Throws if
+  // the layer requires the native grid (native_grid = true) and it cannot be used.
+  bool useNativeGrid(const State& theState, const std::string& theObstacle = "") const;
+
+  // Called when the native grid values turned out to be unavailable: throws if the layer
+  // requires them
+  void nativeGridUnavailable() const;
 
   // What the query server must fetch for native grid contouring
   GridNative::SpecPtr gridSpec(const State& theState) const;

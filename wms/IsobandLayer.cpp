@@ -707,10 +707,16 @@ void IsobandLayer::generate_gridEngine(CTPP::CDT& theGlobals,
       throw Fmi::Exception(BCP, "The TFP metaparameter is not supported for grid engine data")
           .addParameter("Parameter", paraminfo.parameter);
 
-    // The alternative used when precontouring is enabled for the producer
-    if (!heatmap.resolution && !time_aggregate && useNativeGrid(theState) &&
-        generate_gridNative(theGlobals, theLayersCdt, theState))
-      return;
+    // Contour in the native grid unless disabled or impossible
+    const std::string obstacle =
+        (heatmap.resolution ? "a heatmap is used"
+                            : (time_aggregate ? "the values are aggregated over time" : ""));
+    if (useNativeGrid(theState, obstacle))
+    {
+      if (generate_gridNative(theGlobals, theLayersCdt, theState))
+        return;
+      nativeGridUnavailable();
+    }
 
     std::unique_ptr<boost::timer::auto_cpu_timer> timer;
     if (theState.useTimer())

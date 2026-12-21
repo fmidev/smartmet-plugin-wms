@@ -77,9 +77,16 @@ guide (§9). They are plain strings: a typo silently has no effect.
 
 ## Settings with grid engine data
 
-The contour layers (isoband, isoline, isolabel and the `intersect` of an isoband) do not
-apply every setting to grid engine data. Checked against the code of the plugin,
-grid-content and grid-files:
+Isoband and isoline layers contour grid engine data in the native grid of the data by
+default, with the contour engine as for querydata. They use values the query server has
+interpolated to a grid fitted to the request only with `"native_grid": false`, when the
+plugin setting `precontour.native_grid` is false, or when the native grid cannot be used
+(an origin time, a heatmap, time aggregation or the `data` CRS). `"native_grid": true`
+makes such layers fail instead. See the layer settings in [reference.md](reference.md).
+
+With interpolated values, the contour layers (isoband, isoline, isolabel and the
+`intersect` of an isoband) do not apply every setting to grid engine data. Checked against
+the code of the plugin, grid-content and grid-files:
 
 | Setting | Grid engine data |
 |---|---|

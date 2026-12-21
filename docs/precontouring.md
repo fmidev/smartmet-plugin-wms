@@ -339,7 +339,9 @@ are kept.
 
 Cache misses use the same native path, so hits and misses look identical. Setting
 `native_grid = false` restores the former method for all grid layers, which also disables
-precontouring of grid data. Layers with an origin time, heatmaps, time aggregation, TFP and the `data` CRS keep using the current method,
+precontouring of grid data. A layer may override the setting with `"native_grid": true`,
+which requires the original values and fails if they cannot be used, or with
+`"native_grid": false`, which uses interpolated values. Layers with an origin time, heatmaps, time aggregation, TFP and the `data` CRS keep using the current method,
 as does a layer whose values the query server does not return in the data geometry.
 
 ### Clipping stored contours

@@ -251,6 +251,18 @@ void Layer::init(Json::Value& theJson,
     condition = Press::parseCondition(JsonTools::remove(theJson, "condition"), theConfig);
     JsonTools::remove_bool(animation_enabled, theJson, "animation_enabled");
 
+    json = JsonTools::remove(theJson, "native_grid");
+    if (!json.isNull())
+    {
+      // Request overrides of settings missing from the product are strings
+      if (json.isBool())
+        native_grid = json.asBool();
+      else if (json.isString() && (json.asString() == "true" || json.asString() == "false"))
+        native_grid = (json.asString() == "true");
+      else
+        throw Fmi::Exception(BCP, "native_grid must be true or false");
+    }
+
     json = JsonTools::remove(theJson, "animation_effects");
     if (!json.isNull())
       animation_effects.init(json);
@@ -387,24 +399,52 @@ void Layer::recordContourUsage(const State& theState,
   }
 }
 
-bool Layer::useNativeGrid(const State& theState) const
+bool Layer::useNativeGrid(const State& theState, const std::string& theObstacle) const
 {
+  if (paraminfo.source != std::string("grid"))
+    return false;
+
+  if (!native_grid.value_or(theState.getConfig().precontour().native_grid))
+    return false;
+
+  std::string obstacle = theObstacle;
   try
   {
-    if (paraminfo.source != std::string("grid") || origintime || !projection.crs ||
-        *projection.crs == "data" || paraminfo.parameter.empty())
-      return false;
-
-    if (!theState.getConfig().precontour().native_grid)
-      return false;
-
     const auto* gridEngine = theState.getGridEngine();
-    return (gridEngine != nullptr && gridEngine->isEnabled());
+    if (!obstacle.empty())
+    {
+      // Reported below
+    }
+    else if (origintime)
+      obstacle = "an origin time is set";
+    else if (!projection.crs || *projection.crs == "data")
+      obstacle = "the data CRS is used";
+    else if (paraminfo.parameter.empty())
+      obstacle = "the parameter is not set";
+    else if (gridEngine == nullptr || !gridEngine->isEnabled())
+      obstacle = "the grid engine is disabled";
   }
   catch (...)
   {
-    return false;
+    obstacle = "the layer settings could not be checked";
   }
+
+  if (obstacle.empty())
+    return true;
+
+  if (native_grid)
+    throw Fmi::Exception(BCP, "The layer requires native grid values, but " + obstacle)
+        .addParameter("Parameter", paraminfo.parameter);
+  return false;
+}
+
+void Layer::nativeGridUnavailable() const
+{
+  if (native_grid.value_or(false))
+    throw Fmi::Exception(BCP,
+                         "The layer requires native grid values, but the query server did not "
+                         "return the values in the data geometry")
+        .addParameter("Parameter", paraminfo.parameter);
 }
 
 GridNative::SpecPtr Layer::gridSpec(const State& theState) const
@@ -1411,6 +1451,9 @@ std::size_t Layer::hash_value(const State& theState) const
       Fmi::hash_combine(hash, Fmi::hash_value(std::string("animation disabled")));
     if (!animation_effects.effects.empty())
       Fmi::hash_combine(hash, animation_effects.hash_value());
+    if (native_grid)
+      Fmi::hash_combine(
+          hash, Fmi::hash_value(std::string(*native_grid ? "native grid" : "interpolated")));
     return hash;
   }
   catch (...)

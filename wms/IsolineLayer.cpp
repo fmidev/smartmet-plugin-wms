@@ -390,12 +390,13 @@ std::vector<OGRGeometryPtr> IsolineLayer::getIsolinesGrid(const std::vector<doub
     throw Fmi::Exception(BCP, "The TFP metaparameter is not supported for grid engine data")
         .addParameter("Parameter", paraminfo.parameter);
 
-  // The alternative used when precontouring is enabled for the producer
+  // Contour in the native grid unless disabled or impossible
   if (useNativeGrid(theState))
   {
     auto native = getIsolinesGridNative(isovalues, theState);
     if (native)
       return *native;
+    nativeGridUnavailable();
   }
 
   std::shared_ptr<QueryServer::Query> originalGridQuery(new QueryServer::Query());
