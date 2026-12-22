@@ -94,7 +94,7 @@ Each request URL is decomposed into a table showing every query parameter and it
   - [Observed Wind with Temperature](#observed-wind-with-temperature)
     - <sub>[opendata_meteorological_wind_keyword](#opendata_meteorological_wind_keyword--wind-by-keyword) · [opendata_meteorological_wind_keyword_plustemperatures](#opendata_meteorological_wind_keyword_plustemperatures--wind--temperature) · [opendata_meteorological_wind_grid](#opendata_meteorological_wind_grid--wind-on-grid) · [opendata_meteorological_wind_data_plustemperatures](#opendata_meteorological_wind_data_plustemperatures--wind--temperature-data) · [opendata_meteorological_wind_data_plustemperatures_aggregate_max](#opendata_meteorological_wind_data_plustemperatures_aggregate_max--time-aggregated-max-wind)</sub>
   - [Pictorial Waves and Wind](#pictorial-waves-and-wind)
-    - <sub>[pictorial_waves](#pictorial_waves--wave-trains-on-a-rough-sea) · [pictorial_waves_skew](#pictorial_waves_skew--wave-trains-leaning-to-their-direction) · [pictorial_wind](#pictorial_wind--curling-wind-marks) · [pictorial_wind_land](#pictorial_wind_land--small-wind-marks-on-land) · [pictorial_map](#pictorial_map--waves-and-wind-over-temperature) · [pictorial_tiles](#pictorial_tiles--pictures-which-continue-over-tile-edges) · [pictorial_wind_grid](#pictorial_wind_grid--wind-marks-from-grid-data)</sub>
+    - <sub>[pictorial_waves](#pictorial_waves--wave-trains-on-a-rough-sea) · [pictorial_waves_skew](#pictorial_waves_skew--wave-trains-leaning-to-their-direction) · [pictorial_wind](#pictorial_wind--curling-wind-marks) · [pictorial_wind_land](#pictorial_wind_land--small-wind-marks-on-land) · [pictorial_wind_direction](#pictorial_wind_direction--wind-marks-from-speed-and-direction) · [pictorial_map](#pictorial_map--waves-and-wind-over-temperature) · [pictorial_tiles](#pictorial_tiles--pictures-which-continue-over-tile-edges) · [pictorial_wind_grid](#pictorial_wind_grid--wind-marks-from-grid-data)</sub>
 - [Annotations and SVG Styling](#annotations-and-svg-styling)
   - [Time and Timezone](#time-and-timezone)
     - <sub>[timelayer](#timelayer--time-annotation) · [timezone](#timezone--time-in-local-timezone)</sub>
@@ -3366,6 +3366,27 @@ The wind is seldom strong enough on land for a mark.  With `"land": {"parameter"
 
 ---
 
+#### pictorial_wind_direction — Wind marks from speed and direction
+
+**Input:** [`test/input/pictorial_wind_direction.get`](../../test/input/pictorial_wind_direction.get)
+
+```
+GET /dali?customer=test&product=pictorial_wind_direction&time=200808050900&type=png HTTP/1.0
+```
+
+| Parameter | Value | Description |
+|-----------|-------|-------------|
+| `product` | `pictorial_wind_direction` | Product JSON: [`test/dali/customers/test/products/pictorial_wind_direction.json`](../../test/dali/customers/test/products/pictorial_wind_direction.json) |
+| `time` | `200808050900` | Valid time: 2008-08-05 09:00 UTC |
+
+The wind given as `"speed": "WindSpeedMS"` and `"direction": "WindDirection"` instead of its components.  The arrows of an arrow layer which reads the same two parameters are drawn below the marks for comparison: the lines of a mark run the way the arrows around it point.  The winds of the summer day are light, so the class limits are lowered with `"classes": [2, 4, 6, 8]`, and without a `land` group the marks are the same on land and at sea.  The grid engine version of the test is `pictorial_wind_direction_grid`.
+
+**Output:**
+
+![pictorial_wind_direction](../images/dali/pictorial_wind_direction.png)
+
+---
+
 #### pictorial_map — Waves and wind over temperature
 
 **Input:** [`test/input/pictorial_map.get`](../../test/input/pictorial_map.get)
@@ -3398,7 +3419,7 @@ GET /dali?customer=test&product=pictorial_tiles&time=202612250000 HTTP/1.0
 |-----------|-------|-------------|
 | `product` | `pictorial_tiles` | Product JSON: [`test/dali/customers/test/products/pictorial_tiles.json`](../../test/dali/customers/test/products/pictorial_tiles.json) |
 
-Two adjoining Web Mercator tiles of zoom level 5 drawn as two views, one above the other.  The lattice of the pictures is fixed to the pixel grid of the tiles continued to the origin of the coordinate system, so both tiles draw the same picture for a cell which they share and the wave train at the shared edge is whole.  The check [`test/checks/pictorial_tiles.sh`](../../test/checks/pictorial_tiles.sh) verifies that the two views print the same numbers for every line which reaches over the edge.
+Two adjoining Web Mercator tiles of zoom level 5 drawn as two views, one above the other.  The lattice of the pictures is fixed to the pixel grid of the tiles continued to the origin of the coordinate system, so both tiles draw the same picture for a cell which they share and the wave train at the shared edge is whole.  The check [`test/checks/pictorial_tiles.sh`](../../test/checks/pictorial_tiles.sh) verifies that the two views print the same numbers for every line which reaches over the edge.  Two more tests do the same for tiles side by side: `pictorial_tiles_tm35` for two tiles of the ETRS-TM35FIN tile matrix on both sides of the origin of the coordinates, whose edges are half a pixel from the lattice, and `pictorial_spacing` for a lattice of 50 pixels, whose cells do not begin at the points where the data is read.
 
 **Output:**
 
@@ -3419,7 +3440,7 @@ GET /dali?customer=grid&product=pictorial_wind_grid&time=200808050900 HTTP/1.0
 | `customer` | `grid` | Grid engine products |
 | `product` | `pictorial_wind_grid` | Product JSON: [`test/dali/customers/grid/products/pictorial_wind_grid.json`](../../test/dali/customers/grid/products/pictorial_wind_grid.json) |
 
-The same layer with `"source": "grid"`: the wind components `U-MS` and `V-MS` are read from the grid engine.  The winds of the summer day of the test data are light, so the class limits are lowered with `"classes": [2, 4, 6, 8]`.  With grid data the projection of the product must be given.
+The same layer with `"source": "grid"`: the wind components `U-MS` and `V-MS` are read from the grid engine.  The winds of the summer day of the test data are light, so the class limits are lowered with `"classes": [2, 4, 6, 8]`.  With grid data the projection of the product must be given.  The test `pictorial_wind_grid_names` draws the same picture from the names `U-MS:pal_skandinavia:5900` and `V-MS:pal_skandinavia:5900`, which carry the producer and the geometry.
 
 **Output:**
 
