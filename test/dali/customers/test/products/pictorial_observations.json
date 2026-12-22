@@ -1,0 +1,29 @@
+{
+  "title": "Observations are an error: the layer needs gridded data",
+  "producer": "opendata",
+  "projection": {
+    "crs": "EPSG:4326",
+    "cx": 25,
+    "cy": 65,
+    "resolution": 3,
+    "xsize": 500,
+    "ysize": 500
+  },
+  "views": [
+    {
+      "qid": "v1",
+      "layers": [
+        {
+          "qid": "wind",
+          "layer_type": "pictorial",
+          "subject": "wind",
+          "speed": "WindSpeedMS",
+          "direction": "WindDirection",
+          "classes": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

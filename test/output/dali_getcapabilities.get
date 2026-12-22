@@ -778,6 +778,40 @@
           "url_template" : "/dali?customer=grid&product=number_raw_grid&time={time}"
         },
         {
+          "image" : 
+          {
+            "height" : 200,
+            "width" : 400
+          },
+          "name" : "pictorial_wind_grid",
+          "path" : 
+          [
+            "grid",
+            "pictorial_wind_grid"
+          ],
+          "producer" : "pal",
+          "projection" : 
+          {
+            "bboxcrs" : "EPSG:4326",
+            "crs" : "EPSG:4326",
+            "x1" : 0,
+            "x2" : 50,
+            "xsize" : 400,
+            "y1" : 50,
+            "y2" : 75,
+            "ysize" : 200
+          },
+          "source" : "grid",
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Wind marks from grid data",
+          "url_template" : "/dali?customer=grid&product=pictorial_wind_grid&time={time}"
+        },
+        {
           "name" : "precipitation_1",
           "path" : 
           [
@@ -5447,6 +5481,437 @@
           },
           "title" : "Helsinki region with populated places, no mindistance",
           "url_template" : "/dali?customer=test&product=osm_vantaa_region_features&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 1056,
+            "width" : 864
+          },
+          "name" : "pictorial_bad_classes",
+          "path" : 
+          [
+            "test",
+            "pictorial_bad_classes"
+          ],
+          "producer" : "pictorial",
+          "projection" : 
+          {
+            "crs" : "EPSG:3857",
+            "x1" : -332219.105336176,
+            "x2" : 3894442.8107209299,
+            "xsize" : 864,
+            "y1" : 6946830.1439157464,
+            "y2" : 12112750.263541099,
+            "ysize" : 1056
+          },
+          "time" : 
+          {
+            "default" : "20261225T000000",
+            "origintime" : "20261222T000000",
+            "values" : "20261225T000000"
+          },
+          "title" : "Descending class limits are an error",
+          "url_template" : "/dali?customer=test&product=pictorial_bad_classes&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 1056,
+            "width" : 864
+          },
+          "name" : "pictorial_bad_parameters",
+          "path" : 
+          [
+            "test",
+            "pictorial_bad_parameters"
+          ],
+          "producer" : "pictorial",
+          "projection" : 
+          {
+            "crs" : "EPSG:3857",
+            "x1" : -332219.105336176,
+            "x2" : 3894442.8107209299,
+            "xsize" : 864,
+            "y1" : 6946830.1439157464,
+            "y2" : 12112750.263541099,
+            "ysize" : 1056
+          },
+          "time" : 
+          {
+            "default" : "20261225T000000",
+            "origintime" : "20261222T000000",
+            "values" : "20261225T000000"
+          },
+          "title" : "The speed and the components of the wind together are an error",
+          "url_template" : "/dali?customer=test&product=pictorial_bad_parameters&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 1056,
+            "width" : 864
+          },
+          "name" : "pictorial_bad_subject",
+          "path" : 
+          [
+            "test",
+            "pictorial_bad_subject"
+          ],
+          "producer" : "pictorial",
+          "projection" : 
+          {
+            "crs" : "EPSG:3857",
+            "x1" : -332219.105336176,
+            "x2" : 3894442.8107209299,
+            "xsize" : 864,
+            "y1" : 6946830.1439157464,
+            "y2" : 12112750.263541099,
+            "ysize" : 1056
+          },
+          "time" : 
+          {
+            "default" : "20261225T000000",
+            "origintime" : "20261222T000000",
+            "values" : "20261225T000000"
+          },
+          "title" : "An unknown subject is an error",
+          "url_template" : "/dali?customer=test&product=pictorial_bad_subject&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 1056,
+            "width" : 864
+          },
+          "name" : "pictorial_calm",
+          "path" : 
+          [
+            "test",
+            "pictorial_calm"
+          ],
+          "producer" : "pictorial",
+          "projection" : 
+          {
+            "crs" : "EPSG:3857",
+            "x1" : -332219.105336176,
+            "x2" : 3894442.8107209299,
+            "xsize" : 864,
+            "y1" : 6946830.1439157464,
+            "y2" : 12112750.263541099,
+            "ysize" : 1056
+          },
+          "time" : 
+          {
+            "default" : "20261225T000000",
+            "origintime" : "20261222T000000",
+            "values" : "20261225T000000"
+          },
+          "title" : "No wave trains when the waves stay below the first class limit",
+          "url_template" : "/dali?customer=test&product=pictorial_calm&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 1056,
+            "width" : 864
+          },
+          "name" : "pictorial_map",
+          "path" : 
+          [
+            "test",
+            "pictorial_map"
+          ],
+          "producer" : "pictorial",
+          "projection" : 
+          {
+            "crs" : "EPSG:3857",
+            "x1" : -332219.105336176,
+            "x2" : 3894442.8107209299,
+            "xsize" : 864,
+            "y1" : 6946830.1439157464,
+            "y2" : 12112750.263541099,
+            "ysize" : 1056
+          },
+          "time" : 
+          {
+            "default" : "20261225T000000",
+            "origintime" : "20261222T000000",
+            "values" : "20261225T000000"
+          },
+          "title" : "Temperature map with wave trains and wind marks",
+          "url_template" : "/dali?customer=test&product=pictorial_map&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 1056,
+            "width" : 864
+          },
+          "name" : "pictorial_no_parameter",
+          "path" : 
+          [
+            "test",
+            "pictorial_no_parameter"
+          ],
+          "producer" : "pictorial",
+          "projection" : 
+          {
+            "crs" : "EPSG:3857",
+            "x1" : -332219.105336176,
+            "x2" : 3894442.8107209299,
+            "xsize" : 864,
+            "y1" : 6946830.1439157464,
+            "y2" : 12112750.263541099,
+            "ysize" : 1056
+          },
+          "time" : 
+          {
+            "default" : "20261225T000000",
+            "origintime" : "20261222T000000",
+            "values" : "20261225T000000"
+          },
+          "title" : "Waves without the parameter of the wave height are an error",
+          "url_template" : "/dali?customer=test&product=pictorial_no_parameter&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 500,
+            "width" : 500
+          },
+          "name" : "pictorial_observations",
+          "path" : 
+          [
+            "test",
+            "pictorial_observations"
+          ],
+          "producer" : "opendata",
+          "projection" : 
+          {
+            "crs" : "EPSG:4326",
+            "cx" : 25,
+            "cy" : 65,
+            "resolution" : 3,
+            "xsize" : 500,
+            "ysize" : 500
+          },
+          "title" : "Observations are an error: the layer needs gridded data",
+          "url_template" : "/dali?customer=test&product=pictorial_observations&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 360,
+            "width" : 720
+          },
+          "name" : "pictorial_point_data",
+          "path" : 
+          [
+            "test",
+            "pictorial_point_data"
+          ],
+          "producer" : "ecmwf_maailma_piste",
+          "projection" : 
+          {
+            "crs" : "EPSG:4326",
+            "x1" : -180,
+            "x2" : 180,
+            "xsize" : 720,
+            "y1" : -90,
+            "y2" : 90,
+            "ysize" : 360
+          },
+          "time" : 
+          {
+            "default" : "20080815T000000",
+            "origintime" : "20080804T120000",
+            "values" : "20080804T120000/20080815T000000/PT6H"
+          },
+          "title" : "Point querydata is an error: the layer needs gridded data",
+          "url_template" : "/dali?customer=test&product=pictorial_point_data&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 512,
+            "width" : 256
+          },
+          "name" : "pictorial_tiles",
+          "path" : 
+          [
+            "test",
+            "pictorial_tiles"
+          ],
+          "producer" : "pictorial",
+          "time" : 
+          {
+            "default" : "20261225T000000",
+            "origintime" : "20261222T000000",
+            "values" : "20261225T000000"
+          },
+          "title" : "Two adjoining tiles one above the other: the drawings must continue across the edge",
+          "url_template" : "/dali?customer=test&product=pictorial_tiles&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 1056,
+            "width" : 864
+          },
+          "name" : "pictorial_unknown_parameter",
+          "path" : 
+          [
+            "test",
+            "pictorial_unknown_parameter"
+          ],
+          "producer" : "pictorial",
+          "projection" : 
+          {
+            "crs" : "EPSG:3857",
+            "x1" : -332219.105336176,
+            "x2" : 3894442.8107209299,
+            "xsize" : 864,
+            "y1" : 6946830.1439157464,
+            "y2" : 12112750.263541099,
+            "ysize" : 1056
+          },
+          "time" : 
+          {
+            "default" : "20261225T000000",
+            "origintime" : "20261222T000000",
+            "values" : "20261225T000000"
+          },
+          "title" : "A parameter which the data does not have is an error",
+          "url_template" : "/dali?customer=test&product=pictorial_unknown_parameter&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 1056,
+            "width" : 864
+          },
+          "name" : "pictorial_waves",
+          "path" : 
+          [
+            "test",
+            "pictorial_waves"
+          ],
+          "producer" : "pictorial",
+          "projection" : 
+          {
+            "crs" : "EPSG:3857",
+            "x1" : -332219.105336176,
+            "x2" : 3894442.8107209299,
+            "xsize" : 864,
+            "y1" : 6946830.1439157464,
+            "y2" : 12112750.263541099,
+            "ysize" : 1056
+          },
+          "time" : 
+          {
+            "default" : "20261225T000000",
+            "origintime" : "20261222T000000",
+            "values" : "20261225T000000"
+          },
+          "title" : "Wave trains where the significant wave height is at least 3 m",
+          "url_template" : "/dali?customer=test&product=pictorial_waves&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 1056,
+            "width" : 864
+          },
+          "name" : "pictorial_waves_skew",
+          "path" : 
+          [
+            "test",
+            "pictorial_waves_skew"
+          ],
+          "producer" : "pictorial",
+          "projection" : 
+          {
+            "crs" : "EPSG:3857",
+            "x1" : -332219.105336176,
+            "x2" : 3894442.8107209299,
+            "xsize" : 864,
+            "y1" : 6946830.1439157464,
+            "y2" : 12112750.263541099,
+            "ysize" : 1056
+          },
+          "time" : 
+          {
+            "default" : "20261225T000000",
+            "origintime" : "20261222T000000",
+            "values" : "20261225T000000"
+          },
+          "title" : "Wave trains skewed up to 30 degrees towards the direction of travel",
+          "url_template" : "/dali?customer=test&product=pictorial_waves_skew&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 1056,
+            "width" : 864
+          },
+          "name" : "pictorial_wind",
+          "path" : 
+          [
+            "test",
+            "pictorial_wind"
+          ],
+          "producer" : "pictorial",
+          "projection" : 
+          {
+            "crs" : "EPSG:3857",
+            "x1" : -332219.105336176,
+            "x2" : 3894442.8107209299,
+            "xsize" : 864,
+            "y1" : 6946830.1439157464,
+            "y2" : 12112750.263541099,
+            "ysize" : 1056
+          },
+          "time" : 
+          {
+            "default" : "20261225T000000",
+            "origintime" : "20261222T000000",
+            "values" : "20261225T000000"
+          },
+          "title" : "Wind marks where the wind speed is at least 10.8 m/s",
+          "url_template" : "/dali?customer=test&product=pictorial_wind&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 1056,
+            "width" : 864
+          },
+          "name" : "pictorial_wind_land",
+          "path" : 
+          [
+            "test",
+            "pictorial_wind_land"
+          ],
+          "producer" : "pictorial",
+          "projection" : 
+          {
+            "crs" : "EPSG:3857",
+            "x1" : -332219.105336176,
+            "x2" : 3894442.8107209299,
+            "xsize" : 864,
+            "y1" : 6946830.1439157464,
+            "y2" : 12112750.263541099,
+            "ysize" : 1056
+          },
+          "time" : 
+          {
+            "default" : "20261225T000000",
+            "origintime" : "20261222T000000",
+            "values" : "20261225T000000"
+          },
+          "title" : "Wind marks with small marks for lighter winds on land",
+          "url_template" : "/dali?customer=test&product=pictorial_wind_land&time={time}"
         },
         {
           "image" : 

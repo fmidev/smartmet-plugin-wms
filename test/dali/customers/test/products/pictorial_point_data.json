@@ -1,0 +1,29 @@
+{
+  "title": "Point querydata is an error: the layer needs gridded data",
+  "producer": "ecmwf_maailma_piste",
+  "projection": {
+    "crs": "EPSG:4326",
+    "x1": -180,
+    "y1": -90,
+    "x2": 180,
+    "y2": 90,
+    "xsize": 720,
+    "ysize": 360
+  },
+  "views": [
+    {
+      "qid": "v1",
+      "layers": [
+        {
+          "qid": "waves",
+          "layer_type": "pictorial",
+          "subject": "waves",
+          "parameter": "Temperature",
+          "classes": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

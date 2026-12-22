@@ -593,9 +593,13 @@ void PictorialLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
     }
     else
     {
+      if (theState.isObservation(paraminfo.producer))
+        throw Fmi::Exception(BCP, "A pictorial layer cannot be drawn from observations");
       q = getModel(theState);
       if (!q)
         throw Fmi::Exception(BCP, "The pictorial layer has no querydata to draw");
+      if (!q->isGrid())
+        throw Fmi::Exception(BCP, "A pictorial layer needs gridded data, not point data");
       projection.update(q);
     }
 
