@@ -1,0 +1,235 @@
+#include "PictorialLattice.h"
+#include <fmt/format.h>
+#include <macgyver/Exception.h>
+#include <algorithm>
+#include <cmath>
+
+namespace SmartMet
+{
+namespace Plugin
+{
+namespace Dali
+{
+namespace Pictorial
+{
+namespace
+{
+const int min_spacing = 24;
+const int max_spacing = 1024;
+const std::size_t max_pattern = 64;
+
+// Division and remainder that round towards minus infinity
+long floor_div(long theValue, long theDivisor)
+{
+  long ret = theValue / theDivisor;
+  if (theValue % theDivisor != 0 && theValue < 0)
+    --ret;
+  return ret;
+}
+
+long ceil_div(long theValue, long theDivisor)
+{
+  return -floor_div(-theValue, theDivisor);
+}
+
+std::size_t modulo(long theValue, std::size_t theDivisor)
+{
+  const auto divisor = static_cast<long>(theDivisor);
+  return static_cast<std::size_t>(theValue - floor_div(theValue, divisor) * divisor);
+}
+
+// Values are compared as thousandths, so that noise in the last bits cannot change a choice
+long long thousandths(double theValue)
+{
+  return std::llround(theValue * 1000);
+}
+
+}  // namespace
+
+// ----------------------------------------------------------------------
+// Lattice
+// ----------------------------------------------------------------------
+
+void Lattice::validate() const
+{
+  if (spacing < min_spacing || spacing > max_spacing)
+    throw Fmi::Exception(
+        BCP,
+        fmt::format("The spacing of a pictorial layer must be {} to {} pixels, not {}",
+                    min_spacing,
+                    max_spacing,
+                    spacing));
+
+  if (pattern.empty() || pattern.size() > max_pattern)
+    throw Fmi::Exception(
+        BCP, fmt::format("The pattern of a pictorial layer must have 1 to {} rows", max_pattern));
+
+  bool any = false;
+  for (const auto& row : pattern)
+  {
+    if (row.empty() || row.size() > max_pattern)
+      throw Fmi::Exception(
+          BCP,
+          fmt::format("The rows of the pattern of a pictorial layer must have 1 to {} characters",
+                      max_pattern));
+    if (row.size() != pattern.front().size())
+      throw Fmi::Exception(BCP,
+                           "The rows of the pattern of a pictorial layer must be equally long");
+    if (row.find_first_not_of('.') != std::string::npos)
+      any = true;
+  }
+  if (!any)
+    throw Fmi::Exception(BCP, "The pattern of a pictorial layer leaves no cell in use");
+}
+
+bool Lattice::used(long theI, long theJ) const
+{
+  const auto& row = pattern[modulo(theJ, pattern.size())];
+  return row[modulo(theI, row.size())] != '.';
+}
+
+std::vector<Cell> Lattice::cells(long theX1, long theY1, long theX2, long theY2) const
+{
+  std::vector<Cell> ret;
+  if (theX2 <= theX1 || theY2 <= theY1)
+    return ret;
+  const long i1 = floor_div(theX1, spacing);
+  const long i2 = floor_div(theX2 - 1, spacing);
+  const long j1 = floor_div(theY1, spacing);
+  const long j2 = floor_div(theY2 - 1, spacing);
+  for (long j = j1; j <= j2; j++)
+    for (long i = i1; i <= i2; i++)
+      if (used(i, j))
+        ret.push_back({i, j});
+  return ret;
+}
+
+// ----------------------------------------------------------------------
+// NodeGrid
+// ----------------------------------------------------------------------
+
+NodeGrid::NodeGrid(long theX1, long theY1, long theX2, long theY2, int theReach)
+    : itsX0(floor_div(theX1 - theReach, nodeStep) * nodeStep),
+      itsY0(floor_div(theY1 - theReach, nodeStep) * nodeStep)
+{
+  const long x2 = ceil_div(std::max(theX1, theX2) + theReach, nodeStep) * nodeStep;
+  const long y2 = ceil_div(std::max(theY1, theY2) + theReach, nodeStep) * nodeStep;
+  itsWidth = static_cast<int>((x2 - itsX0) / nodeStep) + 1;
+  itsHeight = static_cast<int>((y2 - itsY0) / nodeStep) + 1;
+  const auto size = static_cast<std::size_t>(itsWidth) * itsHeight;
+  itsValues.assign(size, std::numeric_limits<double>::quiet_NaN());
+  itsDx.assign(size, 0);
+  itsDy.assign(size, 0);
+  itsLand.assign(size, 0);
+}
+
+void NodeGrid::set(int theIx, int theIy, double theValue, double theDx, double theDy)
+{
+  if (!inside(theIx, theIy))
+    return;
+  const auto pos = index(theIx, theIy);
+  itsValues[pos] = theValue;
+  itsDx[pos] = theDx;
+  itsDy[pos] = theDy;
+}
+
+void NodeGrid::setLand(int theIx, int theIy, bool theLand)
+{
+  if (inside(theIx, theIy))
+    itsLand[index(theIx, theIy)] = (theLand ? 1 : 0);
+}
+
+std::optional<double> NodeGrid::value(double theX, double theY) const
+{
+  const double fx = (theX - itsX0) / nodeStep;
+  const double fy = (theY - itsY0) / nodeStep;
+  // Written so that a coordinate that is not a number fails too
+  if (itsWidth < 2 || itsHeight < 2 ||
+      !(fx >= 0 && fy >= 0 && fx <= itsWidth - 1 && fy <= itsHeight - 1))
+    return {};
+  const int ix = std::min(static_cast<int>(fx), itsWidth - 2);
+  const int iy = std::min(static_cast<int>(fy), itsHeight - 2);
+  const double v00 = itsValues[index(ix, iy)];
+  const double v10 = itsValues[index(ix + 1, iy)];
+  const double v01 = itsValues[index(ix, iy + 1)];
+  const double v11 = itsValues[index(ix + 1, iy + 1)];
+  if (std::isnan(v00) || std::isnan(v10) || std::isnan(v01) || std::isnan(v11))
+    return {};
+  const double u = fx - ix;
+  const double v = fy - iy;
+  return (v00 * (1 - u) + v10 * u) * (1 - v) + (v01 * (1 - u) + v11 * u) * v;
+}
+
+std::optional<Point> NodeGrid::direction(double theX, double theY) const
+{
+  if (!value(theX, theY))
+    return {};
+  const double fx = (theX - itsX0) / nodeStep;
+  const double fy = (theY - itsY0) / nodeStep;
+  const int ix = std::min(static_cast<int>(fx), itsWidth - 2);
+  const int iy = std::min(static_cast<int>(fy), itsHeight - 2);
+  const double u = fx - ix;
+  const double v = fy - iy;
+  const auto p00 = index(ix, iy);
+  const auto p10 = index(ix + 1, iy);
+  const auto p01 = index(ix, iy + 1);
+  const auto p11 = index(ix + 1, iy + 1);
+  const double dx = (itsDx[p00] * (1 - u) + itsDx[p10] * u) * (1 - v) +
+                    (itsDx[p01] * (1 - u) + itsDx[p11] * u) * v;
+  const double dy = (itsDy[p00] * (1 - u) + itsDy[p10] * u) * (1 - v) +
+                    (itsDy[p01] * (1 - u) + itsDy[p11] * u) * v;
+  const double length = std::hypot(dx, dy);
+  if (!(length > 1e-9))
+    return {};
+  return Point{dx / length, dy / length};
+}
+
+std::optional<Place> NodeGrid::place(const Lattice& theLattice,
+                                     const Cell& theCell,
+                                     double theLimit,
+                                     double theLandLimit) const
+{
+  // The nodes of the middle half of the cell
+  const double quarter = theLattice.spacing / 4.0;
+  const double left = static_cast<double>(theCell.i) * theLattice.spacing;
+  const double top = static_cast<double>(theCell.j) * theLattice.spacing;
+  const long x1 = static_cast<long>(std::ceil((left + quarter) / nodeStep)) * nodeStep;
+  const long x2 = static_cast<long>(std::floor((left + 3 * quarter) / nodeStep)) * nodeStep;
+  const long y1 = static_cast<long>(std::ceil((top + quarter) / nodeStep)) * nodeStep;
+  const long y2 = static_cast<long>(std::floor((top + 3 * quarter) / nodeStep)) * nodeStep;
+
+  const long long limit = (std::isfinite(theLimit) ? thousandths(theLimit) : 0);
+  const bool has_limit = std::isfinite(theLimit);
+  const long long land_limit = (std::isfinite(theLandLimit) ? thousandths(theLandLimit) : 0);
+  const bool has_land_limit = std::isfinite(theLandLimit);
+
+  std::optional<Place> ret;
+  long long best = 0;
+  for (long ny = y1; ny <= y2; ny += nodeStep)
+    for (long nx = x1; nx <= x2; nx += nodeStep)
+    {
+      const auto ix = static_cast<int>((nx - itsX0) / nodeStep);
+      const auto iy = static_cast<int>((ny - itsY0) / nodeStep);
+      if (nx < itsX0 || ny < itsY0 || !inside(ix, iy))
+        continue;
+      const auto pos = index(ix, iy);
+      if (std::isnan(itsValues[pos]))
+        continue;
+      const auto value = thousandths(itsValues[pos]);
+      const bool enough = (has_limit && value >= limit) ||
+                          (has_land_limit && itsLand[pos] != 0 && value >= land_limit);
+      if (!enough)
+        continue;
+      if (!ret || value > best)
+      {
+        best = value;
+        ret = Place{static_cast<double>(nx), static_cast<double>(ny), value / 1000.0};
+      }
+    }
+  return ret;
+}
+
+}  // namespace Pictorial
+}  // namespace Dali
+}  // namespace Plugin
+}  // namespace SmartMet

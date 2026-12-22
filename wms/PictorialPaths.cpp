@@ -282,9 +282,8 @@ void Ink::add(const Drawing& theDrawing)
 
 bool Ink::empty() const
 {
-  return std::all_of(itsPaths.begin(),
-                     itsPaths.end(),
-                     [](const std::string& thePath) { return thePath.empty(); });
+  return std::all_of(
+      itsPaths.begin(), itsPaths.end(), [](const std::string& thePath) { return thePath.empty(); });
 }
 
 std::string Ink::svg() const
@@ -312,11 +311,8 @@ std::string Ink::svg() const
 // Curves
 // ----------------------------------------------------------------------
 
-Point cubicPoint(const Point& theP0,
-                 const Point& theC1,
-                 const Point& theC2,
-                 const Point& theP3,
-                 double theT)
+Point cubicPoint(
+    const Point& theP0, const Point& theC1, const Point& theC2, const Point& theP3, double theT)
 {
   const double s = 1 - theT;
   const double a = s * s * s;

@@ -45,8 +45,8 @@ class Random
  public:
   Random(long theI, long theJ, int theSalt);
 
-  double uniform();                           // [0, 1)
-  double uniform(double theLo, double theHi); // [lo, hi)
+  double uniform();                            // [0, 1)
+  double uniform(double theLo, double theHi);  // [lo, hi)
 
  private:
   std::uint64_t itsState;
@@ -74,7 +74,7 @@ class Drawing
     char op = 'M';  // M, L, C or Z
     Point p1;       // the end point of M and L, the first control point of C
     Point p2;
-    Point p3;       // the end point of C
+    Point p3;  // the end point of C
   };
 
   void move(Pen thePen, const Point& thePoint);
@@ -132,11 +132,8 @@ class Ink
 };
 
 // A point of a cubic Bezier curve
-Point cubicPoint(const Point& theP0,
-                 const Point& theC1,
-                 const Point& theC2,
-                 const Point& theP3,
-                 double theT);
+Point cubicPoint(
+    const Point& theP0, const Point& theC1, const Point& theC2, const Point& theP3, double theT);
 
 // The part of a cubic Bezier curve between two parameter values as a curve of its own
 std::array<Point, 4> subCubic(const Point& theP0,

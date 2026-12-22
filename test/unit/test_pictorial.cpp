@@ -8,7 +8,9 @@
 #define BOOST_TEST_MODULE PictorialTest
 #include <boost/test/unit_test.hpp>
 
+#include "PictorialLattice.h"
 #include "PictorialPaths.h"
+#include <macgyver/Exception.h>
 #include <cmath>
 #include <cstdlib>
 #include <string>
@@ -43,6 +45,25 @@ std::vector<double> path_numbers(const std::string& theSvg)
     pos = end;
   }
   return ret;
+}
+
+// Set every node of a grid from a function of its world pixel; the direction points right
+template <typename Function>
+void fill(NodeGrid& theGrid, Function theFunction)
+{
+  for (int iy = 0; iy < theGrid.height(); iy++)
+    for (int ix = 0; ix < theGrid.width(); ix++)
+      theGrid.set(ix, iy, theFunction(theGrid.x(ix), theGrid.y(iy)), 1, 0);
+}
+
+// The node at a world pixel
+void set_node(NodeGrid& theGrid, long theX, long theY, double theValue)
+{
+  theGrid.set(static_cast<int>((theX - theGrid.x(0)) / nodeStep),
+              static_cast<int>((theY - theGrid.y(0)) / nodeStep),
+              theValue,
+              1,
+              0);
 }
 
 std::size_t count(const std::string& theText, const std::string& theWord)
@@ -263,6 +284,275 @@ BOOST_AUTO_TEST_CASE(sub_cubic_matches_curve)
   const auto mid = cubicPoint(p0, c1, c2, p3, 0.5);
   BOOST_CHECK_SMALL(m.x - mid.x, 1e-9);
   BOOST_CHECK_SMALL(m.y - mid.y, 1e-9);
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+// ----------------------------------------------------------------------
+// The lattice of the drawings and the node grid of the data
+// ----------------------------------------------------------------------
+
+BOOST_AUTO_TEST_SUITE(lattice)
+
+BOOST_AUTO_TEST_CASE(pattern_uses_mathematical_modulo)
+{
+  Lattice lattice;
+  lattice.pattern = {"x.", ".x"};
+  BOOST_CHECK(lattice.used(0, 0));
+  BOOST_CHECK(lattice.used(1, 1));
+  BOOST_CHECK(lattice.used(-1, -1));
+  BOOST_CHECK(lattice.used(-2, 0));
+  BOOST_CHECK(!lattice.used(-1, 0));
+  BOOST_CHECK(!lattice.used(1, 0));
+  BOOST_CHECK(!lattice.used(0, -1));
+}
+
+BOOST_AUTO_TEST_CASE(cells_touching_rectangle)
+{
+  Lattice lattice;
+  lattice.spacing = 112;
+  auto cells = lattice.cells(-10, 0, 230, 112);
+  BOOST_REQUIRE_EQUAL(cells.size(), 4U);
+  BOOST_CHECK_EQUAL(cells[0].i, -1);
+  BOOST_CHECK_EQUAL(cells[1].i, 0);
+  BOOST_CHECK_EQUAL(cells[2].i, 1);
+  BOOST_CHECK_EQUAL(cells[3].i, 2);
+  for (const auto& cell : cells)
+    BOOST_CHECK_EQUAL(cell.j, 0);
+
+  lattice.pattern = {"x.", ".x"};
+  cells = lattice.cells(-10, 0, 230, 112);
+  BOOST_REQUIRE_EQUAL(cells.size(), 2U);
+  BOOST_CHECK_EQUAL(cells[0].i, 0);
+  BOOST_CHECK_EQUAL(cells[1].i, 2);
+
+  // Rows come in order, and a rectangle ending at a cell border does not touch the next cell
+  cells = lattice.cells(0, -112, 112, 112);
+  BOOST_REQUIRE_EQUAL(cells.size(), 1U);
+  BOOST_CHECK_EQUAL(cells[0].i, 0);
+  BOOST_CHECK_EQUAL(cells[0].j, 0);
+}
+
+BOOST_AUTO_TEST_CASE(default_patterns_never_share_a_square)
+{
+  // Waves take the dark squares of a chessboard of 112 pixels, wind three quarters of the
+  // light ones on a lattice of 56 pixels
+  Lattice waves;
+  waves.spacing = 112;
+  waves.pattern = {"x.", ".x"};
+  Lattice wind;
+  wind.spacing = 56;
+  wind.pattern = {"..xx", "..x.", "xx..", ".x.."};
+  int places = 0;
+  for (long j = -8; j < 8; j++)
+    for (long i = -8; i < 8; i++)
+      if (wind.used(i, j))
+      {
+        ++places;
+        const long ci = (i >= 0 ? i / 2 : -((-i + 1) / 2));
+        const long cj = (j >= 0 ? j / 2 : -((-j + 1) / 2));
+        BOOST_CHECK_MESSAGE(!waves.used(ci, cj), "wind cell " << i << "," << j);
+      }
+  // 16 x 16 small cells are 64 squares: 32 for the waves, and three wind places in each of
+  // the other 32
+  BOOST_CHECK_EQUAL(places, 96);
+}
+
+BOOST_AUTO_TEST_CASE(validate_rejects_bad_settings)
+{
+  Lattice lattice;
+  BOOST_CHECK_NO_THROW(lattice.validate());
+  lattice.spacing = 23;
+  BOOST_CHECK_THROW(lattice.validate(), Fmi::Exception);
+  lattice.spacing = 1025;
+  BOOST_CHECK_THROW(lattice.validate(), Fmi::Exception);
+  lattice.spacing = 24;
+  BOOST_CHECK_NO_THROW(lattice.validate());
+  lattice.pattern = {};
+  BOOST_CHECK_THROW(lattice.validate(), Fmi::Exception);
+  lattice.pattern = {"x.", "x"};
+  BOOST_CHECK_THROW(lattice.validate(), Fmi::Exception);
+  lattice.pattern = {""};
+  BOOST_CHECK_THROW(lattice.validate(), Fmi::Exception);
+  lattice.pattern = {"..", ".."};
+  BOOST_CHECK_THROW(lattice.validate(), Fmi::Exception);
+  lattice.pattern = {std::string(65, 'x')};
+  BOOST_CHECK_THROW(lattice.validate(), Fmi::Exception);
+  lattice.pattern = {"x.", ".x"};
+  BOOST_CHECK_NO_THROW(lattice.validate());
+}
+
+BOOST_AUTO_TEST_CASE(nodes_are_world_anchored)
+{
+  NodeGrid grid(-13, 5, 20, 30, 0);
+  BOOST_CHECK_EQUAL(grid.x(0), -16);
+  BOOST_CHECK_EQUAL(grid.y(0), 0);
+  BOOST_CHECK_EQUAL(grid.width(), 6);
+  BOOST_CHECK_EQUAL(grid.height(), 5);
+  BOOST_CHECK_EQUAL(grid.x(grid.width() - 1), 24);
+  BOOST_CHECK_EQUAL(grid.y(grid.height() - 1), 32);
+
+  // The reach widens the grid on every side
+  NodeGrid wide(-13, 5, 20, 30, 32);
+  BOOST_CHECK_EQUAL(wide.x(0), -48);
+  BOOST_CHECK_EQUAL(wide.y(0), -32);
+  BOOST_CHECK_EQUAL(wide.x(wide.width() - 1), 56);
+  BOOST_CHECK_EQUAL(wide.y(wide.height() - 1), 64);
+
+  // Every node is a multiple of the step, whatever the rectangle
+  NodeGrid other(3, -21, 77, 9, 0);
+  for (int ix = 0; ix < other.width(); ix++)
+    BOOST_CHECK_EQUAL(other.x(ix) % nodeStep, 0);
+  for (int iy = 0; iy < other.height(); iy++)
+    BOOST_CHECK_EQUAL(other.y(iy) % nodeStep, 0);
+}
+
+BOOST_AUTO_TEST_CASE(bilinear_and_missing)
+{
+  NodeGrid grid(0, 0, 64, 64, 0);
+  // Nothing is known before the nodes are set
+  BOOST_CHECK(!grid.value(10, 10));
+  fill(grid, [](long x, long y) { return x + 2.0 * y; });
+  auto v = grid.value(3.5, 9.25);
+  BOOST_REQUIRE(v);
+  BOOST_CHECK_CLOSE(*v, 3.5 + 2 * 9.25, 1e-9);
+  // The corners and the edges belong to the grid
+  BOOST_CHECK(grid.value(0, 0));
+  BOOST_CHECK(grid.value(64, 64));
+  BOOST_CHECK_CLOSE(*grid.value(64, 64), 64 + 128.0, 1e-9);
+  // Outside there is nothing
+  BOOST_CHECK(!grid.value(-0.1, 10));
+  BOOST_CHECK(!grid.value(10, 64.1));
+  BOOST_CHECK(!grid.value(std::nan(""), 10));
+
+  // A missing node takes the four squares around it with it
+  set_node(grid, 32, 32, std::nan(""));
+  BOOST_CHECK(!grid.value(28, 28));
+  BOOST_CHECK(!grid.value(36, 28));
+  BOOST_CHECK(!grid.value(28, 36));
+  BOOST_CHECK(!grid.value(36, 36));
+  BOOST_CHECK(grid.value(20, 28));
+  BOOST_CHECK(grid.value(44, 36));
+  BOOST_CHECK(grid.value(28, 44));
+  BOOST_CHECK(grid.value(36, 20));
+}
+
+BOOST_AUTO_TEST_CASE(direction_is_unit_vector)
+{
+  NodeGrid grid(0, 0, 16, 8, 0);
+  for (int iy = 0; iy < grid.height(); iy++)
+    for (int ix = 0; ix < grid.width(); ix++)
+      grid.set(ix, iy, 5, ix == 0 ? 1 : 0, ix == 0 ? 0 : 1);
+  auto d = grid.direction(4, 4);
+  BOOST_REQUIRE(d);
+  BOOST_CHECK_CLOSE(std::hypot(d->x, d->y), 1.0, 1e-9);
+  BOOST_CHECK_CLOSE(d->x, d->y, 1e-9);
+  d = grid.direction(0, 4);
+  BOOST_REQUIRE(d);
+  BOOST_CHECK_CLOSE(d->x, 1.0, 1e-9);
+  BOOST_CHECK_SMALL(d->y, 1e-9);
+
+  // No direction where there is no data, and none where the vectors cancel out
+  BOOST_CHECK(!grid.direction(40, 4));
+  NodeGrid calm(0, 0, 8, 8, 0);
+  for (int iy = 0; iy < calm.height(); iy++)
+    for (int ix = 0; ix < calm.width(); ix++)
+      calm.set(ix, iy, 5, 0, 0);
+  BOOST_CHECK(!calm.direction(4, 4));
+}
+
+BOOST_AUTO_TEST_CASE(place_is_highest_node_of_the_middle)
+{
+  Lattice lattice;
+  lattice.spacing = 112;
+  const Cell cell{0, 0};
+  NodeGrid grid(0, 0, 112, 112, 0);
+
+  // Nothing is known
+  BOOST_CHECK(!grid.place(lattice, cell, 1));
+
+  fill(grid, [](long, long) { return 2.0; });
+  set_node(grid, 56, 48, 7);
+  set_node(grid, 8, 8, 9);  // outside the middle half
+  auto place = grid.place(lattice, cell, 1);
+  BOOST_REQUIRE(place);
+  BOOST_CHECK_EQUAL(place->x, 56);
+  BOOST_CHECK_EQUAL(place->y, 48);
+  BOOST_CHECK_EQUAL(place->value, 7);
+
+  // Equal values: the first node in row order, and noise in the last digits does not count
+  fill(grid, [](long, long) { return 2.0; });
+  place = grid.place(lattice, cell, 1);
+  BOOST_REQUIRE(place);
+  BOOST_CHECK_EQUAL(place->x, 32);
+  BOOST_CHECK_EQUAL(place->y, 32);
+  set_node(grid, 64, 64, 2.0 + 1e-7);
+  place = grid.place(lattice, cell, 1);
+  BOOST_REQUIRE(place);
+  BOOST_CHECK_EQUAL(place->x, 32);
+  BOOST_CHECK_EQUAL(place->y, 32);
+
+  // The last node of the middle half counts too
+  set_node(grid, 80, 80, 3);
+  place = grid.place(lattice, cell, 1);
+  BOOST_REQUIRE(place);
+  BOOST_CHECK_EQUAL(place->x, 80);
+  BOOST_CHECK_EQUAL(place->y, 80);
+
+  // Everything is below the limit
+  BOOST_CHECK(!grid.place(lattice, cell, 3.5));
+
+  // A cell the grid does not cover
+  BOOST_CHECK(!grid.place(lattice, Cell{5, 5}, 1));
+}
+
+BOOST_AUTO_TEST_CASE(place_works_in_cells_of_negative_indices)
+{
+  Lattice lattice;
+  lattice.spacing = 56;
+  NodeGrid grid(-112, -112, 0, 0, 0);
+  fill(grid, [](long, long) { return 1.0; });
+  set_node(grid, -80, -32, 4);  // cell (-2, -1): offsets 32 and 24
+  auto place = grid.place(lattice, Cell{-2, -1}, 2);
+  BOOST_REQUIRE(place);
+  BOOST_CHECK_EQUAL(place->x, -80);
+  BOOST_CHECK_EQUAL(place->y, -32);
+  BOOST_CHECK(!grid.place(lattice, Cell{-1, -1}, 2));
+}
+
+BOOST_AUTO_TEST_CASE(place_on_land_takes_lighter_values)
+{
+  Lattice lattice;
+  lattice.spacing = 112;
+  const Cell cell{0, 0};
+  NodeGrid grid(0, 0, 112, 112, 0);
+  fill(grid, [](long, long) { return 6.0; });
+
+  BOOST_CHECK(!grid.place(lattice, cell, 10.8));
+  // No land yet
+  BOOST_CHECK(!grid.place(lattice, cell, 10.8, 3.4));
+
+  grid.setLand(40 / nodeStep, 64 / nodeStep, true);
+  auto place = grid.place(lattice, cell, 10.8, 3.4);
+  BOOST_REQUIRE(place);
+  BOOST_CHECK_EQUAL(place->x, 40);
+  BOOST_CHECK_EQUAL(place->y, 64);
+  BOOST_CHECK_EQUAL(place->value, 6);
+  // Without a land limit the land is like the sea
+  BOOST_CHECK(!grid.place(lattice, cell, 10.8));
+
+  // A strong wind at sea wins
+  set_node(grid, 72, 72, 12);
+  place = grid.place(lattice, cell, 10.8, 3.4);
+  BOOST_REQUIRE(place);
+  BOOST_CHECK_EQUAL(place->x, 72);
+  BOOST_CHECK_EQUAL(place->value, 12);
+
+  // A land node below the land limit does not count
+  NodeGrid calm(0, 0, 112, 112, 0);
+  fill(calm, [](long, long) { return 2.0; });
+  calm.setLand(40 / nodeStep, 64 / nodeStep, true);
+  BOOST_CHECK(!calm.place(lattice, cell, 10.8, 3.4));
 }
 
 BOOST_AUTO_TEST_SUITE_END()
