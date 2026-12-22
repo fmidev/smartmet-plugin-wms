@@ -1,0 +1,71 @@
+{
+  "title": "Wind marks from the speed and the direction of the wind, with arrows for comparison",
+  "producer": "pal_skandinavia",
+  "projection": {
+    "crs": "data",
+    "xsize": 500,
+    "ysize": 500
+  },
+  "views": [
+    {
+      "qid": "v1",
+      "layers": [
+        {
+          "layer_type": "background",
+          "attributes": {
+            "fill": "#efe6d2"
+          }
+        },
+        {
+          "qid": "land",
+          "layer_type": "map",
+          "map": {
+            "schema": "natural_earth",
+            "table": "admin_0_countries",
+            "minarea": 50
+          },
+          "attributes": {
+            "fill": "#e3d6b8",
+            "stroke": "#6b5a47",
+            "stroke-width": "0.6px"
+          }
+        },
+        {
+          "qid": "arrows",
+          "layer_type": "arrow",
+          "direction": "WindDirection",
+          "speed": "WindSpeedMS",
+          "symbol": "windarrow",
+          "scale": 0.7,
+          "positions": {
+            "x": 14,
+            "y": 14,
+            "dx": 28,
+            "dy": 28
+          },
+          "attributes": {
+            "id": "arrows",
+            "fill": "#b9836a",
+            "stroke": "none"
+          }
+        },
+        {
+          "qid": "wind",
+          "layer_type": "pictorial",
+          "subject": "wind",
+          "speed": "WindSpeedMS",
+          "direction": "WindDirection",
+          "classes": [
+            2,
+            4,
+            6,
+            8
+          ],
+          "attributes": {
+            "id": "wind"
+          }
+        }
+      ]
+    }
+  ]
+}

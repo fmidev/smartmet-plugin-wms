@@ -227,8 +227,15 @@ void WaveSettings::validate() const
         BCP,
         fmt::format("The wave classes of a pictorial layer must be 1 to {} limits", max_classes));
   for (std::size_t i = 0; i < classes.size(); i++)
+  {
     if (!std::isfinite(classes[i]) || (i > 0 && classes[i] <= classes[i - 1]))
       throw Fmi::Exception(BCP, "The class limits of a pictorial layer must be ascending numbers");
+    if (std::abs(classes[i]) > maxValue)
+      throw Fmi::Exception(
+          BCP,
+          fmt::format("The class limits of a pictorial layer must be at most {:g} in size",
+                      maxValue));
+  }
   if (!(scale > 0) || !std::isfinite(scale))
     throw Fmi::Exception(BCP, "The scale of a pictorial layer must be positive");
   if (!(minheight > 0) || !(minheight <= maxheight) || !(maxheight <= max_height))
@@ -244,9 +251,13 @@ void WaveSettings::validate() const
 
 int waveCrests(double theValue, const WaveSettings& theSettings)
 {
+  if (!std::isfinite(theValue) || std::abs(theValue) > maxValue)
+    return 0;
+  // In thousandths, as the place of a cell is chosen
+  const auto value = thousandths(theValue);
   int count = 0;
   for (const auto limit : theSettings.classes)
-    if (theValue >= limit)
+    if (value >= thousandths(limit))
       ++count;
   return count == 0 ? 0 : count + 1;
 }
@@ -384,7 +395,8 @@ std::optional<Drawing> waveDrawing(const NodeGrid& theGrid,
   if (classes == 0)
     return {};
 
-  const auto travel = theGrid.direction(place->x, place->y);
+  // The direction of the place itself: a node without data next to it must not hide it
+  const auto travel = theGrid.direction(*place);
   const int facing = (travel && travel->x < 0 ? -1 : 1);
   const double slope = (travel ? waveSlope(*travel, theSettings.skew) : 0);
 

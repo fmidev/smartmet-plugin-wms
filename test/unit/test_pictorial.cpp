@@ -15,6 +15,7 @@
 #include <macgyver/Exception.h>
 #include <cmath>
 #include <cstdlib>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -573,6 +574,92 @@ BOOST_AUTO_TEST_CASE(place_on_land_takes_lighter_values)
   BOOST_CHECK(!calm.place(lattice, cell, 10.8, 3.4));
 }
 
+BOOST_AUTO_TEST_CASE(images_begin_at_whole_world_pixels)
+{
+  BOOST_CHECK_EQUAL(worldPixel(0), 0);
+  BOOST_CHECK_EQUAL(worldPixel(0.4), 0);
+  BOOST_CHECK_EQUAL(worldPixel(-0.4), 0);
+  BOOST_CHECK_EQUAL(worldPixel(7.6), 8);
+  BOOST_CHECK_EQUAL(worldPixel(-7.6), -8);
+
+  // An edge at half a pixel, as in the ETRS-TM35FIN tile matrix: an image and its neighbour
+  // 256 pixels away must round the same way on both sides of the origin
+  BOOST_CHECK_EQUAL(worldPixel(-123.5), -123);
+  BOOST_CHECK_EQUAL(worldPixel(132.5), 133);
+  BOOST_CHECK_EQUAL(worldPixel(132.5) - worldPixel(-123.5), 256);
+  // also when the divisions that gave the numbers were not exact
+  BOOST_CHECK_EQUAL(worldPixel(132.5 - 1e-9), 133);
+  BOOST_CHECK_EQUAL(worldPixel(-123.5 - 1e-9), -123);
+  BOOST_CHECK_EQUAL(worldPixel(-123.5 + 1e-9), -123);
+}
+
+BOOST_AUTO_TEST_CASE(wanted_nodes_surround_their_cells)
+{
+  // A value between two nodes needs both of them, so a cell whose edges fall between nodes
+  // wants the nodes beyond its edges too
+  Lattice lattice;
+  lattice.spacing = 50;
+  const std::vector<Cell> cells{{1, 1}};  // world pixels 50 to 100
+  const NodeGrid grid(0, 0, 160, 160, 0);
+  const auto flag = [&grid](const std::vector<char>& theWanted, long theX, long theY)
+  { return theWanted[(theY / nodeStep) * grid.width() + theX / nodeStep] != 0; };
+
+  const auto between = grid.wanted(lattice, cells, 0);
+  BOOST_REQUIRE_EQUAL(between.size(), static_cast<std::size_t>(grid.width()) * grid.height());
+  BOOST_CHECK(flag(between, 48, 48));
+  BOOST_CHECK(flag(between, 104, 104));
+  BOOST_CHECK(flag(between, 72, 72));
+  BOOST_CHECK(!flag(between, 40, 72));
+  BOOST_CHECK(!flag(between, 112, 72));
+  BOOST_CHECK(!flag(between, 72, 40));
+  BOOST_CHECK(!flag(between, 72, 112));
+
+  // Edges on the nodes: the nodes of the cell and no others
+  lattice.spacing = 56;  // world pixels 56 to 112
+  const auto exact = grid.wanted(lattice, cells, 0);
+  BOOST_CHECK(flag(exact, 56, 56));
+  BOOST_CHECK(flag(exact, 112, 112));
+  BOOST_CHECK(!flag(exact, 48, 56));
+  BOOST_CHECK(!flag(exact, 120, 112));
+
+  // The reach of the drawings widens the range: world pixels 24 to 144
+  const auto wide = grid.wanted(lattice, cells, 32);
+  BOOST_CHECK(flag(wide, 24, 24));
+  BOOST_CHECK(flag(wide, 144, 144));
+  BOOST_CHECK(!flag(wide, 16, 24));
+  BOOST_CHECK(!flag(wide, 152, 144));
+
+  // The grid of the cells reaches the nodes beyond their edges
+  lattice.spacing = 50;
+  const auto covering = NodeGrid::covering(lattice, {{-1, 0}, {4, 5}}, 0);
+  BOOST_CHECK_EQUAL(covering.x(0), -56);
+  BOOST_CHECK_EQUAL(covering.y(0), 0);
+  BOOST_CHECK_EQUAL(covering.x(covering.width() - 1), 256);
+  BOOST_CHECK_EQUAL(covering.y(covering.height() - 1), 304);
+  BOOST_CHECK_NO_THROW(NodeGrid::covering(lattice, {}, 0));
+}
+
+BOOST_AUTO_TEST_CASE(numbers_that_cannot_be_data_are_no_data)
+{
+  Lattice lattice;
+  lattice.spacing = 112;
+  const Cell cell{0, 0};
+  const double infinity = std::numeric_limits<double>::infinity();
+  for (const double bad : {infinity, -infinity, 9.999e20, -1e30})
+  {
+    NodeGrid grid(0, 0, 112, 112, 0);
+    fill(grid, [](long, long) { return 2.0; });
+    set_node(grid, 56, 56, bad);
+    // Like a node without data: nothing is known around it and it is not the place of the cell
+    BOOST_CHECK_MESSAGE(!grid.value(52, 52), "value " << bad);
+    BOOST_CHECK_MESSAGE(!grid.value(60, 60), "value " << bad);
+    BOOST_CHECK(grid.value(44, 44));
+    const auto place = grid.place(lattice, cell, 1);
+    BOOST_REQUIRE(place);
+    BOOST_CHECK_EQUAL(place->value, 2);
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 // ----------------------------------------------------------------------
@@ -947,6 +1034,131 @@ BOOST_AUTO_TEST_CASE(skewed_trains_stay_in_their_cells)
     BOOST_CHECK(drawing->ymax() - drawing->ymin() > 50);
   }
   BOOST_CHECK_EQUAL(drawn, 8);
+}
+
+BOOST_AUTO_TEST_CASE(classes_are_counted_in_thousandths)
+{
+  // The place of a cell is chosen by comparing thousandths, and the class of the place must be
+  // counted the same way. A limit with more decimals, say one converted from feet, would
+  // otherwise leave a place without a class.
+  WaveSettings settings;
+  settings.classes = {3.0004, 4.0004};
+  BOOST_CHECK_EQUAL(waveCrests(3.0, settings), 2);
+  BOOST_CHECK_EQUAL(waveCrests(2.999, settings), 0);
+  BOOST_CHECK_EQUAL(waveCrests(4.0, settings), 3);
+}
+
+BOOST_AUTO_TEST_CASE(class_limits_must_be_of_a_sensible_size)
+{
+  WaveSettings settings;
+  settings.classes = {1e300};
+  BOOST_CHECK_THROW(settings.validate(), Fmi::Exception);
+  settings.classes = {-1e300, 3};
+  BOOST_CHECK_THROW(settings.validate(), Fmi::Exception);
+  settings.classes = {3, 1e11};
+  BOOST_CHECK_NO_THROW(settings.validate());
+}
+
+BOOST_AUTO_TEST_CASE(train_next_to_missing_data_keeps_its_direction)
+{
+  // The waves travel left. The highest node of the cell has a node without data on its right,
+  // as next to a coast: the train must still face left.
+  Lattice lattice;
+  lattice.spacing = 112;
+  WaveSettings settings;
+  const Cell cell{0, 0};
+  NodeGrid grid(0, 0, 112, 112, 0);
+  for (int iy = 0; iy < grid.height(); iy++)
+    for (int ix = 0; ix < grid.width(); ix++)
+      grid.set(ix, iy, 4.5, -1, 0);
+  grid.set(80 / nodeStep, 56 / nodeStep, 5.0, -1, 0);
+  grid.set(88 / nodeStep, 56 / nodeStep, std::nan(""), 0, 0);
+
+  const auto place = grid.place(lattice, cell, 3);
+  BOOST_REQUIRE(place);
+  BOOST_CHECK_EQUAL(place->x, 80);
+  BOOST_CHECK_EQUAL(place->y, 56);
+
+  const auto drawing = waveDrawing(grid, lattice, cell, settings);
+  BOOST_REQUIRE(drawing);
+  // The lip of the first stroke ends behind the start of the stroke when the train faces left
+  const auto& commands = drawing->commands(Pen::Outline);
+  BOOST_CHECK(commands[1].p1.x < commands[0].p1.x);
+  // and the train keeps off the missing node
+  BOOST_CHECK(drawing->xmax() <= 80 + 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(wave_drawings_need_only_the_wanted_nodes)
+{
+  // An image reads the data of the nodes which its cells want and of no others. The drawing
+  // of a cell must not notice: it has to be the one drawn when every node has data, whatever
+  // the spacing and whichever image shows the cell.
+  WaveSettings settings;
+  settings.skew = 30;
+  const auto set = [](NodeGrid& theGrid, int theIx, int theIy)
+  {
+    const long x = theGrid.x(theIx);
+    const long y = theGrid.y(theIy);
+    // No data in a band across the images, as along a coast
+    const double height =
+        (std::abs(x + y - 150) < 30 ? std::nan("")
+                                    : 4.4 + 1.6 * std::sin(x / 70.0) + 1.2 * std::cos(y / 90.0));
+    const double angle = 0.01 * x + 0.02 * y;
+    theGrid.set(theIx, theIy, height, std::cos(angle), std::sin(angle));
+  };
+
+  for (const int spacing : {24, 30, 50, 56, 70, 75, 90, 112, 117, 200})
+    for (const auto& pattern :
+         {std::vector<std::string>{"x"}, std::vector<std::string>{"x.", ".x"}})
+    {
+      Lattice lattice;
+      lattice.spacing = spacing;
+      lattice.pattern = pattern;
+
+      NodeGrid all(-300 - 2 * spacing, -100 - 2 * spacing, 212 + 2 * spacing, 156 + 2 * spacing, 0);
+      for (int iy = 0; iy < all.height(); iy++)
+        for (int ix = 0; ix < all.width(); ix++)
+          set(all, ix, iy);
+
+      // Two adjoining images. Their common edge at -44 is not an edge of the cells of any of
+      // the spacings, so both images show the cells along it.
+      int cells_drawn = 0;
+      int cells_differing = 0;
+      int cells_shared = 0;
+      std::vector<Cell> west;
+      for (const long left : {-300L, -44L})
+      {
+        const auto cells = lattice.cells(left, -100, left + 256, 156);
+        auto grid = NodeGrid::covering(lattice, cells, 0);
+        const auto wanted = grid.wanted(lattice, cells, 0);
+        for (int iy = 0; iy < grid.height(); iy++)
+          for (int ix = 0; ix < grid.width(); ix++)
+            if (wanted[static_cast<std::size_t>(iy) * grid.width() + ix] != 0)
+              set(grid, ix, iy);
+
+        for (const auto& cell : cells)
+        {
+          Ink expected(0, 0);
+          Ink got(0, 0);
+          drawWaves(expected, all, lattice, {cell}, settings);
+          drawWaves(got, grid, lattice, {cell}, settings);
+          if (!expected.empty())
+            ++cells_drawn;
+          if (got.svg() != expected.svg())
+            ++cells_differing;
+          for (const auto& other : west)
+            if (other.i == cell.i && other.j == cell.j)
+              ++cells_shared;
+        }
+        if (west.empty())
+          west = cells;
+      }
+      const auto what = "spacing " + std::to_string(spacing) + ", pattern of " +
+                        std::to_string(pattern.size()) + " rows";
+      BOOST_CHECK_MESSAGE(cells_differing == 0, what << ": " << cells_differing << " cells differ");
+      BOOST_CHECK_MESSAGE(cells_drawn > 0, what << ": nothing was drawn");
+      BOOST_CHECK_MESSAGE(cells_shared > 0, what << ": the images share no cell");
+    }
 }
 
 BOOST_AUTO_TEST_SUITE_END()
@@ -1338,6 +1550,90 @@ BOOST_AUTO_TEST_CASE(marks_in_a_whirl_stay_whole)
     BOOST_CHECK(drawing->finite());
     BOOST_CHECK(inside_cell(*drawing, lattice, cell));
   }
+}
+
+BOOST_AUTO_TEST_CASE(classes_are_counted_in_thousandths)
+{
+  // As for the waves: a place chosen in thousandths must get its class in thousandths, or a
+  // limit with more decimals, say one converted from knots, makes a sea mark a land mark
+  WindSettings settings;
+  settings.classes = {10.8004, 13.9};
+  BOOST_CHECK_EQUAL(windLines(10.8, settings), 1);
+  BOOST_CHECK_EQUAL(windLines(10.799, settings), 0);
+  BOOST_CHECK_EQUAL(windLines(13.9, settings), 2);
+}
+
+BOOST_AUTO_TEST_CASE(class_limits_must_be_of_a_sensible_size)
+{
+  WindSettings settings;
+  settings.classes = {1e300};
+  BOOST_CHECK_THROW(settings.validate(), Fmi::Exception);
+  settings.classes = {10.8, 1e11};
+  BOOST_CHECK_NO_THROW(settings.validate());
+}
+
+BOOST_AUTO_TEST_CASE(wind_drawings_need_only_the_wanted_nodes)
+{
+  // As for the waves: the mark of a cell is the same whether every node has data or only the
+  // nodes which the cells of an image want, widened by the reach of the marks
+  const int reach = 32;
+  WindSettings settings;
+  settings.land = true;
+  const auto set = [](NodeGrid& theGrid, int theIx, int theIy)
+  {
+    const long x = theGrid.x(theIx);
+    const long y = theGrid.y(theIy);
+    // No data in one corner, as beyond the edge of a model area
+    const double speed =
+        (x + y > 330 ? std::nan("") : 13 + 8 * std::sin(x / 60.0) + 5 * std::cos(y / 80.0));
+    const double angle = 0.012 * x - 0.008 * y;
+    theGrid.set(theIx, theIy, speed, std::cos(angle), std::sin(angle));
+    theGrid.setLand(theIx, theIy, std::sin(x / 45.0 + y / 65.0) > 0.3);
+  };
+
+  for (const int spacing : {24, 30, 50, 56, 70, 75, 90, 112, 117, 200})
+    for (const auto& pattern :
+         {std::vector<std::string>{"x"}, std::vector<std::string>{"..xx", "..x.", "xx..", ".x.."}})
+    {
+      Lattice lattice;
+      lattice.spacing = spacing;
+      lattice.pattern = pattern;
+
+      NodeGrid all(
+          -300 - 2 * spacing, -100 - 2 * spacing, 212 + 2 * spacing, 156 + 2 * spacing, reach);
+      for (int iy = 0; iy < all.height(); iy++)
+        for (int ix = 0; ix < all.width(); ix++)
+          set(all, ix, iy);
+
+      int cells_drawn = 0;
+      int cells_differing = 0;
+      for (const long left : {-300L, -44L})
+      {
+        const auto cells = lattice.cells(left, -100, left + 256, 156);
+        auto grid = NodeGrid::covering(lattice, cells, reach);
+        const auto wanted = grid.wanted(lattice, cells, reach);
+        for (int iy = 0; iy < grid.height(); iy++)
+          for (int ix = 0; ix < grid.width(); ix++)
+            if (wanted[static_cast<std::size_t>(iy) * grid.width() + ix] != 0)
+              set(grid, ix, iy);
+
+        for (const auto& cell : cells)
+        {
+          Ink expected(0, 0);
+          Ink got(0, 0);
+          drawWind(expected, all, lattice, {cell}, settings);
+          drawWind(got, grid, lattice, {cell}, settings);
+          if (!expected.empty())
+            ++cells_drawn;
+          if (got.svg() != expected.svg())
+            ++cells_differing;
+        }
+      }
+      const auto what = "spacing " + std::to_string(spacing) + ", pattern of " +
+                        std::to_string(pattern.size()) + " rows";
+      BOOST_CHECK_MESSAGE(cells_differing == 0, what << ": " << cells_differing << " cells differ");
+      BOOST_CHECK_MESSAGE(cells_drawn > 0, what << ": nothing was drawn");
+    }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

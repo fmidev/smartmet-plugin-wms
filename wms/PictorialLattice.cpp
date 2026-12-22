@@ -3,6 +3,7 @@
 #include <macgyver/Exception.h>
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 namespace SmartMet
 {
@@ -38,13 +39,20 @@ std::size_t modulo(long theValue, std::size_t theDivisor)
   return static_cast<std::size_t>(theValue - floor_div(theValue, divisor) * divisor);
 }
 
-// Values are compared as thousandths, so that noise in the last bits cannot change a choice
+}  // namespace
+
 long long thousandths(double theValue)
 {
   return std::llround(theValue * 1000);
 }
 
-}  // namespace
+long worldPixel(double thePixels)
+{
+  // Half a pixel is rounded upwards on both sides of the origin, so that images whose edges
+  // are whole pixels apart also begin whole pixels apart. The small number is for edges which
+  // are half a pixel only up to the accuracy of the divisions that gave them.
+  return static_cast<long>(std::floor(thePixels + 0.5 + 1e-6));
+}
 
 // ----------------------------------------------------------------------
 // Lattice
@@ -123,14 +131,62 @@ NodeGrid::NodeGrid(long theX1, long theY1, long theX2, long theY2, int theReach)
   itsLand.assign(size, 0);
 }
 
+NodeGrid NodeGrid::covering(const Lattice& theLattice,
+                            const std::vector<Cell>& theCells,
+                            int theReach)
+{
+  if (theCells.empty())
+    return {0, 0, 0, 0, theReach};
+  long imin = theCells.front().i;
+  long imax = imin;
+  long jmin = theCells.front().j;
+  long jmax = jmin;
+  for (const auto& cell : theCells)
+  {
+    imin = std::min(imin, cell.i);
+    imax = std::max(imax, cell.i);
+    jmin = std::min(jmin, cell.j);
+    jmax = std::max(jmax, cell.j);
+  }
+  const long spacing = theLattice.spacing;
+  return {imin * spacing, jmin * spacing, (imax + 1) * spacing, (jmax + 1) * spacing, theReach};
+}
+
+std::vector<char> NodeGrid::wanted(const Lattice& theLattice,
+                                   const std::vector<Cell>& theCells,
+                                   int theReach) const
+{
+  std::vector<char> ret(static_cast<std::size_t>(itsWidth) * itsHeight, 0);
+  const long spacing = theLattice.spacing;
+  for (const auto& cell : theCells)
+  {
+    const long x1 = cell.i * spacing - theReach - itsX0;
+    const long x2 = (cell.i + 1) * spacing + theReach - itsX0;
+    const long y1 = cell.j * spacing - theReach - itsY0;
+    const long y2 = (cell.j + 1) * spacing + theReach - itsY0;
+    // A value between two nodes needs both of them, so the range is rounded outwards
+    const long ix1 = std::max(0L, floor_div(x1, nodeStep));
+    const long ix2 = std::min<long>(ceil_div(x2, nodeStep), itsWidth - 1);
+    const long iy1 = std::max(0L, floor_div(y1, nodeStep));
+    const long iy2 = std::min<long>(ceil_div(y2, nodeStep), itsHeight - 1);
+    for (long iy = iy1; iy <= iy2; iy++)
+      for (long ix = ix1; ix <= ix2; ix++)
+        ret[index(static_cast<int>(ix), static_cast<int>(iy))] = 1;
+  }
+  return ret;
+}
+
 void NodeGrid::set(int theIx, int theIy, double theValue, double theDx, double theDy)
 {
   if (!inside(theIx, theIy))
     return;
   const auto pos = index(theIx, theIy);
-  itsValues[pos] = theValue;
-  itsDx[pos] = theDx;
-  itsDy[pos] = theDy;
+  // Numbers that cannot be data are no data
+  const bool known = std::isfinite(theValue) && std::abs(theValue) <= maxValue;
+  const bool directed = known && std::isfinite(theDx) && std::isfinite(theDy);
+  itsValues[pos] = (known ? theValue : std::numeric_limits<double>::quiet_NaN());
+  itsDx[pos] = (directed ? theDx : 0);
+  itsDy[pos] = (directed ? theDy : 0);
 }
 
 void NodeGrid::setLand(int theIx, int theIy, bool theLand)
@@ -182,6 +238,21 @@ std::optional<Point> NodeGrid::direction(double theX, double theY) const
   if (!(length > 1e-9))
     return {};
   return Point{dx / length, dy / length};
+}
+
+std::optional<Point> NodeGrid::direction(const Place& thePlace) const
+{
+  const auto ix = static_cast<int>(std::lround((thePlace.x - itsX0) / nodeStep));
+  const auto iy = static_cast<int>(std::lround((thePlace.y - itsY0) / nodeStep));
+  if (!inside(ix, iy))
+    return {};
+  const auto pos = index(ix, iy);
+  if (std::isnan(itsValues[pos]))
+    return {};
+  const double length = std::hypot(itsDx[pos], itsDy[pos]);
+  if (!(length > 1e-9))
+    return {};
+  return Point{itsDx[pos] / length, itsDy[pos] / length};
 }
 
 std::optional<Place> NodeGrid::place(const Lattice& theLattice,

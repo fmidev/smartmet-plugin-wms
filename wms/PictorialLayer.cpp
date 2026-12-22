@@ -94,19 +94,6 @@ std::vector<std::string> parse_pattern(const Json::Value& theJson)
   return ret;
 }
 
-// The name of a parameter in the results of a grid query: without the .raw suffix that asks
-// for the nearest grid value, and without the producer and level parts
-std::string query_name(std::string theName)
-{
-  auto pos = theName.find(".raw");
-  if (pos != std::string::npos)
-    theName.erase(pos, 4);
-  pos = theName.find(':');
-  if (pos != std::string::npos)
-    theName.erase(pos);
-  return theName;
-}
-
 // The direction something moves from, when its components towards the east and the north are
 // known. The components may also be along the axes of a grid whose north is given.
 double direction_from(double theU, double theV, double theGridNorth = 0)
@@ -121,7 +108,7 @@ void select_level(const Engine::Querydata::Q& theQ, double theLevel)
   for (theQ->resetLevel(); !match && theQ->nextLevel();)
     match = (theQ->levelValue() == theLevel);
   if (!match)
-    throw Fmi::Exception(BCP, "Level value " + Fmi::to_string(theLevel) + " is not available");
+    throw Fmi::Exception(BCP, fmt::format("Level value {} is not available", theLevel));
 }
 
 // Select a parameter of querydata, throws if it is not available
@@ -130,7 +117,9 @@ void select_parameter(const Engine::Querydata::Q& theQ, const std::string& theNa
   const auto param = TS::ParameterFactory::instance().parse(theName);
   if (!theQ->param(param.number()))
     throw Fmi::Exception(
-        BCP, "Parameter " + theName + " is not available in the querydata of the pictorial layer");
+        BCP,
+        fmt::format("Parameter {} is not available in the querydata of the pictorial layer",
+                    theName));
 }
 
 // The values of one querydata parameter at the nodes
@@ -153,16 +142,18 @@ std::vector<double> read_parameter(const Engine::Querydata::Q& theQ,
   return ret;
 }
 
-// The values of one parameter in the results of a grid query
+// The values of one parameter in the results of a grid query. The parameter is known by the
+// name it was sent with: the query server keeps that, whatever it finds the name to mean.
 std::vector<double> query_values(const QueryServer::Query& theQuery,
-                                 const std::string& theName,
+                                 const std::string& theSentName,
                                  std::size_t theSize)
 {
-  const auto name = query_name(theName);
+  bool found = false;
   for (const auto& param : theQuery.mQueryParameterList)
   {
-    if (param.mParam != name)
+    if (param.mOrigParam != theSentName)
       continue;
+    found = true;
     for (const auto& values : param.mValueList)
     {
       if (values->mValueList.getLength() != theSize)
@@ -177,6 +168,12 @@ std::vector<double> query_values(const QueryServer::Query& theQuery,
       return ret;
     }
   }
+  if (!found)
+    throw Fmi::Exception(
+        BCP,
+        fmt::format("The grid query of a pictorial layer has no parameter '{}' in its results",
+                    theSentName));
+  // No data for the time or the place
   return std::vector<double>(theSize, missing);
 }
 
@@ -284,6 +281,9 @@ void PictorialLayer::init(Json::Value& theJson,
       JsonTools::remove_double(waves.minheight, theJson, "minheight");
       JsonTools::remove_double(waves.maxheight, theJson, "maxheight");
       JsonTools::remove_double(waves.skew, theJson, "skew");
+      if (waves.skew > 0 && !direction)
+        throw Fmi::Exception(
+            BCP, "A pictorial layer of waves needs the direction of the waves for the skew");
     }
     else
     {
@@ -441,6 +441,7 @@ void PictorialLayer::readQuerydata(Nodes& theNodes, const Engine::Querydata::Q& 
 
 std::shared_ptr<QueryServer::Query> PictorialLayer::gridQuery(
     const std::vector<std::string>& theNames,
+    std::vector<std::string>& theSentNames,
     const T::Coordinate_vec& theCoordinates,
     const State& theState)
 {
@@ -497,6 +498,7 @@ std::shared_ptr<QueryServer::Query> PictorialLayer::gridQuery(
     if (!params.empty())
       params += ',';
     params += param;
+    theSentNames.push_back(param);
   }
   attributeList.addAttribute("param", params);
 
@@ -539,30 +541,34 @@ void PictorialLayer::readGrid(Nodes& theNodes, const State& theState)
     for (std::size_t k = 0; k < theNodes.size(); k++)
       coordinates.emplace_back(theNodes.lon[k], theNodes.lat[k]);
 
-    const auto query = gridQuery(parameterNames(), coordinates, theState);
-    const auto size = theNodes.size();
+    // The results are known by the names the parameters were sent with
+    const auto names = parameterNames();
+    std::vector<std::string> sent;
+    const auto query = gridQuery(names, sent, coordinates, theState);
+    const auto values = [&names, &sent, &query, &theNodes](const std::string& theName)
+    {
+      const auto pos = std::find(names.begin(), names.end(), theName) - names.begin();
+      return query_values(*query, sent.at(pos), theNodes.size());
+    };
 
     if (subject == Subject::Waves)
     {
-      theNodes.value = query_values(*query, paraminfo.parameter, size);
+      theNodes.value = values(paraminfo.parameter);
       if (direction)
-        theNodes.direction = query_values(*query, *direction, size);
+        theNodes.direction = values(*direction);
     }
     else if (u && v)
     {
-      set_wind(theNodes,
-               query_values(*query, *u, size),
-               query_values(*query, *v, size),
-               query_uv_transformation(*query));
+      set_wind(theNodes, values(*u), values(*v), query_uv_transformation(*query));
     }
     else
     {
-      theNodes.value = query_values(*query, *speed, size);
-      theNodes.direction = query_values(*query, *direction, size);
+      theNodes.value = values(*speed);
+      theNodes.direction = values(*direction);
     }
 
     if (landparameter)
-      set_land(theNodes, query_values(*query, *landparameter, size));
+      set_land(theNodes, values(*landparameter));
   }
   catch (...)
   {
@@ -620,8 +626,8 @@ void PictorialLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
     const double limit = 1e15;
     if (!(xres > 0 && yres > 0 && std::abs(xorigin) < limit && std::abs(yorigin) < limit))
       throw Fmi::Exception(BCP, "The pictorial layer cannot be drawn in this image area");
-    const long ox = std::lround(xorigin);
-    const long oy = std::lround(yorigin);
+    const long ox = Pictorial::worldPixel(xorigin);
+    const long oy = Pictorial::worldPixel(yorigin);
 
     const auto cells = lattice.cells(ox, oy, ox + width, oy + height);
     if (cells.empty())
@@ -629,39 +635,9 @@ void PictorialLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
 
     // The nodes of the cells in use, widened by the reach of the drawings
     const int reach = (subject == Subject::Wind ? wind_reach : 0);
-    const long spacing = lattice.spacing;
-    long imin = cells.front().i;
-    long imax = imin;
-    long jmin = cells.front().j;
-    long jmax = jmin;
-    for (const auto& cell : cells)
-    {
-      imin = std::min(imin, cell.i);
-      imax = std::max(imax, cell.i);
-      jmin = std::min(jmin, cell.j);
-      jmax = std::max(jmax, cell.j);
-    }
-    Pictorial::NodeGrid grid(
-        imin * spacing, jmin * spacing, (imax + 1) * spacing, (jmax + 1) * spacing, reach);
-
-    // The grid begins at or before every cell, so the distances below are not negative
+    auto grid = Pictorial::NodeGrid::covering(lattice, cells, reach);
     const auto columns = static_cast<std::size_t>(grid.width());
-    std::vector<char> wanted(columns * grid.height(), 0);
-    const long step = Pictorial::nodeStep;
-    for (const auto& cell : cells)
-    {
-      const long x1 = cell.i * spacing - reach - grid.x(0);
-      const long x2 = (cell.i + 1) * spacing + reach - grid.x(0);
-      const long y1 = cell.j * spacing - reach - grid.y(0);
-      const long y2 = (cell.j + 1) * spacing + reach - grid.y(0);
-      const long ix1 = std::max(0L, (x1 + step - 1) / step);
-      const long ix2 = std::min<long>(x2 / step, grid.width() - 1);
-      const long iy1 = std::max(0L, (y1 + step - 1) / step);
-      const long iy2 = std::min<long>(y2 / step, grid.height() - 1);
-      for (long iy = iy1; iy <= iy2; iy++)
-        for (long ix = ix1; ix <= ix2; ix++)
-          wanted[iy * columns + ix] = 1;
-    }
+    const auto wanted = grid.wanted(lattice, cells, reach);
     Fmi::check_cancelled();
 
     // Their coordinates

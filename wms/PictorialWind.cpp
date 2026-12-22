@@ -178,8 +178,15 @@ void WindSettings::validate() const
         BCP,
         fmt::format("The wind classes of a pictorial layer must be 1 to {} limits", max_classes));
   for (std::size_t i = 0; i < classes.size(); i++)
+  {
     if (!std::isfinite(classes[i]) || (i > 0 && classes[i] <= classes[i - 1]))
       throw Fmi::Exception(BCP, "The class limits of a pictorial layer must be ascending numbers");
+    if (std::abs(classes[i]) > maxValue)
+      throw Fmi::Exception(
+          BCP,
+          fmt::format("The class limits of a pictorial layer must be at most {:g} in size",
+                      maxValue));
+  }
   if (!land)
     return;
   if (!(landLimit > 0 && landLimit < classes.front()))
@@ -193,9 +200,13 @@ void WindSettings::validate() const
 
 int windLines(double theSpeed, const WindSettings& theSettings)
 {
+  if (!std::isfinite(theSpeed) || std::abs(theSpeed) > maxValue)
+    return 0;
+  // In thousandths, as the place of a cell is chosen
+  const auto speed = thousandths(theSpeed);
   int count = 0;
   for (const auto limit : theSettings.classes)
-    if (theSpeed >= limit)
+    if (speed >= thousandths(limit))
       ++count;
   return count;
 }

@@ -1,0 +1,131 @@
+{
+  "title": "Two adjoining tiles of the ETRS-TM35FIN tile matrix side by side, on both sides of the origin of the coordinates",
+  "producer": "pictorial",
+  "width": 512,
+  "height": 256,
+  "views": [
+    {
+      "qid": "paper",
+      "layers": [
+        {
+          "tag": "rect",
+          "attributes": {
+            "width": "100%",
+            "height": "100%",
+            "fill": "#efe6d2"
+          }
+        }
+      ]
+    },
+    {
+      "qid": "west",
+      "projection": {
+        "crs": "EPSG:3067",
+        "x1": -7904.0,
+        "y1": 6488064.0,
+        "x2": 8480.0,
+        "y2": 6504448.0,
+        "xsize": 256,
+        "ysize": 256
+      },
+      "attributes": {
+        "id": "west",
+        "transform": "translate(0,0)"
+      },
+      "layers": [
+        {
+          "qid": "west_waves",
+          "layer_type": "pictorial",
+          "subject": "waves",
+          "parameter": "SigWaveHeight",
+          "direction": "WaveDirection",
+          "classes": [
+            0.2,
+            0.5,
+            1
+          ],
+          "pattern": [
+            "x"
+          ],
+          "attributes": {
+            "id": "west_waves"
+          }
+        },
+        {
+          "qid": "west_wind",
+          "layer_type": "pictorial",
+          "subject": "wind",
+          "u": "WindUMS",
+          "v": "WindVMS",
+          "classes": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "pattern": [
+            "x"
+          ],
+          "attributes": {
+            "id": "west_wind"
+          }
+        }
+      ]
+    },
+    {
+      "qid": "east",
+      "projection": {
+        "crs": "EPSG:3067",
+        "x1": 8480.0,
+        "y1": 6488064.0,
+        "x2": 24864.0,
+        "y2": 6504448.0,
+        "xsize": 256,
+        "ysize": 256
+      },
+      "attributes": {
+        "id": "east",
+        "transform": "translate(256,0)"
+      },
+      "layers": [
+        {
+          "qid": "east_waves",
+          "layer_type": "pictorial",
+          "subject": "waves",
+          "parameter": "SigWaveHeight",
+          "direction": "WaveDirection",
+          "classes": [
+            0.2,
+            0.5,
+            1
+          ],
+          "pattern": [
+            "x"
+          ],
+          "attributes": {
+            "id": "east_waves"
+          }
+        },
+        {
+          "qid": "east_wind",
+          "layer_type": "pictorial",
+          "subject": "wind",
+          "u": "WindUMS",
+          "v": "WindVMS",
+          "classes": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "pattern": [
+            "x"
+          ],
+          "attributes": {
+            "id": "east_wind"
+          }
+        }
+      ]
+    }
+  ]
+}

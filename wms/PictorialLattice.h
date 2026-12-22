@@ -33,6 +33,17 @@ constexpr double cellMargin = 4;
 
 constexpr double noLimit = std::numeric_limits<double>::infinity();
 
+// Larger values cannot be data: some data formats mark their gaps with such numbers. The limit
+// also keeps the comparisons in thousandths within whole numbers.
+constexpr double maxValue = 1e12;
+
+// Values are compared as thousandths, so that noise in the last bits cannot change a choice
+long long thousandths(double theValue);
+
+// The world pixel where an image begins, when its edge is that many pixels from the origin of
+// the coordinate system
+long worldPixel(double thePixels);
+
 struct Cell
 {
   long i = 0;
@@ -87,6 +98,16 @@ class NodeGrid
   // The nodes cover the world pixels [x1, x2] x [y1, y2] widened by the reach on every side
   NodeGrid(long theX1, long theY1, long theX2, long theY2, int theReach);
 
+  // The nodes of the cells, widened by the reach of their drawings
+  static NodeGrid covering(const Lattice& theLattice,
+                           const std::vector<Cell>& theCells,
+                           int theReach);
+
+  // The nodes whose data the drawings of the cells may ask for, one flag per node row by row
+  std::vector<char> wanted(const Lattice& theLattice,
+                           const std::vector<Cell>& theCells,
+                           int theReach) const;
+
   int width() const { return itsWidth; }
   int height() const { return itsHeight; }
   long x(int theIx) const { return itsX0 + static_cast<long>(theIx) * nodeStep; }
@@ -100,6 +121,9 @@ class NodeGrid
 
   // Interpolated direction as a unit vector
   std::optional<Point> direction(double theX, double theY) const;
+
+  // The direction at the node of a place: the node's own, whatever its neighbours know
+  std::optional<Point> direction(const Place& thePlace) const;
 
   // The node with the highest value among the nodes in the middle half of the cell whose
   // value is at least the limit, or at least the land limit on land. The first one in row

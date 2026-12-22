@@ -1,0 +1,97 @@
+{
+  "title": "Wave trains in every cell of a lattice of 50 pixels: two adjoining tiles side by side",
+  "producer": "pictorial",
+  "width": 512,
+  "height": 256,
+  "views": [
+    {
+      "qid": "paper",
+      "layers": [
+        {
+          "tag": "rect",
+          "attributes": {
+            "width": "100%",
+            "height": "100%",
+            "fill": "#efe6d2"
+          }
+        }
+      ]
+    },
+    {
+      "qid": "west",
+      "projection": {
+        "crs": "EPSG:3857",
+        "x1": 0.0,
+        "y1": 10018754.171394622,
+        "x2": 1252344.2714243277,
+        "y2": 11271098.442818949,
+        "xsize": 256,
+        "ysize": 256
+      },
+      "attributes": {
+        "id": "west",
+        "transform": "translate(0,0)"
+      },
+      "layers": [
+        {
+          "qid": "west_waves",
+          "layer_type": "pictorial",
+          "subject": "waves",
+          "parameter": "SigWaveHeight",
+          "direction": "WaveDirection",
+          "skew": 30,
+          "classes": [
+            1,
+            2,
+            3
+          ],
+          "spacing": 50,
+          "pattern": [
+            "x"
+          ],
+          "attributes": {
+            "id": "west_waves"
+          }
+        }
+      ]
+    },
+    {
+      "qid": "east",
+      "projection": {
+        "crs": "EPSG:3857",
+        "x1": 1252344.2714243277,
+        "y1": 10018754.171394622,
+        "x2": 2504688.5428486555,
+        "y2": 11271098.442818949,
+        "xsize": 256,
+        "ysize": 256
+      },
+      "attributes": {
+        "id": "east",
+        "transform": "translate(256,0)"
+      },
+      "layers": [
+        {
+          "qid": "east_waves",
+          "layer_type": "pictorial",
+          "subject": "waves",
+          "parameter": "SigWaveHeight",
+          "direction": "WaveDirection",
+          "skew": 30,
+          "classes": [
+            1,
+            2,
+            3
+          ],
+          "spacing": 50,
+          "pattern": [
+            "x"
+          ],
+          "attributes": {
+            "id": "east_waves"
+          }
+        }
+      ]
+    }
+  ]
+}

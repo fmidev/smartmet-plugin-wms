@@ -74,6 +74,7 @@ class PictorialLayer : public Layer
   void readQuerydata(Nodes& theNodes, const Engine::Querydata::Q& theQ) const;
   void readGrid(Nodes& theNodes, const State& theState);
   std::shared_ptr<QueryServer::Query> gridQuery(const std::vector<std::string>& theNames,
+                                                std::vector<std::string>& theSentNames,
                                                 const T::Coordinate_vec& theCoordinates,
                                                 const State& theState);
 

@@ -783,6 +783,40 @@
             "height" : 200,
             "width" : 400
           },
+          "name" : "pictorial_wind_direction_grid",
+          "path" : 
+          [
+            "grid",
+            "pictorial_wind_direction_grid"
+          ],
+          "producer" : "pal",
+          "projection" : 
+          {
+            "bboxcrs" : "EPSG:4326",
+            "crs" : "EPSG:4326",
+            "x1" : 0,
+            "x2" : 50,
+            "xsize" : 400,
+            "y1" : 50,
+            "y2" : 75,
+            "ysize" : 200
+          },
+          "source" : "grid",
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Wind marks from the speed and the direction of the wind in grid data",
+          "url_template" : "/dali?customer=grid&product=pictorial_wind_direction_grid&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 200,
+            "width" : 400
+          },
           "name" : "pictorial_wind_grid",
           "path" : 
           [
@@ -810,6 +844,40 @@
           },
           "title" : "Wind marks from grid data",
           "url_template" : "/dali?customer=grid&product=pictorial_wind_grid&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 200,
+            "width" : 400
+          },
+          "name" : "pictorial_wind_grid_names",
+          "path" : 
+          [
+            "grid",
+            "pictorial_wind_grid_names"
+          ],
+          "producer" : "pal",
+          "projection" : 
+          {
+            "bboxcrs" : "EPSG:4326",
+            "crs" : "EPSG:4326",
+            "x1" : 0,
+            "x2" : 50,
+            "xsize" : 400,
+            "y1" : 50,
+            "y2" : 75,
+            "ysize" : 200
+          },
+          "source" : "grid",
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Wind marks from grid data, the producer and the geometry given in the parameter names",
+          "url_template" : "/dali?customer=grid&product=pictorial_wind_grid_names&time={time}"
         },
         {
           "name" : "precipitation_1",
@@ -5734,6 +5802,60 @@
         {
           "image" : 
           {
+            "height" : 1056,
+            "width" : 864
+          },
+          "name" : "pictorial_skew_without_direction",
+          "path" : 
+          [
+            "test",
+            "pictorial_skew_without_direction"
+          ],
+          "producer" : "pictorial",
+          "projection" : 
+          {
+            "crs" : "EPSG:3857",
+            "x1" : -332219.105336176,
+            "x2" : 3894442.8107209299,
+            "xsize" : 864,
+            "y1" : 6946830.1439157464,
+            "y2" : 12112750.263541099,
+            "ysize" : 1056
+          },
+          "time" : 
+          {
+            "default" : "20261225T000000",
+            "origintime" : "20261222T000000",
+            "values" : "20261225T000000"
+          },
+          "title" : "Error: wave trains cannot be skewed without the direction of the waves",
+          "url_template" : "/dali?customer=test&product=pictorial_skew_without_direction&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 256,
+            "width" : 512
+          },
+          "name" : "pictorial_spacing",
+          "path" : 
+          [
+            "test",
+            "pictorial_spacing"
+          ],
+          "producer" : "pictorial",
+          "time" : 
+          {
+            "default" : "20261225T000000",
+            "origintime" : "20261222T000000",
+            "values" : "20261225T000000"
+          },
+          "title" : "Wave trains in every cell of a lattice of 50 pixels: two adjoining tiles side by side",
+          "url_template" : "/dali?customer=test&product=pictorial_spacing&time={time}"
+        },
+        {
+          "image" : 
+          {
             "height" : 512,
             "width" : 256
           },
@@ -5752,6 +5874,28 @@
           },
           "title" : "Two adjoining tiles one above the other: the drawings must continue across the edge",
           "url_template" : "/dali?customer=test&product=pictorial_tiles&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 256,
+            "width" : 512
+          },
+          "name" : "pictorial_tiles_tm35",
+          "path" : 
+          [
+            "test",
+            "pictorial_tiles_tm35"
+          ],
+          "producer" : "pictorial",
+          "time" : 
+          {
+            "default" : "20261225T000000",
+            "origintime" : "20261222T000000",
+            "values" : "20261225T000000"
+          },
+          "title" : "Two adjoining tiles of the ETRS-TM35FIN tile matrix side by side, on both sides of the origin of the coordinates",
+          "url_template" : "/dali?customer=test&product=pictorial_tiles_tm35&time={time}"
         },
         {
           "image" : 
@@ -5880,6 +6024,34 @@
           },
           "title" : "Wind marks where the wind speed is at least 10.8 m/s",
           "url_template" : "/dali?customer=test&product=pictorial_wind&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 500,
+            "width" : 500
+          },
+          "name" : "pictorial_wind_direction",
+          "path" : 
+          [
+            "test",
+            "pictorial_wind_direction"
+          ],
+          "producer" : "pal_skandinavia",
+          "projection" : 
+          {
+            "crs" : "data",
+            "xsize" : 500,
+            "ysize" : 500
+          },
+          "time" : 
+          {
+            "default" : "20080809T060000",
+            "origintime" : "20080805T063100",
+            "values" : "20080805T030000/20080809T060000/PT1H"
+          },
+          "title" : "Wind marks from the speed and the direction of the wind, with arrows for comparison",
+          "url_template" : "/dali?customer=test&product=pictorial_wind_direction&time={time}"
         },
         {
           "image" : 
