@@ -11,6 +11,7 @@
 #include "PictorialLattice.h"
 #include "PictorialPaths.h"
 #include "PictorialWaves.h"
+#include "PictorialWind.h"
 #include <macgyver/Exception.h>
 #include <cmath>
 #include <cstdlib>
@@ -946,6 +947,397 @@ BOOST_AUTO_TEST_CASE(skewed_trains_stay_in_their_cells)
     BOOST_CHECK(drawing->ymax() - drawing->ymin() > 50);
   }
   BOOST_CHECK_EQUAL(drawn, 8);
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+// ----------------------------------------------------------------------
+// Wind marks
+// ----------------------------------------------------------------------
+
+namespace
+{
+// A wind of one speed blowing in one direction on the screen
+NodeGrid steady_wind(long theSize, double theSpeed, double theDx, double theDy)
+{
+  NodeGrid grid(0, 0, theSize, theSize, 32);
+  for (int iy = 0; iy < grid.height(); iy++)
+    for (int ix = 0; ix < grid.width(); ix++)
+      grid.set(ix, iy, theSpeed, theDx, theDy);
+  return grid;
+}
+}  // namespace
+
+BOOST_AUTO_TEST_SUITE(wind)
+
+BOOST_AUTO_TEST_CASE(classes_by_limits)
+{
+  WindSettings settings;
+  BOOST_CHECK_EQUAL(windLines(10.7, settings), 0);
+  BOOST_CHECK_EQUAL(windLines(10.8, settings), 1);
+  BOOST_CHECK_EQUAL(windLines(13.9, settings), 2);
+  BOOST_CHECK_EQUAL(windLines(17.2, settings), 3);
+  BOOST_CHECK_EQUAL(windLines(20.8, settings), 4);
+  BOOST_CHECK_EQUAL(windLines(40, settings), 4);
+  BOOST_CHECK_EQUAL(windLines(std::nan(""), settings), 0);
+  settings.classes = {5, 10};
+  BOOST_CHECK_EQUAL(windLines(12, settings), 2);
+}
+
+BOOST_AUTO_TEST_CASE(settings_are_validated)
+{
+  WindSettings settings;
+  BOOST_CHECK_NO_THROW(settings.validate());
+  auto bad = settings;
+  bad.classes = {};
+  BOOST_CHECK_THROW(bad.validate(), Fmi::Exception);
+  bad.classes = {1, 2, 3, 4, 5};
+  BOOST_CHECK_THROW(bad.validate(), Fmi::Exception);
+  bad.classes = {14, 11};
+  BOOST_CHECK_THROW(bad.validate(), Fmi::Exception);
+  // The land settings count only when the land marks are wanted
+  bad = settings;
+  bad.landLimit = 12;
+  BOOST_CHECK_NO_THROW(bad.validate());
+  bad.land = true;
+  BOOST_CHECK_THROW(bad.validate(), Fmi::Exception);
+  bad.landLimit = 0;
+  BOOST_CHECK_THROW(bad.validate(), Fmi::Exception);
+  bad.landLimit = 3.4;
+  BOOST_CHECK_NO_THROW(bad.validate());
+  bad.landScale = 0.4;
+  BOOST_CHECK_THROW(bad.validate(), Fmi::Exception);
+  bad.landScale = 1.1;
+  BOOST_CHECK_THROW(bad.validate(), Fmi::Exception);
+  bad.landScale = 1;
+  BOOST_CHECK_NO_THROW(bad.validate());
+}
+
+BOOST_AUTO_TEST_CASE(mark_has_one_curled_line_per_class)
+{
+  const auto grid = steady_wind(200, 15, 1, 0);
+  const Place place{96, 96, 15};
+  for (int lines = 1; lines <= 4; lines++)
+  {
+    Random random(lines, 0, 2);
+    const auto mark = windMark(grid, place, {lines, 1, 1, true, true}, random);
+    BOOST_REQUIRE(mark);
+    BOOST_CHECK(mark->finite());
+    BOOST_CHECK_EQUAL(mark->subpaths(Pen::Outline), static_cast<std::size_t>(lines));
+    // the thin stroke on the back of the first line and the dash behind it
+    BOOST_CHECK_EQUAL(mark->subpaths(Pen::Detail), 2U);
+    BOOST_CHECK_EQUAL(mark->subpaths(Pen::Shade), 0U);
+
+    Random again(lines, 0, 2);
+    const auto plain = windMark(grid, place, {lines, 1, 1, false, true}, again);
+    BOOST_REQUIRE(plain);
+    BOOST_CHECK_EQUAL(plain->subpaths(Pen::Outline), static_cast<std::size_t>(lines));
+    BOOST_CHECK_EQUAL(plain->subpaths(Pen::Detail), 1U);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(mark_is_short)
+{
+  const auto grid = steady_wind(200, 15, 1, 0);
+  const Place place{96, 96, 15};
+  for (int lines = 1; lines <= 4; lines++)
+    for (long seed = 0; seed < 10; seed++)
+    {
+      Random random(seed, lines, 2);
+      const auto mark = windMark(grid, place, {lines, 1, 1, true, true}, random);
+      BOOST_REQUIRE(mark);
+      const double along = mark->xmax() - mark->xmin();
+      const double across = mark->ymax() - mark->ymin();
+      BOOST_CHECK_MESSAGE(along <= 16.5 + 3.5 * lines + 12,
+                          lines << " lines are " << along << " px long");
+      BOOST_CHECK_MESSAGE(along >= 16.5 + 3.5 * lines - 2,
+                          lines << " lines are " << along << " px long");
+      BOOST_CHECK_MESSAGE(across <= 3.2 * lines + 12,
+                          lines << " lines are " << across << " px wide");
+      // The mark lies around its place
+      BOOST_CHECK(mark->xmin() < place.x && mark->xmax() > place.x);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(mark_follows_the_wind)
+{
+  const Place place{96, 96, 15};
+  const auto up = steady_wind(200, 15, 0, -1);
+  Random a(1, 1, 2);
+  auto mark = windMark(up, place, {2, 1, 1, true, true}, a);
+  BOOST_REQUIRE(mark);
+  BOOST_CHECK(mark->ymax() - mark->ymin() > mark->xmax() - mark->xmin() + 8);
+
+  // The curl is at the end the wind blows to: the dash is behind the line
+  const auto right = steady_wind(200, 15, 1, 0);
+  Random b(1, 1, 2);
+  mark = windMark(right, place, {1, 1, 1, true, true}, b);
+  BOOST_REQUIRE(mark);
+  const auto& dash = mark->commands(Pen::Detail);
+  const auto& line = mark->commands(Pen::Outline);
+  BOOST_CHECK(dash.back().p1.x < line.front().p1.x);
+  const auto left = steady_wind(200, 15, -1, 0);
+  Random c(1, 1, 2);
+  mark = windMark(left, place, {1, 1, 1, true, true}, c);
+  BOOST_REQUIRE(mark);
+  BOOST_CHECK(mark->commands(Pen::Detail).back().p1.x > mark->commands(Pen::Outline).front().p1.x);
+}
+
+BOOST_AUTO_TEST_CASE(mark_keeps_its_lines_when_shortened)
+{
+  const auto grid = steady_wind(200, 25, 0.6, 0.8);
+  const Place place{96, 96, 25};
+  for (int lines = 1; lines <= 4; lines++)
+  {
+    Random random(3, lines, 2);
+    const auto mark = windMark(grid, place, {lines, 1, 0.5, true, true}, random);
+    BOOST_REQUIRE(mark);
+    BOOST_CHECK(mark->finite());
+    BOOST_CHECK_EQUAL(mark->subpaths(Pen::Outline), static_cast<std::size_t>(lines));
+  }
+}
+
+BOOST_AUTO_TEST_CASE(no_mark_where_data_ends)
+{
+  // The wind is known up to x = 96 only
+  NodeGrid grid(0, 0, 200, 200, 0);
+  for (int iy = 0; iy < grid.height(); iy++)
+    for (int ix = 0; ix < grid.width(); ix++)
+      if (grid.x(ix) <= 96)
+        grid.set(ix, iy, 15, 1, 0);
+  Random a(1, 1, 2);
+  BOOST_CHECK(!windMark(grid, Place{96, 96, 15}, {1, 1, 1, true, true}, a));
+  // Half of the line downstream is missing
+  Random b(1, 1, 2);
+  BOOST_CHECK(!windMark(grid, Place{92, 96, 15}, {1, 1, 1, true, true}, b));
+  // Far enough from the edge the mark is whole
+  Random c(1, 1, 2);
+  BOOST_CHECK(windMark(grid, Place{64, 96, 15}, {1, 1, 1, true, true}, c));
+  // No data at all
+  NodeGrid empty(0, 0, 200, 200, 0);
+  Random d(1, 1, 2);
+  BOOST_CHECK(!windMark(empty, Place{96, 96, 15}, {2, 1, 1, true, true}, d));
+}
+
+BOOST_AUTO_TEST_CASE(land_mark_is_small)
+{
+  const auto grid = steady_wind(200, 6, 1, 0);
+  const Place place{96, 96, 6};
+  for (long seed = 0; seed < 10; seed++)
+  {
+    Random random(seed, 9, 2);
+    const auto mark = windMark(grid, place, {1, 0.75, 1, true, false}, random);
+    BOOST_REQUIRE(mark);
+    BOOST_CHECK_EQUAL(mark->subpaths(Pen::Outline), 1U);
+    BOOST_CHECK_EQUAL(mark->subpaths(Pen::Detail), 1U);  // the dash
+    const double length = mark->xmax() - mark->xmin();
+    BOOST_CHECK_MESSAGE(length <= 24 && length >= 14, "the land mark is " << length << " px long");
+    BOOST_CHECK(mark->ymax() - mark->ymin() <= 9);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(wind_drawings_respect_cells)
+{
+  Lattice lattice;
+  lattice.spacing = 56;
+  lattice.pattern = {"..xx", "..x.", "xx..", ".x.."};
+  WindSettings settings;
+  const auto cells = lattice.cells(0, 0, 448, 448);
+  BOOST_REQUIRE_EQUAL(cells.size(), 24U);
+
+  for (const double angle : {0.0, 40.0, 90.0, 135.0, 200.0, 290.0})
+    for (const double speed : {11.0, 15.0, 18.0, 30.0})
+    {
+      const auto grid = steady_wind(448, speed, std::cos(degrees(angle)), std::sin(degrees(angle)));
+      for (const auto& cell : cells)
+      {
+        const auto drawing = windDrawing(grid, lattice, cell, settings);
+        BOOST_REQUIRE_MESSAGE(drawing, "cell " << cell.i << "," << cell.j << " angle " << angle);
+        BOOST_CHECK(drawing->finite());
+        BOOST_CHECK_MESSAGE(
+            inside_cell(*drawing, lattice, cell),
+            "cell " << cell.i << "," << cell.j << " angle " << angle << " speed " << speed);
+        BOOST_CHECK_EQUAL(drawing->subpaths(Pen::Outline),
+                          static_cast<std::size_t>(windLines(speed, settings)));
+      }
+    }
+
+  // A light wind draws nothing
+  const auto calm = steady_wind(448, 5, 1, 0);
+  Ink ink(0, 0);
+  drawWind(ink, calm, lattice, cells, settings);
+  BOOST_CHECK(ink.empty());
+  drawWind(ink, steady_wind(448, 15, 1, 0), lattice, cells, settings);
+  BOOST_CHECK(!ink.empty());
+}
+
+BOOST_AUTO_TEST_CASE(scaled_mark_keeps_its_parts)
+{
+  const auto grid = steady_wind(200, 25, 1, 0);
+  const Place place{96, 96, 25};
+  Random a(2, 2, 2);
+  Random b(2, 2, 2);
+  const auto whole = windMark(grid, place, {4, 1, 1, true, true}, a);
+  const auto half = windMark(grid, place, {4, 0.5, 1, true, true}, b);
+  BOOST_REQUIRE(whole && half);
+  BOOST_CHECK_EQUAL(half->subpaths(Pen::Outline), 4U);
+  BOOST_CHECK_EQUAL(half->subpaths(Pen::Detail), 2U);
+  const double ratio = (half->xmax() - half->xmin()) / (whole->xmax() - whole->xmin());
+  BOOST_CHECK_MESSAGE(ratio > 0.4 && ratio < 0.65, "ratio " << ratio);
+}
+
+BOOST_AUTO_TEST_CASE(wind_drawings_fit_small_cells)
+{
+  // The marks are shortened, then drawn without the dash and at last smaller to fit a cell
+  Lattice lattice;
+  lattice.spacing = 40;
+  WindSettings settings;
+  const auto grid = steady_wind(160, 30, 0.8, 0.6);
+  int drawn = 0;
+  for (const auto& cell : lattice.cells(0, 0, 160, 160))
+  {
+    const auto drawing = windDrawing(grid, lattice, cell, settings);
+    if (!drawing)
+      continue;
+    ++drawn;
+    BOOST_CHECK(inside_cell(*drawing, lattice, cell));
+    BOOST_CHECK_EQUAL(drawing->subpaths(Pen::Outline), 4U);
+  }
+  BOOST_CHECK_EQUAL(drawn, 16);
+
+  // In the smallest cells a mark is left out rather than drawn too small to be read
+  lattice.spacing = 24;
+  for (const auto& cell : lattice.cells(0, 0, 160, 160))
+  {
+    const auto drawing = windDrawing(grid, lattice, cell, settings);
+    if (drawing)
+      BOOST_CHECK(inside_cell(*drawing, lattice, cell));
+  }
+}
+
+BOOST_AUTO_TEST_CASE(wind_drawings_mark_the_land)
+{
+  Lattice lattice;
+  lattice.spacing = 56;
+  lattice.pattern = {"..xx", "..x.", "xx..", ".x.."};
+  const auto cells = lattice.cells(0, 0, 448, 448);
+
+  // A moderate wind everywhere, land on the left half
+  auto grid = steady_wind(448, 6, 0.6, -0.8);
+  for (int iy = 0; iy < grid.height(); iy++)
+    for (int ix = 0; ix < grid.width(); ix++)
+      grid.setLand(ix, iy, grid.x(ix) <= 224);
+
+  WindSettings settings;
+  for (const auto& cell : cells)
+    BOOST_CHECK(!windDrawing(grid, lattice, cell, settings));
+
+  settings.land = true;
+  int drawn = 0;
+  for (const auto& cell : cells)
+  {
+    const auto drawing = windDrawing(grid, lattice, cell, settings);
+    // The middle of cell 3 is still on land, the middle of cell 4 is at sea
+    BOOST_CHECK_EQUAL(static_cast<bool>(drawing), cell.i <= 3);
+    if (!drawing)
+      continue;
+    ++drawn;
+    BOOST_CHECK(inside_cell(*drawing, lattice, cell));
+    BOOST_CHECK_EQUAL(drawing->subpaths(Pen::Outline), 1U);
+    BOOST_CHECK_EQUAL(drawing->subpaths(Pen::Detail), 1U);
+    BOOST_CHECK(std::hypot(drawing->xmax() - drawing->xmin(), drawing->ymax() - drawing->ymin()) <=
+                26);
+  }
+  BOOST_CHECK_EQUAL(drawn, 12);
+
+  // Winds below the land limit draw nothing on land either
+  auto light = steady_wind(448, 3, 1, 0);
+  for (int iy = 0; iy < light.height(); iy++)
+    for (int ix = 0; ix < light.width(); ix++)
+      light.setLand(ix, iy, true);
+  for (const auto& cell : cells)
+    BOOST_CHECK(!windDrawing(light, lattice, cell, settings));
+
+  // A strong wind on land gets the full mark of its class
+  auto gale = steady_wind(448, 15, 1, 0);
+  for (int iy = 0; iy < gale.height(); iy++)
+    for (int ix = 0; ix < gale.width(); ix++)
+      gale.setLand(ix, iy, true);
+  const auto full = windDrawing(gale, lattice, cells.front(), settings);
+  BOOST_REQUIRE(full);
+  BOOST_CHECK_EQUAL(full->subpaths(Pen::Outline), 2U);
+  BOOST_CHECK_EQUAL(full->subpaths(Pen::Detail), 2U);
+}
+
+BOOST_AUTO_TEST_CASE(wind_drawings_are_tile_independent)
+{
+  Lattice lattice;
+  lattice.spacing = 56;
+  lattice.pattern = {"..xx", "..x.", "xx..", ".x.."};
+  WindSettings settings;
+  settings.land = true;
+  // A wind that turns and grows over the map, land in the lower part
+  const auto fill_wind = [](NodeGrid& theGrid)
+  {
+    for (int iy = 0; iy < theGrid.height(); iy++)
+      for (int ix = 0; ix < theGrid.width(); ix++)
+      {
+        const double x = static_cast<double>(theGrid.x(ix));
+        const double y = static_cast<double>(theGrid.y(iy));
+        const double angle = 0.011 * x - 0.007 * y;
+        theGrid.set(ix, iy, 6 + 0.03 * x, std::cos(angle), std::sin(angle));
+        theGrid.setLand(ix, iy, y > 150);
+      }
+  };
+  // One image shows many cells, the others just one cell each
+  NodeGrid wide(-112, -112, 560, 560, 32);
+  fill_wind(wide);
+  int drawn = 0;
+  for (const auto& cell : lattice.cells(0, 0, 448, 448))
+  {
+    NodeGrid narrow(cell.i * 56, cell.j * 56, (cell.i + 1) * 56, (cell.j + 1) * 56, 32);
+    fill_wind(narrow);
+    Ink one(0, 0);
+    Ink two(cell.i * 56 - 7, cell.j * 56 + 300);
+    drawWind(one, wide, lattice, {cell}, settings);
+    drawWind(two, narrow, lattice, {cell}, settings);
+    const auto a = path_numbers(one.svg());
+    const auto b = path_numbers(two.svg());
+    BOOST_REQUIRE_EQUAL(a.size(), b.size());
+    if (!a.empty())
+      ++drawn;
+    for (std::size_t k = 0; k < a.size(); k += 2)
+    {
+      BOOST_CHECK_SMALL(a[k] - b[k] - (cell.i * 56 - 7), 1e-9);
+      BOOST_CHECK_SMALL(a[k + 1] - b[k + 1] - (cell.j * 56 + 300), 1e-9);
+    }
+  }
+  BOOST_CHECK(drawn >= 12);
+}
+
+BOOST_AUTO_TEST_CASE(marks_in_a_whirl_stay_whole)
+{
+  // The wind turns sharply around a point: the marks must stay finite and in their cells
+  Lattice lattice;
+  lattice.spacing = 56;
+  WindSettings settings;
+  NodeGrid grid(0, 0, 224, 224, 32);
+  for (int iy = 0; iy < grid.height(); iy++)
+    for (int ix = 0; ix < grid.width(); ix++)
+    {
+      const double dx = static_cast<double>(grid.x(ix)) - 110;
+      const double dy = static_cast<double>(grid.y(iy)) - 115;
+      const double r = std::hypot(dx, dy);
+      grid.set(ix, iy, 22, r > 0 ? -dy / r : 0, r > 0 ? dx / r : 0);
+    }
+  for (const auto& cell : lattice.cells(0, 0, 224, 224))
+  {
+    const auto drawing = windDrawing(grid, lattice, cell, settings);
+    if (!drawing)
+      continue;
+    BOOST_CHECK(drawing->finite());
+    BOOST_CHECK(inside_cell(*drawing, lattice, cell));
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()
