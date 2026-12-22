@@ -209,7 +209,9 @@ All jobs go through one queue (`PrecontourQueue`) with three priorities:
 3. **Selected**: the recipes selected by the usage statistics.
 
 A key is queued or running only once. A job queued again with a higher priority moves up,
-for example when a request wants a field that the statistics already queued. Requested
+for example when a request wants a field that the statistics already queued. The internal
+requests made for forced layers never queue requested jobs, since their jobs are queued
+by the scheduler. Requested
 jobs have a small queue of their own (8 jobs). When it is full, requests just contour
 their own bounding boxes. After 8 requested jobs in a row the threads take one of the
 other jobs, so that a steady stream of requests does not stop precontouring. Forced and selected jobs share a limit of 10000 jobs. Further

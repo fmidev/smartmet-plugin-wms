@@ -490,8 +490,10 @@ PrecontourWorker* triggered_worker(const State& theState,
                                    const Fmi::SpatialReference& theCRS,
                                    const Engine::Contour::Options& theOptions)
 {
+  // The internal requests of forced layers have their jobs queued by the scheduler
+  // already, queueing them again would only raise their priority above the load check
   auto* worker = theState.getPlugin().getPrecontourWorker();
-  if (worker == nullptr || !theRecipe.options ||
+  if (worker == nullptr || theRecipe.forced || !theRecipe.options ||
       !theState.getConfig().precontour().triggeredEnabled(theRecipe.producer) ||
       !Precontour::usable(theRecipe, theCRS, theOptions))
     return nullptr;
