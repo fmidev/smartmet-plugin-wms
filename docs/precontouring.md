@@ -1,8 +1,8 @@
 # Precontouring (design)
 
 Status: phases 1 to 6 implemented (see [Implementation phases](#11-implementation-phases))
-and on master. Request triggered contouring (see [below](#request-triggered-contouring)) is
-done on the branch `request-triggered-contours` of the WMS plugin.
+and on master, as is request triggered contouring (see
+[below](#request-triggered-contouring)).
 
 ## Goal
 
