@@ -232,7 +232,8 @@ test_fast_hash: test_fast_hash.cpp ../../wms/FastHash.h
 
 # The drawing code of the pictorial layer has no plugin dependencies, so its sources are
 # compiled into the test directly.
-PICTORIAL_SRCS = test_pictorial.cpp ../../wms/PictorialPaths.cpp ../../wms/PictorialLattice.cpp
+PICTORIAL_SRCS = test_pictorial.cpp ../../wms/PictorialPaths.cpp ../../wms/PictorialLattice.cpp \
+                 ../../wms/PictorialWaves.cpp
 
 test_pictorial: $(PICTORIAL_SRCS) $(wildcard ../../wms/Pictorial*.h)
 	$(CXX) $(CXXFLAGS) -o $@ $(PICTORIAL_SRCS) -lsmartmet-macgyver -lfmt $(LIBS)

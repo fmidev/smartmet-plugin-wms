@@ -10,6 +10,7 @@
 
 #include "PictorialLattice.h"
 #include "PictorialPaths.h"
+#include "PictorialWaves.h"
 #include <macgyver/Exception.h>
 #include <cmath>
 #include <cstdlib>
@@ -64,6 +65,22 @@ void set_node(NodeGrid& theGrid, long theX, long theY, double theValue)
               theValue,
               1,
               0);
+}
+
+// Is the drawing inside its cell by the margin?
+bool inside_cell(const Drawing& theDrawing, const Lattice& theLattice, const Cell& theCell)
+{
+  const double left = static_cast<double>(theCell.i) * theLattice.spacing + cellMargin;
+  const double top = static_cast<double>(theCell.j) * theLattice.spacing + cellMargin;
+  const double size = theLattice.spacing - 2 * cellMargin;
+  const double eps = 1e-6;
+  return theDrawing.xmin() >= left - eps && theDrawing.xmax() <= left + size + eps &&
+         theDrawing.ymin() >= top - eps && theDrawing.ymax() <= top + size + eps;
+}
+
+double degrees(double theDegrees)
+{
+  return theDegrees * M_PI / 180;
 }
 
 std::size_t count(const std::string& theText, const std::string& theWord)
@@ -553,6 +570,382 @@ BOOST_AUTO_TEST_CASE(place_on_land_takes_lighter_values)
   fill(calm, [](long, long) { return 2.0; });
   calm.setLand(40 / nodeStep, 64 / nodeStep, true);
   BOOST_CHECK(!calm.place(lattice, cell, 10.8, 3.4));
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+// ----------------------------------------------------------------------
+// Wave trains
+// ----------------------------------------------------------------------
+
+BOOST_AUTO_TEST_SUITE(waves)
+
+BOOST_AUTO_TEST_CASE(classes_by_limits)
+{
+  WaveSettings settings;
+  BOOST_CHECK_EQUAL(waveCrests(2.99, settings), 0);
+  BOOST_CHECK_EQUAL(waveCrests(3, settings), 2);
+  BOOST_CHECK_EQUAL(waveCrests(3.99, settings), 2);
+  BOOST_CHECK_EQUAL(waveCrests(4, settings), 3);
+  BOOST_CHECK_EQUAL(waveCrests(5, settings), 4);
+  BOOST_CHECK_EQUAL(waveCrests(9, settings), 4);
+  BOOST_CHECK_EQUAL(waveCrests(std::nan(""), settings), 0);
+  settings.classes = {2};
+  BOOST_CHECK_EQUAL(waveCrests(7, settings), 2);
+  BOOST_CHECK_EQUAL(waveCrests(1.9, settings), 0);
+}
+
+BOOST_AUTO_TEST_CASE(crest_height_is_clamped)
+{
+  WaveSettings settings;
+  BOOST_CHECK_CLOSE(crestHeight(3, settings), 8.5, 1e-9);
+  BOOST_CHECK_CLOSE(crestHeight(5, settings), 13.0, 1e-9);
+  BOOST_CHECK_CLOSE(crestHeight(9, settings), 16.5, 1e-9);
+}
+
+BOOST_AUTO_TEST_CASE(settings_are_validated)
+{
+  WaveSettings settings;
+  BOOST_CHECK_NO_THROW(settings.validate());
+  auto bad = settings;
+  bad.classes = {};
+  BOOST_CHECK_THROW(bad.validate(), Fmi::Exception);
+  bad.classes = {1, 2, 3, 4};
+  BOOST_CHECK_THROW(bad.validate(), Fmi::Exception);
+  bad.classes = {5, 4};
+  BOOST_CHECK_THROW(bad.validate(), Fmi::Exception);
+  bad.classes = {4, 4};
+  BOOST_CHECK_THROW(bad.validate(), Fmi::Exception);
+  bad.classes = {3, std::nan("")};
+  BOOST_CHECK_THROW(bad.validate(), Fmi::Exception);
+  bad = settings;
+  bad.scale = 0;
+  BOOST_CHECK_THROW(bad.validate(), Fmi::Exception);
+  bad = settings;
+  bad.minheight = 20;
+  BOOST_CHECK_THROW(bad.validate(), Fmi::Exception);
+  bad = settings;
+  bad.minheight = 0;
+  BOOST_CHECK_THROW(bad.validate(), Fmi::Exception);
+  bad = settings;
+  bad.maxheight = 500;
+  BOOST_CHECK_THROW(bad.validate(), Fmi::Exception);
+  bad = settings;
+  bad.skew = -1;
+  BOOST_CHECK_THROW(bad.validate(), Fmi::Exception);
+  bad.skew = 46;
+  BOOST_CHECK_THROW(bad.validate(), Fmi::Exception);
+  bad.skew = 45;
+  BOOST_CHECK_NO_THROW(bad.validate());
+}
+
+BOOST_AUTO_TEST_CASE(train_has_one_lip_per_crest)
+{
+  for (int crests = 2; crests <= 4; crests++)
+    for (long seed = 0; seed < 20; seed++)
+    {
+      const double height = 14;
+      Random random(seed, 3, 1);
+      const auto train = waveTrain(height, 1, crests, 0, random);
+      // One stroke for each crest from the trough before it over the lip, and the last face
+      BOOST_CHECK_EQUAL(train.drawing.subpaths(Pen::Outline), static_cast<std::size_t>(crests + 1));
+      BOOST_CHECK(train.drawing.finite());
+      const double top = train.base - train.drawing.ymin();
+      BOOST_CHECK_MESSAGE(top >= 0.95 * height && top <= 1.25 * height, "top " << top);
+      BOOST_CHECK(train.drawing.ymax() - train.base <= 0.6 * height);
+      // The high crests get shade, spray and water lines
+      BOOST_CHECK(train.drawing.subpaths(Pen::Shade) >= 3U);
+      BOOST_CHECK(train.drawing.subpaths(Pen::Detail) >= 1U);
+      // Everything lies between the ends of the water line
+      BOOST_CHECK(train.drawing.xmin() >= train.xmin - 1e-9);
+      BOOST_CHECK(train.drawing.xmax() <= train.xmax + 1e-9);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(train_widths_step_up)
+{
+  for (long seed = 0; seed < 20; seed++)
+  {
+    double previous = 0;
+    for (int crests = 2; crests <= 4; crests++)
+    {
+      Random random(seed, 0, 1);
+      const auto train = waveTrain(12, 1, crests, 0, random);
+      const double width = train.xmax - train.xmin;
+      BOOST_CHECK_MESSAGE(width >= previous + 8, crests << " crests are " << width << " px wide");
+      previous = width;
+    }
+  }
+}
+
+BOOST_AUTO_TEST_CASE(small_trains_are_plain)
+{
+  // No streaks or spray on low crests, and the numbers stay finite however small the train
+  Random random(1, 1, 1);
+  const auto low = waveTrain(8.5, 1, 2, 0, random);
+  BOOST_CHECK(low.drawing.finite());
+  Random random2(1, 1, 1);
+  const auto tiny = waveTrain(1.5, 1, 4, 0, random2);
+  BOOST_CHECK(tiny.drawing.finite());
+  BOOST_CHECK_EQUAL(tiny.drawing.subpaths(Pen::Outline), 5U);
+  BOOST_CHECK(tiny.xmax - tiny.xmin < 12);
+}
+
+BOOST_AUTO_TEST_CASE(facing_mirrors)
+{
+  Random a(4, 5, 1);
+  Random b(4, 5, 1);
+  const auto right = waveTrain(13, 1, 3, 0, a);
+  const auto left = waveTrain(13, -1, 3, 0, b);
+  BOOST_CHECK_CLOSE(left.xmin, -right.xmax, 1e-9);
+  BOOST_CHECK_CLOSE(left.xmax, -right.xmin, 1e-9);
+  BOOST_CHECK_CLOSE(left.drawing.xmin(), -right.drawing.xmax(), 1e-9);
+  BOOST_CHECK_CLOSE(left.drawing.ymin(), right.drawing.ymin(), 1e-9);
+  BOOST_CHECK_EQUAL(left.facing, -1);
+}
+
+BOOST_AUTO_TEST_CASE(slope_follows_travel_up_to_the_skew)
+{
+  BOOST_CHECK_SMALL(waveSlope({1, 0}, 30), 1e-12);
+  // 20 degrees up the screen: y grows downwards
+  const Point up{std::cos(degrees(20)), -std::sin(degrees(20))};
+  BOOST_CHECK_CLOSE(waveSlope(up, 30), std::tan(degrees(20)), 1e-9);
+  BOOST_CHECK_CLOSE(waveSlope(up, 10), std::tan(degrees(10)), 1e-9);
+  BOOST_CHECK_CLOSE(waveSlope({0, -1}, 30), std::tan(degrees(30)), 1e-9);
+  BOOST_CHECK_CLOSE(waveSlope({0, 1}, 30), -std::tan(degrees(30)), 1e-9);
+  // Travelling left and up climbs forwards just the same
+  const Point left{-std::cos(degrees(20)), -std::sin(degrees(20))};
+  BOOST_CHECK_CLOSE(waveSlope(left, 30), std::tan(degrees(20)), 1e-9);
+  const Point down{std::cos(degrees(20)), std::sin(degrees(20))};
+  BOOST_CHECK_CLOSE(waveSlope(down, 30), -std::tan(degrees(20)), 1e-9);
+  // The skew is optional
+  BOOST_CHECK_EQUAL(waveSlope(up, 0), 0);
+  BOOST_CHECK_EQUAL(waveSlope({0, -1}, 0), 0);
+  BOOST_CHECK_EQUAL(waveSlope({0, 0}, 30), 0);
+}
+
+BOOST_AUTO_TEST_CASE(skewed_train_keeps_its_crests_upright)
+{
+  const double slope = std::tan(degrees(30));
+  for (int facing = -1; facing <= 1; facing += 2)
+  {
+    Random a(7, 7, 1);
+    Random b(7, 7, 1);
+    const auto flat = waveTrain(13, facing, 3, 0, a);
+    const auto skewed = waveTrain(13, facing, 3, slope, b);
+
+    // Shearing moves the points up and down only
+    const auto& c1 = flat.drawing.commands(Pen::Outline);
+    const auto& c2 = skewed.drawing.commands(Pen::Outline);
+    BOOST_REQUIRE_EQUAL(c1.size(), c2.size());
+    for (std::size_t k = 0; k < c1.size(); k++)
+    {
+      BOOST_CHECK_CLOSE(c1[k].p1.x, c2[k].p1.x, 1e-9);
+      BOOST_CHECK_CLOSE(c1[k].p3.x, c2[k].p3.x, 1e-9);
+      // by the slope times the distance forwards
+      BOOST_CHECK_SMALL(c2[k].p1.y - (c1[k].p1.y - slope * facing * c1[k].p1.x), 1e-9);
+    }
+    BOOST_CHECK_CLOSE(skewed.xmin, flat.xmin, 1e-9);
+    BOOST_CHECK_CLOSE(skewed.xmax, flat.xmax, 1e-9);
+
+    // The water line climbs forwards: y grows downwards
+    const double front = (facing > 0 ? skewed.xmax : skewed.xmin);
+    const double rear = (facing > 0 ? skewed.xmin : skewed.xmax);
+    BOOST_CHECK(skewed.waterline(front) < skewed.waterline(rear));
+    BOOST_CHECK_CLOSE(skewed.waterline(rear) - skewed.waterline(front),
+                      slope * (skewed.xmax - skewed.xmin),
+                      1e-9);
+    BOOST_CHECK_CLOSE(flat.waterline(front), flat.waterline(rear), 1e-9);
+
+    // and the train is taller
+    BOOST_CHECK(skewed.drawing.ymax() - skewed.drawing.ymin() >
+                flat.drawing.ymax() - flat.drawing.ymin() + 20);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(wave_drawings_respect_cells_and_land)
+{
+  Lattice lattice;
+  lattice.spacing = 112;
+  lattice.pattern = {"x.", ".x"};
+  WaveSettings settings;
+  const auto cells = lattice.cells(0, 0, 448, 448);
+  BOOST_REQUIRE_EQUAL(cells.size(), 8U);
+
+  NodeGrid grid(0, 0, 448, 448, 0);
+  fill(grid, [](long, long) { return 4.5; });
+  for (const auto& cell : cells)
+  {
+    const auto drawing = waveDrawing(grid, lattice, cell, settings);
+    BOOST_REQUIRE_MESSAGE(drawing, "cell " << cell.i << "," << cell.j);
+    BOOST_CHECK(drawing->finite());
+    BOOST_CHECK_MESSAGE(inside_cell(*drawing, lattice, cell), "cell " << cell.i << "," << cell.j);
+    // 4.5 metres are three crests
+    BOOST_CHECK_EQUAL(drawing->subpaths(Pen::Outline), 4U);
+  }
+
+  // No wave data on the right half: nothing is drawn over it
+  NodeGrid coast(0, 0, 448, 448, 0);
+  fill(coast, [](long x, long) { return x <= 224 ? 4.5 : std::nan(""); });
+  int drawn = 0;
+  for (const auto& cell : cells)
+  {
+    const auto drawing = waveDrawing(coast, lattice, cell, settings);
+    if (!drawing)
+      continue;
+    ++drawn;
+    BOOST_CHECK_MESSAGE(drawing->xmax() <= 224 + 1e-6, "cell " << cell.i << "," << cell.j);
+    BOOST_CHECK(inside_cell(*drawing, lattice, cell));
+  }
+  // the four cells of the left half
+  BOOST_CHECK_EQUAL(drawn, 4);
+
+  // A calm sea
+  NodeGrid calm(0, 0, 448, 448, 0);
+  fill(calm, [](long, long) { return 2.5; });
+  Ink ink(0, 0);
+  drawWaves(ink, calm, lattice, cells, settings);
+  BOOST_CHECK(ink.empty());
+  drawWaves(ink, grid, lattice, cells, settings);
+  BOOST_CHECK(!ink.empty());
+}
+
+BOOST_AUTO_TEST_CASE(train_near_the_coast_is_moved_or_shortened)
+{
+  // The sea ends in the middle of the cell: the train must still fit on the water
+  Lattice lattice;
+  lattice.spacing = 112;
+  WaveSettings settings;
+  const Cell cell{0, 0};
+  for (long coast = 60; coast <= 104; coast += 8)
+  {
+    NodeGrid grid(0, 0, 112, 112, 0);
+    fill(grid, [coast](long x, long) { return x <= coast ? 6.0 : std::nan(""); });
+    const auto drawing = waveDrawing(grid, lattice, cell, settings);
+    if (drawing)
+    {
+      BOOST_CHECK_MESSAGE(drawing->xmax() <= coast + 1e-6, "coast at " << coast);
+      BOOST_CHECK(inside_cell(*drawing, lattice, cell));
+      // 6 metres are four crests in open water: five strokes
+      BOOST_CHECK(drawing->subpaths(Pen::Outline) <= 5U);
+      BOOST_CHECK(drawing->subpaths(Pen::Outline) >= 3U);
+    }
+  }
+  // With the coast far to the right the whole train is drawn
+  NodeGrid open(0, 0, 112, 112, 0);
+  fill(open, [](long, long) { return 6.0; });
+  const auto whole = waveDrawing(open, lattice, cell, settings);
+  BOOST_REQUIRE(whole);
+  BOOST_CHECK_EQUAL(whole->subpaths(Pen::Outline), 5U);
+  // and with only a strip of water a shorter train or none
+  NodeGrid strip(0, 0, 112, 112, 0);
+  fill(strip, [](long x, long) { return x <= 64 ? 6.0 : std::nan(""); });
+  const auto shorter = waveDrawing(strip, lattice, cell, settings);
+  if (shorter)
+    BOOST_CHECK(shorter->subpaths(Pen::Outline) < 5U);
+}
+
+BOOST_AUTO_TEST_CASE(train_too_large_for_its_cell_is_drawn_smaller)
+{
+  Lattice lattice;
+  lattice.spacing = 48;
+  WaveSettings settings;
+  NodeGrid grid(0, 0, 96, 96, 0);
+  fill(grid, [](long, long) { return 8.0; });
+  for (const auto& cell : lattice.cells(0, 0, 96, 96))
+  {
+    const auto drawing = waveDrawing(grid, lattice, cell, settings);
+    BOOST_REQUIRE(drawing);
+    BOOST_CHECK(inside_cell(*drawing, lattice, cell));
+    BOOST_CHECK_EQUAL(drawing->subpaths(Pen::Outline), 5U);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(waves_face_the_way_they_travel)
+{
+  Lattice lattice;
+  lattice.spacing = 112;
+  WaveSettings settings;
+  const Cell cell{0, 0};
+  NodeGrid east(0, 0, 112, 112, 0);
+  NodeGrid west(0, 0, 112, 112, 0);
+  NodeGrid none(0, 0, 112, 112, 0);
+  for (int iy = 0; iy < east.height(); iy++)
+    for (int ix = 0; ix < east.width(); ix++)
+    {
+      east.set(ix, iy, 4.5, 1, 0);
+      west.set(ix, iy, 4.5, -1, 0);
+      none.set(ix, iy, 4.5, 0, 0);
+    }
+  const auto a = waveDrawing(east, lattice, cell, settings);
+  const auto b = waveDrawing(west, lattice, cell, settings);
+  const auto c = waveDrawing(none, lattice, cell, settings);
+  BOOST_REQUIRE(a && b && c);
+  // The lip of the first stroke ends ahead of the start of the stroke
+  const auto& ca = a->commands(Pen::Outline);
+  const auto& cb = b->commands(Pen::Outline);
+  const auto& cc = c->commands(Pen::Outline);
+  BOOST_CHECK(ca[1].p1.x > ca[0].p1.x);
+  BOOST_CHECK(cb[1].p1.x < cb[0].p1.x);
+  // Without a direction the waves face right
+  BOOST_CHECK(cc[1].p1.x > cc[0].p1.x);
+}
+
+BOOST_AUTO_TEST_CASE(wave_drawings_are_tile_independent)
+{
+  Lattice lattice;
+  lattice.spacing = 112;
+  lattice.pattern = {"x.", ".x"};
+  WaveSettings settings;
+  // The steepest skew: the train fills its cell from top to bottom
+  settings.skew = 45;
+  const Cell cell{1, 1};
+  const auto field = [](long x, long y) { return 4.0 + 0.004 * x + 0.002 * y; };
+
+  // One image shows the cell in its middle, the other one nothing but the cell
+  NodeGrid wide(0, 0, 448, 448, 0);
+  NodeGrid narrow(112, 112, 224, 224, 0);
+  for (auto* grid : {&wide, &narrow})
+    for (int iy = 0; iy < grid->height(); iy++)
+      for (int ix = 0; ix < grid->width(); ix++)
+        grid->set(ix, iy, field(grid->x(ix), grid->y(iy)), 0.1, -0.995);
+
+  Ink one(0, 0);
+  Ink two(100, 100);
+  drawWaves(one, wide, lattice, {cell}, settings);
+  drawWaves(two, narrow, lattice, {cell}, settings);
+  const auto a = path_numbers(one.svg());
+  const auto b = path_numbers(two.svg());
+  BOOST_REQUIRE(!a.empty());
+  BOOST_REQUIRE_EQUAL(a.size(), b.size());
+  for (std::size_t k = 0; k < a.size(); k++)
+    BOOST_CHECK_SMALL(a[k] - b[k] - 100, 1e-9);
+}
+
+BOOST_AUTO_TEST_CASE(skewed_trains_stay_in_their_cells)
+{
+  Lattice lattice;
+  lattice.spacing = 112;
+  lattice.pattern = {"x.", ".x"};
+  WaveSettings settings;
+  settings.skew = 45;
+  NodeGrid grid(-224, -224, 224, 224, 0);
+  // Travelling straight up the screen: the steepest skew
+  for (int iy = 0; iy < grid.height(); iy++)
+    for (int ix = 0; ix < grid.width(); ix++)
+      grid.set(ix, iy, 7.0, 0, -1);
+  int drawn = 0;
+  for (const auto& cell : lattice.cells(-224, -224, 224, 224))
+  {
+    const auto drawing = waveDrawing(grid, lattice, cell, settings);
+    BOOST_REQUIRE(drawing);
+    ++drawn;
+    BOOST_CHECK(drawing->finite());
+    BOOST_CHECK_MESSAGE(inside_cell(*drawing, lattice, cell), "cell " << cell.i << "," << cell.j);
+    // Really skewed: much taller than an upright train of 16.5 pixels
+    BOOST_CHECK(drawing->ymax() - drawing->ymin() > 50);
+  }
+  BOOST_CHECK_EQUAL(drawn, 8);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
