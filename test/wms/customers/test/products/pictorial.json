@@ -1,0 +1,39 @@
+{
+    "title": "Pictorial waves and wind",
+    "abstract": "Wave trains where the waves are high and wind marks where the wind is strong",
+    "producer": "pictorial",
+    "projection":
+    {
+	"crs": "data",
+	"xsize": 500,
+	"ysize": 500
+    },
+    "views":
+    [
+        {
+	    "qid": "v1",
+            "layers":
+	    [
+                {
+		    "qid": "waves",
+                    "layer_type": "pictorial",
+                    "subject": "waves",
+		    "parameter": "SigWaveHeight",
+		    "direction": "WaveDirection",
+		    "skew": 30
+                },
+                {
+		    "qid": "wind",
+                    "layer_type": "pictorial",
+                    "subject": "wind",
+		    "u": "WindUMS",
+		    "v": "WindVMS",
+		    "land":
+		    {
+			"parameter": "LandSeaMask"
+		    }
+                }
+            ]
+        }
+    ]
+}

@@ -4386,6 +4386,47 @@
     </Layer>
     
     <Layer queryable="1">
+      <Name>test:pictorial</Name>
+      <Title>Pictorial waves and wind</Title>
+      <Abstract>Wave trains where the waves are high and wind marks where the wind is strong</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-25</westBoundLongitude>
+        <eastBoundLongitude>45</eastBoundLongitude>
+        <southBoundLatitude>48</southBoundLatitude>
+        <northBoundLatitude>75</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-25" miny="48" maxx="45" maxy="75"/>
+      <BoundingBox CRS="CRS:83" minx="-25" miny="48" maxx="45" maxy="75"/>
+      <BoundingBox CRS="CRS:84" minx="-25" miny="48" maxx="45" maxy="75"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-2559084.66179" miny="-4576389.53081" maxx="2624909.31397" maxy="-2802288.36947"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2093861.75205" miny="-4187723.10546" maxx="1769808.42795" maxy="-1804341.79271"/>
+      <BoundingBox CRS="EPSG:3035" minx="2765157.61332" miny="1819906.55398" maxx="6017452.22115" maxy="6811028.95588"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
+      <BoundingBox CRS="EPSG:3857" minx="-2782987.26983" miny="6106854.83489" maxx="5009377.0857" maxy="12932243.112"/>
+      <BoundingBox CRS="EPSG:4326" minx="48" miny="-25" maxx="75" maxy="45"/>
+      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2026-12-25T00:00:00Z</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2026-12-22T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2026-12-22T00:00:00Z</Dimension>
+      
+    </Layer>
+    
+    <Layer queryable="1">
       <Name>test:precipitation</Name>
       <Title>Demo product</Title>
       <CRS>AUTO2:42001</CRS>
@@ -5451,7 +5492,9 @@
       <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-09-09T00:00:00Z,2008-09-09T03:00:00Z,2008-09-09T06:00:00Z,2008-09-09T09:00:00Z,2008-09-09T12:00:00Z,2008-09-09T15:00:00Z,2008-09-09T18:00:00Z,2008-09-09T21:00:00Z,2008-09-10T00:00:00Z,2008-09-10T03:00:00Z,2008-09-10T06:00:00Z,2008-09-10T09:00:00Z,2008-09-10T12:00:00Z,2008-09-10T15:00:00Z,2008-09-10T18:00:00Z,2008-09-10T21:00:00Z,2008-09-11T00:00:00Z,2008-09-11T03:00:00Z,2008-09-11T06:00:00Z,2008-09-11T09:00:00Z,2008-09-11T12:00:00Z,2008-09-11T15:00:00Z,2008-09-11T18:00:00Z,2008-09-11T21:00:00Z,2008-09-12T00:00:00Z,2008-09-12T03:00:00Z,2008-09-12T06:00:00Z,2008-09-12T09:00:00Z,2008-09-12T12:00:00Z,2008-09-12T15:00:00Z,2008-09-12T18:00:00Z,2008-09-12T21:00:00Z,2008-09-13T00:00:00Z,2008-09-13T03:00:00Z,2008-09-13T06:00:00Z,2008-09-13T09:00:00Z,2008-09-13T12:00:00Z,2008-09-13T15:00:00Z,2008-09-13T18:00:00Z,2008-09-13T21:00:00Z,2008-09-14T00:00:00Z,2008-09-14T06:00:00Z,2008-09-14T12:00:00Z,2008-09-14T18:00:00Z,2008-09-15T00:00:00Z,2008-09-15T06:00:00Z,2008-09-15T12:00:00Z,2008-09-15T18:00:00Z,2008-09-16T00:00:00Z,2008-09-16T06:00:00Z,2008-09-16T12:00:00Z,2008-09-16T18:00:00Z,2008-09-17T00:00:00Z,2008-09-17T06:00:00Z,2008-09-17T12:00:00Z,2008-09-17T18:00:00Z,2008-09-18T00:00:00Z,2008-09-18T06:00:00Z,2008-09-18T12:00:00Z,2008-09-18T18:00:00Z,2008-09-19T00:00:00Z</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-09-09T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-09-09T00:00:00Z</Dimension>
-      <Dimension name="elevation" units="hPa" default="850" multipleValues="0" nearestValue="0">1000,925,850,700,500,300</Dimension><Style>
+      
+      <Dimension name="elevation" units="hPa" default="850" multipleValues="0" nearestValue="0">1000,925,850,700,500,300</Dimension>
+      <Style>
         <Name>default</Name>
         <Title>Default style</Title>
         <LegendURL width="650" height="990">

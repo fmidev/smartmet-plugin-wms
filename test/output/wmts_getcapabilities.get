@@ -6350,6 +6350,67 @@
                    template="http://localhost/wmts/1.0.0/test:osm:protomaps-light/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
     </Layer>
     <Layer>
+      <ows:Title>Pictorial waves and wind</ows:Title>
+      <ows:Abstract>Wave trains where the waves are high and wind marks where the wind is strong</ows:Abstract>
+      <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
+        <ows:LowerCorner>-25 48</ows:LowerCorner>
+        <ows:UpperCorner>45 75</ows:UpperCorner>
+      </ows:WGS84BoundingBox>
+      <ows:Identifier>test:pictorial</ows:Identifier>
+      <Style>
+        <ows:Title>Default</ows:Title>
+        <ows:Identifier>default</ows:Identifier>
+      </Style>
+      <Format>application/x-datatile+png</Format>
+      <Format>image/png</Format>
+      <Format>image/svg+xml</Format>
+      <Format>image/tiff</Format>
+      <Format>image/webp</Format>
+      <InfoFormat>application/json</InfoFormat>
+      <InfoFormat>text/html</InfoFormat>
+      <Dimension>
+        <ows:Identifier>Time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2026-12-25T00:00:00Z</Default>
+        <Current>true</Current>
+        <Value>2026-12-25T00:00:00Z</Value>
+      </Dimension>
+      <Dimension>
+        <ows:Identifier>Reference_time</ows:Identifier>
+        <ows:UOM>ISO8601</ows:UOM>
+        <Default>2026-12-22T00:00:00Z</Default>
+        <Value>2026-12-22T00:00:00Z</Value>
+      </Dimension>
+      <TileMatrixSetLink>
+        <TileMatrixSet>EPSG:3035</TileMatrixSet>
+      </TileMatrixSetLink>
+      <TileMatrixSetLink>
+        <TileMatrixSet>EPSG:3067</TileMatrixSet>
+      </TileMatrixSetLink>
+      <TileMatrixSetLink>
+        <TileMatrixSet>EPSG:3857</TileMatrixSet>
+      </TileMatrixSetLink>
+      <TileMatrixSetLink>
+        <TileMatrixSet>EPSG:4326</TileMatrixSet>
+      </TileMatrixSetLink>
+
+      <ResourceURL format="image/png"
+                   resourceType="tile"
+                   template="http://localhost/wmts/1.0.0/test:pictorial/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png"/>
+      <ResourceURL format="image/webp"
+                   resourceType="tile"
+                   template="http://localhost/wmts/1.0.0/test:pictorial/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.webp"/>
+      <ResourceURL format="application/x-datatile+png"
+                   resourceType="tile"
+                   template="http://localhost/wmts/1.0.0/test:pictorial/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.datatile"/>
+      <ResourceURL format="application/json"
+                   resourceType="FeatureInfo"
+                   template="http://localhost/wmts/1.0.0/test:pictorial/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.json"/>
+      <ResourceURL format="text/html"
+                   resourceType="FeatureInfo"
+                   template="http://localhost/wmts/1.0.0/test:pictorial/{Style}/{Time}/{Reference_time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}/{J}/{I}.html"/>
+    </Layer>
+    <Layer>
       <ows:Title>Demo product</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
         <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>

@@ -1,0 +1,1 @@
+GET /tiles/collections/test:pictorial/tiles/EPSG:3857/5/8/16?f=png&TIME=20261225T000000 HTTP/1.0
