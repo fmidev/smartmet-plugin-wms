@@ -12,7 +12,7 @@ PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation 
         test_press_unicodelayout test_press_pangomeasure test_press_hyphenation \
         test_press_paragraph test_press_blocks test_press_repeat test_press_cellfactor test_press_thinning test_press_isolinelabel \
         test_press_minstroke test_label_zero_sign \
-        test_colormap test_tile_matrix test_distance_units test_contour_usage test_precontour_store test_precontour_selection test_precontour_disk_store test_fast_hash test_precontour_queue
+        test_colormap test_tile_matrix test_distance_units test_contour_usage test_precontour_store test_precontour_selection test_precontour_disk_store test_fast_hash test_precontour_queue test_svg_resources
 ifeq ($(WMS_PRESS_CMYK),1)
 PROGS += press_cmyk_tool test_press_pdfcmyk
 endif
@@ -163,6 +163,10 @@ TILEMATRIX_OBJS = ../../obj/wmts/TileMatrix.o ../../obj/ogc/AxisOrder.o
 
 $(TILEMATRIX_OBJS): FORCE
 	$(MAKE) -C ../.. $(patsubst ../../%,%,$@)
+
+# References to SVG resources are plain string handling
+test_svg_resources: test_svg_resources.cpp ../../wms/SvgResources.cpp ../../wms/SvgResources.h
+	$(CXX) $(CXXFLAGS) -o $@ test_svg_resources.cpp ../../wms/SvgResources.cpp -lsmartmet-macgyver -lfmt $(LIBS)
 
 test_tile_matrix: test_tile_matrix.cpp $(TILEMATRIX_OBJS)
 	$(CXX) $(CXXFLAGS) -DUNIX -o $@ $< $(TILEMATRIX_OBJS) -lsmartmet-gis -lsmartmet-macgyver -lfmt \
@@ -436,6 +440,7 @@ test: $(PROGS)
 	./test_precontour_queue --log_level=message
 	./test_fast_hash --log_level=message
 	./test_tile_matrix --log_level=message
+	./test_svg_resources --log_level=message
 	./test_distance_units --log_level=message
 	./test_press_settings --log_level=message
 	./test_label_zero_sign --log_level=message

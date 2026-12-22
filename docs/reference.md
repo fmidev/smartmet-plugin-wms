@@ -5181,6 +5181,9 @@ Multiple parameters are separated by `&`:
 "filter": "url(#rectbackground?border=black&background=white&borderwidth=1)"
 ```
 
+Parameter names may contain letters, digits, `_` and `-`, and values also the characters `#.,%+`;
+any other character is an error. A parameter without a value is ignored, so its default is used.
+
 **Supported SVG attributes for parameterised references:**
 
 | Attribute | Resource type |

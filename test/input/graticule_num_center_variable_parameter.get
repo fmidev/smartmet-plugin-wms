@@ -1,0 +1,2 @@
+GET /dali?customer=test&product=graticule_num_center&l1.attributes.filter=url(%23halo%3Fradius%3D%24%28radius%29)&quiet=1 HTTP/1.0
+

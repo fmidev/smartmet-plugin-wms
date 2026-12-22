@@ -3,8 +3,8 @@
 #include "Attributes.h"
 #include "Config.h"
 #include "State.h"
+#include "SvgResources.h"
 #include <ctpp2/CDT.hpp>
-#include <grid-files/common/GeneralFunctions.h>
 #include <json/value.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
@@ -383,32 +383,7 @@ bool Attributes::getLocalIriAndParameters(const std::string& theName,
     if (att == attributes.end())
       return false;
 
-    const auto& att_value = att->second;
-    if (att_value.empty() || att_value.substr(0, 5) != "url(#" || att_value.back() != ')')
-      return false;
-
-    // Return the local name
-    std::string str = att_value.substr(5, att_value.size() - 6);
-
-    std::vector<std::string> list;
-    splitString(str, '?', list);
-    iri = list[0];
-    if (list.size() > 1)
-    {
-      std::vector<std::string> paramList;
-      splitString(list[1], '&', paramList);
-      for (const auto& p : paramList)
-      {
-        std::vector<std::string> param;
-        splitString(p, '=', param);
-        if (param.size() == 2)
-        {
-          parameters.insert(std::pair<std::string, std::string>(param[0], param[1]));
-          // std::cout << "PARAM [" << param[0] << "][" << param[1] << "]\n";
-        }
-      }
-    }
-    return true;
+    return SvgResources::parseLocalIri(att->second, iri, parameters);
   }
   catch (...)
   {
