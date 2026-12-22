@@ -4,8 +4,8 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
-Version: 26.12.21
-Release: 6%{?dist}.fmi
+Version: 26.12.22
+Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -230,6 +230,13 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Tue Dec 22 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.22-1.fmi
+- Precontouring and request triggered contouring share the grid job keys
+- Evicted grid contours are precontoured again
+- Requested contouring jobs are no longer blocked by precontouring jobs waiting for a low load
+- Grid jobs of replaced generations are cancelled
+- Request triggered contouring works without the usage statistics
+
 * Mon Dec 21 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.21-6.fmi
 - Request triggered contouring (precontour.triggered): a request finding no stored contours queues the full grid contours of its field for later requests
 - Layers with a smoothing or Bezier filter no longer use full grid contours
