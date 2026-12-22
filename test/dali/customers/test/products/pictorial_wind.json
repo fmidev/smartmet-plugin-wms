@@ -1,0 +1,47 @@
+{
+  "title": "Wind marks where the wind speed is at least 10.8 m/s",
+  "producer": "pictorial",
+  "projection": {
+    "crs": "EPSG:3857",
+    "x1": -332219.105336176,
+    "y1": 6946830.143915746,
+    "x2": 3894442.81072093,
+    "y2": 12112750.263541099,
+    "xsize": 864,
+    "ysize": 1056
+  },
+  "views": [
+    {
+      "qid": "v1",
+      "layers": [
+        {
+          "layer_type": "background",
+          "attributes": {
+            "fill": "#efe6d2"
+          }
+        },
+        {
+          "qid": "land",
+          "layer_type": "map",
+          "map": {
+            "schema": "natural_earth",
+            "table": "admin_0_countries",
+            "minarea": 50
+          },
+          "attributes": {
+            "fill": "#e3d6b8",
+            "stroke": "#6b5a47",
+            "stroke-width": "0.6px"
+          }
+        },
+        {
+          "qid": "wind",
+          "layer_type": "pictorial",
+          "subject": "wind",
+          "u": "WindUMS",
+          "v": "WindVMS"
+        }
+      ]
+    }
+  ]
+}

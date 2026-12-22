@@ -1,0 +1,105 @@
+{
+  "title": "Two adjoining tiles one above the other: the drawings must continue across the edge",
+  "producer": "pictorial",
+  "width": 256,
+  "height": 512,
+  "views": [
+    {
+      "qid": "paper",
+      "layers": [
+        {
+          "tag": "rect",
+          "attributes": {
+            "width": "100%",
+            "height": "100%",
+            "fill": "#efe6d2"
+          }
+        }
+      ]
+    },
+    {
+      "qid": "north",
+      "projection": {
+        "crs": "EPSG:3857",
+        "x1": 0.0,
+        "y1": 10018754.171394622,
+        "x2": 1252344.2714243277,
+        "y2": 11271098.442818949,
+        "xsize": 256,
+        "ysize": 256
+      },
+      "attributes": {
+        "id": "north",
+        "transform": "translate(0,0)"
+      },
+      "layers": [
+        {
+          "qid": "north_waves",
+          "layer_type": "pictorial",
+          "subject": "waves",
+          "parameter": "SigWaveHeight",
+          "direction": "WaveDirection",
+          "skew": 30,
+          "attributes": {
+            "id": "north_waves"
+          }
+        },
+        {
+          "qid": "north_wind",
+          "layer_type": "pictorial",
+          "subject": "wind",
+          "u": "WindUMS",
+          "v": "WindVMS",
+          "land": {
+            "parameter": "LandSeaMask"
+          },
+          "attributes": {
+            "id": "north_wind"
+          }
+        }
+      ]
+    },
+    {
+      "qid": "south",
+      "projection": {
+        "crs": "EPSG:3857",
+        "x1": 0.0,
+        "y1": 8766409.899970295,
+        "x2": 1252344.2714243277,
+        "y2": 10018754.171394622,
+        "xsize": 256,
+        "ysize": 256
+      },
+      "attributes": {
+        "id": "south",
+        "transform": "translate(0,256)"
+      },
+      "layers": [
+        {
+          "qid": "south_waves",
+          "layer_type": "pictorial",
+          "subject": "waves",
+          "parameter": "SigWaveHeight",
+          "direction": "WaveDirection",
+          "skew": 30,
+          "attributes": {
+            "id": "south_waves"
+          }
+        },
+        {
+          "qid": "south_wind",
+          "layer_type": "pictorial",
+          "subject": "wind",
+          "u": "WindUMS",
+          "v": "WindVMS",
+          "land": {
+            "parameter": "LandSeaMask"
+          },
+          "attributes": {
+            "id": "south_wind"
+          }
+        }
+      ]
+    }
+  ]
+}

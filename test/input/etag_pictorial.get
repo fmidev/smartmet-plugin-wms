@@ -1,0 +1,5 @@
+GET /dali?customer=test&product=pictorial_waves_skew&time=202612250000 HTTP/1.0
+GET /dali?customer=test&product=pictorial_waves_skew&time=202612250000 HTTP/1.0
+GET /dali?customer=test&product=pictorial_waves_skew&time=202612250000&waves.skew=15 HTTP/1.0
+GET /dali?customer=test&product=pictorial_waves_skew&time=202612250000&waves.spacing=96 HTTP/1.0
+GET /dali?customer=test&product=pictorial_waves_skew&time=202612250000&waves.classes=4 HTTP/1.0

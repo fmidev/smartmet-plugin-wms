@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=pictorial_wind_land&time=202612250000&type=png HTTP/1.0

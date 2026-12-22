@@ -1,0 +1,26 @@
+{
+  "title": "A parameter which the data does not have is an error",
+  "producer": "pictorial",
+  "projection": {
+    "crs": "EPSG:3857",
+    "x1": -332219.105336176,
+    "y1": 6946830.143915746,
+    "x2": 3894442.81072093,
+    "y2": 12112750.263541099,
+    "xsize": 864,
+    "ysize": 1056
+  },
+  "views": [
+    {
+      "qid": "v1",
+      "layers": [
+        {
+          "qid": "waves",
+          "layer_type": "pictorial",
+          "subject": "waves",
+          "parameter": "Humidity"
+        }
+      ]
+    }
+  ]
+}

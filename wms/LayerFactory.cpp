@@ -20,6 +20,7 @@
 #include "MapLayer.h"
 #include "NullLayer.h"
 #include "NumberLayer.h"
+#include "PictorialLayer.h"
 #include "WeatherFrontsLayer.h"
 #ifndef WITHOUT_OSM
 #include "OSMLayer.h"
@@ -104,6 +105,7 @@ Layer* create(const Json::Value& theJson)
         {"osm", make_layer<OSMLayer>},
 #endif
         {"number", make_layer<NumberLayer>},
+        {"pictorial", make_layer<PictorialLayer>},
         {"raster", make_layer<RasterLayer>},
         {"satellite", make_layer<SatelliteLayer>},
         {"geotiff", make_layer<GeoTiffLayer>},
