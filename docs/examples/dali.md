@@ -93,6 +93,8 @@ Each request URL is decomposed into a table showing every query parameter and it
     - <sub>[windbarb](#windbarb--classic-wind-barbs) · [windrose](#windrose--wind-roses-at-stations)</sub>
   - [Observed Wind with Temperature](#observed-wind-with-temperature)
     - <sub>[opendata_meteorological_wind_keyword](#opendata_meteorological_wind_keyword--wind-by-keyword) · [opendata_meteorological_wind_keyword_plustemperatures](#opendata_meteorological_wind_keyword_plustemperatures--wind--temperature) · [opendata_meteorological_wind_grid](#opendata_meteorological_wind_grid--wind-on-grid) · [opendata_meteorological_wind_data_plustemperatures](#opendata_meteorological_wind_data_plustemperatures--wind--temperature-data) · [opendata_meteorological_wind_data_plustemperatures_aggregate_max](#opendata_meteorological_wind_data_plustemperatures_aggregate_max--time-aggregated-max-wind)</sub>
+  - [Pictorial Waves and Wind](#pictorial-waves-and-wind)
+    - <sub>[pictorial_waves](#pictorial_waves--wave-trains-on-a-rough-sea) · [pictorial_waves_skew](#pictorial_waves_skew--wave-trains-leaning-to-their-direction) · [pictorial_wind](#pictorial_wind--curling-wind-marks) · [pictorial_wind_land](#pictorial_wind_land--small-wind-marks-on-land) · [pictorial_map](#pictorial_map--waves-and-wind-over-temperature) · [pictorial_tiles](#pictorial_tiles--pictures-which-continue-over-tile-edges) · [pictorial_wind_grid](#pictorial_wind_grid--wind-marks-from-grid-data)</sub>
 - [Annotations and SVG Styling](#annotations-and-svg-styling)
   - [Time and Timezone](#time-and-timezone)
     - <sub>[timelayer](#timelayer--time-annotation) · [timezone](#timezone--time-in-local-timezone)</sub>
@@ -3275,6 +3277,153 @@ Uses SmartMet time-aggregation function syntax to compute maximum wind speed ove
 **Output:**
 
 ![opendata_meteorological_wind_data_plustemperatures_aggregate_max](../images/dali/opendata_meteorological_wind_data_plustemperatures_aggregate_max.png)
+
+---
+
+### Pictorial Waves and Wind
+
+The `pictorial` layer draws wave trains and wind marks as engraved pictures generated from the data, see [PictorialLayer](../reference.md#pictoriallayer).  The examples use one forecast time of the ECMWF open data, described in [`test/data/pictorial/README.md`](../../test/data/pictorial/README.md): a storm west of Norway with gale force winds and waves of up to ten metres.
+
+#### pictorial_waves — Wave trains on a rough sea
+
+**Input:** [`test/input/pictorial_waves.get`](../../test/input/pictorial_waves.get)
+
+```
+GET /dali?customer=test&product=pictorial_waves&time=202612250000&type=png HTTP/1.0
+```
+
+| Parameter | Value | Description |
+|-----------|-------|-------------|
+| `product` | `pictorial_waves` | Product JSON: [`test/dali/customers/test/products/pictorial_waves.json`](../../test/dali/customers/test/products/pictorial_waves.json) |
+| `time` | `202612250000` | Valid time: 2026-12-25 00:00 UTC |
+| `type` | `png` | PNG output |
+
+A layer with `"subject": "waves"` draws a train of breaking waves where the significant wave height (`"parameter": "SigWaveHeight"`) is at least three metres: two crests from 3 m, three from 4 m and four from 5 m.  The trains face the way the waves travel (`"direction": "WaveDirection"`).  There is at most one train in a cell of 112 pixels and only every other cell is used, so the sea stays readable.  A train which would run ashore is moved, drawn with fewer crests or left out.
+
+**Output:**
+
+![pictorial_waves](../images/dali/pictorial_waves.png)
+
+---
+
+#### pictorial_waves_skew — Wave trains leaning to their direction
+
+**Input:** [`test/input/pictorial_waves_skew.get`](../../test/input/pictorial_waves_skew.get)
+
+```
+GET /dali?customer=test&product=pictorial_waves_skew&time=202612250000&type=png HTTP/1.0
+```
+
+| Parameter | Value | Description |
+|-----------|-------|-------------|
+| `product` | `pictorial_waves_skew` | Product JSON: [`test/dali/customers/test/products/pictorial_waves_skew.json`](../../test/dali/customers/test/products/pictorial_waves_skew.json) |
+
+The same layer with `"skew": 30`.  The water line of a train climbs or falls towards the direction of travel by at most 30 degrees, which shows the direction better than the two facings alone.  The train is sheared and not turned, so the crests stay upright.
+
+**Output:**
+
+![pictorial_waves_skew](../images/dali/pictorial_waves_skew.png)
+
+---
+
+#### pictorial_wind — Curling wind marks
+
+**Input:** [`test/input/pictorial_wind.get`](../../test/input/pictorial_wind.get)
+
+```
+GET /dali?customer=test&product=pictorial_wind&time=202612250000&type=png HTTP/1.0
+```
+
+| Parameter | Value | Description |
+|-----------|-------|-------------|
+| `product` | `pictorial_wind` | Product JSON: [`test/dali/customers/test/products/pictorial_wind.json`](../../test/dali/customers/test/products/pictorial_wind.json) |
+
+A layer with `"subject": "wind"` draws a mark where the wind speed is at least 10.8 m/s.  The lines of a mark follow the wind and curl over at the end towards which the wind blows, and their number is the class of the speed: one line from 10.8 m/s, two from 13.9 m/s, three from 17.2 m/s and four from 20.8 m/s (6 to 9 on the Beaufort scale).  The wind is read from the components `"u": "WindUMS"` and `"v": "WindVMS"`.
+
+**Output:**
+
+![pictorial_wind](../images/dali/pictorial_wind.png)
+
+---
+
+#### pictorial_wind_land — Small wind marks on land
+
+**Input:** [`test/input/pictorial_wind_land.get`](../../test/input/pictorial_wind_land.get)
+
+```
+GET /dali?customer=test&product=pictorial_wind_land&time=202612250000&type=png HTTP/1.0
+```
+
+| Parameter | Value | Description |
+|-----------|-------|-------------|
+| `product` | `pictorial_wind_land` | Product JSON: [`test/dali/customers/test/products/pictorial_wind_land.json`](../../test/dali/customers/test/products/pictorial_wind_land.json) |
+
+The wind is seldom strong enough on land for a mark.  With `"land": {"parameter": "LandSeaMask"}` a wind of at least 3.4 m/s gets the mark of one line at three quarters of its size where the land-sea mask of the data says land, to show where the wind blows.  The settings `limit` and `scale` of the group change the lowest speed and the size.
+
+**Output:**
+
+![pictorial_wind_land](../images/dali/pictorial_wind_land.png)
+
+---
+
+#### pictorial_map — Waves and wind over temperature
+
+**Input:** [`test/input/pictorial_map.get`](../../test/input/pictorial_map.get)
+
+```
+GET /dali?customer=test&product=pictorial_map&time=202612250000&type=png HTTP/1.0
+```
+
+| Parameter | Value | Description |
+|-----------|-------|-------------|
+| `product` | `pictorial_map` | Product JSON: [`test/dali/customers/test/products/pictorial_map.json`](../../test/dali/customers/test/products/pictorial_map.json) |
+
+Both subjects over temperature isobands, each as a layer of its own.  The default lattices interleave: the wind marks stand in the cells which the wave trains leave free, so the two never meet.
+
+**Output:**
+
+![pictorial_map](../images/dali/pictorial_map.png)
+
+---
+
+#### pictorial_tiles — Pictures which continue over tile edges
+
+**Input:** [`test/input/pictorial_tiles.get`](../../test/input/pictorial_tiles.get)
+
+```
+GET /dali?customer=test&product=pictorial_tiles&time=202612250000 HTTP/1.0
+```
+
+| Parameter | Value | Description |
+|-----------|-------|-------------|
+| `product` | `pictorial_tiles` | Product JSON: [`test/dali/customers/test/products/pictorial_tiles.json`](../../test/dali/customers/test/products/pictorial_tiles.json) |
+
+Two adjoining Web Mercator tiles of zoom level 5 drawn as two views, one above the other.  The lattice of the pictures is fixed to the pixel grid of the tiles continued to the origin of the coordinate system, so both tiles draw the same picture for a cell which they share and the wave train at the shared edge is whole.  The check [`test/checks/pictorial_tiles.sh`](../../test/checks/pictorial_tiles.sh) verifies that the two views print the same numbers for every line which reaches over the edge.
+
+**Output:**
+
+![pictorial_tiles](../images/dali/pictorial_tiles.png)
+
+---
+
+#### pictorial_wind_grid — Wind marks from grid data
+
+**Input:** [`test/input/pictorial_wind_grid.get`](../../test/input/pictorial_wind_grid.get)
+
+```
+GET /dali?customer=grid&product=pictorial_wind_grid&time=200808050900 HTTP/1.0
+```
+
+| Parameter | Value | Description |
+|-----------|-------|-------------|
+| `customer` | `grid` | Grid engine products |
+| `product` | `pictorial_wind_grid` | Product JSON: [`test/dali/customers/grid/products/pictorial_wind_grid.json`](../../test/dali/customers/grid/products/pictorial_wind_grid.json) |
+
+The same layer with `"source": "grid"`: the wind components `U-MS` and `V-MS` are read from the grid engine.  The winds of the summer day of the test data are light, so the class limits are lowered with `"classes": [2, 4, 6, 8]`.  With grid data the projection of the product must be given.
+
+**Output:**
+
+![pictorial_wind_grid](../images/dali/pictorial_wind_grid.png)
 
 ---
 

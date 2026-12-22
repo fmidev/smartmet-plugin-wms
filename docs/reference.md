@@ -27,6 +27,7 @@ Table of Contents
       - [NullLayer](#nulllayer)
       - [CloudCeilingLayer](#cloudceilinglayer)
       - [StreamLayer](#streamlayer)
+      - [PictorialLayer](#pictoriallayer)
       - [RasterLayer](#rasterlayer)
       - [LegendLayer](#legendlayer)
       - [TimeLayer](#timelayer)
@@ -390,7 +391,7 @@ All the layers share some common attributes. In addition, each layer type has it
 <tr><td>qid</td><td>(string)</td><td>-</td><td colspan="2">An identified for the layer. Normally something simple such as "layer1" or "t2mlayer" or just "l1".</td></tr>
 <tr><td>css</td><td>(string)</td><td>-</td><td colspan="2">An external CSS file to be included into the style section. E.g.,  "isobands/temperature.css".</td></tr>
 <tr><td>attributes</td><td><i>Attributes</i></td><td>-</td><td colspan="2">The SVG attributes for the Layer level top SVG tag. Often the tag is &lt;g&gt;, but may be any other tag too for example when layer_type=tag is used.</td></tr>
-<tr><td rowspan="37">layer_type</td><td rowspan="37">(string)</td><td rowspan="37">"tag"</td><td colspan="2">The type of the layer. The observation layers (windrose, finnish_road_observation, present_weather_observation, cloud_ceiling) require the observation engine and metar requires the AVI engine.</td></tr>
+<tr><td rowspan="38">layer_type</td><td rowspan="38">(string)</td><td rowspan="38">"tag"</td><td colspan="2">The type of the layer. The observation layers (windrose, finnish_road_observation, present_weather_observation, cloud_ceiling) require the observation engine and metar requires the AVI engine.</td></tr>
 <tr><td><b>Value</b></td><td><b>Layer</b></td></tr>
 <tr><td>arrow</td><td>ArrowLayer</td></tr>
 <tr><td>background</td><td>BackgroundLayer</td></tr>
@@ -415,6 +416,7 @@ All the layers share some common attributes. In addition, each layer type has it
 <tr><td>null</td><td>NullLayer</td></tr>
 <tr><td>number</td><td>NumberLayer</td></tr>
 <tr><td>osm</td><td>OSMLayer</td></tr>
+<tr><td>pictorial</td><td>PictorialLayer</td></tr>
 <tr><td>postgis</td><td>PostGISLayer</td></tr>
 <tr><td>present_weather_observation</td><td>PresentWeatherObservationLayer</td></tr>
 <tr><td>raster</td><td>RasterLayer</td></tr>
@@ -1702,6 +1704,84 @@ The table below contains a list of attributes that can be defined for the stream
 | ystep       | (int)    | 20            | Streamline start point step size in y-direction.     |
 | precision   | (double) | 1.0           | Precision of the generated coordinates.              |
 
+
+#### PictorialLayer
+
+The pictorial layer draws the weather as small engraved pictures in the manner of old sea charts: trains of breaking waves where the sea is rough, and curling wind lines where the wind is strong. The pictures are generated from the data as SVG paths, so there are no symbols to define. The setting `subject` selects what is drawn. A product which shows both has one layer for the waves and another one for the wind.
+
+<img src="images/dali/pictorial_map.png">
+
+The strength is read from the build of a picture instead of a gradual change of its size:
+
+* **Waves** (`"subject": "waves"`). A wave train has two, three or four crests according to the class of the wave height (`classes`, by default from 3, 4 and 5 metres). Nothing is drawn below the first limit. The height of the main crest in pixels is `scale` times the wave height, limited to the range from `minheight` to `maxheight`. If `direction` is given the train faces the way the waves travel, to the left or to the right. With `skew` the water line of the train also climbs or falls towards the direction of travel, by the given angle at most. The train is sheared and not turned, so the crests stay upright. A train is kept on the water: if a part of it would lie where there is no wave data it is moved sideways inside its cell, then drawn with fewer crests, and finally left out.
+* **Wind** (`"subject": "wind"`). A wind mark is a small comb of one to four lines which follow the wind through the place of the mark and curl over at the end towards which the wind blows. The number of curled lines is the class of the wind speed (`classes`, by default from 10.8, 13.9, 17.2 and 20.8 m/s, which are 6 to 9 on the Beaufort scale). Nothing is drawn below the first limit. The exception is the land when the `land` group is given: there a wind of at least `land.limit` gets the mark of one line at `land.scale` of its size, to show where the wind blows. The wind is given as `speed` and `direction` or as the components `u` and `v`.
+
+The pictures are few by design. They stand on a lattice of square cells of `spacing` pixels. A cell holds at most one picture, which is placed at the highest value in the middle half of the cell and always stays inside the cell, so the pictures of a layer never overlap. `pattern` selects the cells in use: it is a list of equally long strings which is repeated over the lattice, and a cell is left empty where the pattern has a dot. The defaults interleave the two subjects. The waves take every other cell of a lattice of 112 pixels like the dark squares of a chessboard, and the wind takes three quarters of each light square on a lattice of 56 pixels. A wind mark then never meets a wave train, and there are three places for a wind mark for each place of a wave train.
+
+The lattice is fixed to the pixel grid of the image continued to the origin of the coordinate system, and the small variations between the pictures depend only on the cell. Adjoining images on the same pixel grid, such as map tiles, therefore draw exactly the same picture in a cell which they share, and a picture which reaches over the edge of a tile continues in the next one. All sizes are in pixels: zooming in does not enlarge the pictures but shows more of them.
+
+The layer reads gridded forecast data from the querydata engine or from the grid engine (`"source": "grid"`); observations and point data are errors. With grid data the projection must be given, `"crs": "data"` cannot be used. The common settings `producer`, `level`, `multiplier`, `offset` and `unit_conversion` work as in the other data layers, and the class limits are in the units of the converted values. The layer can also be used in WMS, WMTS and OGC API Tiles layers. It has no legend and no GetFeatureInfo output. It is drawn in the image formats only (SVG, PNG, WebP and PDF): the GeoJSON, KML, vector tile, GeoTIFF and data tile outputs do not include it.
+
+Without a `css` setting and a `class` attribute the layer draws with the ink of the engraved maps: stroke `#382d24` and fill `#392a20`, unless the attributes of the layer set them. The outlines are 1.1 pixels and the details 0.76 pixels wide.
+
+The layers of the image above (the test product `pictorial_map`):
+
+<pre><code><sub>
+{
+    "qid": "waves",
+    "layer_type": "pictorial",
+    "subject": "waves",
+    "parameter": "SigWaveHeight",
+    "direction": "WaveDirection",
+    "skew": 30,
+    "attributes":
+    {
+        "opacity": 0.8
+    }
+},
+{
+    "qid": "wind",
+    "layer_type": "pictorial",
+    "subject": "wind",
+    "u": "WindUMS",
+    "v": "WindVMS",
+    "land":
+    {
+        "parameter": "LandSeaMask"
+    },
+    "attributes":
+    {
+        "opacity": 0.8
+    }
+}
+</sub></code></pre>
+
+The table below contains a list of attributes that can be defined for the pictorial layer in addition to the common layer attributes. A setting of the other subject is an error.
+
+<pre><b>PictorialLayer </b></pre>
+| Name      | Type     | Default value | Description |
+| --------- | -------- | ------------- | ----------- |
+| subject   | (string) | -             | What is drawn: "waves" or "wind". Required. |
+| parameter | (string) | -             | Waves: the parameter name for the wave height. Required for waves. |
+| direction | (string) | -             | The parameter name for the direction the waves or the wind come from in degrees. Optional for waves, for wind used together with `speed`. |
+| speed     | (string) | -             | Wind: the parameter name for the wind speed. |
+| u         | (string) | -             | Wind: alternative U-component parameter for the wind. |
+| v         | (string) | -             | Wind: alternative V-component parameter for the wind. |
+| classes   | [double] | [3, 4, 5] for waves, [10.8, 13.9, 17.2, 20.8] for wind | Ascending class limits: one to three for waves, one to four for wind. A single limit may be given as a plain number. |
+| scale     | (double) | 2.6           | Waves: the height of the main crest in pixels for a wave height of one unit. |
+| minheight | (double) | 8.5           | Waves: the smallest height of the main crest in pixels. |
+| maxheight | (double) | 16.5          | Waves: the largest height of the main crest in pixels, at most 200. |
+| skew      | (double) | 0             | Waves: the largest angle in degrees by which the water line of a train climbs or falls towards the direction of travel, from 0 (level trains) to 45. Needs `direction`. |
+| land      | <i>PictorialLand</i> | - | Wind: draws small marks for lighter winds on land. |
+| spacing   | (int)    | 112 for waves, 56 for wind | The size of a lattice cell in pixels, from 24 to 1024. |
+| pattern   | [string] | ["x.", ".x"] for waves, ["..xx", "..x.", "xx..", ".x.."] for wind | The cells in use: a dot leaves a cell empty, any other character allows a picture in it. At most 64 rows of at most 64 characters, all equally long. |
+
+<pre><b>PictorialLand </b></pre>
+| Name      | Type     | Default value | Description |
+| --------- | -------- | ------------- | ----------- |
+| parameter | (string) | -             | The parameter name for the fraction of land (the land-sea mask) of the same producer. A place is land when the value is at least 0.5. Required. |
+| limit     | (double) | 3.4           | The lowest wind speed which gets a mark on land. Must be below the first class limit. |
+| scale     | (double) | 0.75          | The size of the land mark compared to the mark of one line, from 0.5 to 1. |
 
 #### RasterLayer
 

@@ -86,7 +86,7 @@ parameters must be added to the definitions.
 
 Unit tests exist in `test/unit/` (Boost.Test: label placement, isoline filter validation, smoother
 options, subdivide gate, Mapbox styles, MVT geometry, empty layer hashes, time dimension
-intervals and SVG resource references).
+intervals, SVG resource references and the drawings of the pictorial layer).
 
 ## Source layout
 
@@ -159,7 +159,7 @@ Optional engines: **Observation**, **Avi** (aviation), **Authentication**
 
 ### Product definitions
 
-Products are JSON files organized as `{root}/customers/{customer}/products/{product}.json`. Layers can be defined inline or referenced via `"json:path/to/layer.json"`. A product contains views, each view contains layers. Layer types include: `isoband`, `isoline`, `isolabel`, `arrow`, `symbol`, `number`, `circle`, `stream`, `map`, `postgis`, `location`, `time`, `background`, `legend`, `raster`, `fronts`, `windrose`, `graticule`, `frame`, and others `osm` (see `LayerFactory.cpp`).
+Products are JSON files organized as `{root}/customers/{customer}/products/{product}.json`. Layers can be defined inline or referenced via `"json:path/to/layer.json"`. A product contains views, each view contains layers. Layer types include: `isoband`, `isoline`, `isolabel`, `arrow`, `symbol`, `number`, `circle`, `stream`, `map`, `postgis`, `location`, `time`, `background`, `legend`, `raster`, `fronts`, `windrose`, `graticule`, `frame`, `pictorial`, and others `osm` (see `LayerFactory.cpp`).
 
 Dali requests: `?customer=X&product=Y&time=...&type=png`
 

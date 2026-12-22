@@ -48,6 +48,8 @@ The WMS tests exercise the `/wms` endpoint.  Test inputs are in [`test/input/wms
   - [Wind Numbers](#wind-numbers)
     - <sub>[wms_getmap_windnumbers_style1](#wms_getmap_windnumbers_style1) · [wms_getmap_windnumbers_style2](#wms_getmap_windnumbers_style2)</sub>
     - [Time-aggregate variants — windnumbers](#time-aggregate-variants--windnumbers)
+  - [Pictorial Waves and Wind](#pictorial-waves-and-wind)
+    - <sub>[wms_getmap_pictorial](#wms_getmap_pictorial)</sub>
 - [GetMap — Time Handling](#getmap--time-handling)
   - [Time Interpolation](#time-interpolation)
     - <sub>[wms_getmap_svgxml_interpolated_time](#wms_getmap_svgxml_interpolated_time)</sub>
@@ -788,6 +790,35 @@ Same with `styles=windnumbers_sparse_style` (60×60 px grid).
 |------|--------|
 | `wms_getmap_windnumbers_aggregate_min` | ![aggmin](../images/wms/wms_getmap_windnumbers_aggregate_min.png) |
 | `wms_getmap_windnumbers_aggregate_max` | ![aggmax](../images/wms/wms_getmap_windnumbers_aggregate_max.png) |
+
+---
+
+### Pictorial Waves and Wind
+
+#### wms_getmap_pictorial
+
+**Input:** [`test/input/wms_getmap_pictorial.get`](../../test/input/wms_getmap_pictorial.get)
+
+```
+GET /wms?service=WMS&request=GetMap&version=1.3.0
+    &layers=test:pictorial
+    &styles=
+    &crs=EPSG:3857
+    &bbox=0,8766409.899970295,1252344.2714243277,10018754.171394622
+    &width=512&height=512
+    &format=image/png
+    &time=2026-12-25T00:00:00Z HTTP/1.0
+```
+
+| Parameter | Value | Description |
+|-----------|-------|-------------|
+| `layers` | `test:pictorial` | Wave trains and wind marks of the [pictorial layer](../reference.md#pictoriallayer) |
+
+A WMS layer made of two `pictorial` layers: wave trains where the significant wave height is at least three metres, and wind marks where the wind is at least 10.8 m/s, with small marks for lighter winds on land.  The pictures keep their size in pixels at every scale and are drawn on a transparent background, so the layer is meant to be laid over a map.  `wms_getcapabilities_pictorial` lists the layer with the time dimension of its data.
+
+Product config: [`test/wms/customers/test/products/pictorial.json`](../../test/wms/customers/test/products/pictorial.json)
+
+![wms_getmap_pictorial](../images/wms/wms_getmap_pictorial.png)
 
 ---
 

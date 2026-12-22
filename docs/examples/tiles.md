@@ -30,7 +30,7 @@ Test inputs are in [`test/input/tiles_*.get`](../../test/input/) and expected ou
     - <sub>[tiles_getcollection_pressure](#tiles_getcollection_pressure) · [tiles_getcollection_interval_time](#tiles_getcollection_interval_time)</sub>
 - [Tiles](#tiles)
   - [Rendered Tiles](#rendered-tiles)
-    - <sub>[tiles_gettile_isoband](#tiles_gettile_isoband) · [tiles_gettile_isoband_resized](#tiles_gettile_isoband_resized) · [tiles_gettile_temperature_numbers](#tiles_gettile_temperature_numbers)</sub>
+    - <sub>[tiles_gettile_isoband](#tiles_gettile_isoband) · [tiles_gettile_isoband_resized](#tiles_gettile_isoband_resized) · [tiles_gettile_temperature_numbers](#tiles_gettile_temperature_numbers) · [tiles_gettile_pictorial](#tiles_gettile_pictorial)</sub>
   - [GeoTIFF Data Tiles](#geotiff-data-tiles)
     - <sub>[tiles_gettile_geotiff](#tiles_gettile_geotiff) · [tiles_gettile_geotiff_wind_speed_and_direction_1 and _2](#tiles_gettile_geotiff_wind_speed_and_direction_1-and-_2) · [tiles_gettile_geotiff_querydata and _epsg3067](#tiles_gettile_geotiff_querydata-and-_epsg3067)</sub>
   - [DataTile Output](#datatile-output)
@@ -327,6 +327,20 @@ Returns a 1024×1024 SVG tile of temperature number annotations.
 **Output:** [`test/output/tiles_gettile_temperature_numbers.get`](../../test/output/tiles_gettile_temperature_numbers.get) — SVG
 
 ![tiles_gettile_temperature_numbers](../images/tiles/tiles_gettile_temperature_numbers.png)
+
+#### tiles_gettile_pictorial
+
+**Input:** [`test/input/tiles_gettile_pictorial.get`](../../test/input/tiles_gettile_pictorial.get)
+
+```
+GET /tiles/collections/test:pictorial/tiles/EPSG:3857/5/8/16?f=png&TIME=20261225T000000 HTTP/1.0
+```
+
+Returns a 1024×1024 PNG tile of the wave trains and wind marks of the [pictorial layer](../reference.md#pictoriallayer).  The pictures stand on a lattice which is fixed to the pixel grid of the tile matrix, so a picture which reaches over the edge of the tile continues in the neighbouring tile.
+
+**Output:** [`test/output/tiles_gettile_pictorial.get`](../../test/output/tiles_gettile_pictorial.get) — PNG (1024×1024)
+
+![tiles_gettile_pictorial](../images/tiles/tiles_gettile_pictorial.png)
 
 ### GeoTIFF Data Tiles
 
