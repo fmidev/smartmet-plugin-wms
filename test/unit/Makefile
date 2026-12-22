@@ -12,7 +12,8 @@ PROGS = test_label_placement test_subdivide_gate test_isoline_filter_validation 
         test_press_unicodelayout test_press_pangomeasure test_press_hyphenation \
         test_press_paragraph test_press_blocks test_press_repeat test_press_cellfactor test_press_thinning test_press_isolinelabel \
         test_press_minstroke test_label_zero_sign \
-        test_colormap test_tile_matrix test_distance_units test_contour_usage test_precontour_store test_precontour_selection test_precontour_disk_store test_fast_hash test_precontour_queue test_svg_resources
+        test_colormap test_tile_matrix test_distance_units test_contour_usage test_precontour_store test_precontour_selection test_precontour_disk_store test_fast_hash test_precontour_queue test_svg_resources \
+        test_pictorial
 ifeq ($(WMS_PRESS_CMYK),1)
 PROGS += press_cmyk_tool test_press_pdfcmyk
 endif
@@ -229,6 +230,13 @@ test_precontour_disk_store: test_precontour_disk_store.cpp ../../obj/PrecontourD
 test_fast_hash: test_fast_hash.cpp ../../wms/FastHash.h
 	$(CXX) $(CXXFLAGS) -o $@ $< $(LIBS)
 
+# The drawing code of the pictorial layer has no plugin dependencies, so its sources are
+# compiled into the test directly.
+PICTORIAL_SRCS = test_pictorial.cpp ../../wms/PictorialPaths.cpp
+
+test_pictorial: $(PICTORIAL_SRCS) $(wildcard ../../wms/Pictorial*.h)
+	$(CXX) $(CXXFLAGS) -o $@ $(PICTORIAL_SRCS) -lsmartmet-macgyver -lfmt $(LIBS)
+
 test_precontour_store: test_precontour_store.cpp ../../obj/PrecontourStore.o
 	$(CXX) $(CXXFLAGS) $(GDAL_CFLAGS) -o $@ $< ../../obj/PrecontourStore.o \
 	  -lsmartmet-macgyver -lfmt $(GDAL_LIBS) -Wl,-rpath,$(GDAL_PREFIX)/lib $(LIBS)
@@ -441,6 +449,7 @@ test: $(PROGS)
 	./test_fast_hash --log_level=message
 	./test_tile_matrix --log_level=message
 	./test_svg_resources --log_level=message
+	./test_pictorial --log_level=message
 	./test_distance_units --log_level=message
 	./test_press_settings --log_level=message
 	./test_label_zero_sign --log_level=message
