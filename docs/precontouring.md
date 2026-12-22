@@ -111,7 +111,8 @@ void removeDataListener(std::size_t token);
 
 Implemented in `wms/ContourUsage.{h,cpp}` and reported by the private admin request
 `/admin?what=wms:precontour`. Recording is enabled by `precontour.statistics` (default
-true).
+true). Without the statistics no recipes are selected, not even those of forced layers.
+Request triggered contouring works without them.
 
 `ContourUsage` records every querydata isoband and isoline contour call.
 
@@ -202,21 +203,33 @@ All jobs go through one queue (`PrecontourQueue`) with three priorities:
 
 1. **Requested**: queued by a request that found nothing stored, so that the next
    requests for the same field find it. A user is looking at the area right now. These
-   jobs do not wait for the load to go down.
+   jobs do not wait for the load to go down: while the load is too high the threads take
+   only requested jobs, and check the load again every second.
 2. **Forced**: the recipes of forced layers.
 3. **Selected**: the recipes selected by the usage statistics.
 
 A key is queued or running only once. A job queued again with a higher priority moves up,
 for example when a request wants a field that the statistics already queued. Requested
 jobs have a small queue of their own (8 jobs). When it is full, requests just contour
-their own bounding boxes. Forced and selected jobs share a limit of 10000 jobs. Further
+their own bounding boxes. After 8 requested jobs in a row the threads take one of the
+other jobs, so that a steady stream of requests does not stop precontouring. Forced and selected jobs share a limit of 10000 jobs. Further
 jobs are selected in later rounds.
 
 A failed job is not queued again for 60 seconds. Otherwise every request for a field that
 cannot be contoured would queue it again.
 
 Queued jobs are dropped as soon as their data is removed, and in full rounds also when
-their data is no longer loaded. Running jobs check their data themselves.
+their data is no longer loaded. Running jobs check their data themselves: a grid job is
+cancelled if the newest generation is no longer the one it was queued for.
+
+Grid jobs are identified by the recipe, the generation and the time
+(`Precontour::gridJobKey()`), since their store key depends on the values, which are
+fetched only when the job runs. Precontouring and requests use the same job key, so the
+queue holds one job per field. A grid job done is not run again while its contours are
+stored. If the memory store has evicted them, the next round queues the job again.
+
+A job which finds the contours already stored only in memory, for example contoured for
+a request, writes them to the disk store if the job wants the disk.
 
 ## 6. Stores
 

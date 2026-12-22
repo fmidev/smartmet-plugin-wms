@@ -1460,12 +1460,11 @@ void Plugin::initPrecontouring()
     if (!precontour.anyEnabled() || Spine::Reactor::isShuttingDown())
       return;
 
-    if (!itsContourUsage)
-    {
-      std::cerr << "Warning: WMS precontouring is disabled since precontour.statistics is "
-                   "false\n";
-      return;
-    }
+    // Recipes are selected from the statistics, also those of forced layers. Request
+    // triggered contouring works without them.
+    if (!itsContourUsage && (precontour.enabled || !precontour.force.empty()))
+      std::cerr << "Warning: WMS precontouring of usage selected recipes and forced layers is "
+                   "disabled since precontour.statistics is false\n";
     if (!itsQEngine || !itsContourEngine)
     {
       std::cerr << "Warning: WMS precontouring is disabled since the querydata or contour "
@@ -1496,7 +1495,7 @@ void Plugin::initPrecontouring()
     auto* gridEngine =
         (itsGridEngine && itsGridEngine->isEnabled() ? itsGridEngine.get() : nullptr);
     auto worker = std::make_unique<PrecontourWorker>(
-        precontour, *itsQEngine, *itsContourEngine, *itsContourUsage, std::move(hooks), gridEngine);
+        precontour, *itsQEngine, *itsContourEngine, itsContourUsage.get(), std::move(hooks), gridEngine);
     worker->start();
     itsPrecontourWorker = std::move(worker);
     itsPrecontourStore = &itsPrecontourWorker->store();

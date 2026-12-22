@@ -180,3 +180,80 @@ BOOST_AUTO_TEST_CASE(pop_waits_for_a_job)
   waiter.join();
   BOOST_CHECK_EQUAL(key, 7U);
 }
+
+BOOST_AUTO_TEST_CASE(busy_threads_take_only_requested_jobs)
+{
+  PrecontourQueue queue(settings());
+  BOOST_CHECK(queue.push(job(1, Priority::Selected)) == Result::Queued);
+  BOOST_CHECK(queue.push(job(2, Priority::Forced)) == Result::Queued);
+  BOOST_CHECK(!queue.tryPop(true));
+  BOOST_CHECK(!queue.pop(true, std::chrono::milliseconds(10)));
+
+  BOOST_CHECK(queue.push(job(3, Priority::Requested)) == Result::Queued);
+  auto j = queue.pop(true, std::chrono::milliseconds(10));
+  BOOST_REQUIRE(j);
+  BOOST_CHECK_EQUAL(j->key, 3U);
+  BOOST_CHECK_EQUAL(pop_key(queue), 2U);
+}
+
+BOOST_AUTO_TEST_CASE(a_request_wakes_a_busy_thread)
+{
+  PrecontourQueue queue(settings());
+  BOOST_CHECK(queue.push(job(1, Priority::Selected)) == Result::Queued);
+  std::size_t key = 0;
+  std::thread waiter(
+      [&queue, &key]
+      {
+        auto j = queue.pop(true, std::chrono::seconds(10));
+        if (j)
+          key = j->key;
+      });
+  std::this_thread::sleep_for(std::chrono::milliseconds(50));
+  const auto start = std::chrono::steady_clock::now();
+  BOOST_CHECK(queue.push(job(2, Priority::Requested)) == Result::Queued);
+  waiter.join();
+  BOOST_CHECK_EQUAL(key, 2U);
+  BOOST_CHECK(std::chrono::steady_clock::now() - start < std::chrono::seconds(5));
+}
+
+BOOST_AUTO_TEST_CASE(timed_pop_returns_when_stopped)
+{
+  PrecontourQueue queue(settings());
+  bool empty = false;
+  std::thread waiter([&queue, &empty] { empty = !queue.pop(false, std::chrono::seconds(10)); });
+  std::this_thread::sleep_for(std::chrono::milliseconds(50));
+  const auto start = std::chrono::steady_clock::now();
+  queue.stop();
+  waiter.join();
+  BOOST_CHECK(empty);
+  BOOST_CHECK(std::chrono::steady_clock::now() - start < std::chrono::seconds(5));
+}
+
+BOOST_AUTO_TEST_CASE(requests_do_not_starve_the_other_jobs)
+{
+  auto s = settings(100, 100);
+  s.requested_run = 3;
+  PrecontourQueue queue(s);
+  BOOST_CHECK(queue.push(job(100, Priority::Forced)) == Result::Queued);
+  for (std::size_t i = 1; i <= 5; i++)
+    BOOST_CHECK(queue.push(job(i, Priority::Requested)) == Result::Queued);
+
+  BOOST_CHECK_EQUAL(pop_key(queue), 1U);
+  BOOST_CHECK_EQUAL(pop_key(queue), 2U);
+  BOOST_CHECK_EQUAL(pop_key(queue), 3U);
+  BOOST_CHECK_EQUAL(pop_key(queue), 100U);
+  BOOST_CHECK_EQUAL(pop_key(queue), 4U);
+  BOOST_CHECK_EQUAL(pop_key(queue), 5U);
+
+  // A busy thread never takes the other jobs
+  BOOST_CHECK(queue.push(job(101, Priority::Selected)) == Result::Queued);
+  for (std::size_t i = 6; i <= 9; i++)
+    BOOST_CHECK(queue.push(job(i, Priority::Requested)) == Result::Queued);
+  for (std::size_t i = 6; i <= 9; i++)
+  {
+    auto j = queue.tryPop(true);
+    BOOST_REQUIRE(j);
+    BOOST_CHECK_EQUAL(j->key, i);
+  }
+  BOOST_CHECK_EQUAL(pop_key(queue), 101U);
+}

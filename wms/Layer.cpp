@@ -549,7 +549,7 @@ void Layer::queueFullGrid(const State& theState,
     job.producer = theRecipe.producer;
     job.time = theValidTime;
     job.model_hash = theValues.model;
-    job.key = Precontour::fullGridKey(theRecipe, theValues.hash, theValidTime);
+    job.key = Precontour::gridJobKey(theRecipe, theValues.model, theValidTime);
     job.disk = false;
     worker->queueRequested(std::move(job));
   }

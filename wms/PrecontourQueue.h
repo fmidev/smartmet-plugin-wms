@@ -14,7 +14,11 @@
  * otherwise every request of a failing field would queue it again.
  *
  * Requested jobs have a small limit of their own: when the threads cannot
- * keep up, requests simply contour their own bounding boxes.
+ * keep up, requests simply contour their own bounding boxes. A steady stream
+ * of requested jobs does not starve the others: after a run of requested
+ * jobs one other job is taken.
+ *
+ * While the server is busy the threads take only requested jobs.
  */
 // ======================================================================
 
@@ -78,6 +82,7 @@ class PrecontourQueue
     std::size_t max_jobs = 10000;   // forced and selected jobs together
     std::size_t max_requested = 8;  // requested jobs
     Clock::duration failure_backoff = std::chrono::seconds(60);
+    std::size_t requested_run = 8;  // requested jobs in a row before another one
   };
 
   struct Counts
@@ -100,8 +105,12 @@ class PrecontourQueue
   // job once the queue has been stopped.
   std::optional<Job> pop();
 
+  // As above, but waits at most the given time and returns an empty job if none was
+  // found. With theRequestedOnly only requested jobs are taken.
+  std::optional<Job> pop(bool theRequestedOnly, Clock::duration theTimeout);
+
   // Without waiting, for tests
-  std::optional<Job> tryPop();
+  std::optional<Job> tryPop(bool theRequestedOnly = false);
 
   // A popped job has finished. A failed key is not queued again for the backoff period.
   void done(std::size_t theKey, bool theSuccess, Clock::time_point theNow = Clock::now());
@@ -123,7 +132,8 @@ class PrecontourQueue
     Priority priority = Priority::Selected;  // when queued
   };
 
-  std::optional<Job> take();
+  std::optional<Job> take(bool theRequestedOnly);
+  bool available(bool theRequestedOnly) const;
   std::size_t dropModels(const std::set<std::size_t>& theModels, bool theListed);
   bool backedOff(std::size_t theKey, Clock::time_point theNow);
 
@@ -134,6 +144,7 @@ class PrecontourQueue
   std::array<std::deque<Job>, NumPriorities> itsJobs;
   std::unordered_map<std::size_t, State> itsKeys;                // queued or running
   std::unordered_map<std::size_t, Clock::time_point> itsFailed;  // key to end of backoff
+  std::size_t itsRequestedRun = 0;  // requested jobs taken in a row
   bool itsStopped = false;
 };
 

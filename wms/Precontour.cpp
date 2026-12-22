@@ -5,6 +5,7 @@
 #include <gis/OGR.h>
 #include <gis/SpatialReference.h>
 #include <macgyver/Exception.h>
+#include <macgyver/Hash.h>
 #include <ogr_geometry.h>
 
 namespace SmartMet
@@ -75,6 +76,22 @@ std::size_t fullGridKey(const ContourRecipe& theRecipe,
                         const Fmi::DateTime& theTime)
 {
   return PrecontourStore::key(theDataHash, theRecipe.hash(), theTime);
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The queue key of a grid job
+ */
+// ----------------------------------------------------------------------
+
+std::size_t gridJobKey(const ContourRecipe& theRecipe,
+                       std::size_t theModelHash,
+                       const Fmi::DateTime& theTime)
+{
+  auto key = theRecipe.hash();
+  Fmi::hash_combine(key, theModelHash);
+  Fmi::hash_combine(key, Fmi::hash_value(theTime));
+  return key;
 }
 
 // ----------------------------------------------------------------------

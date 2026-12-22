@@ -127,7 +127,7 @@ class PrecontourWorker
   PrecontourWorker(const PrecontourSettings& theSettings,
                    Engine::Querydata::Engine& theQEngine,
                    const Engine::Contour::Engine& theContourEngine,
-                   const ContourUsage& theUsage,
+                   const ContourUsage* theUsage,
                    PrecontourHooks theHooks,
                    Engine::Grid::Engine* theGridEngine = nullptr);
 
@@ -150,7 +150,8 @@ class PrecontourWorker
 
   // Queue a job for a request which found nothing stored. The priority of the job is
   // set to Requested. Never blocks: when the queue is full the request contours its own
-  // bounding box. The key is the store key, see Precontour::fullGridKey().
+  // bounding box. The key is the store key of querydata (Precontour::storeKey) and the
+  // job key of grid data (Precontour::gridJobKey), as in the jobs of precontouring.
   PrecontourQueue::Result queueRequested(Job theJob);
 
   Statistics statistics() const;
@@ -180,12 +181,14 @@ class PrecontourWorker
   void requestForcedLayers();
   std::optional<CrsVariant> resolveCRS(const std::string& theName);
   bool run(const Job& theJob);
-  bool waitWhileBusy();
+  bool busy() const;
+  bool gridDone(std::size_t theJobKey);
+  void persist(const Job& theJob, std::size_t theKey, std::size_t theModelHash);
 
   const PrecontourSettings itsSettings;
   Engine::Querydata::Engine& itsQEngine;
   const Engine::Contour::Engine& itsContourEngine;
-  const ContourUsage& itsUsage;
+  const ContourUsage* itsUsage;  // null if the statistics are disabled
   const PrecontourHooks itsHooks;
   const PrecontourSelectionSettings itsSelectionSettings;
 
@@ -204,10 +207,16 @@ class PrecontourWorker
   std::size_t itsGridListenerToken = 0;
   bool itsGridListening = false;
 
-  // Grid jobs done, by the job key to the model. The store keys of grid data are known only
-  // after fetching the values, these keys avoid fetching them again.
+  // Grid jobs done, by the job key. The store keys of grid data are known only after
+  // fetching the values, these keys avoid fetching them again while the contours are
+  // still stored.
+  struct GridDone
+  {
+    std::size_t model_hash = 0;
+    std::size_t store_key = 0;
+  };
   std::mutex itsGridDoneMutex;
-  std::unordered_map<std::size_t, std::size_t> itsGridDone;
+  std::unordered_map<std::size_t, GridDone> itsGridDone;
 
   // Producers with new data, guarded by itsSchedulerMutex
   mutable std::mutex itsSchedulerMutex;

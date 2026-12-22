@@ -83,7 +83,7 @@ PrecontourQueue::Result PrecontourQueue::push(Job theJob, Clock::time_point theN
       }
       state.priority = theJob.priority;
       itsJobs[prio].push_back(std::move(theJob));
-      itsCondition.notify_one();
+      itsCondition.notify_all();
       return Result::Promoted;
     }
 
@@ -93,7 +93,7 @@ PrecontourQueue::Result PrecontourQueue::push(Job theJob, Clock::time_point theN
     itsKeys[theJob.key] = State{false, theJob.priority};
     itsJobs[prio].push_back(std::move(theJob));
   }
-  itsCondition.notify_one();
+  itsCondition.notify_all();
   return Result::Queued;
 }
 
@@ -103,42 +103,69 @@ PrecontourQueue::Result PrecontourQueue::push(Job theJob, Clock::time_point theN
  */
 // ----------------------------------------------------------------------
 
-std::optional<PrecontourQueue::Job> PrecontourQueue::take()
+std::optional<PrecontourQueue::Job> PrecontourQueue::take(bool theRequestedOnly)
 {
-  for (auto& jobs : itsJobs)
+  const auto requested = index(Priority::Requested);
+  const bool others = !itsJobs[index(Priority::Forced)].empty() ||
+                      !itsJobs[index(Priority::Selected)].empty();
+
+  // After a run of requested jobs take one of the others, if there are any
+  const bool skip_requested = (!theRequestedOnly && others &&
+                               itsRequestedRun >= std::max<std::size_t>(1, itsSettings.requested_run));
+
+  for (std::size_t i = 0; i < NumPriorities; i++)
   {
-    if (jobs.empty())
+    auto& jobs = itsJobs[i];
+    if (jobs.empty() || (i == requested && skip_requested))
       continue;
+    if (theRequestedOnly && i != requested)
+      break;
     auto job = std::move(jobs.front());
     jobs.pop_front();
     itsKeys[job.key].running = true;
+    itsRequestedRun = (i == requested ? itsRequestedRun + 1 : 0);
     return job;
   }
   return {};
 }
 
+bool PrecontourQueue::available(bool theRequestedOnly) const
+{
+  if (theRequestedOnly)
+    return !itsJobs[index(Priority::Requested)].empty();
+  return std::any_of(
+      itsJobs.begin(), itsJobs.end(), [](const auto& jobs) { return !jobs.empty(); });
+}
+
 std::optional<PrecontourQueue::Job> PrecontourQueue::pop()
 {
   std::unique_lock<std::mutex> lock(itsMutex);
-  itsCondition.wait(lock,
-                    [this]
-                    {
-                      return itsStopped ||
-                             std::any_of(itsJobs.begin(),
-                                         itsJobs.end(),
-                                         [](const auto& jobs) { return !jobs.empty(); });
-                    });
+  itsCondition.wait(lock, [this] { return itsStopped || available(false); });
   if (itsStopped)
     return {};
-  return take();
+  return take(false);
 }
 
-std::optional<PrecontourQueue::Job> PrecontourQueue::tryPop()
+std::optional<PrecontourQueue::Job> PrecontourQueue::pop(bool theRequestedOnly,
+                                                         Clock::duration theTimeout)
+{
+  std::unique_lock<std::mutex> lock(itsMutex);
+  if (!itsCondition.wait_for(lock,
+                             theTimeout,
+                             [this, theRequestedOnly]
+                             { return itsStopped || available(theRequestedOnly); }))
+    return {};
+  if (itsStopped)
+    return {};
+  return take(theRequestedOnly);
+}
+
+std::optional<PrecontourQueue::Job> PrecontourQueue::tryPop(bool theRequestedOnly)
 {
   std::scoped_lock lock(itsMutex);
   if (itsStopped)
     return {};
-  return take();
+  return take(theRequestedOnly);
 }
 
 // ----------------------------------------------------------------------

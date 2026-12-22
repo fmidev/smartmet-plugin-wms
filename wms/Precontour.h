@@ -58,6 +58,13 @@ std::size_t fullGridKey(const ContourRecipe& theRecipe,
                         std::size_t theDataHash,
                         const Fmi::DateTime& theTime);
 
+// The queue key of a grid job: the store key depends on the values, which the
+// precontouring threads fetch only when running the job. Precontouring and requests
+// identify grid jobs by the recipe, the generation and the time instead.
+std::size_t gridJobKey(const ContourRecipe& theRecipe,
+                       std::size_t theModelHash,
+                       const Fmi::DateTime& theTime);
+
 // The store key of the recipe for the given querydata and time, empty if the data
 // does not have the time
 std::optional<std::size_t> storeKey(const ContourRecipe& theRecipe,

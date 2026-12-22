@@ -129,7 +129,7 @@ std::string ProducerAliases::resolve(const std::string& theName) const
 PrecontourWorker::PrecontourWorker(const PrecontourSettings& theSettings,
                                    Engine::Querydata::Engine& theQEngine,
                                    const Engine::Contour::Engine& theContourEngine,
-                                   const ContourUsage& theUsage,
+                                   const ContourUsage* theUsage,
                                    PrecontourHooks theHooks,
                                    Engine::Grid::Engine* theGridEngine)
     : itsSettings(theSettings),
@@ -396,7 +396,8 @@ void PrecontourWorker::selectRound(const std::set<std::string>& theProducers,
                                    const std::set<std::string>& theGridProducers,
                                    bool theFullRound)
 {
-  const auto summaries = itsUsage.summaries(itsSettings.leadtime_coverage);
+  const auto summaries = (itsUsage != nullptr ? itsUsage->summaries(itsSettings.leadtime_coverage)
+                                               : std::vector<ContourUsage::Summary>{});
 
   std::set<std::size_t> live_models;
   std::vector<Job> jobs;
@@ -670,7 +671,6 @@ std::vector<PrecontourWorker::Job> PrecontourWorker::selectGridJobs(
       "grid");
   theRecipeCount += selections.size();
 
-  std::scoped_lock lock(itsGridDoneMutex);
   for (const auto& selection : selections)
   {
     for (const auto& timestr : times)
@@ -683,10 +683,8 @@ std::vector<PrecontourWorker::Job> PrecontourWorker::selectGridJobs(
           continue;
       }
 
-      auto key = selection.recipe.hash();
-      Fmi::hash_combine(key, model);
-      Fmi::hash_combine(key, Fmi::hash_value(t));
-      if (itsGridDone.find(key) != itsGridDone.end())
+      const auto key = Precontour::gridJobKey(selection.recipe, model, t);
+      if (gridDone(key))
         continue;
 
       Job job;
@@ -703,6 +701,45 @@ std::vector<PrecontourWorker::Job> PrecontourWorker::selectGridJobs(
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief True if a grid job has been done and its contours are still stored
+ *
+ * The memory store evicts contours when it is full. A job whose contours have
+ * been evicted is forgotten, so that it can be done again.
+ */
+// ----------------------------------------------------------------------
+
+bool PrecontourWorker::gridDone(std::size_t theJobKey)
+{
+  std::scoped_lock lock(itsGridDoneMutex);
+  auto pos = itsGridDone.find(theJobKey);
+  if (pos == itsGridDone.end())
+    return false;
+  const auto key = pos->second.store_key;
+  if (itsStore.contains(key) || (itsDisk && itsDisk->contains(key)))
+    return true;
+  itsGridDone.erase(pos);
+  return false;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Write contours stored only in memory to the disk if the job wants it
+ *
+ * A request may have contoured the field for memory only before precontouring
+ * got to it.
+ */
+// ----------------------------------------------------------------------
+
+void PrecontourWorker::persist(const Job& theJob, std::size_t theKey, std::size_t theModelHash)
+{
+  if (!itsDisk || !theJob.disk || itsDisk->contains(theKey))
+    return;
+  if (auto stored = itsStore.find(theKey))
+    itsDisk->write(theModelHash, theKey, stored->geometries, theJob.recipe.forced);
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Forget the grid jobs done for the given models, or for all but them
  */
 // ----------------------------------------------------------------------
@@ -712,7 +749,7 @@ void PrecontourWorker::forgetGridModels(const std::set<std::size_t>& theModels, 
   std::scoped_lock lock(itsGridDoneMutex);
   for (auto it = itsGridDone.begin(); it != itsGridDone.end();)
   {
-    const bool listed = (theModels.find(it->second) != theModels.end());
+    const bool listed = (theModels.find(it->second.model_hash) != theModels.end());
     if (listed != theKeep)
       it = itsGridDone.erase(it);
     else
@@ -801,25 +838,15 @@ void PrecontourWorker::requestForcedLayers()
 
 // ----------------------------------------------------------------------
 /*!
- * \brief Wait while the server is busy. Returns false if stopping.
+ * \brief True if the load is too high for jobs other than requested ones
  */
 // ----------------------------------------------------------------------
 
-bool PrecontourWorker::waitWhileBusy()
+bool PrecontourWorker::busy() const
 {
   const double limit = load_limit(itsSettings.max_load);
-  while (!itsStopping)
-  {
-    double load[1] = {0};
-    if (getloadavg(load, 1) != 1 || load[0] <= limit)
-      return true;
-    {
-      std::scoped_lock lock(itsStatisticsMutex);
-      ++itsStatistics.busy_waits;
-    }
-    std::this_thread::sleep_for(std::chrono::seconds(1));
-  }
-  return false;
+  double load[1] = {0};
+  return (getloadavg(load, 1) == 1 && load[0] > limit);
 }
 
 // ----------------------------------------------------------------------
@@ -832,17 +859,23 @@ void PrecontourWorker::workerLoop()
 {
   lower_thread_priority();
 
+  // Requested jobs do not wait for the load to go down: a user is waiting for the area.
+  // While the server is busy only they are taken, the load is checked again every second.
   while (!itsStopping)
   {
-    auto job = itsQueue.pop();
+    const bool requested_only = busy();
+    auto job = itsQueue.pop(requested_only, std::chrono::seconds(1));
     if (!job)
-      break;
+    {
+      if (requested_only && !itsStopping)
+      {
+        std::scoped_lock lock(itsStatisticsMutex);
+        ++itsStatistics.busy_waits;
+      }
+      continue;
+    }
 
-    // Requested jobs do not wait for the load to go down: a user is waiting for the area
-    bool ok = true;
-    if (job->priority == PrecontourQueue::Priority::Requested || waitWhileBusy())
-      ok = run(*job);
-
+    const bool ok = run(*job);
     itsQueue.done(job->key, ok);
   }
 }
@@ -870,7 +903,10 @@ bool PrecontourWorker::run(const Job& theJob)
     }
 
     if (itsStore.contains(theJob.key) || (itsDisk && itsDisk->contains(theJob.key)))
+    {
+      persist(theJob, theJob.key, theJob.model_hash);
       return true;
+    }
 
     const auto start = std::chrono::steady_clock::now();
 
@@ -936,18 +972,16 @@ bool PrecontourWorker::runGrid(const Job& theJob)
 {
   try
   {
-    {
-      std::scoped_lock lock(itsGridDoneMutex);
-      if (itsGridDone.find(theJob.key) != itsGridDone.end())
-        return true;
-    }
+    if (gridDone(theJob.key))
+      return true;
 
     const auto start = std::chrono::steady_clock::now();
 
     auto values = GridNative::fetch(*itsGridEngine, *theJob.recipe.grid, theJob.time);
-    if (!values)
+    // The values are those of the newest generation, which may have changed meanwhile
+    if (!values || values->model != theJob.model_hash)
     {
-      // Not loaded yet or already removed, a later round tries again if still listed
+      // Not loaded yet, already removed or replaced. A later round tries again if still listed.
       std::scoped_lock lock(itsStatisticsMutex);
       ++itsStatistics.cancelled;
       return true;
@@ -971,10 +1005,12 @@ bool PrecontourWorker::runGrid(const Job& theJob)
         itsDisk->write(values->model, key, stored->geometries, theJob.recipe.forced);
       contoured = true;
     }
+    else
+      persist(theJob, key, values->model);
 
     {
       std::scoped_lock lock(itsGridDoneMutex);
-      itsGridDone[theJob.key] = theJob.model_hash;
+      itsGridDone[theJob.key] = GridDone{theJob.model_hash, key};
     }
 
     if (contoured)
