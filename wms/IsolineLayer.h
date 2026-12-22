@@ -62,7 +62,7 @@ class IsolineLayer : public Layer
 
   std::size_t hash_value(const State& theState) const override;
 
-  void addGridParameterInfo(ParameterInfos& infos, const State& theState) const;
+  void addGridParameterInfo(ParameterInfos& infos, const State& theState) const override;
 
   std::vector<Isoline> isolines;
   std::string interpolation{"linear"};

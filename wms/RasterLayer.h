@@ -48,7 +48,7 @@ class RasterLayer : public Layer
 
   std::size_t hash_value(const State& theState) const override;
 
-  virtual void addGridParameterInfo(ParameterInfos& infos, const State& theState) const;
+  void addGridParameterInfo(ParameterInfos& infos, const State& theState) const override;
 
   // Fetch grid data and return GeoTiff bytes directly (bypasses the SVG/Cairo pipeline)
   std::string generateGeoTiff(State& theState) override;

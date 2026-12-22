@@ -103,7 +103,7 @@ class SymbolLayer : public Layer
 
  public:
 
-  virtual void addGridParameterInfo(ParameterInfos& infos, const State& theState) const;
+  void addGridParameterInfo(ParameterInfos& infos, const State& theState) const override;
 
   std::optional<TS::ParameterAndFunctions> param_funcs;
 

@@ -41,7 +41,7 @@ class StreamLayer : public Layer
 
   std::size_t hash_value(const State& theState) const override;
 
-  void addGridParameterInfo(ParameterInfos& infos, const State& theState) const;
+  void addGridParameterInfo(ParameterInfos& infos, const State& theState) const override;
 
   // std::optional<std::string> parameter;
   std::optional<std::string> u_parameter;

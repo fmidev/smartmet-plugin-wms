@@ -59,7 +59,7 @@ class ArrowLayer : public Layer
 
   std::size_t hash_value(const State& theState) const override;
 
-  void addGridParameterInfo(ParameterInfos& infos, const State& theState) const;
+  void addGridParameterInfo(ParameterInfos& infos, const State& theState) const override;
 
   // Direction and speed parameters
   std::optional<std::string> direction;
