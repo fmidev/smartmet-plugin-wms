@@ -432,16 +432,31 @@ std::optional<Drawing> waveDrawing(const NodeGrid& theGrid,
     const double x0 = std::min(std::max(place->x, xlo), xhi);
     const double y0 = std::min(std::max(place->y, ylo), yhi);
 
-    for (const auto shift : shifts)
-    {
-      const double x = x0 + shift;
-      if (x < xlo - 0.01 || x > xhi + 0.01)
-        continue;
-      WaveTrain candidate = train;
-      candidate.translate(x, y0);
-      if (afloat(theGrid, candidate, height))
-        return candidate.drawing;
-    }
+    // Every cell moves its train by an offset of its own in the room which the train has in the
+    // cell, so that the trains of a wide high sea do not stand in rows. A train that would not
+    // float there stands where it would without the offset.
+    const auto& outline = train.drawing;
+    const auto offset = theLattice.offset(theCell,
+                                          x0 + outline.xmin(),
+                                          y0 + outline.ymin(),
+                                          x0 + outline.xmax(),
+                                          y0 + outline.ymax());
+    std::vector<Point> spots;
+    if (offset.x != 0 || offset.y != 0)
+      spots.push_back({x0 + offset.x, y0 + offset.y});
+    spots.push_back({x0, y0});
+
+    for (const auto& spot : spots)
+      for (const auto shift : shifts)
+      {
+        const double x = spot.x + shift;
+        if (x < xlo - 0.01 || x > xhi + 0.01)
+          continue;
+        WaveTrain candidate = train;
+        candidate.translate(x, spot.y);
+        if (afloat(theGrid, candidate, height))
+          return candidate.drawing;
+      }
   }
   return {};
 }

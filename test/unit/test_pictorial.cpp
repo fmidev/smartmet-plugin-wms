@@ -660,6 +660,132 @@ BOOST_AUTO_TEST_CASE(numbers_that_cannot_be_data_are_no_data)
   }
 }
 
+BOOST_AUTO_TEST_CASE(cells_move_their_drawings_within_their_room)
+{
+  Lattice lattice;
+  lattice.spacing = 56;
+  // A drawing of 20 x 10 pixels in the middle of its cell: room on every side
+  const auto middle = [&lattice](long theI, long theJ)
+  {
+    const double x = 56.0 * theI + 28;
+    const double y = 56.0 * theJ + 28;
+    return lattice.offset({theI, theJ}, x - 10, y - 5, x + 10, y + 5);
+  };
+
+  // Without the jitter a drawing stays where it is
+  for (long j = -3; j < 3; j++)
+    for (long i = -3; i < 3; i++)
+    {
+      const auto offset = middle(i, j);
+      BOOST_CHECK_EQUAL(offset.x, 0);
+      BOOST_CHECK_EQUAL(offset.y, 0);
+    }
+
+  // With it every cell moves its drawing by an offset of its own, the same whenever the cell
+  // is drawn: at most that part of the spacing sideways and vertically, and all such offsets
+  // are as likely
+  lattice.jitter = 0.25;
+  const double limit = 0.25 * 56;
+  int cells = 0;
+  int left = 0;
+  int up = 0;
+  int far_sideways = 0;
+  int far_vertically = 0;
+  int like_the_neighbour = 0;
+  for (long j = -20; j < 20; j++)
+    for (long i = -20; i < 20; i++)
+    {
+      const auto offset = middle(i, j);
+      const auto again = middle(i, j);
+      BOOST_CHECK_EQUAL(offset.x, again.x);
+      BOOST_CHECK_EQUAL(offset.y, again.y);
+      BOOST_CHECK_MESSAGE(std::abs(offset.x) <= limit && std::abs(offset.y) <= limit,
+                          "cell " << i << "," << j << " moves " << offset.x << "," << offset.y);
+      ++cells;
+      if (offset.x < 0)
+        ++left;
+      if (offset.y < 0)
+        ++up;
+      if (std::abs(offset.x) > limit / 2)
+        ++far_sideways;
+      if (std::abs(offset.y) > limit / 2)
+        ++far_vertically;
+      const auto beside = middle(i - 1, j);
+      const auto above = middle(i, j - 1);
+      if (std::hypot(offset.x - beside.x, offset.y - beside.y) < 2 ||
+          std::hypot(offset.x - above.x, offset.y - above.y) < 2)
+        ++like_the_neighbour;
+    }
+  BOOST_REQUIRE_EQUAL(cells, 1600);
+  BOOST_CHECK_MESSAGE(left > 640 && left < 960, left << " cells move left");
+  BOOST_CHECK_MESSAGE(up > 640 && up < 960, up << " cells move up");
+  BOOST_CHECK_MESSAGE(far_sideways > 640 && far_sideways < 960,
+                      far_sideways << " cells move far sideways");
+  BOOST_CHECK_MESSAGE(far_vertically > 640 && far_vertically < 960,
+                      far_vertically << " cells move far vertically");
+  BOOST_CHECK_MESSAGE(like_the_neighbour < 160,
+                      like_the_neighbour << " cells move as a neighbour does");
+
+  // A drawing that stands against the left and the top edge of its cell has room only to the
+  // right and downwards. It is moved there, and where it stood is no likelier than the rest.
+  int moved = 0;
+  int far = 0;
+  for (long j = -20; j < 20; j++)
+    for (long i = -20; i < 20; i++)
+    {
+      const double x = 56.0 * i + cellMargin;
+      const double y = 56.0 * j + cellMargin;
+      // 18 pixels of room to the right and 36 downwards: the jitter allows 14 of them
+      const auto offset = lattice.offset({i, j}, x, y, x + 30, y + 12);
+      BOOST_CHECK_MESSAGE(offset.x >= 0 && offset.x <= limit && offset.y >= 0 && offset.y <= limit,
+                          "cell " << i << "," << j << " moves " << offset.x << "," << offset.y);
+      if (offset.x > 2 && offset.y > 2)
+        ++moved;
+      if (offset.x > limit / 2)
+        ++far;
+    }
+  BOOST_CHECK_MESSAGE(moved > 1000, moved << " cells are moved off the edges");
+  BOOST_CHECK_MESSAGE(far > 640 && far < 960, far << " cells move far from the edge");
+
+  // Little room allows little: here 3 pixels to the left, 2 to the right, 1 up and 5 down
+  for (long i = 0; i < 100; i++)
+  {
+    const double x = 56.0 * i + cellMargin + 3;
+    const double y = 56.0 * 7 + cellMargin + 1;
+    const auto offset = lattice.offset({i, 7}, x, y, x + 43, y + 42);
+    BOOST_CHECK_MESSAGE(offset.x >= -3 && offset.x <= 2 && offset.y >= -1 && offset.y <= 5,
+                        "cell " << i << " moves " << offset.x << "," << offset.y);
+  }
+
+  // A drawing that fills its cell cannot be moved
+  const auto none = lattice.offset({2, 3}, 2 * 56 + 4, 3 * 56 + 4, 3 * 56 - 4, 4 * 56 - 4);
+  BOOST_CHECK_EQUAL(none.x, 0);
+  BOOST_CHECK_EQUAL(none.y, 0);
+
+  // A small jitter moves little
+  lattice.jitter = 0.05;
+  for (long i = 0; i < 100; i++)
+  {
+    const auto offset = middle(i, -4);
+    BOOST_CHECK_MESSAGE(std::abs(offset.x) <= 2.8 + 1e-9 && std::abs(offset.y) <= 2.8 + 1e-9,
+                        "cell " << i << " moves " << offset.x << "," << offset.y);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(jitter_is_at_most_a_quarter_of_the_spacing)
+{
+  Lattice lattice;
+  BOOST_CHECK_EQUAL(lattice.jitter, 0);
+  lattice.jitter = 0.25;
+  BOOST_CHECK_NO_THROW(lattice.validate());
+  lattice.jitter = 0.26;
+  BOOST_CHECK_THROW(lattice.validate(), Fmi::Exception);
+  lattice.jitter = -0.01;
+  BOOST_CHECK_THROW(lattice.validate(), Fmi::Exception);
+  lattice.jitter = std::nan("");
+  BOOST_CHECK_THROW(lattice.validate(), Fmi::Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 // ----------------------------------------------------------------------
@@ -1114,6 +1240,8 @@ BOOST_AUTO_TEST_CASE(wave_drawings_need_only_the_wanted_nodes)
       Lattice lattice;
       lattice.spacing = spacing;
       lattice.pattern = pattern;
+      // The largest jitter with the lattice of every cell, none with the other
+      lattice.jitter = (pattern.size() == 1 ? 0.25 : 0);
 
       NodeGrid all(-300 - 2 * spacing, -100 - 2 * spacing, 212 + 2 * spacing, 156 + 2 * spacing, 0);
       for (int iy = 0; iy < all.height(); iy++)
@@ -1159,6 +1287,85 @@ BOOST_AUTO_TEST_CASE(wave_drawings_need_only_the_wanted_nodes)
       BOOST_CHECK_MESSAGE(cells_drawn > 0, what << ": nothing was drawn");
       BOOST_CHECK_MESSAGE(cells_shared > 0, what << ": the images share no cell");
     }
+}
+
+BOOST_AUTO_TEST_CASE(trains_of_a_high_sea_do_not_stand_in_rows)
+{
+  // On a wide high sea every cell has a train, each at the same spot of its cell. With the
+  // jitter every train is moved by the offset of its cell, in the room which the train has in
+  // the cell.
+  Lattice plain;
+  plain.spacing = 112;
+  plain.pattern = {"x.", ".x"};
+  Lattice jittered = plain;
+  jittered.jitter = 0.25;
+  WaveSettings settings;
+  const auto cells = plain.cells(0, 0, 1120, 1120);
+  BOOST_REQUIRE_EQUAL(cells.size(), 50U);
+
+  // Two, three and four crests
+  for (const double height : {3.5, 4.5, 6.0})
+  {
+    NodeGrid grid(0, 0, 1120, 1120, 0);
+    fill(grid, [height](long, long) { return height; });
+    int moved_sideways = 0;
+    int moved_vertically = 0;
+    for (const auto& cell : cells)
+    {
+      const auto at_place = waveDrawing(grid, plain, cell, settings);
+      const auto drawing = waveDrawing(grid, jittered, cell, settings);
+      BOOST_REQUIRE_MESSAGE(at_place && drawing, "cell " << cell.i << "," << cell.j);
+      BOOST_CHECK_MESSAGE(inside_cell(*drawing, jittered, cell),
+                          "cell " << cell.i << "," << cell.j << ", " << height << " m");
+      // The same train moved by the offset of its cell
+      BOOST_CHECK_EQUAL(drawing->subpaths(Pen::Outline), at_place->subpaths(Pen::Outline));
+      const auto offset = jittered.offset(
+          cell, at_place->xmin(), at_place->ymin(), at_place->xmax(), at_place->ymax());
+      BOOST_CHECK_SMALL(drawing->xmin() - at_place->xmin() - offset.x, 1e-6);
+      BOOST_CHECK_SMALL(drawing->xmax() - at_place->xmax() - offset.x, 1e-6);
+      BOOST_CHECK_SMALL(drawing->ymin() - at_place->ymin() - offset.y, 1e-6);
+      BOOST_CHECK_SMALL(drawing->ymax() - at_place->ymax() - offset.y, 1e-6);
+      if (std::abs(offset.x) > 3)
+        ++moved_sideways;
+      if (std::abs(offset.y) > 3)
+        ++moved_vertically;
+    }
+    // A train of four crests is as wide as its cell and can only move up and down
+    BOOST_CHECK_MESSAGE(moved_vertically >= 35,
+                        moved_vertically << " trains of " << height << " m move vertically");
+    if (height < 5)
+      BOOST_CHECK_MESSAGE(moved_sideways >= 30,
+                          moved_sideways << " trains of " << height << " m move sideways");
+  }
+}
+
+BOOST_AUTO_TEST_CASE(jitter_costs_no_train_and_no_crest)
+{
+  // Near a coast the moved train may not float. Then it stands where it stood without the
+  // jitter: a cell that has a train keeps it, with all its crests, and on the water.
+  Lattice plain;
+  plain.spacing = 112;
+  Lattice jittered = plain;
+  jittered.jitter = 0.25;
+  WaveSettings settings;
+  for (long coast = 144; coast <= 328; coast += 8)
+  {
+    NodeGrid grid(0, 0, 448, 448, 0);
+    fill(grid, [coast](long x, long) { return x <= coast ? 6.0 : std::nan(""); });
+    for (const auto& cell : plain.cells(0, 0, 448, 448))
+    {
+      const auto before = waveDrawing(grid, plain, cell, settings);
+      const auto after = waveDrawing(grid, jittered, cell, settings);
+      if (!before)
+        continue;
+      const auto what = "cell " + std::to_string(cell.i) + "," + std::to_string(cell.j) +
+                        ", coast at " + std::to_string(coast);
+      BOOST_REQUIRE_MESSAGE(after, what);
+      BOOST_CHECK_MESSAGE(after->subpaths(Pen::Outline) >= before->subpaths(Pen::Outline), what);
+      BOOST_CHECK_MESSAGE(after->xmax() <= coast + 1e-6, what);
+      BOOST_CHECK_MESSAGE(inside_cell(*after, jittered, cell), what);
+    }
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()
@@ -1598,6 +1805,8 @@ BOOST_AUTO_TEST_CASE(wind_drawings_need_only_the_wanted_nodes)
       Lattice lattice;
       lattice.spacing = spacing;
       lattice.pattern = pattern;
+      // The largest jitter with the lattice of every cell, none with the other
+      lattice.jitter = (pattern.size() == 1 ? 0.25 : 0);
 
       NodeGrid all(
           -300 - 2 * spacing, -100 - 2 * spacing, 212 + 2 * spacing, 156 + 2 * spacing, reach);
@@ -1634,6 +1843,100 @@ BOOST_AUTO_TEST_CASE(wind_drawings_need_only_the_wanted_nodes)
       BOOST_CHECK_MESSAGE(cells_differing == 0, what << ": " << cells_differing << " cells differ");
       BOOST_CHECK_MESSAGE(cells_drawn > 0, what << ": nothing was drawn");
     }
+}
+
+BOOST_AUTO_TEST_CASE(marks_of_a_wide_gale_do_not_stand_in_rows)
+{
+  // In a steady gale the place of every cell is at the same spot of the cell, and so are the
+  // marks. With the jitter every mark is moved by the offset of its cell, in the room which
+  // the mark has in the cell.
+  Lattice plain;
+  plain.spacing = 56;
+  plain.pattern = {"..xx", "..x.", "xx..", ".x.."};
+  Lattice jittered = plain;
+  jittered.jitter = 0.25;
+  WindSettings settings;
+  const auto cells = plain.cells(0, 0, 896, 896);
+  BOOST_REQUIRE_EQUAL(cells.size(), 96U);
+
+  // One, three and four lines
+  for (const double speed : {12.0, 19.0, 30.0})
+    for (const double angle : {20.0, 250.0})
+    {
+      const auto grid = steady_wind(896, speed, std::cos(degrees(angle)), std::sin(degrees(angle)));
+      int moved_sideways = 0;
+      int moved_vertically = 0;
+      for (const auto& cell : cells)
+      {
+        const auto at_place = windDrawing(grid, plain, cell, settings);
+        const auto drawing = windDrawing(grid, jittered, cell, settings);
+        const auto what = "cell " + std::to_string(cell.i) + "," + std::to_string(cell.j) + ", " +
+                          std::to_string(speed) + " m/s, " + std::to_string(angle) + " degrees";
+        BOOST_REQUIRE_MESSAGE(at_place && drawing, what);
+        BOOST_CHECK_MESSAGE(inside_cell(*drawing, jittered, cell), what);
+        // The wind is the same everywhere, so the mark is the same one moved by the offset of
+        // its cell
+        BOOST_CHECK_EQUAL(drawing->subpaths(Pen::Outline), at_place->subpaths(Pen::Outline));
+        const auto offset = jittered.offset(
+            cell, at_place->xmin(), at_place->ymin(), at_place->xmax(), at_place->ymax());
+        BOOST_CHECK_SMALL(drawing->xmin() - at_place->xmin() - offset.x, 1e-6);
+        BOOST_CHECK_SMALL(drawing->xmax() - at_place->xmax() - offset.x, 1e-6);
+        BOOST_CHECK_SMALL(drawing->ymin() - at_place->ymin() - offset.y, 1e-6);
+        BOOST_CHECK_SMALL(drawing->ymax() - at_place->ymax() - offset.y, 1e-6);
+        if (std::abs(offset.x) > 2)
+          ++moved_sideways;
+        if (std::abs(offset.y) > 2)
+          ++moved_vertically;
+      }
+      // Most marks are moved, also those that stand against an edge of their cell
+      const auto what = std::to_string(speed) + " m/s, " + std::to_string(angle) + " degrees";
+      BOOST_CHECK_MESSAGE(moved_sideways >= 60, moved_sideways << " marks move sideways, " << what);
+      BOOST_CHECK_MESSAGE(moved_vertically >= 60,
+                          moved_vertically << " marks move vertically, " << what);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(jitter_costs_no_mark)
+{
+  // Where the wind is not known around the moved mark, the mark stands where it stood without
+  // the jitter: a cell that has a mark keeps it, with all its lines
+  Lattice plain;
+  plain.spacing = 56;
+  Lattice jittered = plain;
+  jittered.jitter = 0.25;
+  WindSettings settings;
+  settings.land = true;
+  for (const long edge : {200L, 230L, 260L, 300L, 340L})
+  {
+    // No data beyond a slanted edge, as outside the area of a model
+    NodeGrid grid(0, 0, 448, 448, 32);
+    for (int iy = 0; iy < grid.height(); iy++)
+      for (int ix = 0; ix < grid.width(); ix++)
+      {
+        const long x = grid.x(ix);
+        const long y = grid.y(iy);
+        const double speed = (x + y / 3 > edge ? std::nan("") : 9 + 0.03 * x + 0.02 * y);
+        const double angle = 0.01 * x - 0.007 * y;
+        grid.set(ix, iy, speed, std::cos(angle), std::sin(angle));
+        grid.setLand(ix, iy, y < 150);
+      }
+    int kept = 0;
+    for (const auto& cell : plain.cells(0, 0, 448, 448))
+    {
+      const auto before = windDrawing(grid, plain, cell, settings);
+      const auto after = windDrawing(grid, jittered, cell, settings);
+      if (!before)
+        continue;
+      ++kept;
+      const auto what = "cell " + std::to_string(cell.i) + "," + std::to_string(cell.j) +
+                        ", edge at " + std::to_string(edge);
+      BOOST_REQUIRE_MESSAGE(after, what);
+      BOOST_CHECK_MESSAGE(after->finite(), what);
+      BOOST_CHECK_MESSAGE(inside_cell(*after, jittered, cell), what);
+      BOOST_CHECK_EQUAL(after->subpaths(Pen::Outline), before->subpaths(Pen::Outline));
+    }
+    BOOST_CHECK_MESSAGE(kept >= 8, kept << " marks with the edge at " << edge);
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

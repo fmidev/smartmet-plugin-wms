@@ -94,7 +94,7 @@ Each request URL is decomposed into a table showing every query parameter and it
   - [Observed Wind with Temperature](#observed-wind-with-temperature)
     - <sub>[opendata_meteorological_wind_keyword](#opendata_meteorological_wind_keyword--wind-by-keyword) · [opendata_meteorological_wind_keyword_plustemperatures](#opendata_meteorological_wind_keyword_plustemperatures--wind--temperature) · [opendata_meteorological_wind_grid](#opendata_meteorological_wind_grid--wind-on-grid) · [opendata_meteorological_wind_data_plustemperatures](#opendata_meteorological_wind_data_plustemperatures--wind--temperature-data) · [opendata_meteorological_wind_data_plustemperatures_aggregate_max](#opendata_meteorological_wind_data_plustemperatures_aggregate_max--time-aggregated-max-wind)</sub>
   - [Pictorial Waves and Wind](#pictorial-waves-and-wind)
-    - <sub>[pictorial_waves](#pictorial_waves--wave-trains-on-a-rough-sea) · [pictorial_waves_skew](#pictorial_waves_skew--wave-trains-leaning-to-their-direction) · [pictorial_wind](#pictorial_wind--curling-wind-marks) · [pictorial_wind_land](#pictorial_wind_land--small-wind-marks-on-land) · [pictorial_wind_direction](#pictorial_wind_direction--wind-marks-from-speed-and-direction) · [pictorial_map](#pictorial_map--waves-and-wind-over-temperature) · [pictorial_tiles](#pictorial_tiles--pictures-which-continue-over-tile-edges) · [pictorial_wind_grid](#pictorial_wind_grid--wind-marks-from-grid-data)</sub>
+    - <sub>[pictorial_waves](#pictorial_waves--wave-trains-on-a-rough-sea) · [pictorial_waves_skew](#pictorial_waves_skew--wave-trains-leaning-to-their-direction) · [pictorial_wind](#pictorial_wind--curling-wind-marks) · [pictorial_wind_land](#pictorial_wind_land--small-wind-marks-on-land) · [pictorial_wind_direction](#pictorial_wind_direction--wind-marks-from-speed-and-direction) · [pictorial_map](#pictorial_map--waves-and-wind-over-temperature) · [pictorial_tiles](#pictorial_tiles--pictures-which-continue-over-tile-edges) · [pictorial_jitter](#pictorial_jitter--pictures-moved-by-the-offsets-of-their-cells) · [pictorial_wind_grid](#pictorial_wind_grid--wind-marks-from-grid-data)</sub>
 - [Annotations and SVG Styling](#annotations-and-svg-styling)
   - [Time and Timezone](#time-and-timezone)
     - <sub>[timelayer](#timelayer--time-annotation) · [timezone](#timezone--time-in-local-timezone)</sub>
@@ -3379,7 +3379,7 @@ GET /dali?customer=test&product=pictorial_wind_direction&time=200808050900&type=
 | `product` | `pictorial_wind_direction` | Product JSON: [`test/dali/customers/test/products/pictorial_wind_direction.json`](../../test/dali/customers/test/products/pictorial_wind_direction.json) |
 | `time` | `200808050900` | Valid time: 2008-08-05 09:00 UTC |
 
-The wind given as `"speed": "WindSpeedMS"` and `"direction": "WindDirection"` instead of its components.  The arrows of an arrow layer which reads the same two parameters are drawn below the marks for comparison: the lines of a mark run the way the arrows around it point.  The winds of the summer day are light, so the class limits are lowered with `"classes": [2, 4, 6, 8]`, and without a `land` group the marks are the same on land and at sea.  The grid engine version of the test is `pictorial_wind_direction_grid`.
+The wind given as `"speed": "WindSpeedMS"` and `"direction": "WindDirection"` instead of its components.  The arrows of an arrow layer which reads the same two parameters are drawn below the marks for comparison: the lines of a mark run the way the arrows around it point. The arrows grow with the wind speed, since the `arrows` setting of the arrow layer gives each class of one metre per second a `scale` of its own, from 0.35 in a calm to 1.34 above nine metres per second.  The winds of the summer day are light, so the class limits are lowered with `"classes": [2, 4, 6, 8]`, and without a `land` group the marks are the same on land and at sea.  The grid engine version of the test is `pictorial_wind_direction_grid`.
 
 **Output:**
 
@@ -3424,6 +3424,26 @@ Two adjoining Web Mercator tiles of zoom level 5 drawn as two views, one above t
 **Output:**
 
 ![pictorial_tiles](../images/dali/pictorial_tiles.png)
+
+---
+
+#### pictorial_jitter — Pictures moved by the offsets of their cells
+
+**Input:** [`test/input/pictorial_jitter.get`](../../test/input/pictorial_jitter.get)
+
+```
+GET /dali?customer=test&product=pictorial_jitter&time=202612250000 HTTP/1.0
+```
+
+| Parameter | Value | Description |
+|-----------|-------|-------------|
+| `product` | `pictorial_jitter` | Product JSON: [`test/dali/customers/test/products/pictorial_jitter.json`](../../test/dali/customers/test/products/pictorial_jitter.json) |
+
+The middle of the storm at 1.2 kilometres per pixel, drawn twice as two views side by side.  On the left `"jitter": 0` keeps every picture at the place of its cell, and the lattice shows as rows of wave trains and repeating groups of wind marks.  On the right the default `jitter` of 0.25 lets every cell move its picture by an offset of its own.  A picture moves only in the room which its cell leaves it, so a train of four crests, which is nearly as wide as its cell, moves mostly up and down.  The check [`test/checks/pictorial_jitter.sh`](../../test/checks/pictorial_jitter.sh) verifies that both views draw the pictures and that those on the right stand elsewhere.  A `jitter` above 0.25 is an error, which the test `pictorial_bad_jitter` covers.
+
+**Output:**
+
+![pictorial_jitter](../images/dali/pictorial_jitter.png)
 
 ---
 

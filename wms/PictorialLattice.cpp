@@ -19,6 +19,14 @@ const int min_spacing = 24;
 const int max_spacing = 1024;
 const std::size_t max_pattern = 64;
 
+// A drawing is moved at most a quarter of the spacing, so that it stays near the place where
+// the data gave it its size. The limit is not what keeps the drawing in its cell: offset()
+// does that for any limit by choosing the move in the room of the drawing.
+const double max_jitter = 0.25;
+
+// The salt of the random numbers of the offsets
+const int offset_salt = 3;
+
 // Division and remainder that round towards minus infinity
 long floor_div(long theValue, long theDivisor)
 {
@@ -37,6 +45,14 @@ std::size_t modulo(long theValue, std::size_t theDivisor)
 {
   const auto divisor = static_cast<long>(theDivisor);
   return static_cast<std::size_t>(theValue - floor_div(theValue, divisor) * divisor);
+}
+
+// The part of a range chosen by a number from 0 to 1, or zero if there is no range
+double within(double theLo, double theHi, double thePart)
+{
+  if (!(theLo <= theHi))
+    return 0;
+  return theLo + (theHi - theLo) * thePart;
 }
 
 }  // namespace
@@ -88,12 +104,39 @@ void Lattice::validate() const
   }
   if (!any)
     throw Fmi::Exception(BCP, "The pattern of a pictorial layer leaves no cell in use");
+
+  if (!(jitter >= 0 && jitter <= max_jitter))
+    throw Fmi::Exception(
+        BCP, fmt::format("The jitter of a pictorial layer must be 0 to {}", max_jitter));
 }
 
 bool Lattice::used(long theI, long theJ) const
 {
   const auto& row = pattern[modulo(theJ, pattern.size())];
   return row[modulo(theI, row.size())] != '.';
+}
+
+Point Lattice::offset(
+    const Cell& theCell, double theXmin, double theYmin, double theXmax, double theYmax) const
+{
+  if (!(jitter > 0))
+    return {0, 0};
+
+  // The room of the drawing in its cell
+  const double left = static_cast<double>(theCell.i) * spacing + cellMargin;
+  const double top = static_cast<double>(theCell.j) * spacing + cellMargin;
+  const double size = spacing - 2 * cellMargin;
+  const double limit = jitter * spacing;
+
+  // A spot of the room chosen by the numbers of the cell. The drawing is not moved by a random
+  // distance from where it stands and then stopped at the edge of the cell: a drawing which
+  // already stands against an edge would stay there in half of the cells.
+  Random random(theCell.i, theCell.j, offset_salt);
+  const double sideways = random.uniform();
+  const double vertically = random.uniform();
+  return {
+      within(std::max(left - theXmin, -limit), std::min(left + size - theXmax, limit), sideways),
+      within(std::max(top - theYmin, -limit), std::min(top + size - theYmax, limit), vertically)};
 }
 
 std::vector<Cell> Lattice::cells(long theX1, long theY1, long theX2, long theY2) const

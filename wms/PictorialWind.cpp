@@ -279,6 +279,74 @@ std::optional<Drawing> windMark(const NodeGrid& theGrid,
 // The marks of the cells
 // ----------------------------------------------------------------------
 
+namespace
+{
+// A mark inside its cell, and how far it was moved from its spot to get there
+struct FittedMark
+{
+  Drawing drawing;
+  double dx = 0;
+  double dy = 0;
+};
+
+// The mark of a cell through a spot along the wind, fitted into the cell. Nothing if the wind
+// is not known all along the mark or the mark cannot be made small enough.
+std::optional<FittedMark> fit_mark(const NodeGrid& theGrid,
+                                   const Lattice& theLattice,
+                                   const Cell& theCell,
+                                   const Place& theSpot,
+                                   WindMark theMark)
+{
+  // The drawing must stay inside its cell
+  const double left = static_cast<double>(theCell.i) * theLattice.spacing + cellMargin;
+  const double top = static_cast<double>(theCell.j) * theLattice.spacing + cellMargin;
+  const double size = theLattice.spacing - 2 * cellMargin;
+
+  // A mark too large for its cell gets shorter lines, then loses its dash, then is drawn
+  // smaller as a whole
+  struct Attempt
+  {
+    double shorten;
+    bool dash;
+    double scale;
+  };
+  const std::array<Attempt, 8> attempts{{{1.0, true, 1.0},
+                                         {0.88, true, 1.0},
+                                         {0.76, true, 1.0},
+                                         {0.76, false, 1.0},
+                                         {0.76, false, 0.85},
+                                         {0.76, false, 0.72},
+                                         {0.76, false, 0.6},
+                                         {0.76, false, 0.5}}};
+  const double full = theMark.scale;
+  for (const auto& attempt : attempts)
+  {
+    theMark.shorten = attempt.shorten;
+    theMark.dash = attempt.dash;
+    theMark.scale = full * attempt.scale;
+    if (theMark.scale < min_scale)
+      break;
+    Random random(theCell.i, theCell.j, wind_salt);
+    auto drawing = windMark(theGrid, theSpot, theMark, random);
+    if (!drawing)
+      return {};
+    const double xmin = drawing->xmin();
+    const double xmax = drawing->xmax();
+    const double ymin = drawing->ymin();
+    const double ymax = drawing->ymax();
+    if (xmax - xmin > size || ymax - ymin > size)
+      continue;
+    // Moved as a whole until it is inside the cell
+    const double dx = std::max(left - xmin, 0.0) + std::min(left + size - xmax, 0.0);
+    const double dy = std::max(top - ymin, 0.0) + std::min(top + size - ymax, 0.0);
+    drawing->translate(dx, dy);
+    return FittedMark{*drawing, dx, dy};
+  }
+  return {};
+}
+
+}  // namespace
+
 std::optional<Drawing> windDrawing(const NodeGrid& theGrid,
                                    const Lattice& theLattice,
                                    const Cell& theCell,
@@ -303,52 +371,25 @@ std::optional<Drawing> windDrawing(const NodeGrid& theGrid,
     mark.stroke = false;
   }
 
-  // The drawing must stay inside its cell
-  const double left = static_cast<double>(theCell.i) * theLattice.spacing + cellMargin;
-  const double top = static_cast<double>(theCell.j) * theLattice.spacing + cellMargin;
-  const double size = theLattice.spacing - 2 * cellMargin;
+  const auto fitted = fit_mark(theGrid, theLattice, theCell, *place, mark);
+  if (!fitted)
+    return {};
 
-  // A mark too large for its cell gets shorter lines, then loses its dash, then is drawn
-  // smaller as a whole
-  struct Attempt
-  {
-    double shorten;
-    bool dash;
-    double scale;
-  };
-  const std::array<Attempt, 8> attempts{{{1.0, true, 1.0},
-                                         {0.88, true, 1.0},
-                                         {0.76, true, 1.0},
-                                         {0.76, false, 1.0},
-                                         {0.76, false, 0.85},
-                                         {0.76, false, 0.72},
-                                         {0.76, false, 0.6},
-                                         {0.76, false, 0.5}}};
-  const double full = mark.scale;
-  for (const auto& attempt : attempts)
-  {
-    mark.shorten = attempt.shorten;
-    mark.dash = attempt.dash;
-    mark.scale = full * attempt.scale;
-    if (mark.scale < min_scale)
-      break;
-    Random random(theCell.i, theCell.j, wind_salt);
-    auto drawing = windMark(theGrid, *place, mark, random);
-    if (!drawing)
-      return {};
-    const double xmin = drawing->xmin();
-    const double xmax = drawing->xmax();
-    const double ymin = drawing->ymin();
-    const double ymax = drawing->ymax();
-    if (xmax - xmin > size || ymax - ymin > size)
-      continue;
-    // Moved as a whole until it is inside the cell
-    const double dx = std::max(left - xmin, 0.0) + std::min(left + size - xmax, 0.0);
-    const double dy = std::max(top - ymin, 0.0) + std::min(top + size - ymax, 0.0);
-    drawing->translate(dx, dy);
+  // Every cell moves its mark by an offset of its own in the room which the mark has in the
+  // cell, so that the marks of a wide gale do not stand in rows. The moved mark follows the wind
+  // where it now stands. If the wind is not known all along it there, the mark stays where it
+  // would stand without the offset.
+  const auto& drawing = fitted->drawing;
+  const auto offset =
+      theLattice.offset(theCell, drawing.xmin(), drawing.ymin(), drawing.xmax(), drawing.ymax());
+  if (offset.x == 0 && offset.y == 0)
     return drawing;
-  }
-  return {};
+  const Place spot{
+      place->x + fitted->dx + offset.x, place->y + fitted->dy + offset.y, place->value};
+  const auto moved = fit_mark(theGrid, theLattice, theCell, spot, mark);
+  if (moved)
+    return moved->drawing;
+  return drawing;
 }
 
 void drawWind(Ink& theInk,

@@ -5588,6 +5588,38 @@
             "height" : 1056,
             "width" : 864
           },
+          "name" : "pictorial_bad_jitter",
+          "path" : 
+          [
+            "test",
+            "pictorial_bad_jitter"
+          ],
+          "producer" : "pictorial",
+          "projection" : 
+          {
+            "crs" : "EPSG:3857",
+            "x1" : -332219.105336176,
+            "x2" : 3894442.8107209299,
+            "xsize" : 864,
+            "y1" : 6946830.1439157464,
+            "y2" : 12112750.263541099,
+            "ysize" : 1056
+          },
+          "time" : 
+          {
+            "default" : "20261225T000000",
+            "origintime" : "20261222T000000",
+            "values" : "20261225T000000"
+          },
+          "title" : "A jitter of more than a quarter of the spacing is an error",
+          "url_template" : "/dali?customer=test&product=pictorial_bad_jitter&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 1056,
+            "width" : 864
+          },
           "name" : "pictorial_bad_parameters",
           "path" : 
           [
@@ -5677,6 +5709,28 @@
           },
           "title" : "No wave trains when the waves stay below the first class limit",
           "url_template" : "/dali?customer=test&product=pictorial_calm&time={time}"
+        },
+        {
+          "image" : 
+          {
+            "height" : 512,
+            "width" : 1024
+          },
+          "name" : "pictorial_jitter",
+          "path" : 
+          [
+            "test",
+            "pictorial_jitter"
+          ],
+          "producer" : "pictorial",
+          "time" : 
+          {
+            "default" : "20261225T000000",
+            "origintime" : "20261222T000000",
+            "values" : "20261225T000000"
+          },
+          "title" : "The pictures of a storm at the places of their cells (left) and moved by the offsets of the cells (right)",
+          "url_template" : "/dali?customer=test&product=pictorial_jitter&time={time}"
         },
         {
           "image" : 
@@ -6050,7 +6104,7 @@
             "origintime" : "20080805T063100",
             "values" : "20080805T030000/20080809T060000/PT1H"
           },
-          "title" : "Wind marks from the speed and the direction of the wind, with arrows for comparison",
+          "title" : "Wind marks from the speed and the direction of the wind, with arrows scaled by the speed for comparison",
           "url_template" : "/dali?customer=test&product=pictorial_wind_direction&time={time}"
         },
         {

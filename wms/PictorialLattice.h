@@ -64,11 +64,20 @@ struct Lattice
 {
   int spacing = 112;
   std::vector<std::string> pattern{"x"};
+  // How far a drawing may be moved in its cell, as a part of the spacing: see offset()
+  double jitter = 0;
 
   // Throws if the settings cannot be used
   void validate() const;
 
   bool used(long theI, long theJ) const;
+
+  // How far the drawing of a cell is moved from where it stands, when its bounding box is the
+  // one given. Every cell has an offset of its own, so that the drawings do not stand in rows
+  // where every cell has one. The offset keeps the drawing in its cell by the margin and is at
+  // most jitter * spacing pixels sideways and vertically; all such offsets are as likely.
+  Point offset(
+      const Cell& theCell, double theXmin, double theYmin, double theXmax, double theYmax) const;
 
   // The cells in use that touch the world pixels [x1, x2) x [y1, y2), row by row
   std::vector<Cell> cells(long theX1, long theY1, long theX2, long theY2) const;

@@ -59,6 +59,10 @@ const int wind_spacing = 56;
 const std::vector<std::string> wave_pattern{"x.", ".x"};
 const std::vector<std::string> wind_pattern{"..xx", "..x.", "xx..", ".x.."};
 
+// Every cell moves its drawing by an offset of its own, at most this part of the spacing, so
+// that the drawings of a wide storm do not stand in rows
+const double default_jitter = 0.25;
+
 // The ink of the engraved maps, used when the layer is not styled
 const char* default_stroke = "#382d24";
 const char* default_fill = "#392a20";
@@ -332,6 +336,8 @@ void PictorialLayer::init(Json::Value& theJson,
       }
     }
 
+    lattice.jitter = default_jitter;
+    JsonTools::remove_double(lattice.jitter, theJson, "jitter");
     JsonTools::remove_int(lattice.spacing, theJson, "spacing");
     json = JsonTools::remove(theJson, "pattern");
     if (!json.isNull())
@@ -803,6 +809,7 @@ std::size_t PictorialLayer::hash_value(const State& theState) const
 
     Fmi::hash_combine(hash, Fmi::hash_value(lattice.spacing));
     Fmi::hash_combine(hash, Fmi::hash_value(lattice.pattern));
+    Fmi::hash_combine(hash, Fmi::hash_value(lattice.jitter));
 
     if (subject == Subject::Waves)
     {

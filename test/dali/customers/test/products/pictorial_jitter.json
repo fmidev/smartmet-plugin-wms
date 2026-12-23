@@ -1,0 +1,125 @@
+{
+  "title": "The pictures of a storm at the places of their cells (left) and moved by the offsets of the cells (right)",
+  "producer": "pictorial",
+  "width": 1024,
+  "height": 512,
+  "views": [
+    {
+      "qid": "paper",
+      "layers": [
+        {
+          "tag": "rect",
+          "attributes": {
+            "width": "100%",
+            "height": "100%",
+            "fill": "#efe6d2"
+          }
+        }
+      ]
+    },
+    {
+      "qid": "plain",
+      "clip": true,
+      "projection": {
+        "crs": "EPSG:3857",
+        "x1": 0.0,
+        "y1": 9392582.035682458,
+        "x2": 626172.1357121639,
+        "y2": 10018754.171394622,
+        "xsize": 512,
+        "ysize": 512
+      },
+      "attributes": {
+        "id": "plain",
+        "transform": "translate(0,0)"
+      },
+      "layers": [
+        {
+          "qid": "plain_waves",
+          "layer_type": "pictorial",
+          "subject": "waves",
+          "parameter": "SigWaveHeight",
+          "direction": "WaveDirection",
+          "skew": 30,
+          "jitter": 0,
+          "attributes": {
+            "id": "plain_waves"
+          }
+        },
+        {
+          "qid": "plain_wind",
+          "layer_type": "pictorial",
+          "subject": "wind",
+          "u": "WindUMS",
+          "v": "WindVMS",
+          "land": {
+            "parameter": "LandSeaMask"
+          },
+          "jitter": 0,
+          "attributes": {
+            "id": "plain_wind"
+          }
+        }
+      ]
+    },
+    {
+      "qid": "moved",
+      "clip": true,
+      "projection": {
+        "crs": "EPSG:3857",
+        "x1": 0.0,
+        "y1": 9392582.035682458,
+        "x2": 626172.1357121639,
+        "y2": 10018754.171394622,
+        "xsize": 512,
+        "ysize": 512
+      },
+      "attributes": {
+        "id": "moved",
+        "transform": "translate(512,0)"
+      },
+      "layers": [
+        {
+          "qid": "moved_waves",
+          "layer_type": "pictorial",
+          "subject": "waves",
+          "parameter": "SigWaveHeight",
+          "direction": "WaveDirection",
+          "skew": 30,
+          "attributes": {
+            "id": "moved_waves"
+          }
+        },
+        {
+          "qid": "moved_wind",
+          "layer_type": "pictorial",
+          "subject": "wind",
+          "u": "WindUMS",
+          "v": "WindVMS",
+          "land": {
+            "parameter": "LandSeaMask"
+          },
+          "attributes": {
+            "id": "moved_wind"
+          }
+        }
+      ]
+    },
+    {
+      "qid": "divider",
+      "layers": [
+        {
+          "tag": "line",
+          "attributes": {
+            "x1": "512",
+            "y1": "0",
+            "x2": "512",
+            "y2": "512",
+            "stroke": "#6b5a47",
+            "stroke-width": "1"
+          }
+        }
+      ]
+    }
+  ]
+}

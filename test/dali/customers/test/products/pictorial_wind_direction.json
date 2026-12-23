@@ -1,5 +1,5 @@
 {
-  "title": "Wind marks from the speed and the direction of the wind, with arrows for comparison",
+  "title": "Wind marks from the speed and the direction of the wind, with arrows scaled by the speed for comparison",
   "producer": "pal_skandinavia",
   "projection": {
     "crs": "data",
@@ -36,7 +36,18 @@
           "direction": "WindDirection",
           "speed": "WindSpeedMS",
           "symbol": "windarrow",
-          "scale": 0.7,
+          "arrows": [
+            {"hilimit": 1, "attributes": {"scale": 0.35}},
+            {"lolimit": 1, "hilimit": 2, "attributes": {"scale": 0.46}},
+            {"lolimit": 2, "hilimit": 3, "attributes": {"scale": 0.57}},
+            {"lolimit": 3, "hilimit": 4, "attributes": {"scale": 0.68}},
+            {"lolimit": 4, "hilimit": 5, "attributes": {"scale": 0.79}},
+            {"lolimit": 5, "hilimit": 6, "attributes": {"scale": 0.9}},
+            {"lolimit": 6, "hilimit": 7, "attributes": {"scale": 1.01}},
+            {"lolimit": 7, "hilimit": 8, "attributes": {"scale": 1.12}},
+            {"lolimit": 8, "hilimit": 9, "attributes": {"scale": 1.23}},
+            {"lolimit": 9, "attributes": {"scale": 1.34}}
+          ],
           "positions": {
             "x": 14,
             "y": 14,

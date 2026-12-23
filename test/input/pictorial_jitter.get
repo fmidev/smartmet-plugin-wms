@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=pictorial_jitter&time=202612250000 HTTP/1.0

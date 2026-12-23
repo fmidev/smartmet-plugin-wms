@@ -3,3 +3,4 @@ request 2: same ETag as request 1
 request 3: different ETag than request 1
 request 4: different ETag than request 1
 request 5: different ETag than request 1
+request 6: different ETag than request 1
