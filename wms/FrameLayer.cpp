@@ -109,6 +109,12 @@ bool at_label(double v, const std::optional<double>& step)
 std::map<double, TicInfo> collect_tics(
     const FrameScale& scale, int vMin, int vMax, double lowLimit, double highLimit)
 {
+  // The steps may come from the query string
+  for (const auto& tic : {scale.longTic, scale.intermediateTic, scale.smallTic})
+    if (tic && (vMax - vMin) / tic->step > 10000)
+      throw Fmi::Exception(BCP, "The tic step of the frame scale is too small")
+          .addParameter("step", Fmi::to_string(tic->step));
+
   std::map<double, TicInfo> tics;
   // first add long tics
   if (scale.longTic)

@@ -121,6 +121,14 @@ void Attributes::init(Json::Value& theJson, const Config& /* theConfig */)
 
 namespace
 {
+// Products are pictures, the event attributes (onclick, onload etc.) are never needed. No other
+// SVG attribute begins with "on".
+bool is_event_attribute(const std::string& name)
+{
+  return name.size() > 2 && (name[0] == 'o' || name[0] == 'O') &&
+         (name[1] == 'n' || name[1] == 'N');
+}
+
 // Build the value of the style attribute from the presentation attributes
 std::string style_text(const std::map<std::string, std::string>& style)
 {
@@ -191,7 +199,7 @@ void Attributes::generate(CTPP::CDT& theLocals, const State& theState) const
                                               presentation_attributes.end()));
       bool is_valid = ((attr_name == "qid") || is_presentation || is_regular);
 
-      if (!is_valid)
+      if (!is_valid || is_event_attribute(attr_name))
         throw Fmi::Exception(BCP, "Illegal SVG attribute name '" + attr_name + "'");
 
       // Make sure the ID is unique
@@ -265,7 +273,7 @@ void Attributes::generatePresentation(CTPP::CDT& theLocals,
                                               presentation_attributes.end()));
       bool is_valid = ((attr_name == "qid") || is_presentation || is_regular);
 
-      if (!is_valid)
+      if (!is_valid || is_event_attribute(attr_name))
         throw Fmi::Exception(BCP, "Illegal SVG attribute name '" + attr_name + "'");
 
       // Handle the attribute

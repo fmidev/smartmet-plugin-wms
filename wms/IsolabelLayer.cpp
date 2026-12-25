@@ -924,8 +924,10 @@ void append_isovalue_range(Json::Value& json, std::vector<double>& isovalues)
 
   // The end condition is used to make sure we do not get both 999.99999 and 1000.000 due to
   // numerical inaccuracies.
+  // The number of values is limited also here, since adding a small step to a large value may
+  // not change it.
   double value = iso1;
-  while (value < iso2 - step / 2)
+  for (int i = 0; i <= 1000 && value < iso2 - step / 2; i++)
   {
     isovalues.push_back(value);
     value += step;

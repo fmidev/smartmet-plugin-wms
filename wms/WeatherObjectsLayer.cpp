@@ -192,6 +192,9 @@ WeatherObjectsLayer::ObjectSpec parseObject(Json::Value& obj)
 
   int smoothing = -1;
   JsonTools::remove_int(smoothing, obj, "smoothing_passes");
+  if (smoothing > 100)
+    throw Fmi::Exception(BCP, "weather_objects: smoothing_passes must be at most 100")
+        .addParameter("smoothing_passes", std::to_string(smoothing));
   spec.line_options.smoothing_passes = smoothing;
 
   int mp = static_cast<int>(spec.line_options.max_points);

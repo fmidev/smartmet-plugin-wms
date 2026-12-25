@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=stream_interval&time=200808050900&l1.xstep=1&l1.ystep=1 HTTP/1.0

@@ -1,5 +1,6 @@
 #include "LegendLabels.h"
 #include "Hash.h"
+#include "JsonTools.h"
 #include <fmt/printf.h>
 #include <json/value.h>
 #include <macgyver/Exception.h>
@@ -78,7 +79,10 @@ void LegendLabels::init(Json::Value& theJson, const Config& theConfig)
       if (name == "type")
         type = json.asString();
       else if (name == "format")
+      {
         format = json.asString();
+        JsonTools::check_format_pattern(*format);
+      }
       else if (name == "dx")
         dx = json.asInt();
       else if (name == "dy")

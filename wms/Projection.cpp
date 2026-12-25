@@ -144,7 +144,8 @@ void Projection::parseBBox(const std::string& bbox)
     if (boost::algorithm::starts_with(*bboxcrs, "EPSG:"))
       boost::algorithm::replace_first(*bboxcrs, "EPSG:", "EPSGA:");
 
-    spatref.SetFromUserInput(bboxcrs->c_str());
+    spatref.SetFromUserInput(bboxcrs->c_str(),
+                             OGRSpatialReference::SET_FROM_USER_INPUT_LIMITATIONS_get());
     spatref.SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
   }
   else
@@ -153,7 +154,8 @@ void Projection::parseBBox(const std::string& bbox)
     if (boost::algorithm::starts_with(*crs, "EPSG:"))
       boost::algorithm::replace_first(*crs, "EPSG:", "EPSGA:");
 
-    spatref.SetFromUserInput(crs->c_str());
+    spatref.SetFromUserInput(crs->c_str(),
+                             OGRSpatialReference::SET_FROM_USER_INPUT_LIMITATIONS_get());
   }
 
   bool latLonOrder = spatref.EPSGTreatsAsLatLong() != 0;

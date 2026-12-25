@@ -42,8 +42,8 @@ TfpOptions parseTfpOptions(Json::Value& tfpJson)
   JsonTools::remove_int(opts.smoothing_passes, tfpJson, "smoothing_passes");
   JsonTools::remove_double(opts.min_gradient, tfpJson, "min_gradient");
   JsonTools::remove_double(opts.scale, tfpJson, "scale");
-  if (opts.smoothing_passes < 0)
-    throw Fmi::Exception(BCP, "tfp.smoothing_passes must be nonnegative");
+  if (opts.smoothing_passes < 0 || opts.smoothing_passes > 100)
+    throw Fmi::Exception(BCP, "tfp.smoothing_passes must be in the range 0...100");
   if (opts.min_gradient < 0)
     throw Fmi::Exception(BCP, "tfp.min_gradient must be nonnegative");
   return opts;

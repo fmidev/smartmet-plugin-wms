@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=circle&time=200808050300&views=%5B%7B%22layers%22%3A%5B%7B%22layer_type%22%3A%22tag%22%2C%22tag%22%3A%22rect%22%2C%22attributes%22%3A%7B%22width%22%3A%2210%22%2C%22height%22%3A%2210%22%2C%22onclick%22%3A%22f%28%29%22%7D%7D%5D%7D%5D HTTP/1.0

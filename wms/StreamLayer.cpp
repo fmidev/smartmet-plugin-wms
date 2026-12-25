@@ -39,6 +39,7 @@
 #include <timeseries/ParameterFactory.h>
 #include <timeseries/TimeSeries.h>
 #include <timeseries/TimeSeriesInclude.h>
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <locale>
@@ -62,6 +63,18 @@ namespace Dali
 {
 namespace
 {
+// A streamline is started at every step of the grid in both directions, and the steps may come
+// from the query string.
+void check_stream_count(int width, int height, int xstep, int ystep)
+{
+  const double max_streams = 50000;
+  const double n = (1.0 * width / std::max(1, xstep)) * (1.0 * height / std::max(1, ystep));
+  if (n > max_streams)
+    throw Fmi::Exception(BCP, "Stream xstep and ystep are too small for the size of the image")
+        .addParameter("xstep", Fmi::to_string(xstep))
+        .addParameter("ystep", Fmi::to_string(ystep));
+}
+
 // Wind direction (degrees) from U- and V-components, missing if not available
 T::ParamValue uv_direction(double uspd, double vspd, double missing)
 {
@@ -436,6 +449,7 @@ std::vector<OGRGeometryPtr> StreamLayer::getStreamsGrid(const State& theState)
     T::ByteData_vec streamlines;
     int gwidth = *projection.xsize;
     int gheight = *projection.ysize;
+    check_stream_count(gwidth, gheight, xStep, yStep);
     std::size_t sz = gwidth * gheight;
 
     if (query->mQueryParameterList.size() == 1 &&
@@ -570,6 +584,7 @@ std::vector<OGRGeometryPtr> StreamLayer::getStreamsQuerydata(const State& theSta
 
     T::ParamValue_vec gridValues;
     T::ByteData_vec streamlines;
+    check_stream_count(gwidth, gheight, xStep, yStep);
     std::size_t sz = gwidth * gheight;
     gridValues.reserve(sz);
 

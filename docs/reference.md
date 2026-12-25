@@ -1139,7 +1139,7 @@ The underlying scalar field is configured in a `"tfp"` block on the layer:
 | Name              | Type   | Default                  | Description |
 | ----------------- | ------ | ------------------------ | ----------- |
 | field             | string | `"PotentialTemperature"` | The underlying scalar field to compute TFP on. Any scalar is admissible — θ, θw (`PseudoAdiabaticPotentialTemperature`), θe, humidity, wind speed, potential vorticity — and the choice determines what kind of feature the TFP highlights. |
-| smoothing_passes  | int    | `3`                      | Number of separable 1-2-1 binomial smoother passes applied to the underlying field before TFP. TFP is a second derivative and strongly amplifies grid-scale noise; without smoothing the result is unreadable on typical NWP grids. |
+| smoothing_passes  | int    | `3`                      | Number of separable 1-2-1 binomial smoother passes applied to the underlying field before TFP. TFP is a second derivative and strongly amplifies grid-scale noise; without smoothing the result is unreadable on typical NWP grids. At most 100. |
 | min_gradient      | double | `0.0`                    | If non-zero, mask TFP to missing wherever `|∇field|` is below this threshold. Suppresses TFP noise in regions with no real gradient. |
 | scale             | double | `1.0`                    | Multiplies the TFP result before contouring, for example to bring different underlying fields onto a shared colour scale (e.g. 1e10 for θ, 1e9 for humidity). |
 
@@ -1700,8 +1700,8 @@ The table below contains a list of attributes that can be defined for the stream
 | min_length  | (int)    | 5             | Minimum generated stream line length in pixels.      |
 | max_length  | (int)    | 2048          | Maximum generated stream line length in pixels.      |
 | line_length | (int)    | 32            | Length of a stream line segment in pixels.           |
-| xstep       | (int)    | 20            | Streamline start point step size in x-direction.     |
-| ystep       | (int)    | 20            | Streamline start point step size in y-direction.     |
+| xstep       | (int)    | 20            | Streamline start point step size in x-direction. The number of start points in the image is limited to 50000. |
+| ystep       | (int)    | 20            | Streamline start point step size in y-direction. The number of start points in the image is limited to 50000. |
 | precision   | (double) | 1.0           | Precision of the generated coordinates.              |
 
 
@@ -4298,11 +4298,11 @@ used for example in ice charts.
 <pre><b>FrameLayer scale</b></pre>
 | Name                    | Type     | Default value | Description                                                       |
 | ----------------------- | -------- | ------------- | ----------------------------------------------------------------- |
-| long_tic_step           | (double) | -             | Step of the long tics in degrees. No long tics if not set.        |
+| long_tic_step           | (double) | -             | Step of the long tics in degrees. No long tics if not set. At most 10000 tics are allowed. |
 | long_tic_length         | (int)    | 10            | Length of the long tics in pixels.                                |
-| intermediate_tic_step   | (double) | -             | Step of the intermediate tics in degrees.                         |
+| intermediate_tic_step   | (double) | -             | Step of the intermediate tics in degrees. At most 10000 tics are allowed. |
 | intermediate_tic_length | (int)    | 10            | Length of the intermediate tics in pixels.                        |
-| small_tic_step          | (double) | -             | Step of the small tics in degrees.                                |
+| small_tic_step          | (double) | -             | Step of the small tics in degrees. At most 10000 tics are allowed. |
 | small_tic_length        | (int)    | 10            | Length of the small tics in pixels.                               |
 | tic_position            | string   | "outside"     | Tics inside or outside the inner border.                          |
 | label_step              | (double) | -             | Step of the labels in degrees. No labels if not set.              |
@@ -4375,7 +4375,7 @@ dynlib library. Each entry of the `objects` array selects one detector.
 | v                | string   | "WindVMS"          | The V-component parameter.                                                                        |
 | producer         | (string) | the default model  | The producer.                                                                                     |
 | level            | (int)    | -                  | The level.                                                                                        |
-| smoothing_passes | (int)    | library default    | 1-2-1 smoothing passes before the detection.                                                      |
+| smoothing_passes | (int)    | library default    | 1-2-1 smoothing passes before the detection. At most 100. |
 | max_points       | (int)    | 10000              | Maximum number of points.                                                                         |
 | max_lines        | (int)    | 500                | Maximum number of lines.                                                                          |
 | css_class        | (string) | e.g. "jet-axis"    | CSS class of the objects. The defaults are jet-axis, trough-axis, convergence-line, deformation-line and vorticity-line. |
@@ -5062,7 +5062,7 @@ The table below contains a list of attributes used in the WindRose structure.
 | ------------- | -------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | minpercentage | int                  | 0             | Required percentage of observations for a sector to be shown. This can be used to prevent very small sectors which are irrelevant. |
 | radius        | int                  | 20            | The radius of the wind rose.                                                                                                       |
-| sectors       | int                  | 8             | The number of wind direction sectors in the wind rose                                                                              |
+| sectors       | int                  | 8             | The number of wind direction sectors in the wind rose. At most 360. |
 | symbol        | (string)             | -             | The symbol for the wind rose, usually either a circle or omitted.                                                                  |
 | attributes    | _Attributes_         | -             | The SVG attributes for the symbol.                                                                                                 |
 | connector     | _(Connector)_        | -             | How to connect the wind rose to the location of the station.                                                                       |
@@ -5887,9 +5887,9 @@ The plugin configuration file uses libconfig++ syntax.  The path to this file is
 | `wms.supported_versions` | Comma-separated list of the supported WMS versions, for example `"1.3.0"`. |
 | `wms.supported_references` | The supported CRS references: an `epsg` array of EPSG codes and a `crs` list of other definitions (both are required). |
 | `templates` | Group mapping output type names to CTPP2 template base names (without `.c2t`).  A `default` entry is required. |
-| `regular_attributes` | Array of allowed SVG regular attribute names (see the SVG specification appendix). |
+| `regular_attributes` | Array of allowed SVG regular attribute names (see the SVG specification appendix). Event attributes (`onclick`, `onload` etc.) are not accepted even if listed. |
 | `presentation_attributes` | Array of allowed SVG presentation attribute names. |
-| `allowed_tags` | Optional array of SVG element names allowed as the `tag` of a tag layer. When set, only the listed names are accepted (filter primitives such as `feGaussianBlur` must then be listed too). The default is to accept `circle`, `clipPath`, `defs`, `desc`, `ellipse`, `filter`, `g`, `image`, `line`, `linearGradient`, `marker`, `mask`, `path`, `pattern`, `polygon`, `polyline`, `radialGradient`, `rect`, `stop`, `svg`, `switch`, `symbol`, `text`, `textPath`, `title`, `tspan`, `use` and any filter primitive (`fe*`). |
+| `allowed_tags` | Optional array of SVG element names allowed as the `tag` of a tag layer. When set, only the listed names are accepted (filter primitives such as `feGaussianBlur` must then be listed too). The default is to accept `circle`, `clipPath`, `defs`, `desc`, `ellipse`, `filter`, `g`, `image`, `line`, `linearGradient`, `marker`, `mask`, `path`, `pattern`, `polygon`, `polyline`, `radialGradient`, `rect`, `stop`, `svg`, `switch`, `symbol`, `text`, `textPath`, `title`, `tspan`, `use` and any filter primitive (`fe*`). The `numOctaves` of `feTurbulence` can be at most 8. |
 
 ### Optional settings
 

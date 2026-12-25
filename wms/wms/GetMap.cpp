@@ -116,7 +116,9 @@ std::string bbox_in_definition_axis_order(const std::string& theBBox,
       boost::algorithm::replace_first(definition, "EPSG:", "EPSGA:");
 
     OGRSpatialReference spatref;
-    if (spatref.SetFromUserInput(definition.c_str()) != OGRERR_NONE ||
+    if (spatref.SetFromUserInput(definition.c_str(),
+                                 OGRSpatialReference::SET_FROM_USER_INPUT_LIMITATIONS_get()) !=
+            OGRERR_NONE ||
         spatref.EPSGTreatsAsLatLong() == 0)
       return theBBox;
   }

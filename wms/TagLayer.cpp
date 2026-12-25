@@ -32,6 +32,21 @@ void check_tag(const std::string& theTag, const Config& theConfig)
   if (!theConfig.isAllowedTag(theTag))
     throw Fmi::Exception(BCP, "TagLayer: tag '" + theTag + "' is not allowed");
 }
+
+// Every octave of the noise is calculated for every pixel. An octave has half the amplitude of
+// the previous one, hence more than eight make no visible difference with eight bit colours.
+void check_tag_attributes(const std::string& theTag, const Attributes& theAttributes)
+{
+  if (theTag != "feTurbulence")
+    return;
+  const std::string octaves = theAttributes.value("numOctaves");
+  if (octaves.empty())
+    return;
+  const double n = Fmi::stod(octaves);
+  if (!(n >= 0 && n <= 8))
+    throw Fmi::Exception(BCP, "TagLayer: feTurbulence numOctaves must be in the range 0...8")
+        .addParameter("numOctaves", octaves);
+}
 }  // namespace
 
 // ----------------------------------------------------------------------
@@ -58,7 +73,10 @@ void TagLayer::init(Json::Value& theJson,
 
     JsonTools::remove_string(tag, theJson, "tag");
     if (tag)
+    {
       check_tag(*tag, theConfig);
+      check_tag_attributes(*tag, attributes);
+    }
 
     auto json = JsonTools::remove(theJson, "cdata");
     if (!json.isNull())
@@ -95,6 +113,7 @@ void TagLayer::init(Json::Value& theJson,
 
         tmp = JsonTools::remove(entry, "attributes");
         e.attributes.init(tmp, theConfig);
+        check_tag_attributes(e.tag, e.attributes);
 
         tmp = JsonTools::remove(entry, "cdata");
         if (!tmp.isNull())
