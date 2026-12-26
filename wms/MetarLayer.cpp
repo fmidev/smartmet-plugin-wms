@@ -1062,10 +1062,6 @@ void MetarLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     const auto& box = projection.getBox();
     Fmi::CoordinateTransformation trans("WGS84", crs);
 
-    // Map corners in WGS84 for the AVI engine bbox query
-    const auto& sw = projection.bottomLeftLatLon();
-    const auto& ne = projection.topRightLatLon();
-
     // ----------------------------------------------------------------
     // Build AVI engine query
     // ----------------------------------------------------------------
@@ -1109,7 +1105,13 @@ void MetarLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     else
     {
       // Use map bounding box, expanded slightly to capture border stations
-      Engine::Avi::BBox avibox(sw.X() - 0.5, ne.X() + 0.5, sw.Y() - 0.5, ne.Y() + 0.5);
+      // The corners are not sufficient, since the edges may be curved in geographic coordinates
+      auto bounds = getClipBoundingBox(box, crs);
+      if (bounds.empty())
+        bounds = {{"minx", -180.0}, {"maxx", 180.0}, {"miny", -90.0}, {"maxy", 90.0}};
+
+      Engine::Avi::BBox avibox(
+          bounds["minx"] - 0.5, bounds["maxx"] + 0.5, bounds["miny"] - 0.5, bounds["maxy"] + 0.5);
       opts.itsLocationOptions.itsBBoxes.push_back(avibox);
     }
 
