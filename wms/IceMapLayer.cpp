@@ -715,6 +715,8 @@ void IceMapLayer::handleNamedLocation(const Fmi::Feature& theResultItem,
     if (theResultItem.geom && theResultItem.geom->IsEmpty() == 0)
     {
       const auto* point = dynamic_cast<const OGRPoint*>(theResultItem.geom.get());
+      if (point == nullptr)
+        throw Fmi::Exception(BCP, "A named location must be a point");
 
       double x = point->getX();
       double y = point->getY();
@@ -929,6 +931,8 @@ void IceMapLayer::handleMeanTemperature(const Fmi::Feature& theResultItem,
 
     // position of the geometry mean temperature
     const auto* point = dynamic_cast<const OGRPoint*>(theResultItem.geom.get());
+    if (point == nullptr)
+      throw Fmi::Exception(BCP, "A mean temperature location must be a point");
 
     double xpos = point->getX();
     double ypos = point->getY();
