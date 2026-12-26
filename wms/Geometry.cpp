@@ -103,8 +103,8 @@ void extractGeometry_point(const OGRPoint* theGeom, uint /* mode */, GInfo& info
     double xx = theGeom->getX();
     double yy = theGeom->getY();
 
-    long long xxi = (unsigned long long)(xx * info.mp);
-    long long yyi = (unsigned long long)(yy * info.mp);
+    long long xxi = static_cast<long long>(xx * info.mp);
+    long long yyi = static_cast<long long>(yy * info.mp);
 
     info.pointCoordinates << "[" << xxi << "," << yyi << "]";
   }
