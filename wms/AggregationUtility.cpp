@@ -56,19 +56,19 @@ TS::TimeSeriesGenerator::LocalTimeList get_tlist(const std::list<Fmi::DateTime>&
     TS::TimeSeriesGenerator::LocalTimeList tlist;
     Fmi::TimeZonePtr utc_zone("Etc/UTC");
 
-    bool add_valid_time = true;  // Flag to make sure valid_time is not added twice
+    // The valid time is always included if the data covers it, even if it is between the data times
+    bool add_valid_time = (!qengine_times.empty() && valid_time >= qengine_times.front() &&
+                           valid_time <= qengine_times.back());
+
     for (const auto& t : qengine_times)
     {
-      if (t >= interval_start && t <= interval_end)
+      if (t >= valid_time && add_valid_time)
       {
-        if (t >= valid_time && add_valid_time)
-        {
-          tlist.emplace_back(valid_time, utc_zone);
-          add_valid_time = false;
-          continue;
-        }
-        tlist.emplace_back(t, utc_zone);
+        tlist.emplace_back(valid_time, utc_zone);
+        add_valid_time = false;
       }
+      if (t != valid_time && t >= interval_start && t <= interval_end)
+        tlist.emplace_back(t, utc_zone);
     }
 
     return tlist;
@@ -376,7 +376,8 @@ TS::Value get_qengine_value(const Engine::Querydata::Q& q,
       auto final_data = TS::erase_redundant_timesteps(aggregated_data, tlist);
 
       // Only one timestep remains
-      result = final_data->front().value;
+      if (!final_data->empty())
+        result = final_data->front().value;
     }
 
     return result;
