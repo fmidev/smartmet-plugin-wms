@@ -5,7 +5,7 @@
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
 Version: 26.12.26
-Release: 2%{?dist}.fmi
+Release: 3%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -41,13 +41,13 @@ BuildRequires: smartmet-engine-authentication-devel >= 26.12.3
 BuildRequires: smartmet-engine-observation-devel >= 26.12.3-2
 %endif
 BuildRequires: smartmet-engine-avi-devel >= 26.12.3
-BuildRequires: smartmet-engine-gis-devel >= 26.12.21-2
+BuildRequires: smartmet-engine-gis-devel >= 26.12.26
 BuildRequires: smartmet-engine-grid-devel >= 26.12.21-1
 BuildRequires: smartmet-engine-geonames-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-querydata-devel >= 26.12.21-3
 BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
 BuildRequires: smartmet-engine-osm-devel >= 26.12.6
-BuildRequires: smartmet-engine-contour-devel >= 26.12.18
+BuildRequires: smartmet-engine-contour-devel >= 26.12.26
 BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
 BuildRequires: smartmet-library-gis-devel >= 26.12.21-4
 BuildRequires: smartmet-library-trax-devel >= 26.12.3-3
@@ -132,8 +132,8 @@ Requires: smartmet-engine-observation >= 26.12.3-2
 Requires: smartmet-engine-avi >= 26.12.3
 Requires: smartmet-engine-querydata >= 26.12.21-3
 Requires: smartmet-engine-satellite >= 26.12.3
-Requires: smartmet-engine-contour >= 26.12.18
-Requires: smartmet-engine-gis >= 26.12.21-2
+Requires: smartmet-engine-contour >= 26.12.26
+Requires: smartmet-engine-gis >= 26.12.26
 Requires: smartmet-engine-grid >= 26.12.21-1
 Requires: smartmet-engine-geonames >= 26.12.3-2
 Requires: smartmet-engine-satellite >= 26.12.3
@@ -162,9 +162,9 @@ Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: ImageMagick-perl
 #TestRequires: bc
 #TestRequires: smartmet-engine-avi-devel >= 26.12.3
-#TestRequires: smartmet-engine-contour-devel >= 26.12.18
+#TestRequires: smartmet-engine-contour-devel >= 26.12.26
 #TestRequires: smartmet-engine-geonames-devel >= 26.12.3-2
-#TestRequires: smartmet-engine-gis-devel >= 26.12.21-2
+#TestRequires: smartmet-engine-gis-devel >= 26.12.26
 #TestRequires: smartmet-engine-satellite >= 26.12.3
 #TestRequires: smartmet-engine-querydata-devel >= 26.12.21-3
 #TestRequires: smartmet-engine-authentication-devel >= 26.12.3
@@ -230,7 +230,10 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
-* Sat Dec 26 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.26-2.fmi
+* Sat Dec 26 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.26-3.fmi
+- The coordinate analysis of the grids in the projectedCoordinates.preload setting of the grid engine is prepared at startup
+- Map layers copy and clip only the features which may touch the tile
+- Requires smartmet-engine-contour >= 26.12.26 and smartmet-engine-gis >= 26.12.26
 - The background is filled with BGCOLOR if TRANSPARENT=FALSE is given in the request
 - Fixed GetMap requests without TIME when the last layer has no times, each layer now uses its own current time
 - TIME lists and intervals are InvalidDimensionValue errors, earlier the first time was used

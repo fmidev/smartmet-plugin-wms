@@ -324,7 +324,6 @@ OGRGeometryPtr clip_map(const Engine::Gis::Engine& gis,
   return clip_around_globe(*copy, crs, mapBox, clipBox, lines);
 }
 
-
 // ----------------------------------------------------------------------
 /*!
  * \brief Clip a shape to the clipping box of a map reaching beyond the antimeridian
