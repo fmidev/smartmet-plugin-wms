@@ -6,6 +6,7 @@
 
 #include "WeatherFrontsLayer.h"
 #include "FrontCurve.h"
+#include "Hash.h"
 #include "JsonTools.h"
 #include "Projection.h"
 #include "State.h"
@@ -375,8 +376,8 @@ std::size_t WeatherFrontsLayer::hash_value(const State& theState) const
     for (const auto& [type, style] : itsStyles)
     {
       Fmi::hash_combine(hash, Fmi::hash_value(static_cast<int>(type)));
-      Fmi::hash_combine(hash, Fmi::hash_value(style.line_css));
-      Fmi::hash_combine(hash, Fmi::hash_value(style.glyph_css));
+      Fmi::hash_combine(hash, Dali::hash_css(style.line_css, theState));
+      Fmi::hash_combine(hash, Dali::hash_css(style.glyph_css, theState));
       Fmi::hash_combine(hash, Fmi::hash_value(style.glyph1));
       Fmi::hash_combine(hash, Fmi::hash_value(style.glyph2));
       Fmi::hash_combine(hash, Fmi::hash_value(style.font_size));
