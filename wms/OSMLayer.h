@@ -75,7 +75,7 @@ class OSMLayer : public Layer
     std::optional<std::string> css;
     std::string mvt_layer_name;  // layer name in MVT output (defaults to table name)
 
-    std::size_t hash_value() const;
+    std::size_t hash_value(const State& theState) const;
   };
 
   std::vector<FeatureSet> itsFeatureSets;

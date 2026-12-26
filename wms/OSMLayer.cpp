@@ -9,6 +9,7 @@
 #include "OSMLayer.h"
 #include "AroundGlobe.h"
 #include "Geometry.h"
+#include "Hash.h"
 #include "JsonTools.h"
 #include "Layer.h"
 #include "MapboxVectorTile.h"
@@ -350,7 +351,7 @@ std::unique_ptr<boost::timer::auto_cpu_timer> makeTimer(const State& theState)
  */
 // ----------------------------------------------------------------------
 
-std::size_t OSMLayer::FeatureSet::hash_value() const
+std::size_t OSMLayer::FeatureSet::hash_value(const State& theState) const
 {
   auto hash = Fmi::hash_value(mapOptions.pgname);
   Fmi::hash_combine(hash, Fmi::hash_value(mapOptions.schema));
@@ -361,7 +362,9 @@ std::size_t OSMLayer::FeatureSet::hash_value() const
   Fmi::hash_combine(hash, Fmi::hash_value(lines));
   Fmi::hash_combine(hash, Fmi::hash_value(labels));
   Fmi::hash_combine(hash, Fmi::hash_value(mvt_layer_name));
-  Fmi::hash_combine(hash, Fmi::hash_value(css));
+  Fmi::hash_combine(hash, Fmi::hash_value(mapOptions.fieldnames));
+  Fmi::hash_combine(hash, Dali::hash_css(css, theState));
+  Fmi::hash_combine(hash, Dali::hash_value(attributes, theState));
   return hash;
 }
 
@@ -1027,7 +1030,7 @@ std::size_t OSMLayer::hash_value(const State& theState) const
       Fmi::hash_combine(hash, Fmi::hash_value(precision));
       Fmi::hash_combine(hash, Fmi::hash_value(itsTimestampFile.string()));
       for (const auto& fs : itsFeatureSets)
-        Fmi::hash_combine(hash, fs.hash_value());
+        Fmi::hash_combine(hash, fs.hash_value(theState));
     }
     return hash;
   }
