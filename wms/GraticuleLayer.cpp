@@ -383,14 +383,16 @@ Labels generate_labels_center(const Graticule& g,
 // given coordinate (x or y) which are inside the image.
 void add_edge_labels(Labels& labels,
                      const std::string& txt,
-                     const std::vector<double>& lons,
-                     const std::vector<double>& lats,
                      std::vector<double>& x,
                      std::vector<double>& y,
                      const std::vector<double>& coord,
                      const Fmi::CoordinateTransformation& transformation,
                      const Fmi::Box& box)
 {
+  // The labels are rotated according to the north direction at their own locations
+  const auto lons = x;
+  const auto lats = y;
+
   // Convert to world coordinates
   transformation.transform(x, y);
 
@@ -446,8 +448,6 @@ Labels generate_labels_edge_center(const Graticule& g,
 
     Fmi::CoordinateTransformation transformation("WGS84", crs);
 
-    std::vector<double> lons;
-    std::vector<double> lats;
     std::vector<double> x;
     std::vector<double> y;
 
@@ -460,16 +460,12 @@ Labels generate_labels_edge_center(const Graticule& g,
       // latlon coordinates
       for (int lat = -90; lat < 90; lat += label.step)
       {
-        lons.push_back(lon);
-        lats.push_back(lat);
         x.push_back(lon);
         y.push_back(lat + label.step / 2.0);
       }
 
-      add_edge_labels(labels, get_lon_label(label, lon), lons, lats, x, y, y, transformation, box);
+      add_edge_labels(labels, get_lon_label(label, lon), x, y, y, transformation, box);
 
-      lons.clear();
-      lats.clear();
       x.clear();
       y.clear();
     }
@@ -479,16 +475,12 @@ Labels generate_labels_edge_center(const Graticule& g,
     {
       for (int lon = -180; lon < 180; lon += label.step)
       {
-        lons.push_back(lon);
-        lats.push_back(lat);
         x.push_back(lon + label.step / 2.0);
         y.push_back(lat);
       }
 
-      add_edge_labels(labels, get_lat_label(label, lat), lons, lats, x, y, x, transformation, box);
+      add_edge_labels(labels, get_lat_label(label, lat), x, y, x, transformation, box);
 
-      lons.clear();
-      lats.clear();
       x.clear();
       y.clear();
     }
@@ -511,14 +503,16 @@ struct LabelCandidates
 };
 
 // Project the label positions to pixel coordinates and discard points outside the box
-LabelCandidates visible_label_candidates(const std::vector<double>& lons,
-                                         const std::vector<double>& lats,
-                                         std::vector<double>& x,
+LabelCandidates visible_label_candidates(std::vector<double>& x,
                                          std::vector<double>& y,
                                          const std::vector<std::string>& txt,
                                          const Fmi::CoordinateTransformation& transformation,
                                          const Fmi::Box& box)
 {
+  // The labels are rotated according to the north direction at their own locations
+  const auto lons = x;
+  const auto lats = y;
+
   // Convert to world coordinates
   transformation.transform(x, y);
 
@@ -566,8 +560,6 @@ Labels generate_labels_cross(const Graticule& g,
 
     for (int lon = -180; lon <= 180; lon += label.step)
     {
-      std::vector<double> lons;
-      std::vector<double> lats;
       std::vector<double> x;
       std::vector<double> y;
       std::vector<std::string> txt;
@@ -575,14 +567,12 @@ Labels generate_labels_cross(const Graticule& g,
       // latlon coordinates
       for (int lat = -90; lat < 90; lat += label.step)
       {
-        lons.push_back(lon);
-        lats.push_back(lat);
         x.push_back(lon + label.step / 2.0);
         y.push_back(lat);
         txt.emplace_back(get_lat_label(label, lat));
       }
 
-      auto candidates = visible_label_candidates(lons, lats, x, y, txt, transformation, box);
+      auto candidates = visible_label_candidates(x, y, txt, transformation, box);
 
       // Keep the first candidate with the most positions
       if (candidates.x.size() > best.x.size())
@@ -599,8 +589,6 @@ Labels generate_labels_cross(const Graticule& g,
 
     for (int lat = -90 + label.step; lat < 90; lat += label.step)
     {
-      std::vector<double> lons;
-      std::vector<double> lats;
       std::vector<double> x;
       std::vector<double> y;
       std::vector<std::string> txt;
@@ -609,14 +597,12 @@ Labels generate_labels_cross(const Graticule& g,
       {
         if (skip_meridian_label(lon, antimeridian_once))
           continue;
-        lons.push_back(lon);
-        lats.push_back(lat);
         x.push_back(lon);
         y.push_back(lat + label.step / 2.0);
         txt.emplace_back(get_lon_label(label, lon));
       }
 
-      auto candidates = visible_label_candidates(lons, lats, x, y, txt, transformation, box);
+      auto candidates = visible_label_candidates(x, y, txt, transformation, box);
 
       // Keep the first candidate with the most positions
       if (candidates.x.size() > best.x.size())
