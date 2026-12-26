@@ -137,6 +137,8 @@ void ObservationLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, 
     // Generate numbers as text layers inside <g>..</g>
     // Tags do not work, they do not have cdata enabled in the template
 
+    addCss(theGlobals, theState);
+
     CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "";
