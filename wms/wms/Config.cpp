@@ -185,6 +185,9 @@ std::string make_layer_namespace(const std::string& customer,
 bool prepareLegendGraphic(Product& theProduct)
 {
   std::list<std::shared_ptr<View>>& views = theProduct.views.views;
+  if (views.empty())
+    throw Fmi::Exception(BCP, "The layer has no views to be used for a legend");
+
   std::shared_ptr<Dali::Layer> legendLayer;
 
   bool legendLayerFound = false;
