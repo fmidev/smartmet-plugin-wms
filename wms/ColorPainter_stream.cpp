@@ -269,12 +269,12 @@ void ColorPainter_stream::setImageColors(uint width,uint height,uint loop_step,u
       uint cc = (alphamax - (uint)(t*mp))*opacity_land;
       cc = std::min(cc, alphamax);
 
-      color_land[t] = (cc << 24) + line_color_land;
+      color_land[t] = (cc << 24) + (line_color_land & 0x00FFFFFF);
 
       cc = (alphamax - (uint)(t*mp))*opacity_sea;
       cc = std::min(cc, alphamax);
 
-      color_sea[t] = (cc << 24) + line_color_sea;
+      color_sea[t] = (cc << 24) + (line_color_sea & 0x00FFFFFF);
     }
 
 
