@@ -22,6 +22,7 @@
 #include <filesystem>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <set>
 #include <string>
@@ -258,7 +259,11 @@ class Config
       const std::optional<std::string>& wms_namespace = std::nullopt) const;
   // Expiration time of capabilities describing a single layer
   Fmi::DateTime getLayerCapabilitiesExpirationTime(const std::string& theLayerName) const;
-  Fmi::DateTime getCapabilitiesModificationTime() const { return itsCapabilitiesModificationTime; }
+  Fmi::DateTime getCapabilitiesModificationTime() const
+  {
+    std::lock_guard<std::mutex> lock(itsCapabilitiesModificationMutex);
+    return itsCapabilitiesModificationTime;
+  }
 
 #ifndef WITHOUT_OBSERVATION
   std::set<std::string> getObservationProducers() const;
@@ -397,6 +402,12 @@ class Config
   bool itsReportMetadataUpdates = true;  // wms.report_metadata_updates
   void reportUpdateStats();
 
+  // Number of layers created from each product file. Touched by the update thread only.
+  std::map<std::string, std::size_t> itsLayerCounts;
+
+  // Set by the update thread, read by the requests
+  void updateCapabilitiesModificationTime(const Fmi::DateTime& theTime);
+  mutable std::mutex itsCapabilitiesModificationMutex;
   Fmi::DateTime itsCapabilitiesModificationTime = Fmi::date_time::from_time_t(0);
 
 };  // class Config

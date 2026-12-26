@@ -357,10 +357,6 @@ void update_product_modification_time(const std::string& filename,
 }
 
 // Update capabilities modification time
-void update_capabilities_modification_time(Fmi::DateTime& mod_time, const SharedLayer& layer)
-{
-  mod_time = std::max(mod_time, layer->modificationTime());
-}
 
 void warn_layer(const std::string& badfile, std::set<std::string>& warned_files)
 {
@@ -1112,6 +1108,13 @@ void Config::updateLayerMetaDataForCustomerLayer(
       // check if metadata need to be updated
       // for example for icemaps it is not necessary so often
       mustUpdate = (expired || oldLayer->mustUpdateLayerMetaData());
+
+      // If one of the variants in a file is named after the file, reusing it only would
+      // lose the other ones. The name may also have been set in another file.
+      const auto count = itsLayerCounts.find(pathname);
+      if (oldLayer->getProductFile() != pathname || count == itsLayerCounts.end() ||
+          count->second != 1)
+        mustUpdate = true;
     }
 
     // Insert old or recreated layer into the layers to be published next
@@ -1141,7 +1144,7 @@ void Config::updateLayerMetaDataForCustomerLayer(
         {
           if (newlayer)
           {
-            update_capabilities_modification_time(itsCapabilitiesModificationTime, newlayer);
+            updateCapabilitiesModificationTime(newlayer->modificationTime());
 
             if (!newlayer->getLegendFiles().empty())
               externalLegends[newlayer] = newlayer->getLegendFiles();
@@ -1206,6 +1209,11 @@ void Config::updateLayerMetaData()
     itsUpdateStats.start = std::chrono::steady_clock::now();
 
     auto mylayers = itsLayers.load();
+
+    itsLayerCounts.clear();
+    if (mylayers)
+      for (const auto& name_proxy : *mylayers)
+        ++itsLayerCounts[name_proxy.second.getLayer()->getProductFile()];
 
     // New shared pointer which will be atomically set into production
     auto newProxies = std::make_shared<LayerMap>();
@@ -1313,17 +1321,21 @@ void Config::reportUpdateStats()
         "    {:8.2f} s  {}\n", stats.durations[i].first, stats.durations[i].second);
 }
 
+void Config::updateCapabilitiesModificationTime(const Fmi::DateTime& theTime)
+{
+  std::lock_guard<std::mutex> lock(itsCapabilitiesModificationMutex);
+  itsCapabilitiesModificationTime = std::max(itsCapabilitiesModificationTime, theTime);
+}
+
 void Config::updateModificationTime()
 {
   try
   {
-    auto max_time = itsCapabilitiesModificationTime;
+    auto max_time = getCapabilitiesModificationTime();
 
     // Check all files under WMS-root
     check_modification_time(itsDaliConfig.rootDirectory(true) + "/", max_time);
-
-    if (itsCapabilitiesModificationTime < max_time)
-      itsCapabilitiesModificationTime = max_time;
+    updateCapabilitiesModificationTime(max_time);
   }
   catch (...)
   {
