@@ -1156,11 +1156,11 @@ std::map<std::string, LayerStyle> get_styles(const Json::Value& root,
     if (!json.isArray())
       throw Fmi::Exception(BCP, "Layer styles settings must be an array");
 
-    LayerStyle layerStyle;
     bool addDefaultStyle = true;
 
     for (const auto& style_json : json)
     {
+      LayerStyle layerStyle;
       if (add_configured_style(style_json, layerStyle, ret, legendFiles, layerName, config))
         addDefaultStyle = false;
     }

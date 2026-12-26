@@ -34,9 +34,8 @@ CTPP::CDT LayerStyle::getCapabilities(const std::string& language,
       throw Fmi::Exception::Trace(BCP, "WMS layer style must have a name!");
     style["name"] = name;
 
-    if (!title)
-      throw Fmi::Exception::Trace(BCP, "WMS layer style must have a title!");
-    style["title"] = title->translate(language, defaultLanguage);
+    // The title is mandatory in the response, one product without it must not break all of it
+    style["title"] = (title ? title->translate(language, defaultLanguage) : name);
 
     if (abstract)
       style["abstract"] = abstract->translate(language, defaultLanguage);
