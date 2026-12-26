@@ -701,7 +701,7 @@ void Handler::formatWmsExceptionResponse(const Fmi::Exception& wmsException,
                                         theResponse,
                                         theState.useTimer(),
                                         Dali::Product(),
-                                        0,
+                                        Fmi::bad_hash,
                                         "");
   }
   catch (...)
