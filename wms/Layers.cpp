@@ -323,6 +323,10 @@ void Layers::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& the
       if (layer->paraminfo.source == std::string("grid"))
         layer->setProjection(projection);
 
+      // The resolution and output format limits apply to all layer types
+      if (!layer->validLayer(theState))
+        continue;
+
       // std::cout << "PROJECTION (" << *layer->type <<  ") : " << *layer->projection.crs  <<
       // "\n";
 

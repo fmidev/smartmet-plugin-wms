@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=ecmwf_data_numbers&time=200808050900&l2.maxresolution=0.5 HTTP/1.0
