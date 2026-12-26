@@ -15,6 +15,7 @@
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
+#include <algorithm>
 #include <list>
 #include <memory>
 
@@ -35,17 +36,22 @@ void check_tag(const std::string& theTag, const Config& theConfig)
 
 // Every octave of the noise is calculated for every pixel. An octave has half the amplitude of
 // the previous one, hence more than eight make no visible difference with eight bit colours.
-void check_tag_attributes(const std::string& theTag, const Attributes& theAttributes)
+// The noise filters of a product add up, hence there is a limit for the total too.
+void check_tag_attributes(const std::string& theTag,
+                          const Attributes& theAttributes,
+                          const State& theState)
 {
   if (theTag != "feTurbulence")
     return;
+
   const std::string octaves = theAttributes.value("numOctaves");
-  if (octaves.empty())
-    return;
-  const double n = Fmi::stod(octaves);
+  const double n = (octaves.empty() ? 1 : Fmi::stod(octaves));
   if (!(n >= 0 && n <= 8))
     throw Fmi::Exception(BCP, "TagLayer: feTurbulence numOctaves must be in the range 0...8")
         .addParameter("numOctaves", octaves);
+
+  if (theState.addNoiseOctaves(std::max(n, 1.0)) > 32)
+    throw Fmi::Exception(BCP, "TagLayer: too many feTurbulence octaves in the product (> 32)");
 }
 }  // namespace
 
@@ -75,7 +81,7 @@ void TagLayer::init(Json::Value& theJson,
     if (tag)
     {
       check_tag(*tag, theConfig);
-      check_tag_attributes(*tag, attributes);
+      check_tag_attributes(*tag, attributes, theState);
     }
 
     auto json = JsonTools::remove(theJson, "cdata");
@@ -113,7 +119,7 @@ void TagLayer::init(Json::Value& theJson,
 
         tmp = JsonTools::remove(entry, "attributes");
         e.attributes.init(tmp, theConfig);
-        check_tag_attributes(e.tag, e.attributes);
+        check_tag_attributes(e.tag, e.attributes, theState);
 
         tmp = JsonTools::remove(entry, "cdata");
         if (!tmp.isNull())

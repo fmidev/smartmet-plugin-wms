@@ -271,6 +271,9 @@ class State
   void useTimer(bool flag) { itUsesTimer = flag; }
   bool useTimer() const { return itUsesTimer; }
 
+  // Count the octaves of a noise filter, returns the total for the product so far
+  double addNoiseOctaves(double theCount) const { return itsNoiseOctaves += theCount; }
+
   // Establish WMS / regular mode
   void useWms(bool flag) { itUsesWms = flag; }
   bool useWms() const { return itUsesWms; }
@@ -421,6 +424,9 @@ class State
 
   // Next ID to be used
   mutable std::size_t itsNextId = 0;
+
+  // Total number of noise octaves in the product
+  mutable double itsNoiseOctaves = 0;
 
   // Estimated expiration time
   mutable std::optional<Fmi::DateTime> itsExpirationTime;

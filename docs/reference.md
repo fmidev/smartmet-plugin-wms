@@ -5889,7 +5889,7 @@ The plugin configuration file uses libconfig++ syntax.  The path to this file is
 | `templates` | Group mapping output type names to CTPP2 template base names (without `.c2t`).  A `default` entry is required. |
 | `regular_attributes` | Array of allowed SVG regular attribute names (see the SVG specification appendix). Event attributes (`onclick`, `onload` etc.) are not accepted even if listed. |
 | `presentation_attributes` | Array of allowed SVG presentation attribute names. |
-| `allowed_tags` | Optional array of SVG element names allowed as the `tag` of a tag layer. When set, only the listed names are accepted (filter primitives such as `feGaussianBlur` must then be listed too). The default is to accept `circle`, `clipPath`, `defs`, `desc`, `ellipse`, `filter`, `g`, `image`, `line`, `linearGradient`, `marker`, `mask`, `path`, `pattern`, `polygon`, `polyline`, `radialGradient`, `rect`, `stop`, `svg`, `switch`, `symbol`, `text`, `textPath`, `title`, `tspan`, `use` and any filter primitive (`fe*`). The `numOctaves` of `feTurbulence` can be at most 8. |
+| `allowed_tags` | Optional array of SVG element names allowed as the `tag` of a tag layer. When set, only the listed names are accepted (filter primitives such as `feGaussianBlur` must then be listed too). The default is to accept `circle`, `clipPath`, `defs`, `desc`, `ellipse`, `filter`, `g`, `image`, `line`, `linearGradient`, `marker`, `mask`, `path`, `pattern`, `polygon`, `polyline`, `radialGradient`, `rect`, `stop`, `svg`, `switch`, `symbol`, `text`, `textPath`, `title`, `tspan`, `use` and any filter primitive (`fe*`). The `numOctaves` of `feTurbulence` can be at most 8, and at most 32 in total for the product. |
 
 ### Optional settings
 
