@@ -367,11 +367,13 @@ void WeatherObjectsLayer::generate(CTPP::CDT& theGlobals,
       layerGroup["attributes"]["id"] = qid;
     layerGroup["attributes"]["class"] = "weather-objects";
 
+    addCss(theGlobals, theState);
+
     std::ostringstream body;
 
     for (const auto& spec : itsObjects)
     {
-      if (!spec.css_file.empty() && css)
+      if (!spec.css_file.empty())
         theGlobals["css"][theState.getCustomer() + "/" + spec.css_file] =
             theState.getStyle(spec.css_file);
 
@@ -398,6 +400,8 @@ void WeatherObjectsLayer::generate(CTPP::CDT& theGlobals,
         {
           double x = lons[i];
           double y = lats[i];
+          if (!std::isfinite(x) || !std::isfinite(y))  // outside the projection
+            continue;
           box.transform(x, y);
           screenPts.emplace_back(x, y);
         }
@@ -443,6 +447,7 @@ std::size_t WeatherObjectsLayer::hash_value(const State& theState) const
       Fmi::hash_combine(h, Fmi::hash_value(s.line_options.smoothing_passes));
       // Jet axes are cut to the given number of lines, more of the other lines is an error
       Fmi::hash_combine(h, Fmi::hash_value(s.line_options.max_lines));
+      Fmi::hash_combine(h, Fmi::hash_value(s.line_options.max_points));
       Fmi::hash_combine(h, Fmi::hash_value(s.css_class));
       if (!s.css_file.empty())
         Fmi::hash_combine(h, Dali::hash_css(s.css_file, theState));
