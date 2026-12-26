@@ -850,15 +850,18 @@ QueryStatus Handler::handleGetCapabilities(Dali::State& theState,
  * them in the ResourceURL template (time, reference_time, elevation, member). The set
  * of dimensions a layer exposes is fixed by configuration and does not change
  * between model runs — only their values do — so the list is cached to avoid a
- * per-tile Querydata lookup during animation.
+ * per-tile Querydata lookup during animation. A dimension is missing while the
+ * layer has no data for it though, hence the names are established again if
+ * their number differs from the number of values in the request.
  */
 // -----------------------------------------------------------------------
-const std::vector<std::string>& Handler::orderedDimensionNames(const std::string& layer) const
+std::vector<std::string> Handler::orderedDimensionNames(const std::string& layer,
+                                                        std::size_t count) const
 {
   {
     std::scoped_lock lock(itsDimNamesMutex);
     auto it = itsDimNamesCache.find(layer);
-    if (it != itsDimNamesCache.end())
+    if (it != itsDimNamesCache.end() && it->second.size() == count)
       return it->second;
   }
 
@@ -869,13 +872,13 @@ const std::vector<std::string>& Handler::orderedDimensionNames(const std::string
     auto layer_obj = wmsConfig.getLayer(layer);
     if (layer_obj)
     {
-      auto ti = layer_obj->getTimeDimensionInfo(false, {}, {}, {});
+      auto ti = layer_obj->getTimeDimensionInfo(false, {}, {}, {}, true);
       if (ti && ti->Exists("time_dimension"))
         append_dimension_names((*ti)["time_dimension"], false, names);
-      auto ei = layer_obj->getElevationDimensionInfo();
+      auto ei = layer_obj->getElevationDimensionInfo(true);
       if (ei && ei->Exists("elevation_dimension"))
         append_dimension_names((*ei)["elevation_dimension"], true, names);
-      auto mi = layer_obj->getMemberDimensionInfo();
+      auto mi = layer_obj->getMemberDimensionInfo(true);
       if (mi && mi->Exists("member_dimension"))
         append_dimension_names((*mi)["member_dimension"], false, names);
     }
@@ -886,9 +889,8 @@ const std::vector<std::string>& Handler::orderedDimensionNames(const std::string
   }
 
   std::scoped_lock lock(itsDimNamesMutex);
-  // try_emplace does not move `names` if another thread already cached this
-  // layer, so the two-phase locking stays correct.
-  return itsDimNamesCache.try_emplace(layer, std::move(names)).first->second;
+  itsDimNamesCache[layer] = names;
+  return names;
 }
 
 QueryStatus Handler::handleGetTile(Dali::State& theState,
@@ -1007,7 +1009,8 @@ QueryStatus Handler::handleGetTile(Dali::State& theState,
     // from the very same source GetCapabilities used and map them positionally.
     PathDimensions path_dims;
     if (!dimensionValues.empty())
-      path_dims = path_dimensions(dimensionValues, orderedDimensionNames(layer));
+      path_dims = path_dimensions(
+          dimensionValues, orderedDimensionNames(layer, dimensionValues.size()));
     const std::string& path_time = path_dims.time;
     const std::string& path_origintime = path_dims.origintime;
     const std::string& path_elevation = path_dims.elevation;
@@ -1239,7 +1242,8 @@ QueryStatus Handler::handleGetFeatureInfo(const Spine::Reactor& theReactor,
 
     PathDimensions path_dims;
     if (!dimensionValues.empty())
-      path_dims = path_dimensions(dimensionValues, orderedDimensionNames(layer));
+      path_dims = path_dimensions(
+          dimensionValues, orderedDimensionNames(layer, dimensionValues.size()));
     const auto invalid_time = invalidTime(theRequest, path_dims.time);
     if (!invalid_time.empty())
     {
@@ -1280,7 +1284,7 @@ QueryStatus Handler::handleGetFeatureInfo(const Spine::Reactor& theReactor,
     // same positional mapping as GetTile.
     if (!dimensionValues.empty())
     {
-      const auto& dim_names = orderedDimensionNames(layer);
+      const auto dim_names = orderedDimensionNames(layer, dimensionValues.size());
       for (std::size_t i = 0; i < dimensionValues.size() && i < dim_names.size(); ++i)
       {
         const std::string& nm = dim_names[i];

@@ -137,7 +137,7 @@ class Handler
   // advertises. Cached: the set of dimensions a layer exposes is fixed by its
   // configuration and does not change between model runs (only the values do),
   // so this avoids a per-tile querydata lookup during animation.
-  const std::vector<std::string>& orderedDimensionNames(const std::string& layer) const;
+  std::vector<std::string> orderedDimensionNames(const std::string& layer, std::size_t count) const;
 
   const Dali::Config& itsDaliConfig;
   std::unique_ptr<Config> itsWMTSConfig;
