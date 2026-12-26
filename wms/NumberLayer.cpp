@@ -425,9 +425,6 @@ void NumberLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State
 {
   try
   {
-    // if (!validLayer(theState))
-    //      return;
-
     if (!theState.isObservation(paraminfo.producer))
     {
       if (!sources.empty())
@@ -897,6 +894,12 @@ void NumberLayer::addMVTLayer(MVTTileBuilder& theBuilder, State& theState)
     if (!positions)
       positions = Positions{};
     positions->addMargins(xmargin, ymargin);
+
+    if (!q->firstLevel())
+      throw Fmi::Exception(BCP, "Unable to set first level in querydata.");
+    if (paraminfo.level && !q->selectLevel(*paraminfo.level))
+      throw Fmi::Exception(
+          BCP, "Level value " + Fmi::to_string(*paraminfo.level) + " is not available!");
 
     projection.update(q);
     const auto& crs = projection.getCRS();

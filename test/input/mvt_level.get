@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=mvt_level&time=20080909T1200&type=mvt HTTP/1.0

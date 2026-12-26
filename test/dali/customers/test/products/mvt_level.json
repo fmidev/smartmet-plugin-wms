@@ -1,0 +1,36 @@
+{
+    "title": "Point layers of a pressure level as vector tiles",
+    "producer": "ecmwf_skandinavia_painepinta",
+    "language": "fi",
+    "projection": {
+        "crs": "EPSG:3857",
+        "bboxcrs": "EPSG:4326",
+        "cx": 25,
+        "cy": 63,
+        "resolution": 5,
+        "xsize": 256,
+        "ysize": 256
+    },
+    "views": [
+        {
+            "layers": [
+                {
+                    "qid": "numbers",
+                    "layer_type": "number",
+                    "parameter": "Temperature",
+                    "level": 850,
+                    "positions": { "x": 28, "y": 28, "dx": 100, "dy": 100 },
+                    "label": { "precision": 1 }
+                },
+                {
+                    "qid": "symbols",
+                    "layer_type": "symbol",
+                    "parameter": "Temperature",
+                    "level": 850,
+                    "symbols": [ { "symbol": "dot" } ],
+                    "positions": { "x": 28, "y": 28, "dx": 100, "dy": 100 }
+                }
+            ]
+        }
+    ]
+}

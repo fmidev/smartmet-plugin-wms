@@ -982,6 +982,7 @@ void SymbolLayer::addMVTLayer(MVTTileBuilder& theBuilder, State& theState)
       positions = Positions{};
     positions->addMargins(xmargin, ymargin);
 
+    selectLevel(q);
     projection.update(q);
     const auto& crs = projection.getCRS();
     const auto& box = projection.getBox();
