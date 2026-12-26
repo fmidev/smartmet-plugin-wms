@@ -83,7 +83,7 @@ NFmiDataMatrix<float> smoothScalar(const NFmiDataMatrix<float>& field, int passe
 // qEngine.getWorldCoordinates(q, Fmi::SpatialReference("WGS84"))).
 // Metric gradients are derived using the spherical Earth
 // approximation. Cells where |∇F| < min_gradient are masked to
-// kFloatMissing in the returned TFP matrix; pass 0.0 to disable.
+// NaN in the returned TFP matrix; pass 0.0 to disable.
 // Returns a matrix of the same shape as field.
 NFmiDataMatrix<float> computeTFP(const NFmiDataMatrix<float>& field,
                                  const Fmi::CoordinateMatrix& coordsWgs84,

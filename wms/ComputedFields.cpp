@@ -13,6 +13,7 @@
 #include <macgyver/Hash.h>
 #include <newbase/NFmiGlobals.h>
 #include <cmath>
+#include <limits>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -25,6 +26,17 @@ namespace Dali
 {
 namespace ComputedFields
 {
+namespace
+{
+// The querydata engine replaces missing values by NaN and the contour engine expects them as such
+const float missing_value = std::numeric_limits<float>::quiet_NaN();
+
+bool is_missing(float value)
+{
+  return std::isnan(value) || value == kFloatMissing;
+}
+}  // namespace
+
 
 bool isTfpParameter(const std::string& parameter)
 {
@@ -81,14 +93,14 @@ inline float smoothed_value(const NFmiDataMatrix<float>& a,
       if (ii < 0 || ii >= static_cast<std::ptrdiff_t>(W))
         continue;
       const float v = a[ii][jj];
-      if (v == kFloatMissing)
+      if (is_missing(v))
         continue;
       const double w = iw[di + 1] * jw[dj + 1];
       sum += w * v;
       wsum += w;
     }
   }
-  return (wsum > 0.0) ? static_cast<float>(sum / wsum) : kFloatMissing;
+  return (wsum > 0.0) ? static_cast<float>(sum / wsum) : missing_value;
 }
 }  // namespace
 
@@ -99,7 +111,7 @@ NFmiDataMatrix<float> smoothScalar(const NFmiDataMatrix<float>& field, int passe
   const std::size_t W = field.NX();
   const std::size_t H = field.NY();
   NFmiDataMatrix<float> a = field;
-  NFmiDataMatrix<float> b(W, H, kFloatMissing);
+  NFmiDataMatrix<float> b(W, H, missing_value);
   for (int p = 0; p < passes; ++p)
   {
     for (std::size_t j = 0; j < H; ++j)
@@ -153,8 +165,7 @@ bool gradientAt(const NFmiDataMatrix<float>& f,
   const float fR = f[iR][j];
   const float fB = f[i][jB];
   const float fT = f[i][jT];
-  if (fL == kFloatMissing || fR == kFloatMissing || fB == kFloatMissing ||
-      fT == kFloatMissing)
+  if (is_missing(fL) || is_missing(fR) || is_missing(fB) || is_missing(fT))
     return false;
 
   const double lat = coords.y(i, j);
@@ -179,9 +190,9 @@ NFmiDataMatrix<float> computeTFP(const NFmiDataMatrix<float>& field,
   // First pass: ∂F/∂x, ∂F/∂y, |∇F| over the full grid, using one-sided
   // differences at edges so the TFP result has the same coverage as the
   // input rather than a missing border.
-  NFmiDataMatrix<float> dFdx(W, H, kFloatMissing);
-  NFmiDataMatrix<float> dFdy(W, H, kFloatMissing);
-  NFmiDataMatrix<float> M(W, H, kFloatMissing);
+  NFmiDataMatrix<float> dFdx(W, H, missing_value);
+  NFmiDataMatrix<float> dFdy(W, H, missing_value);
+  NFmiDataMatrix<float> M(W, H, missing_value);
 
   for (std::size_t j = 0; j < H; ++j)
   {
@@ -199,14 +210,14 @@ NFmiDataMatrix<float> computeTFP(const NFmiDataMatrix<float>& field,
 
   // Second pass: TFP = -∇(|∇F|) · ∇F / |∇F|, again full-grid with
   // one-sided differences at edges.
-  NFmiDataMatrix<float> tfp(W, H, kFloatMissing);
+  NFmiDataMatrix<float> tfp(W, H, missing_value);
 
   for (std::size_t j = 0; j < H; ++j)
   {
     for (std::size_t i = 0; i < W; ++i)
     {
       const float m = M[i][j];
-      if (m == kFloatMissing)
+      if (is_missing(m))
         continue;
       if (min_gradient > 0.0 && m < static_cast<float>(min_gradient))
         continue;
@@ -241,7 +252,7 @@ void applyTfp(::ValuesPtr& matrix,
     const auto s = static_cast<float>(tfp.scale);
     for (std::size_t j = 0; j < tfp_field.NY(); ++j)
       for (std::size_t i = 0; i < tfp_field.NX(); ++i)
-        if (tfp_field[i][j] != kFloatMissing)
+        if (!is_missing(tfp_field[i][j]))
           tfp_field[i][j] *= s;
   }
   matrix = std::make_shared<NFmiDataMatrix<float>>(std::move(tfp_field));
