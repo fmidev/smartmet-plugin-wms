@@ -1,0 +1,2 @@
+GET /wms?service=wms&request=GetCapabilities&version=1.3.0&namespace=test:map_time_styles&show_hidden=1 HTTP/1.0
+

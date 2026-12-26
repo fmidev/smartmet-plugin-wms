@@ -120,7 +120,12 @@ LayerType find_layer_type(const Json::Value& layers, Json::Value& layerRef)
       {
         layer_type = find_layer_type(sublayers, layerRef);
         if (layer_type == LayerType::MapLayer)
+        {
+          for (const auto& maplayer : layerRef)
+            mapLayers.append(maplayer);
+          layerRef = mapLayers;
           continue;
+        }
         if (layer_type != LayerType::NotLayer)
           return layer_type;
       }
@@ -153,7 +158,8 @@ LayerType find_layer_type(const Json::Value& layers, Json::Value& layerRef)
     return layer_type;
   }
 
-  return layer_type;
+  // The last layer may be for example a legend, which does not matter if there are map layers
+  return (mapLayers.empty() ? layer_type : LayerType::MapLayer);
 }
 
 // This function deduces the WMS product type. In case of several layer definitions in the product

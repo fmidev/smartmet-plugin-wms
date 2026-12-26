@@ -1,0 +1,60 @@
+{
+    "title": "Map layer followed by a time layer, with two styles",
+    "abstract": "The product must be a map layer, and the second style must not inherit the texts of the first one",
+    "hidden": true,
+    "projection": {},
+    "styles": [
+        {
+            "name": "red",
+            "title": "Red borders",
+            "abstract": "Borders in red",
+            "layers": [
+                {
+                    "qid": "borders",
+                    "attributes": {
+                        "stroke": "red"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "blue",
+            "layers": [
+                {
+                    "qid": "borders",
+                    "attributes": {
+                        "stroke": "blue"
+                    }
+                }
+            ]
+        }
+    ],
+    "views": [
+        {
+            "layers": [
+                {
+                    "qid": "borders",
+                    "layer_type": "map",
+                    "map": {
+                        "lines": true,
+                        "schema": "natural_earth",
+                        "table": "admin_0_countries"
+                    },
+                    "attributes": {
+                        "stroke": "black",
+                        "fill": "none"
+                    }
+                },
+                {
+                    "qid": "time",
+                    "layer_type": "time",
+                    "timestamp": "validtime",
+                    "formatter": "boost",
+                    "format": "%Y-%m-%d %H:%M",
+                    "x": 10,
+                    "y": 10
+                }
+            ]
+        }
+    ]
+}
