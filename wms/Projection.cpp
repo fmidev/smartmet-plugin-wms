@@ -148,7 +148,7 @@ void Projection::parseBBox(const std::string& bbox)
                              OGRSpatialReference::SET_FROM_USER_INPUT_LIMITATIONS_get());
     spatref.SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
   }
-  else
+  else if (crs)  // may be missing in a product which does not need a projection
   {
     // SetFromUserInput wants 'EPSGA' - code in order to understand axis ordering
     if (boost::algorithm::starts_with(*crs, "EPSG:"))
