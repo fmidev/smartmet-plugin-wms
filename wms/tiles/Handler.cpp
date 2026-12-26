@@ -2151,7 +2151,7 @@ QueryStatus Handler::generateTile(Dali::State& theState,
 {
   try
   {
-    std::size_t product_hash = 0;
+    std::size_t product_hash = Fmi::bad_hash;
     try
     {
       product_hash = theProduct.hash_value(theState);
