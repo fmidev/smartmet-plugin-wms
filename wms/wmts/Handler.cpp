@@ -148,6 +148,24 @@ std::string resolveCurrentTime(const OGC::Layer& layer,
   return t.is_not_a_date_time() ? value : Fmi::to_iso_string(t);
 }
 
+// The requested time if it is not valid, otherwise empty
+std::string invalidTime(const Spine::HTTP::Request& theRequest, const std::string& path_time)
+{
+  const auto time =
+      (!path_time.empty() ? path_time
+                          : Spine::optional_string(theRequest.getParameter("TIME"), ""));
+  try
+  {
+    if (!time.empty() && !boost::iequals(time, "current"))
+      Fmi::TimeParser::parse(time);
+    return {};
+  }
+  catch (...)
+  {
+    return time;
+  }
+}
+
 // Append the names of the dimensions in the array, or of a single dimension hash if allowed
 void append_dimension_names(CTPP::CDT& dims, bool allow_hash, std::vector<std::string>& names)
 {
@@ -1028,6 +1046,17 @@ QueryStatus Handler::handleGetTile(Dali::State& theState,
       }
     }
 
+    const auto invalid_time = invalidTime(theRequest, path_time);
+    if (!invalid_time.empty())
+    {
+      sendException("InvalidParameterValue",
+                    "Invalid Time: " + invalid_time,
+                    theState,
+                    theRequest,
+                    theResponse);
+      return QueryStatus::OK;
+    }
+
     // Time: RESTful path dimension > TIME query parameter > most current time.
     if (requested_layer)
       add_time_parameter(thisRequest, theRequest, *requested_layer, path_time, path_origintime);
@@ -1202,6 +1231,20 @@ QueryStatus Handler::handleGetFeatureInfo(const Spine::Reactor& theReactor,
                                 pixel_j,
                                 tm->tile_width,
                                 tm->tile_height),
+                    theState,
+                    theRequest,
+                    theResponse);
+      return QueryStatus::OK;
+    }
+
+    PathDimensions path_dims;
+    if (!dimensionValues.empty())
+      path_dims = path_dimensions(dimensionValues, orderedDimensionNames(layer));
+    const auto invalid_time = invalidTime(theRequest, path_dims.time);
+    if (!invalid_time.empty())
+    {
+      sendException("InvalidParameterValue",
+                    "Invalid Time: " + invalid_time,
                     theState,
                     theRequest,
                     theResponse);

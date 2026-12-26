@@ -1,0 +1,2 @@
+GET /wmts/1.0.0/test:t2m_p/default/yesterday/EPSG:4326/5/4/36.png HTTP/1.0
+

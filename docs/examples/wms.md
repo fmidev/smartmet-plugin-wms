@@ -18,9 +18,11 @@ The WMS tests exercise the `/wms` endpoint.  Test inputs are in [`test/input/wms
     - <sub>[wms_getmap_pdf](#wms_getmap_pdf)</sub>
   - [DataTile Output](#datatile-output)
     - <sub>[wms_getmap_datatile](#wms_getmap_datatile)</sub>
+- [GetMap — Background](#getmap--background)
+  - <sub>[wms_getmap_transparent_false_bgcolor](#wms_getmap_transparent_false_bgcolor)</sub>
 - [GetMap — Projections](#getmap--projections)
   - [CRS Variants](#crs-variants)
-    - <sub>[wms_getmap_crs_auto2_42001](#wms_getmap_crs_auto2_42001-auto2-utm-zone) · [wms_getmap_crs_auto2_42004](#wms_getmap_crs_auto2_42004) · [wms_getmap_crs_scandinavia](#wms_getmap_crs_scandinavia-named-crs)</sub>
+    - <sub>[wms_getmap_crs_auto2_42001](#wms_getmap_crs_auto2_42001-auto2-utm-zone) · [wms_getmap_crs_auto2_42004](#wms_getmap_crs_auto2_42004) · [wms_getmap_crs_auto2_42005](#wms_getmap_crs_auto2_42005) · [wms_getmap_crs_scandinavia](#wms_getmap_crs_scandinavia-named-crs)</sub>
 - [GetMap — Isobands, Isolines and Isolabels](#getmap--isobands-isolines-and-isolabels)
   - [Isoband Styles](#isoband-styles)
     - <sub>[wms_getmap_isoband_style1](#wms_getmap_isoband_style1) · [wms_getmap_isoband_style2](#wms_getmap_isoband_style2) · [wms_getmap_isoband_style3](#wms_getmap_isoband_style3) · [wms_getmap_isoband_tile](#wms_getmap_isoband_tile)</sub>
@@ -298,6 +300,29 @@ Returns a datatile PNG where pixel values encode temperature data for client-sid
 
 ---
 
+## GetMap — Background
+
+#### wms_getmap_transparent_false_bgcolor
+
+**Input:** [`test/input/wms_getmap_transparent_false_bgcolor.get`](../../test/input/wms_getmap_transparent_false_bgcolor.get)
+
+```
+GET /wms?service=wms&request=GetMap&version=1.3.0
+    &layers=test:precipitation_areas,test:cities&styles=
+    &crs=EPSG:4326&bbox=59,17,71,34
+    &width=300&height=500
+    &format=image/svg%2Bxml
+    &time=20080805120000
+    &transparent=false&bgcolor=0xE0F0FF HTTP/1.0
+```
+
+| Parameter | Value | Description |
+|-----------|-------|-------------|
+| `transparent` | `false` | Fill the background. Without the parameter the background is transparent. |
+| `bgcolor` | `0xE0F0FF` | The background colour, white by default |
+
+![wms_getmap_transparent_false_bgcolor](../images/wms/wms_getmap_transparent_false_bgcolor.png)
+
 ## GetMap — Projections
 
 ### CRS Variants
@@ -328,9 +353,15 @@ OGC AUTO2 CRS codes automatically derive a projection from supplied reference co
 
 #### wms_getmap_crs_auto2_42004
 
-Same but with `AUTO2:42004` (Equidistant Cylindrical).
+Same but with `AUTO2:42004` (Equirectangular).
 
 ![wms_getmap_crs_auto2_42004](../images/wms/wms_getmap_crs_auto2_42004.png)
+
+#### wms_getmap_crs_auto2_42005
+
+Same but with `AUTO2:42005` (Mollweide).
+
+![wms_getmap_crs_auto2_42005](../images/wms/wms_getmap_crs_auto2_42005.png)
 
 #### wms_getmap_crs_scandinavia (named CRS)
 

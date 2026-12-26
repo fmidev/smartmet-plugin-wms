@@ -4,15 +4,16 @@
 #include "../Config.h"
 #include "../Mime.h"
 #include "../ogc/Layer.h"
-#include "../ogc/TimeResolution.h"
 #include "Config.h"
 #include "Exception.h"
 #include <boost/algorithm/string.hpp>
+#include <fmt/format.h>
 #include <macgyver/Exception.h>
 #include <macgyver/StringConversion.h>
 #include <macgyver/TimeParser.h>
 #include <spine/Convenience.h>
 #include <spine/HTTP.h>
+#include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
@@ -31,8 +32,6 @@ namespace Plugin
 {
 namespace WMS
 {
-using OGC::resolution_in_minutes;
-
 namespace
 {
 // Fmi::stoul returns an unsigned long, a larger number must not be truncated to 32 bits
@@ -163,7 +162,7 @@ void check_getmap_request_options(const Spine::HTTP::Request& theHTTPRequest)
     if (!theHTTPRequest.getParameter("STYLES"))
     {
       throw Fmi::Exception(BCP, "STYLES-option must be defined, even if it is empty")
-          .addParameter(WMS_EXCEPTION_CODE, WMS_STYLE_NOT_DEFINED)
+          .addParameter(WMS_EXCEPTION_CODE, WMS_VOID_EXCEPTION_CODE)
           .disableLogging();
     }
 
@@ -177,21 +176,21 @@ void check_getmap_request_options(const Spine::HTTP::Request& theHTTPRequest)
     if (!theHTTPRequest.getParameter("BBOX"))
     {
       throw Fmi::Exception(BCP, "BBOX-option has not been defined")
-          .addParameter(WMS_EXCEPTION_CODE, WMS_MISSING_DIMENSION_VALUE)
+          .addParameter(WMS_EXCEPTION_CODE, WMS_VOID_EXCEPTION_CODE)
           .disableLogging();
     }
 
     if (!theHTTPRequest.getParameter("WIDTH"))
     {
       throw Fmi::Exception(BCP, "WIDTH-option has not been defined")
-          .addParameter(WMS_EXCEPTION_CODE, WMS_MISSING_DIMENSION_VALUE)
+          .addParameter(WMS_EXCEPTION_CODE, WMS_VOID_EXCEPTION_CODE)
           .disableLogging();
     }
 
     if (!theHTTPRequest.getParameter("HEIGHT"))
     {
       throw Fmi::Exception(BCP, "HEIGHT-option has not been defined")
-          .addParameter(WMS_EXCEPTION_CODE, WMS_MISSING_DIMENSION_VALUE)
+          .addParameter(WMS_EXCEPTION_CODE, WMS_VOID_EXCEPTION_CODE)
           .disableLogging();
     }
 
@@ -226,15 +225,15 @@ void validate_dimensions(const tag_get_map_request_options& options,
     }
   }
 
-  // check that given timesteps are valid
-  for (const Fmi::DateTime& timestamp : options.timesteps)
+  // check that the given time is valid
+  if (options.time)
   {
-    if (!theLayer.isValidTime(timestamp, options.reference_time))
+    if (!theLayer.isValidTime(*options.time, options.reference_time))
     {
       // TODO: enable when FMI app is working properly
       throw Fmi::Exception(BCP, "Invalid time requested!")
           .addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_DIMENSION_VALUE)
-          .addParameter("Requested time", Fmi::to_iso_string(timestamp))
+          .addParameter("Requested time", Fmi::to_iso_string(*options.time))
           .addParameter("Requested layer", layer)
           .disableLogging();
     }
@@ -320,11 +319,11 @@ void validate_options(const tag_get_map_request_options& options,
     // precedence of the errors
 
     // check bbox
-    if (options.bbox.xMin > options.bbox.xMax || options.bbox.yMin > options.bbox.yMax)
+    if (options.bbox.xMin >= options.bbox.xMax || options.bbox.yMin >= options.bbox.yMax)
     {
       throw Fmi::Exception(BCP, "Invalid BBOX definition!")
           .addDetail("'xMin' must be smaller than 'xMax' and 'yMin' must be smaller than 'yMax'.")
-          .addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_DIMENSION_VALUE)
+          .addParameter(WMS_EXCEPTION_CODE, WMS_VOID_EXCEPTION_CODE)
           .addParameter("xMin", Fmi::to_string(options.bbox.xMin))
           .addParameter("yMin", Fmi::to_string(options.bbox.yMin))
           .addParameter("xMax", Fmi::to_string(options.bbox.xMax))
@@ -378,73 +377,28 @@ Fmi::DateTime parse_time(const std::string& time)
   }
   catch (...)
   {
-    throw Fmi::Exception::Trace(BCP, "Parsing GetMap time failed!");
-  }
-}
-
-// Maximum number of timesteps a TIME option may expand to (all intervals and lists combined)
-const std::size_t max_time_steps = 1000;
-
-void check_time_step_count(const std::vector<Fmi::DateTime>& timesteps, const std::string& time_str)
-{
-  if (timesteps.size() > max_time_steps)
-  {
-    throw Fmi::Exception(BCP, "Too many timesteps in TIME option!")
+    throw Fmi::Exception::Trace(BCP, "Parsing GetMap time failed!")
         .addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_DIMENSION_VALUE)
-        .addParameter("Time value", time_str)
-        .addParameter("Maximum timesteps", Fmi::to_string(max_time_steps))
-        .disableLogging();
+        .addParameter("Time value", time);
   }
 }
 
-void parse_interval_with_resolution(const std::string& time_str,
-                                    std::vector<Fmi::DateTime>& timesteps)
+// The elevations are integers, but the client may give the value with decimals
+int parse_elevation(const std::string& elevation)
 {
   try
   {
-    // interval defined by its lower bound, upper bound and resolution: min/max/res
-    std::vector<std::string> parts;
-    boost::algorithm::split(parts, time_str, boost::algorithm::is_any_of("/"));
-
-    if (parts.size() != 3)
-    {
-      Fmi::Exception exception(BCP, "Invalid time interval!");
-      exception.addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_DIMENSION_VALUE);
-      exception.addParameter("Time interval", time_str);
-      throw exception;
-    }
-
-    CaseInsensitiveComparator cicomp;
-    Fmi::DateTime startTime =
-        (cicomp(parts[0], "current") ? Fmi::SecondClock::universal_time() : parse_time(parts[0]));
-    Fmi::DateTime endTime =
-        (cicomp(parts[1], "current") ? Fmi::SecondClock::universal_time() : parse_time(parts[1]));
-
-    if (endTime < startTime)
-    {
-      Fmi::Exception exception(BCP, "Invalid time interval!");
-      exception.addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_DIMENSION_VALUE);
-      exception.addParameter("Time interval", time_str);
-      throw exception;
-    }
-
-    std::string resolution(parts[2]);
-
-    unsigned int total_minutes = resolution_in_minutes(resolution);
-
-    if (total_minutes > 0)
-    {
-      while (startTime <= endTime)
-      {
-        timesteps.push_back(startTime);
-        check_time_step_count(timesteps, time_str);
-        startTime += Fmi::Minutes(total_minutes);
-      }
-    }
+    const auto value = Fmi::stod(elevation);
+    if (!(std::abs(value) <= std::numeric_limits<int>::max()) || value != std::floor(value))
+      throw Fmi::Exception(BCP, "Elevation is not an integer");
+    return static_cast<int>(value);
   }
   catch (...)
   {
-    throw Fmi::Exception::Trace(BCP, "Parsing GetMap time interval failed!");
+    throw Fmi::Exception(BCP, "Invalid ELEVATION option value!")
+        .addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_DIMENSION_VALUE)
+        .addParameter("Elevation value", elevation)
+        .disableLogging();
   }
 }
 
@@ -527,7 +481,8 @@ void GetMap::parseImageSize(const Spine::HTTP::Request& theRequest)
   }
 
   if (itsParameters.width < 2 || itsParameters.height < 2)
-    throw Fmi::Exception(BCP, "Image size must be at least 2x2");
+    throw Fmi::Exception(BCP, "Image size must be at least 2x2")
+        .addParameter(WMS_EXCEPTION_CODE, WMS_VOID_EXCEPTION_CODE);
 
   if (static_cast<double>(itsParameters.width) * static_cast<double>(itsParameters.height) >
       itsConfig.getDaliConfig().maxImageSize())
@@ -548,8 +503,10 @@ void GetMap::parseColors(const Spine::HTTP::Request& theRequest)
 {
   CaseInsensitiveComparator cicomp;
 
-  std::string transparent_str(
-      Spine::optional_string(theRequest.getParameter("TRANSPARENT"), "FALSE"));
+  // The default is FALSE in the standard, but the clients which do not use the option have always
+  // been given transparent images. The background is filled only if explicitly requested.
+  const auto transparent = theRequest.getParameter("TRANSPARENT");
+  std::string transparent_str = Spine::optional_string(transparent, "TRUE");
   if (!cicomp(transparent_str, "true") && !cicomp(transparent_str, "false"))
   {
     Fmi::Exception exception(BCP, "Invalid value for the TRANSPARENT option!");
@@ -558,7 +515,7 @@ void GetMap::parseColors(const Spine::HTTP::Request& theRequest)
     throw exception;
   }
 
-  itsParameters.transparent = transparent_str == "TRUE";
+  itsParameters.transparent = cicomp(transparent_str, "true");
 
   // store  BGCOLOR option
   std::string bgcolor_str = Spine::optional_string(theRequest.getParameter("BGCOLOR"), "");
@@ -620,60 +577,21 @@ void GetMap::parseTimes(const Spine::HTTP::Request& theRequest)
 {
   CaseInsensitiveComparator cicomp;
 
-  if (theRequest.getParameter("TIME"))
-  {
-    std::string time_str = Spine::optional_string(theRequest.getParameter("TIME"), "current");
+  // If the time is not given the current time is used, resolved for each layer just before the
+  // request is passed to dali. The current time means the most current data available, for example
+  // the current icemap can be up to 24 hours old.
+  const auto time_str = Spine::optional_string(theRequest.getParameter("TIME"), "");
+  if (time_str.empty() || cicomp(time_str, "current"))
+    return;
 
-    if (cicomp(time_str, "current"))
-    {
-      // current time: send the most current data available,
-      // for example current icemap can be up to 24 hours old, but it is still the most current
-      // current time for each layer is resolved just before request is passed to dali
-    }
-    else if (time_str.find(',') == std::string::npos && time_str.find('/') == std::string::npos)
-    {
-      // single time: time1
-      itsParameters.timesteps.push_back(parse_time(time_str));
-    }
-    else if (time_str.find(',') != std::string::npos && time_str.find('/') == std::string::npos)
-    {
-      // time list separated with comma: time1,time2,time3
-      std::vector<std::string> timesteps;
-      boost::algorithm::split(timesteps, time_str, boost::algorithm::is_any_of(","));
+  // The capabilities say multipleValues="0": lists and intervals are errors (WMS 1.3.0 C.3.4)
+  if (time_str.find_first_of(",/") != std::string::npos)
+    throw Fmi::Exception(BCP, "Invalid TIME option value, only a single time can be requested!")
+        .addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_DIMENSION_VALUE)
+        .addParameter("Time value", time_str)
+        .disableLogging();
 
-      for (const auto& timestep : timesteps)
-        itsParameters.timesteps.push_back(cicomp(timestep, "current")
-                                              ? Fmi::SecondClock::universal_time()
-                                              : parse_time(timestep));
-      check_time_step_count(itsParameters.timesteps, time_str);
-    }
-    else if (time_str.find(',') == std::string::npos && time_str.find('/') != std::string::npos)
-    {
-      // one interval: min1/max1/res1
-      parse_interval_with_resolution(time_str, itsParameters.timesteps);
-    }
-    else if (time_str.find(',') != std::string::npos && time_str.find('/') != std::string::npos)
-    {
-      // multiple intervals: min1/max1/res1,min2/max2/res2,...
-      std::vector<std::string> parts;
-      boost::algorithm::split(parts, time_str, boost::algorithm::is_any_of(","));
-
-      for (const auto& part : parts)
-        parse_interval_with_resolution(part, itsParameters.timesteps);
-    }
-    else
-    {
-      Fmi::Exception exception(BCP, "Invalid TIME option value!");
-      exception.addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_DIMENSION_VALUE);
-      exception.addParameter("Time value", time_str);
-      throw exception;
-    }
-  }
-  else
-  {
-    // if time not defined use current time
-    // current time for each layer is resolved just before request is passed to dali
-  }
+  itsParameters.time = parse_time(time_str);
 }
 
 // ----------------------------------------------------------------------
@@ -757,50 +675,126 @@ void GetMap::addIntervalParameters(Spine::HTTP::Request& theRequest,
 
 // ----------------------------------------------------------------------
 /*!
- * \brief Resolve the current (most recent) time for the layer
+ * \brief The time to be used for the layer, empty if the layer has no times
  */
 // ----------------------------------------------------------------------
 
-void GetMap::resolveTime(Spine::HTTP::Request& theRequest,
-                         const OGC::Layer& theLayer,
-                         const std::string& theLayerName) const
+std::string GetMap::resolveTime(const OGC::Layer& theLayer, const std::string& theLayerName) const
 {
-  CaseInsensitiveComparator cicomp;
+  if (itsParameters.time)
+    return Fmi::to_iso_string(*itsParameters.time);
 
-  std::string time_str = Spine::optional_string(theRequest.getParameter("TIME"), "current");
+  if (!theLayer.isTemporal())
+    return {};
 
-  if (cicomp(time_str, "current"))
+  if (!theLayer.currentValue())
+    throw Fmi::Exception(BCP, "Invalid TIME option value for the current layer!")
+        .addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_DIMENSION_VALUE)
+        .addParameter("Time value", "current")
+        .addParameter("Layer", theLayerName);
+
+  const auto current_time = theLayer.mostCurrentTime(itsParameters.reference_time);
+  return current_time.is_not_a_date_time() ? std::string() : Fmi::to_iso_string(current_time);
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Add a warning for each dimension of the layer whose default value is used
+ *
+ * WMS 1.3.0 C.4.2 defines the form of the warnings.
+ */
+// ----------------------------------------------------------------------
+
+void GetMap::addDefaultValueWarnings(const Spine::HTTP::Request& theRequest,
+                                     const OGC::Layer& theLayer,
+                                     const std::string& theTime,
+                                     std::vector<std::string>& theWarnings) const
+{
+  auto add =
+      [&theWarnings](const std::string& name, const std::string& value, const std::string& units)
   {
-    if (!theLayer.isTemporal())
-    {
-      theRequest.removeParameter("time");
-    }
-    else
-    {
-      if (!theLayer.currentValue())
-      {
-        Fmi::Exception exception(BCP, "Invalid TIME option value for the current layer!");
-        exception.addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_DIMENSION_VALUE);
-        exception.addParameter("Time value", time_str);
-        exception.addParameter("Layer", theLayerName);
-        throw exception;
-      }
+    auto warning = "99 Default value used: " + name + "=" + value;
+    if (!units.empty())
+      warning += " " + units;
+    if (std::find(theWarnings.begin(), theWarnings.end(), warning) == theWarnings.end())
+      theWarnings.push_back(warning);
+  };
 
-      Fmi::DateTime mostCurrentTime(theLayer.mostCurrentTime(itsParameters.reference_time));
+  if (!theTime.empty() && Spine::optional_string(theRequest.getParameter("TIME"), "").empty())
+    add("TIME",
+        Fmi::to_iso_extended_string(Fmi::DateTime::from_iso_string(theTime)) + "Z",
+        "ISO8601");
 
-      if (mostCurrentTime.is_not_a_date_time())
-        theRequest.removeParameter("time");
-      else
-        theRequest.addParameter("time", Fmi::to_iso_string(mostCurrentTime));
-    }
-  }
-  else
+  for (const auto& dimension : theLayer.defaultDimensionValues())
   {
-    if (itsParameters.timesteps.empty())
-      throw Fmi::Exception(BCP, "Intervals need to be at least one minute long");
-    theRequest.removeParameter("time");
-    theRequest.addParameter("time", Fmi::to_iso_string(itsParameters.timesteps[0]));
+    const bool requested =
+        (dimension.name == "elevation"        ? itsParameters.elevation.has_value()
+         : dimension.name == "reference_time" ? itsParameters.reference_time.has_value()
+         : dimension.name == "member"         ? itsParameters.member.has_value()
+                                              : hasRequestedInterval());
+    if (!requested)
+      add((dimension.name == "elevation" ? "" : "DIM_") +
+              boost::algorithm::to_upper_copy(dimension.name),
+          dimension.value,
+          dimension.units);
   }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Remove the LAYERS and STYLES not listed in QUERY_LAYERS from a GetFeatureInfo request
+ */
+// ----------------------------------------------------------------------
+
+void GetMap::selectQueryLayers(Spine::HTTP::Request& theRequest) const
+{
+  const auto layers_opt = Spine::optional_string(theRequest.getParameter("LAYERS"), "");
+  const auto styles_opt = Spine::optional_string(theRequest.getParameter("STYLES"), "");
+  const auto query_opt = Spine::optional_string(theRequest.getParameter("QUERY_LAYERS"), "");
+
+  std::vector<std::string> layers;
+  std::vector<std::string> styles;
+  std::vector<std::string> query_layers;
+  boost::algorithm::split(layers, layers_opt, boost::algorithm::is_any_of(","));
+  boost::algorithm::split(query_layers, query_opt, boost::algorithm::is_any_of(","));
+  if (!styles_opt.empty())
+    boost::algorithm::split(styles, styles_opt, boost::algorithm::is_any_of(","));
+
+  // Missing and mismatching options are reported when the request is parsed
+  if (layers_opt.empty() || (!styles.empty() && styles.size() != layers.size()))
+    return;
+
+  validateLayers(layers);
+  validateLayers(query_layers);
+
+  for (const auto& query_layer : query_layers)
+  {
+    if (std::find(layers.begin(), layers.end(), query_layer) == layers.end())
+      throw Fmi::Exception(BCP, "The QUERY_LAYERS must be listed in LAYERS")
+          .addParameter(WMS_EXCEPTION_CODE, WMS_LAYER_NOT_DEFINED)
+          .addParameter("Layer", query_layer)
+          .disableLogging();
+
+    const auto layer = itsConfig.getLayer(layer_name(query_layer));
+    if (layer && !layer->isQueryable())
+      throw Fmi::Exception(BCP, "The requested layer is not queryable")
+          .addParameter(WMS_EXCEPTION_CODE, WMS_LAYER_NOT_QUERYABLE)
+          .addParameter("Layer", query_layer)
+          .disableLogging();
+  }
+
+  std::vector<std::string> selected_layers;
+  std::vector<std::string> selected_styles;
+  for (std::size_t i = 0; i < layers.size(); i++)
+  {
+    if (std::find(query_layers.begin(), query_layers.end(), layers[i]) == query_layers.end())
+      continue;
+    selected_layers.push_back(layers[i]);
+    if (!styles.empty())
+      selected_styles.push_back(styles[i]);
+  }
+  theRequest.setParameter("LAYERS", boost::algorithm::join(selected_layers, ","));
+  theRequest.setParameter("STYLES", boost::algorithm::join(selected_styles, ","));
 }
 
 void GetMap::parseHTTPRequest(const Engine::Querydata::Engine& theQEngine,
@@ -863,9 +857,13 @@ void GetMap::parseHTTPRequest(const Engine::Querydata::Engine& theQEngine,
 
     itsParameters.version = *(theRequest.getParameter("VERSION"));
 
-    if (theRequest.getParameter("ELEVATION"))
+    const auto elevation = Spine::optional_string(theRequest.getParameter("ELEVATION"), "");
+    theRequest.removeParameter("ELEVATION");
+    if (!elevation.empty())
     {
-      itsParameters.elevation = Spine::optional_int(theRequest.getParameter("ELEVATION"), 0);
+      // The product gets the elevation as an integer
+      itsParameters.elevation = parse_elevation(elevation);
+      theRequest.addParameter("elevation", Fmi::to_string(*itsParameters.elevation));
     }
 
     if (theRequest.getParameter("DIM_MEMBER"))
@@ -927,6 +925,14 @@ void GetMap::parseHTTPRequest(const Engine::Querydata::Engine& theQEngine,
   }
 }
 
+std::string GetMap::background() const
+{
+  if (itsParameters.transparent)
+    return {};
+  const auto& color = itsParameters.bgcolor;
+  return fmt::format("#{:02X}{:02X}{:02X}", color.red, color.green, color.blue);
+}
+
 std::vector<std::string> GetMap::layerNames() const
 {
   std::vector<std::string> names;
@@ -942,8 +948,8 @@ std::vector<std::string> GetMap::layerNames() const
  */
 // ----------------------------------------------------------------------
 
-void GetMap::validateDimensions(Spine::HTTP::Request& theRequest,
-                                const std::vector<OGC::SharedLayer>& theLayers) const
+GetMap::ResolvedDimensions GetMap::validateDimensions(
+    Spine::HTTP::Request& theRequest, const std::vector<OGC::SharedLayer>& theLayers) const
 {
   try
   {
@@ -964,9 +970,23 @@ void GetMap::validateDimensions(Spine::HTTP::Request& theRequest,
 
     validate_format(itsParameters, itsConfig);
 
-    // resolve current time (most recent) for the last layer
-    if (!theLayers.empty())
-      resolveTime(theRequest, *theLayers.back(), map_info.back().name);
+    // Each layer has a current time of its own. The time of the last layer with times is used for
+    // the request and the layers without times.
+    ResolvedDimensions ret;
+    std::string request_time;
+    for (std::size_t i = 0; i < map_info.size(); i++)
+    {
+      auto time = resolveTime(*theLayers[i], map_info[i].name);
+      addDefaultValueWarnings(theRequest, *theLayers[i], time, ret.warnings);
+      if (!time.empty())
+        request_time = time;
+      ret.times.push_back(std::move(time));
+    }
+
+    theRequest.removeParameter("time");
+    if (!request_time.empty())
+      theRequest.addParameter("time", request_time);
+    return ret;
   }
   catch (...)
   {

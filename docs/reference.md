@@ -5660,23 +5660,30 @@ Required parameters:
 | `STYLES` | Comma-separated list of styles (may be empty: `STYLES=`). |
 | `CRS` (WMS 1.3) or `SRS` (WMS 1.1) | Coordinate reference system identifier, e.g. `EPSG:4326`. |
 | `BBOX` | Bounding box: `minx,miny,maxx,maxy` in the axis order of the CRS, for example latitude first in `EPSG:4326`, northing first in `EPSG:3035` and longitude first in `CRS:84`. |
-| `WIDTH` | Image width in pixels. |
-| `HEIGHT` | Image height in pixels. |
+| `WIDTH` | Image width in pixels, at least 2. |
+| `HEIGHT` | Image height in pixels, at least 2. |
 | `FORMAT` | Output MIME type; must be one of the server's configured formats. Common values: `image/png`, `image/webp`, `image/svg+xml`, `application/pdf`, `application/geo+json`, `application/topo+json`, `image/tiff` (GeoTIFF), `application/vnd.mapbox-vector-tile` (MVT), `application/x-datatile+png` ([DataTile](#datatile-output)). |
 
 Optional parameters:
 
 | Parameter | Description |
 |-----------|-------------|
-| `TRANSPARENT=TRUE\|FALSE` | Whether the background is transparent (default `FALSE`). |
-| `BGCOLOR=0xRRGGBB` | Background colour (used only when `TRANSPARENT=FALSE`). |
-| `EXCEPTIONS` | Exception reporting format: `XML` (default), `JSON`, `INIMAGE`, or `BLANK`. |
-| `TIME` | Time selection. Accepts `current`, a single ISO 8601 time, a comma-separated list (`t1,t2,…`), an interval `min/max/resolution`, or a comma-separated list of such intervals. |
-| `ELEVATION` | Elevation value (forwarded to the layer as the `level` parameter). |
+| `TRANSPARENT=TRUE\|FALSE` | Whether the background is transparent. The background is filled with `BGCOLOR` only if `TRANSPARENT=FALSE` is given. Without the option the background is transparent, although the default in the standard is `FALSE`. |
+| `BGCOLOR=0xRRGGBB` | Background colour, white by default (used only when `TRANSPARENT=FALSE`). |
+| `EXCEPTIONS` | Exception reporting format: `XML` (default), `application/json` or `JSON`, `INIMAGE`, or `BLANK`. |
+| `TIME` | Time selection: `current` or a single ISO 8601 time. Lists and intervals are rejected with `InvalidDimensionValue`. Without a time each layer uses its own most current time, which is the `default` of the dimension in the capabilities. |
+| `ELEVATION` | Elevation value, for example `850` or `850.0` (forwarded to the layer as the `level` parameter). |
 | `DIM_REFERENCE_TIME` / `ORIGINTIME` | Select the model run (origin time). `DIM_REFERENCE_TIME` is the standard WMS dimension name; `ORIGINTIME` is an equivalent alias. Both are forwarded to Dali as `origintime`. An invalid reference time for a grid producer is rejected. |
 | `DIM_INTERVAL_START` | Extension: start of observation time interval in minutes before `TIME` (integer). |
 | `DIM_INTERVAL_END` | Extension: end of observation time interval in minutes after `TIME` (integer). |
 | `DIM_MEMBER` | Perturbed ensemble member of a grid layer with a `member` dimension (integer). The lowest member is drawn by default. Layers without the dimension ignore the parameter. |
+
+If the default value of a dimension is used, the response has a `Warning` header for it as
+WMS 1.3.0 requires, for example
+
+```
+Warning: 99 Default value used: TIME=2008-08-05T12:00:00Z ISO8601
+```
 
 ### GetFeatureInfo
 
@@ -5690,9 +5697,9 @@ GET /wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=<name>&QUERY_LA
 
 | Parameter | Description |
 |-----------|-------------|
-| `QUERY_LAYERS` | Comma-separated list of layers to query (subset of `LAYERS`). Required. |
+| `QUERY_LAYERS` | Comma-separated list of layers to query (subset of `LAYERS`). Required. The layers not listed are ignored. |
 | `I` / `J` | Pixel column / row of the query point (WMS 1.3 names). Required. |
-| `INFO_FORMAT` | Response MIME type; defaults to `application/json`. |
+| `INFO_FORMAT` | Response MIME type, `application/json` or `text/html`. Required. |
 
 ### GetLegendGraphic
 
@@ -5733,7 +5740,7 @@ A product definition may at the top level include the following settings which d
 | abstract     | (_Text_)          | -             | Abstract for the layer.                                                                            |
 | keyword      | (string or list of strings) | -   | Keywords for the layer.                                                                            |
 | opaque       | (int)             | 0             | Is the WMS layer opaque.                                                                           |
-| queryable    | (int)             | 0             | Does the layer support GetFeatureInfo requests.                                                    |
+| queryable    | (int)             | 0             | Does the layer support GetFeatureInfo requests. Requests are rejected with `LayerNotQueryable` only if the value is explicitly 0. |
 | cascaded     | (int)             | 0             | How many times the layer has been cascaded.                                                        |
 | no_subsets   | (int)             | 0             | Can only the full bounding box be requested.                                                       |
 | fixed_width  | (int)             | 0             | Nonzero implies the size cannot be changed.                                                        |
@@ -5908,7 +5915,7 @@ The plugin configuration file uses libconfig++ syntax.  The path to this file is
 | `flash_data_latency_seconds` | 120 | A flash observation window ending this long ago or earlier is considered closed. |
 | `observation_expiration_seconds` | 60 | Expiration time of images whose observation (or aviation message) window may still receive late data. |
 | `observation_data_latency_seconds` | 10800 | An observation (or aviation message) window ending this long ago or earlier is considered closed: late reports are no longer expected, and the image is cached without a data fingerprint. Images of open windows are cached only with a fingerprint of the data (the latest data update time of the producer), or not at all. |
-| `max_image_size` | 20971520 | Maximum allowed image area in pixels (width × height). |
+| `max_image_size` | 20971520 | Maximum allowed image area in pixels (width × height). The capabilities advertise the side of a square of this size as `MaxWidth` and `MaxHeight`, unless `max_width` or `max_height` in `wms.get_capabilities.service` is smaller. |
 | `max_animation_frames` | 400 | Maximum number of frames in an animation: `animation.timesteps` × `animation.loopsteps`, and `webp.frames`. |
 | `max_animation_memory_bytes` | 536870912 | Maximum estimated aggregate memory for an animation. The estimate includes retained ARGB frames, encoder working memory, per-frame overhead, and SVG copies; byte-size strings such as `"512M"` are accepted. |
 | `featureinfo.location_search_radius` | 50 | Search radius in kilometers for the nearest place name in GetFeatureInfo responses. Zero disables the lookup. |
@@ -5935,7 +5942,7 @@ The plugin configuration file uses libconfig++ syntax.  The path to this file is
 | `precontour.disk.cleanup_interval` | 300 | Seconds between the sweeps of the disk store. Data not loaded is not deleted during the first interval after startup. |
 | `precontour.force` | | List of `{ layer = "..."; crs = [...]; }` groups: WMS layers precontoured for all time steps even if precontouring is not enabled. Grid layers are precontoured only if their producer is enabled. `crs` defaults to `precontour.crs.default` and must hold EPSG codes. |
 | `wms.url` | `/wms` | URL path of the WMS endpoint. |
-| `wms.max_layers` | 10 | Maximum number of WMS layers per GetMap request (DDoS protection). |
+| `wms.max_layers` | 10 | Maximum number of WMS layers per GetMap request (DDoS protection). Advertised as `LayerLimit` in the capabilities, unless `wms.get_capabilities.service.layer_limit` is smaller. |
 | `wms.quiet` | `false` | If true, suppress WMS error stack traces in the log. Also suppresses the layer metadata update reports. |
 | `wms.margin` | 0 | Default `xmargin` and `ymargin` for WMS GetMap products which do not set them. |
 | `wms.get_capabilities.layout` | `flat` | Default layer hierarchy of GetCapabilities: `flat`, `recursive` or `recursivetimes`. |
@@ -6107,7 +6114,7 @@ wms:
                 getcapabilities: { format = ["text/xml"]; dcptype: ({ http: { get: { online_resource = "https://example.com/wms"; }; }; }); };
                 getmap:          { format = ["image/png", "image/svg+xml"]; dcptype: ({ http: { get: { online_resource = "https://example.com/wms"; }; }; }); };
             };
-            exception = ["XML"];
+            exception = ["XML", "INIMAGE", "BLANK"];
             master_layer: { title = "SmartMet WMS"; queryable = 0; opaque = 1; };
         };
     };

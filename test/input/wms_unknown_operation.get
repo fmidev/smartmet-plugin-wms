@@ -1,0 +1,2 @@
+GET /wms?service=WMS&version=1.3.0&request=GetSomething&quiet=1 HTTP/1.0
+

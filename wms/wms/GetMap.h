@@ -50,7 +50,7 @@ struct tag_get_map_request_options
   std::string format;
   std::string version;
   // optional
-  bool transparent = false;
+  bool transparent = true;  // false only if TRANSPARENT=FALSE is given
   struct tab_bgcolor
   {
     unsigned int red = 0;
@@ -59,7 +59,7 @@ struct tag_get_map_request_options
   } bgcolor;
   std::string exceptions;
   std::optional<Fmi::DateTime> reference_time;
-  std::vector<Fmi::DateTime> timesteps;
+  std::optional<Fmi::DateTime> time;  // not set for the current time
   std::optional<int> elevation;
   std::optional<std::string> member;  // DIM_MEMBER
   unsigned int width = 0;
@@ -92,8 +92,21 @@ class GetMap
   // Validate the time, reference time and elevation and resolve the current time. Must be called
   // after query string substitutions with the layers whose dimensions apply to the expanded
   // products, one for each requested layer.
-  void validateDimensions(Spine::HTTP::Request& theRequest,
-                          const std::vector<OGC::SharedLayer>& theLayers) const;
+  // Returns the time of each layer and the warnings on using default values.
+  struct ResolvedDimensions
+  {
+    std::vector<std::string> times;  // empty for layers without times
+    std::vector<std::string> warnings;
+  };
+  ResolvedDimensions validateDimensions(Spine::HTTP::Request& theRequest,
+                                        const std::vector<OGC::SharedLayer>& theLayers) const;
+
+  // Restrict a GetFeatureInfo request to its QUERY_LAYERS. Must be called before
+  // parseHTTPRequest.
+  void selectQueryLayers(Spine::HTTP::Request& theRequest) const;
+
+  // The background color as #RRGGBB if TRANSPARENT=FALSE was requested, otherwise empty
+  std::string background() const;
 
  private:
   std::string validateLayers(const std::vector<std::string>& layers) const;
@@ -106,9 +119,11 @@ class GetMap
   void parseTimes(const Spine::HTTP::Request& theRequest);
   void parseIntervals(const Spine::HTTP::Request& theRequest);
   void addIntervalParameters(Spine::HTTP::Request& theRequest, const std::string& layerName) const;
-  void resolveTime(Spine::HTTP::Request& theRequest,
-                   const OGC::Layer& theLayer,
-                   const std::string& theLayerName) const;
+  std::string resolveTime(const OGC::Layer& theLayer, const std::string& theLayerName) const;
+  void addDefaultValueWarnings(const Spine::HTTP::Request& theRequest,
+                               const OGC::Layer& theLayer,
+                               const std::string& theTime,
+                               std::vector<std::string>& theWarnings) const;
 
   tag_get_map_request_options itsParameters;
   std::string itsFilename;

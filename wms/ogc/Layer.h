@@ -23,6 +23,7 @@
 #include <set>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace SmartMet::Plugin::OGC
 {
@@ -137,6 +138,17 @@ class Layer
                                                         bool show_hidden = false) const;
 
   bool isHidden() const { return hidden; }
+  // Only an explicit "queryable": 0 prevents GetFeatureInfo, as most layers do not have the setting
+  bool isQueryable() const { return !queryable || *queryable != 0; }
+
+  // The default values of the dimensions other than time, for the warnings of GetMap
+  struct DimensionValue
+  {
+    std::string name;
+    std::string value;
+    std::string units;
+  };
+  std::vector<DimensionValue> defaultDimensionValues() const;
   void setCustomer(const std::string& c);
   const std::string& getName() const { return name; }
   const std::string& getCustomer() const { return customer; }

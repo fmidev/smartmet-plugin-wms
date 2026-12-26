@@ -30,9 +30,9 @@
   </ContactInformation>
   <Fees>The use of this service and the returned data is limited. Contract with FMI is required for any kind of use.</Fees>
   <AccessConstraints>The use of this service and the returned data is limited. Contract with FMI is required for any kind of use.</AccessConstraints>
-  <LayerLimit>1000</LayerLimit>
-  <MaxWidth>10000</MaxWidth>
-  <MaxHeight>10000</MaxHeight>
+  <LayerLimit>10</LayerLimit>
+  <MaxWidth>4579</MaxWidth>
+  <MaxHeight>4579</MaxHeight>
 </Service>
 <Capability>
   <Request>
@@ -71,11 +71,28 @@
           </Post>
         </HTTP>
       </DCPType>
-    </GetMap>
+    </GetMap><GetFeatureInfo>
+      <Format>application/json</Format>
+      
+      <Format>text/html</Format>
+      
+      
+      <DCPType>
+        <HTTP>
+          <Get>
+            <OnlineResource xlink:type="simple"
+                            xlink:href="http://smartmet.fmi.fi/wms"/>
+          </Get>
+          
+        </HTTP>
+      </DCPType>
+    </GetFeatureInfo>
   </Request>
   <Exception>
     <Format>XML</Format>
     <Format>application/json</Format>
+    <Format>INIMAGE</Format>
+    <Format>BLANK</Format>
   </Exception>
   <inspire_vs:ExtendedCapabilities>
     <inspire_common:MetadataUrl xsi:type="inspire_common:resourceLocatorType">
@@ -111,6 +128,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -145,7 +163,7 @@
 	      <Layer queryable="1">
       <Name>test:origintimes:radar:origintime_20130910T103000</Name>
       <Title>Radar frames as separate origintimes origintime 20130910T103000</Title>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2013-09-10T10:30:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2013-09-10T10:30:00Z" multipleValues="0" nearestValue="0" current="1">2013-09-10T10:30:00Z</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2013-09-10T10:30:00Z</Dimension>
       
@@ -163,7 +181,7 @@
 	      <Layer queryable="1">
       <Name>test:origintimes:radar:origintime_20130910T103500</Name>
       <Title>Radar frames as separate origintimes origintime 20130910T103500</Title>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2013-09-10T10:35:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2013-09-10T10:35:00Z" multipleValues="0" nearestValue="0" current="1">2013-09-10T10:35:00Z</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2013-09-10T10:35:00Z</Dimension>
       

@@ -5,7 +5,7 @@
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
 Version: 26.12.26
-Release: 1%{?dist}.fmi
+Release: 2%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -230,6 +230,20 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Sat Dec 26 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.26-2.fmi
+- The background is filled with BGCOLOR if TRANSPARENT=FALSE is given in the request
+- Fixed GetMap requests without TIME when the last layer has no times, each layer now uses its own current time
+- TIME lists and intervals are InvalidDimensionValue errors, earlier the first time was used
+- The time dimension in the capabilities has a default value, and the use of default dimension values is told in Warning headers
+- GetFeatureInfo uses only the QUERY_LAYERS, and requires I, J and a supported INFO_FORMAT
+- WMS exceptions use only the codes in the standard
+- EXCEPTIONS=application/json is accepted, and decimals are accepted in ELEVATION
+- The capabilities do not advertise larger limits for layers and image size than the actual ones
+- Fixed XML escaping of contact information and style abstracts in the capabilities
+- OGC API Tiles: corrected cell sizes of geographic tile matrix sets, link relations and conformance classes
+- OGC API Tiles: invalid times and formats are answered with 400, and unavailable Accept formats with 406
+- WMTS: invalid times are InvalidParameterValue errors, and the default time is the most current one
+
 * Sat Dec 26 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.26-1.fmi
 - Added a limit for the total number of noise octaves in a product
 - Added limits for wind rose sectors, stream steps, frame tic steps, smoothing passes, legend label formats and noise octaves

@@ -80,7 +80,7 @@ Dimension values are supplied on the tile request as query parameters:
 
 | Parameter | Example | Maps to |
 |-----------|---------|---------|
-| `datetime` | `20080909T1200` | valid time (OGC-standard spelling; `TIME` also accepted) |
+| `datetime` | `20080909T1200` | valid time (OGC-standard spelling; `TIME` also accepted). A single time or `current`, intervals are errors. |
 | `elevation` | `850` | vertical level (e.g. pressure in hPa) |
 | `reference_time` | `20080909T0000` | model analysis / origin time |
 
@@ -124,7 +124,7 @@ The same request with a `Host` header, an `X-Forwarded-Proto` header and an apik
 GET /tiles/conformance HTTP/1.0
 ```
 
-Lists the conformance classes: OGC API — Common core and collections, the Tiles core, tileset and tilesets-list classes with the PNG, WebP, MVT and GeoTIFF formats, and the OGC API — Styles core and Mapbox styles classes.
+Lists the conformance classes: OGC API — Common core and collections, the Tiles core, tileset and tilesets-list classes with the PNG, MVT and TIFF formats, and the OGC API — Styles core and Mapbox styles classes.
 
 **Output:** [`test/output/tiles_conformance.get`](../../test/output/tiles_conformance.get) — JSON
 

@@ -1,0 +1,22 @@
+<svg width="300" height="500" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<title>Error</title>
+<defs>
+<style type="text/css"><![CDATA[
+
+
+ ]]>
+</style>
+
+
+</defs>
+
+<g>
+ <g>
+   <rect height="500" style="fill:#E0F0FF" width="300"/>
+  
+ </g>
+ <g id="view1">
+ </g>
+</g>
+
+</svg>

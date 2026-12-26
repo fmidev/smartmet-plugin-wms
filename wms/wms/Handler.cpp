@@ -317,6 +317,39 @@ void relocate_producer_to_view(const std::string& /* layername */, Json::Value& 
   }
 }
 
+// Move the time of a layer to its views, so that merged layers can have different times
+void relocate_time_to_view(Json::Value& root)
+{
+  if (!root.isMember("time") || !root.isMember("views") || !root["views"].isArray())
+    return;
+  for (auto& view : root["views"])
+    if (view.isObject() && !view.isMember("time"))
+      view["time"] = root["time"];
+}
+
+// Fill the image with the color below all the views. Does not concern the formats for data.
+void add_background(Json::Value& root, const std::string& color, const std::string& type)
+{
+  if (color.empty() || (type != "png" && type != "webp" && type != "svg" && type != "pdf"))
+    return;
+
+  Json::Value layer(Json::objectValue);
+  layer["qid"] = "wms_background";
+  layer["layer_type"] = "background";
+  layer["attributes"]["fill"] = color;
+
+  Json::Value view(Json::objectValue);
+  view["qid"] = "wms_background_view";
+  view["layers"].append(layer);
+
+  Json::Value views(Json::arrayValue);
+  views.append(view);
+  if (root.isMember("views") && root["views"].isArray())
+    for (const auto& old_view : root["views"])
+      views.append(old_view);
+  root["views"] = views;
+}
+
 // Append the suffix to a string valued member, returning the old value if it was renamed
 std::optional<std::string> rename_member(Json::Value& json,
                                          const char* name,
@@ -646,11 +679,13 @@ void Handler::formatWmsExceptionResponse(const Fmi::Exception& wmsException,
     }
     else
     {
-      exceptionCode = "InvalidExceptionCode";
+      exceptionCode = WMS_VOID_EXCEPTION_CODE;
       exceptionText = wmsException.getWhat();
     }
 
-    hash["exception_code"] = exceptionCode;
+    // The code is optional, and only the ones given in the standard are allowed
+    if (exceptionCode != WMS_VOID_EXCEPTION_CODE)
+      hash["exception_code"] = exceptionCode;
     hash["exception_text"] = exceptionText;
 
     auto tmpl_name = "wms_exception_" + format;
@@ -709,8 +744,14 @@ QueryStatus Handler::query(const Spine::Reactor& /* theReactor */,
 
     if (requestType == RequestType::NOT_A_WMS_REQUEST)
     {
+      // An unknown operation of the service, or something else
+      const bool unknown_operation =
+          (boost::algorithm::iequals(Spine::optional_string(theRequest.getParameter("SERVICE"), ""),
+                                     "WMS") &&
+           !Spine::optional_string(theRequest.getParameter("REQUEST"), "").empty());
       Fmi::Exception ex(BCP, ERROR_NOT_WMS_REQUEST);
-      ex.addParameter(WMS_EXCEPTION_CODE, WMS_VOID_EXCEPTION_CODE);
+      ex.addParameter(WMS_EXCEPTION_CODE,
+                      unknown_operation ? WMS_OPERATION_NOT_SUPPORTED : WMS_VOID_EXCEPTION_CODE);
       return handleWmsException(ex, theState, theRequest, theResponse);
     }
 
@@ -787,8 +828,10 @@ QueryStatus Handler::wmsGetMapQuery(Dali::State& theState,
 
       bool has_many_layers = (json_layers.size() > 1);
 
-      wmsPreprocessLayers(
+      const auto warnings = wmsPreprocessLayers(
           theState, thisRequest, wmsGetMapRequest, names, json_layers, cnf_request, json_stage);
+      if (!warnings.empty())
+        theResponse.setHeader("Warning", boost::algorithm::join(warnings, ", "));
 
       for (auto i = 0UL; i < json_layers.size(); i++)
       {
@@ -833,6 +876,8 @@ QueryStatus Handler::wmsGetMapQuery(Dali::State& theState,
       // Establish type forced by the query. Must not use 'thisRequest' here
       auto fmt = Spine::optional_string(theRequest.getParameter("format"), "image/svg+xml");
       theState.setType(demimetype(fmt));
+
+      add_background(json, wmsGetMapRequest.background(), theState.getType());
 
       // And initialize the product specs from the JSON
 
@@ -1021,18 +1066,30 @@ QueryStatus Handler::wmsGetFeatureInfoQuery(Dali::State& theState,
       if (!theRequest.getParameter("I") || !theRequest.getParameter("J"))
       {
         throw Fmi::Exception(BCP, "I and J must be specified")
-            .addParameter(WMS_EXCEPTION_CODE, WMS_LAYER_NOT_DEFINED)
+            .addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_POINT)
             .disableLogging();
       }
 
-      GetMap wmsGetMapRequest(*itsWMSConfig);
-      wmsGetMapRequest.parseHTTPRequest(theState.getPlugin().getQEngine(), thisRequest);
+      // Note the parameter is INFO_FORMAT and not FORMAT as for GetMap requests.
+      const auto info_format = Spine::optional_string(theRequest.getParameter("INFO_FORMAT"), "");
+      if (info_format.empty())
+        throw Fmi::Exception(BCP, "INFO_FORMAT option has not been specified")
+            .addParameter(WMS_EXCEPTION_CODE, WMS_VOID_EXCEPTION_CODE)
+            .disableLogging();
+      if (info_format != "application/json" && info_format != "text/html")
+        throw Fmi::Exception(BCP, "The requested INFO_FORMAT is not supported")
+            .addParameter(WMS_EXCEPTION_CODE, WMS_INVALID_FORMAT)
+            .addParameter("Requested format", info_format)
+            .addParameter("Supported formats", "application/json, text/html")
+            .disableLogging();
 
-      // Annoying standard requires LAYERS to be specified, and QUERY_LAYERS to list
-      // only the layers we're interested in. Since we merge JSON settings, some
-      // information is lost unless we store original layer names into the JSON.
-      // A simpler solution is to just remove the layers not listed in QUERY_LAYERS
-      // as well as the corresponding STYLES elements.
+      GetMap wmsGetMapRequest(*itsWMSConfig);
+
+      // Since we merge JSON settings, some information would be lost unless we stored the original
+      // layer names into the JSON. A simpler solution is to just remove the layers not listed in
+      // QUERY_LAYERS as well as the corresponding STYLES elements.
+      wmsGetMapRequest.selectQueryLayers(thisRequest);
+      wmsGetMapRequest.parseHTTPRequest(theState.getPlugin().getQEngine(), thisRequest);
 
       theState.setName(*thisRequest.getParameter("LAYERS"));
 
@@ -1042,20 +1099,16 @@ QueryStatus Handler::wmsGetFeatureInfoQuery(Dali::State& theState,
       auto json_layers = wmsGetMapRequest.jsons();
       auto styles = wmsGetMapRequest.styles();
 
-      // Now we remove layers not listed in QUERY_LAYERS
-
-      // TODO
-      // keep_only_query_layers(names, json_layers, styles,
-      // *thisRequest.getParameter("QUERY_LAYERS"));
-
       // Process the JSON layers
 
       bool has_many_layers = (json_layers.size() > 1);
 
       const bool cnf_request = false;
       const int json_stage = 0;
-      wmsPreprocessLayers(
+      const auto warnings = wmsPreprocessLayers(
           theState, thisRequest, wmsGetMapRequest, names, json_layers, cnf_request, json_stage);
+      if (!warnings.empty())
+        theResponse.setHeader("Warning", boost::algorithm::join(warnings, ", "));
 
       for (auto i = 0UL; i < json_layers.size(); i++)
       {
@@ -1076,11 +1129,7 @@ QueryStatus Handler::wmsGetFeatureInfoQuery(Dali::State& theState,
       else
         json = json_layers.back();
 
-      // Establish type forced by the query. Must not use 'thisRequest' here
-      // Note the parameter is INFO_FORMAT and not FORMAT as for GetMap requests.
-
-      auto fmt = Spine::optional_string(theRequest.getParameter("INFO_FORMAT"), "application/json");
-      theState.setType(demimetype(fmt));
+      theState.setType(demimetype(info_format));
 
       // And initialize the product specs from the JSON
 
@@ -1845,17 +1894,18 @@ void Handler::wmsPreprocessJSON(Dali::State& theState,
  * \brief Preprocess the products of GetMap and GetFeatureInfo requests
  *
  * The dimensions are validated against the expanded products, since query string
- * substitutions such as a different producer may change the available times.
+ * substitutions such as a different producer may change the available times. Returns the
+ * warnings on using default values for the dimensions.
  */
 // ----------------------------------------------------------------------
 
-void Handler::wmsPreprocessLayers(Dali::State& theState,
-                                  Spine::HTTP::Request& theRequest,
-                                  const GetMap& theGetMap,
-                                  const std::vector<std::string>& theNames,
-                                  std::vector<Json::Value>& theJsons,
-                                  bool isCnfRequest,
-                                  int theStage)
+std::vector<std::string> Handler::wmsPreprocessLayers(Dali::State& theState,
+                                                      Spine::HTTP::Request& theRequest,
+                                                      const GetMap& theGetMap,
+                                                      const std::vector<std::string>& theNames,
+                                                      std::vector<Json::Value>& theJsons,
+                                                      bool isCnfRequest,
+                                                      int theStage)
 {
   const auto layer_names = theGetMap.layerNames();
 
@@ -1895,19 +1945,29 @@ void Handler::wmsPreprocessLayers(Dali::State& theState,
     layers.push_back(itsWMSConfig->effectiveLayer(layer_names.at(i), json, dimensions_changed));
   }
 
-  theGetMap.validateDimensions(theRequest, layers);
+  const auto dimensions = theGetMap.validateDimensions(theRequest, layers);
 
   // Now substitute the validated or resolved time
   if (!isCnfRequest || (theStage == 0 || theStage > 3))
   {
-    auto params = Dali::Plugin::extractValidParameters(theRequest.getParameterMap());
-    Spine::HTTP::ParamMap time_params;
-    auto range = params.equal_range("time");
-    time_params.insert(range.first, range.second);
-    if (!time_params.empty())
-      for (auto& json : theJsons)
-        Spine::JSON::expand(json, time_params, "", false);
+    // The time of the request is for the layers without a time of their own
+    const auto request_time = Spine::optional_string(theRequest.getParameter("time"), "");
+    bool different_times = false;
+    for (const auto& time : dimensions.times)
+      different_times |= (!time.empty() && time != request_time);
+
+    if (!request_time.empty())
+      for (auto i = 0UL; i < theJsons.size(); i++)
+      {
+        const auto& time = dimensions.times.at(i);
+        Spine::HTTP::ParamMap time_params;
+        time_params.insert(std::make_pair("time", time.empty() ? request_time : time));
+        Spine::JSON::expand(theJsons[i], time_params, "", false);
+        if (different_times)
+          relocate_time_to_view(theJsons[i]);
+      }
   }
+  return dimensions.warnings;
 }
 
 QueryStatus Handler::handleWmsException(Fmi::Exception& exception,
@@ -1932,7 +1992,7 @@ QueryStatus Handler::handleWmsException(Fmi::Exception& exception,
     exceptionFormat = ExceptionFormat::INIMAGE;
   else if (cicomp(exceptionFormatStr, "BLANK"))
     exceptionFormat = ExceptionFormat::BLANK;
-  else if (cicomp(exceptionFormatStr, "JSON"))
+  else if (cicomp(exceptionFormatStr, "JSON") || cicomp(exceptionFormatStr, "application/json"))
     exceptionFormat = ExceptionFormat::JSON;
 
   std::string mapFormat = Spine::optional_string(theRequest.getParameter("format"), "xml");
@@ -1978,6 +2038,17 @@ QueryStatus Handler::handleWmsException(Fmi::Exception& exception,
 
   Json::Value json =
       getExceptionJson(exception.what(), mapFormat, exceptionFormat, imageWidth, imageHeight);
+
+  // The background is filled as for the map. The options themselves may be invalid.
+  if (cicomp(Spine::optional_string(theRequest.getParameter("TRANSPARENT"), ""), "FALSE"))
+  {
+    std::string color = "FFFFFF";
+    const auto bgcolor = Spine::optional_string(theRequest.getParameter("BGCOLOR"), "");
+    if (bgcolor.size() == 8 && boost::algorithm::istarts_with(bgcolor, "0x") &&
+        bgcolor.find_first_not_of("0123456789abcdefABCDEF", 2) == std::string::npos)
+      color = bgcolor.substr(2);
+    add_background(json, "#" + color, json["type"].asString());
+  }
 
   try
   {

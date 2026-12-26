@@ -2366,6 +2366,10 @@ CTPP::CDT time_dimension_cdt(const TimeDimension& td, const std::string& dim_str
   layer_dimension["multiple_values"] = 0;
   layer_dimension["nearest_value"] = 0;
   layer_dimension["current"] = (td.currentValue() ? 1 : 0);
+  // The time used if the request has none
+  const auto default_time = td.mostCurrentTime();
+  if (td.currentValue() && !default_time.is_not_a_date_time())
+    layer_dimension["default"] = Fmi::to_iso_extended_string(default_time) + "Z";
   layer_dimension["value"] = dim_string;
   return layer_dimension;
 }
@@ -2594,6 +2598,44 @@ std::optional<CTPP::CDT> Layer::getStyleInfo(const std::string& language,
   catch (...)
   {
     throw Fmi::Exception::Trace(BCP, "Failed to generate capabilities for the layer!");
+  }
+}
+
+std::vector<Layer::DimensionValue> Layer::defaultDimensionValues() const
+{
+  try
+  {
+    std::vector<DimensionValue> ret;
+
+    if (timeDimensions)
+    {
+      const auto& origintimes = timeDimensions->getOrigintimes();
+      if (!origintimes.empty() && !origintimes.front().is_not_a_date_time())
+        ret.push_back(
+            {"reference_time",
+             Fmi::to_iso_extended_string(StepTimeDimension(origintimes).mostCurrentTime()) + "Z",
+             "ISO8601"});
+    }
+
+    if (elevationDimension && elevationDimension->isOK())
+      ret.push_back({"elevation",
+                     elevationDimension->getDefaultElevation(),
+                     elevationDimension->getUnitSymbol()});
+
+    if (intervalDimension)
+    {
+      ret.push_back({"interval_start", intervalDimension->getDefaultStartInterval(), "minute"});
+      ret.push_back({"interval_end", intervalDimension->getDefaultEndInterval(), "minute"});
+    }
+
+    if (memberDimension)
+      ret.push_back({"member", Fmi::to_string(memberDimension->getDefaultMember()), ""});
+
+    return ret;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Failed to establish the default dimension values");
   }
 }
 

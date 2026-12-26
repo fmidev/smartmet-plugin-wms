@@ -30,9 +30,9 @@
   </ContactInformation>
   <Fees>The use of this service and the returned data is limited. Contract with FMI is required for any kind of use.</Fees>
   <AccessConstraints>The use of this service and the returned data is limited. Contract with FMI is required for any kind of use.</AccessConstraints>
-  <LayerLimit>1000</LayerLimit>
-  <MaxWidth>10000</MaxWidth>
-  <MaxHeight>10000</MaxHeight>
+  <LayerLimit>10</LayerLimit>
+  <MaxWidth>4579</MaxWidth>
+  <MaxHeight>4579</MaxHeight>
 </Service>
 <Capability>
   <Request>
@@ -71,11 +71,28 @@
           </Post>
         </HTTP>
       </DCPType>
-    </GetMap>
+    </GetMap><GetFeatureInfo>
+      <Format>application/json</Format>
+      
+      <Format>text/html</Format>
+      
+      
+      <DCPType>
+        <HTTP>
+          <Get>
+            <OnlineResource xlink:type="simple"
+                            xlink:href="http://smartmet.fmi.fi/wms"/>
+          </Get>
+          
+        </HTTP>
+      </DCPType>
+    </GetFeatureInfo>
   </Request>
   <Exception>
     <Format>XML</Format>
     <Format>application/json</Format>
+    <Format>INIMAGE</Format>
+    <Format>BLANK</Format>
   </Exception>
   <inspire_vs:ExtendedCapabilities>
     <inspire_common:MetadataUrl xsi:type="inspire_common:resourceLocatorType">
@@ -107,6 +124,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -134,7 +152,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1224514.39873" miny="6274861.39401" maxx="3784862.68697" maxy="12515545.2125"/>
       <BoundingBox CRS="EPSG:4326" minx="49" miny="-11" maxx="74" maxy="34"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2019-03-25T09:00:00Z/2019-03-25T09:05:00Z/PT5M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2019-03-25T09:05:00Z" multipleValues="0" nearestValue="0" current="1">2019-03-25T09:00:00Z/2019-03-25T09:05:00Z/PT5M</Dimension>
       
       <Dimension name="interval_start" units="minute" default="5" multipleValues="0" nearestValue="0">5</Dimension>
       
@@ -178,6 +196,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -205,7 +224,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-15299783.1253" miny="-16579301.8546" maxx="15301601.7279" maxy="16579785.821"/>
       <BoundingBox CRS="EPSG:4326" minx="-81.499357" miny="-137.44029" maxx="81.5" maxy="137.456627"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2026-08-26T14:15:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2026-08-26T14:15:00Z" multipleValues="0" nearestValue="0" current="1">2026-08-26T14:15:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -225,6 +244,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -269,6 +289,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -352,6 +373,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -381,7 +403,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-20037508.3428" miny="-20048966.104" maxx="20037508.3428" maxy="20048966.104"/>
       <BoundingBox CRS="EPSG:4326" minx="-90" miny="-180" maxx="90" maxy="180"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2017-03-23T06:00:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2017-03-23T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2017-03-23T06:00:00Z</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2017-03-23T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2017-03-23T00:00:00Z</Dimension>
       
@@ -404,6 +426,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -431,7 +454,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-2782987.26983" miny="6106854.83489" maxx="5009377.0857" maxy="12932243.112"/>
       <BoundingBox CRS="EPSG:4326" minx="48" miny="-25" maxx="75" maxy="45"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2026-12-25T00:00:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2026-12-25T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2026-12-25T00:00:00Z</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2026-12-22T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2026-12-22T00:00:00Z</Dimension>
       
@@ -446,6 +469,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -473,7 +497,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-3964395.43067" miny="4070097.92983" maxx="6339743.83845" maxy="11817005.8042"/>
       <BoundingBox CRS="EPSG:4326" minx="34.306988" miny="-35.61277" maxx="72.176324" maxy="56.950888"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2023-09-29T15:30:00Z/2023-09-29T16:30:00Z/PT15M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2023-09-29T16:30:00Z" multipleValues="0" nearestValue="0" current="1">2023-09-29T15:30:00Z/2023-09-29T16:30:00Z/PT15M</Dimension>
       
       </Layer>
 
@@ -484,6 +508,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -511,7 +536,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-4986480.44377" miny="3432985.9" maxx="7754019.43939" maxy="12346232.3552"/>
       <BoundingBox CRS="EPSG:4326" minx="29.449525" miny="-44.794316" maxx="73.575375" maxy="69.655542"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-11-28T13:00:00Z,2008-11-28T14:00:00Z,2008-11-28T15:00:00Z,2008-11-28T16:00:00Z,2008-11-28T17:00:00Z,2008-11-28T18:00:00Z,2008-11-28T19:00:00Z,2008-11-28T20:00:00Z,2008-11-28T21:00:00Z,2008-11-28T22:00:00Z,2008-11-28T23:00:00Z,2008-11-29T00:00:00Z,2008-11-29T01:00:00Z,2008-11-29T02:00:00Z,2008-11-29T03:00:00Z,2008-11-29T04:00:00Z,2008-11-29T05:00:00Z,2008-11-29T06:00:00Z,2008-11-29T07:00:00Z,2008-11-29T08:00:00Z,2008-11-29T09:00:00Z,2008-11-29T10:00:00Z,2008-11-29T11:00:00Z,2008-11-29T12:00:00Z,2008-11-29T13:00:00Z,2008-11-29T14:00:00Z,2008-11-29T15:00:00Z,2008-11-29T16:00:00Z,2008-11-29T17:00:00Z,2008-11-29T18:00:00Z,2008-11-29T19:00:00Z,2008-11-29T20:00:00Z,2008-11-29T21:00:00Z,2008-11-29T22:00:00Z,2008-11-29T23:00:00Z,2008-11-30T00:00:00Z,2008-11-30T01:00:00Z,2008-11-30T02:00:00Z,2008-11-30T03:00:00Z,2008-11-30T04:00:00Z,2008-11-30T05:00:00Z,2008-11-30T06:00:00Z,2008-11-30T07:00:00Z,2008-11-30T08:00:00Z,2008-11-30T09:00:00Z,2008-11-30T10:00:00Z,2008-11-30T11:00:00Z,2008-11-30T12:00:00Z,2008-11-30T13:00:00Z,2008-11-30T14:00:00Z,2008-11-30T15:00:00Z,2008-11-30T16:00:00Z,2008-11-30T17:00:00Z,2008-11-30T18:00:00Z,2008-11-30T19:00:00Z,2008-11-30T20:00:00Z,2008-11-30T21:00:00Z,2008-11-30T22:00:00Z,2008-11-30T23:00:00Z,2008-12-01T00:00:00Z,2008-12-01T01:00:00Z,2008-12-01T02:00:00Z,2008-12-01T03:00:00Z,2008-12-01T04:00:00Z,2008-12-01T05:00:00Z,2008-12-01T06:00:00Z,2008-12-01T07:00:00Z,2008-12-01T08:00:00Z,2008-12-01T09:00:00Z,2008-12-01T10:00:00Z,2008-12-01T11:00:00Z,2008-12-01T12:00:00Z,2008-12-01T13:00:00Z,2008-12-01T14:00:00Z,2008-12-01T15:00:00Z,2008-12-01T16:00:00Z,2008-12-01T17:00:00Z,2008-12-01T18:00:00Z,2008-12-01T19:00:00Z,2008-12-01T20:00:00Z,2008-12-01T21:00:00Z,2008-12-01T22:00:00Z,2008-12-01T23:00:00Z,2008-12-02T00:00:00Z,2008-12-02T01:00:00Z,2008-12-02T02:00:00Z,2008-12-02T03:00:00Z,2008-12-02T04:00:00Z,2008-12-02T05:00:00Z,2008-12-02T06:00:00Z,2008-12-02T07:00:00Z,2008-12-02T08:00:00Z,2008-12-02T09:00:00Z,2008-12-02T10:00:00Z,2008-12-02T11:00:00Z,2008-12-02T12:00:00Z,2008-12-02T13:00:00Z,2008-12-02T14:00:00Z,2008-12-02T15:00:00Z,2008-12-02T16:00:00Z,2008-12-02T17:00:00Z,2008-12-02T18:00:00Z,2008-12-02T19:00:00Z,2008-12-02T20:00:00Z,2008-12-02T21:00:00Z,2008-12-02T22:00:00Z,2008-12-02T23:00:00Z,2008-12-03T00:00:00Z,2008-12-03T01:00:00Z,2008-12-03T02:00:00Z,2008-12-03T03:00:00Z,2008-12-03T04:00:00Z,2008-12-03T05:00:00Z,2008-12-03T06:00:00Z,2008-12-03T07:00:00Z,2008-12-03T08:00:00Z,2008-12-03T09:00:00Z,2008-12-03T10:00:00Z,2008-12-03T11:00:00Z,2008-12-03T12:00:00Z,2008-12-03T13:00:00Z,2008-12-03T14:00:00Z,2008-12-03T15:00:00Z,2008-12-03T16:00:00Z,2008-12-03T17:00:00Z,2008-12-03T18:00:00Z,2008-12-03T19:00:00Z,2008-12-03T20:00:00Z,2008-12-03T21:00:00Z,2008-12-03T22:00:00Z,2008-12-03T23:00:00Z,2008-12-04T00:00:00Z,2008-12-04T01:00:00Z,2008-12-04T02:00:00Z,2008-12-04T03:00:00Z,2008-12-04T04:00:00Z,2008-12-04T05:00:00Z,2008-12-04T06:00:00Z,2008-12-04T07:00:00Z,2008-12-04T08:00:00Z,2008-12-04T09:00:00Z,2008-12-04T10:00:00Z,2008-12-04T11:00:00Z,2008-12-04T12:00:00Z,2008-12-04T13:00:00Z,2008-12-04T14:00:00Z,2008-12-04T15:00:00Z,2008-12-04T16:00:00Z,2008-12-04T17:00:00Z,2008-12-04T18:00:00Z,2008-12-04T19:00:00Z,2008-12-04T20:00:00Z,2008-12-04T21:00:00Z,2008-12-04T22:00:00Z,2008-12-04T23:00:00Z,2008-12-05T00:00:00Z,2008-12-05T01:00:00Z,2008-12-05T02:00:00Z,2008-12-05T03:00:00Z,2008-12-05T04:00:00Z,2008-12-05T05:00:00Z,2008-12-05T06:00:00Z,2008-12-05T07:00:00Z,2008-12-05T08:00:00Z,2008-12-05T09:00:00Z,2008-12-05T10:00:00Z,2008-12-05T11:00:00Z,2008-12-05T12:00:00Z,2008-12-05T13:00:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-12-05T13:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-11-28T13:00:00Z,2008-11-28T14:00:00Z,2008-11-28T15:00:00Z,2008-11-28T16:00:00Z,2008-11-28T17:00:00Z,2008-11-28T18:00:00Z,2008-11-28T19:00:00Z,2008-11-28T20:00:00Z,2008-11-28T21:00:00Z,2008-11-28T22:00:00Z,2008-11-28T23:00:00Z,2008-11-29T00:00:00Z,2008-11-29T01:00:00Z,2008-11-29T02:00:00Z,2008-11-29T03:00:00Z,2008-11-29T04:00:00Z,2008-11-29T05:00:00Z,2008-11-29T06:00:00Z,2008-11-29T07:00:00Z,2008-11-29T08:00:00Z,2008-11-29T09:00:00Z,2008-11-29T10:00:00Z,2008-11-29T11:00:00Z,2008-11-29T12:00:00Z,2008-11-29T13:00:00Z,2008-11-29T14:00:00Z,2008-11-29T15:00:00Z,2008-11-29T16:00:00Z,2008-11-29T17:00:00Z,2008-11-29T18:00:00Z,2008-11-29T19:00:00Z,2008-11-29T20:00:00Z,2008-11-29T21:00:00Z,2008-11-29T22:00:00Z,2008-11-29T23:00:00Z,2008-11-30T00:00:00Z,2008-11-30T01:00:00Z,2008-11-30T02:00:00Z,2008-11-30T03:00:00Z,2008-11-30T04:00:00Z,2008-11-30T05:00:00Z,2008-11-30T06:00:00Z,2008-11-30T07:00:00Z,2008-11-30T08:00:00Z,2008-11-30T09:00:00Z,2008-11-30T10:00:00Z,2008-11-30T11:00:00Z,2008-11-30T12:00:00Z,2008-11-30T13:00:00Z,2008-11-30T14:00:00Z,2008-11-30T15:00:00Z,2008-11-30T16:00:00Z,2008-11-30T17:00:00Z,2008-11-30T18:00:00Z,2008-11-30T19:00:00Z,2008-11-30T20:00:00Z,2008-11-30T21:00:00Z,2008-11-30T22:00:00Z,2008-11-30T23:00:00Z,2008-12-01T00:00:00Z,2008-12-01T01:00:00Z,2008-12-01T02:00:00Z,2008-12-01T03:00:00Z,2008-12-01T04:00:00Z,2008-12-01T05:00:00Z,2008-12-01T06:00:00Z,2008-12-01T07:00:00Z,2008-12-01T08:00:00Z,2008-12-01T09:00:00Z,2008-12-01T10:00:00Z,2008-12-01T11:00:00Z,2008-12-01T12:00:00Z,2008-12-01T13:00:00Z,2008-12-01T14:00:00Z,2008-12-01T15:00:00Z,2008-12-01T16:00:00Z,2008-12-01T17:00:00Z,2008-12-01T18:00:00Z,2008-12-01T19:00:00Z,2008-12-01T20:00:00Z,2008-12-01T21:00:00Z,2008-12-01T22:00:00Z,2008-12-01T23:00:00Z,2008-12-02T00:00:00Z,2008-12-02T01:00:00Z,2008-12-02T02:00:00Z,2008-12-02T03:00:00Z,2008-12-02T04:00:00Z,2008-12-02T05:00:00Z,2008-12-02T06:00:00Z,2008-12-02T07:00:00Z,2008-12-02T08:00:00Z,2008-12-02T09:00:00Z,2008-12-02T10:00:00Z,2008-12-02T11:00:00Z,2008-12-02T12:00:00Z,2008-12-02T13:00:00Z,2008-12-02T14:00:00Z,2008-12-02T15:00:00Z,2008-12-02T16:00:00Z,2008-12-02T17:00:00Z,2008-12-02T18:00:00Z,2008-12-02T19:00:00Z,2008-12-02T20:00:00Z,2008-12-02T21:00:00Z,2008-12-02T22:00:00Z,2008-12-02T23:00:00Z,2008-12-03T00:00:00Z,2008-12-03T01:00:00Z,2008-12-03T02:00:00Z,2008-12-03T03:00:00Z,2008-12-03T04:00:00Z,2008-12-03T05:00:00Z,2008-12-03T06:00:00Z,2008-12-03T07:00:00Z,2008-12-03T08:00:00Z,2008-12-03T09:00:00Z,2008-12-03T10:00:00Z,2008-12-03T11:00:00Z,2008-12-03T12:00:00Z,2008-12-03T13:00:00Z,2008-12-03T14:00:00Z,2008-12-03T15:00:00Z,2008-12-03T16:00:00Z,2008-12-03T17:00:00Z,2008-12-03T18:00:00Z,2008-12-03T19:00:00Z,2008-12-03T20:00:00Z,2008-12-03T21:00:00Z,2008-12-03T22:00:00Z,2008-12-03T23:00:00Z,2008-12-04T00:00:00Z,2008-12-04T01:00:00Z,2008-12-04T02:00:00Z,2008-12-04T03:00:00Z,2008-12-04T04:00:00Z,2008-12-04T05:00:00Z,2008-12-04T06:00:00Z,2008-12-04T07:00:00Z,2008-12-04T08:00:00Z,2008-12-04T09:00:00Z,2008-12-04T10:00:00Z,2008-12-04T11:00:00Z,2008-12-04T12:00:00Z,2008-12-04T13:00:00Z,2008-12-04T14:00:00Z,2008-12-04T15:00:00Z,2008-12-04T16:00:00Z,2008-12-04T17:00:00Z,2008-12-04T18:00:00Z,2008-12-04T19:00:00Z,2008-12-04T20:00:00Z,2008-12-04T21:00:00Z,2008-12-04T22:00:00Z,2008-12-04T23:00:00Z,2008-12-05T00:00:00Z,2008-12-05T01:00:00Z,2008-12-05T02:00:00Z,2008-12-05T03:00:00Z,2008-12-05T04:00:00Z,2008-12-05T05:00:00Z,2008-12-05T06:00:00Z,2008-12-05T07:00:00Z,2008-12-05T08:00:00Z,2008-12-05T09:00:00Z,2008-12-05T10:00:00Z,2008-12-05T11:00:00Z,2008-12-05T12:00:00Z,2008-12-05T13:00:00Z</Dimension>
       
 
 	  
@@ -553,6 +578,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -580,7 +606,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-4990920.06656" miny="3204066.20637" maxx="7039247.18985" maxy="13189542.706"/>
       <BoundingBox CRS="EPSG:4326" minx="27.643222" miny="-44.834198" maxx="75.586709" maxy="63.234633"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2026-08-26T14:00:00Z,2026-08-26T14:15:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2026-08-26T14:15:00Z" multipleValues="0" nearestValue="0" current="1">2026-08-26T14:00:00Z,2026-08-26T14:15:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -601,6 +627,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -628,7 +655,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-4990920.06656" miny="3204066.20637" maxx="7039247.18985" maxy="13189542.706"/>
       <BoundingBox CRS="EPSG:4326" minx="27.643222" miny="-44.834198" maxx="75.586709" maxy="63.234633"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2026-08-26T14:15:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2026-08-26T14:15:00Z" multipleValues="0" nearestValue="0" current="1">2026-08-26T14:15:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -649,6 +676,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -676,7 +704,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-8612286.50889" miny="-13896557.3653" maxx="8564123.84186" maxy="14144070.3544"/>
       <BoundingBox CRS="EPSG:4326" minx="-77.085538" miny="-77.365486" maxx="77.573183" maxy="76.932833"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2026-08-26T14:15:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2026-08-26T14:15:00Z" multipleValues="0" nearestValue="0" current="1">2026-08-26T14:15:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -695,6 +723,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -722,7 +751,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.098706" maxx="72.642084" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       
@@ -1386,6 +1415,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1413,7 +1443,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.098706" maxx="72.642084" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-09-09T00:00:00Z,2008-09-09T03:00:00Z,2008-09-09T06:00:00Z,2008-09-09T09:00:00Z,2008-09-09T12:00:00Z,2008-09-09T15:00:00Z,2008-09-09T18:00:00Z,2008-09-09T21:00:00Z,2008-09-10T00:00:00Z,2008-09-10T03:00:00Z,2008-09-10T06:00:00Z,2008-09-10T09:00:00Z,2008-09-10T12:00:00Z,2008-09-10T15:00:00Z,2008-09-10T18:00:00Z,2008-09-10T21:00:00Z,2008-09-11T00:00:00Z,2008-09-11T03:00:00Z,2008-09-11T06:00:00Z,2008-09-11T09:00:00Z,2008-09-11T12:00:00Z,2008-09-11T15:00:00Z,2008-09-11T18:00:00Z,2008-09-11T21:00:00Z,2008-09-12T00:00:00Z,2008-09-12T03:00:00Z,2008-09-12T06:00:00Z,2008-09-12T09:00:00Z,2008-09-12T12:00:00Z,2008-09-12T15:00:00Z,2008-09-12T18:00:00Z,2008-09-12T21:00:00Z,2008-09-13T00:00:00Z,2008-09-13T03:00:00Z,2008-09-13T06:00:00Z,2008-09-13T09:00:00Z,2008-09-13T12:00:00Z,2008-09-13T15:00:00Z,2008-09-13T18:00:00Z,2008-09-13T21:00:00Z,2008-09-14T00:00:00Z,2008-09-14T06:00:00Z,2008-09-14T12:00:00Z,2008-09-14T18:00:00Z,2008-09-15T00:00:00Z,2008-09-15T06:00:00Z,2008-09-15T12:00:00Z,2008-09-15T18:00:00Z,2008-09-16T00:00:00Z,2008-09-16T06:00:00Z,2008-09-16T12:00:00Z,2008-09-16T18:00:00Z,2008-09-17T00:00:00Z,2008-09-17T06:00:00Z,2008-09-17T12:00:00Z,2008-09-17T18:00:00Z,2008-09-18T00:00:00Z,2008-09-18T06:00:00Z,2008-09-18T12:00:00Z,2008-09-18T18:00:00Z,2008-09-19T00:00:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-09-19T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-09-09T00:00:00Z,2008-09-09T03:00:00Z,2008-09-09T06:00:00Z,2008-09-09T09:00:00Z,2008-09-09T12:00:00Z,2008-09-09T15:00:00Z,2008-09-09T18:00:00Z,2008-09-09T21:00:00Z,2008-09-10T00:00:00Z,2008-09-10T03:00:00Z,2008-09-10T06:00:00Z,2008-09-10T09:00:00Z,2008-09-10T12:00:00Z,2008-09-10T15:00:00Z,2008-09-10T18:00:00Z,2008-09-10T21:00:00Z,2008-09-11T00:00:00Z,2008-09-11T03:00:00Z,2008-09-11T06:00:00Z,2008-09-11T09:00:00Z,2008-09-11T12:00:00Z,2008-09-11T15:00:00Z,2008-09-11T18:00:00Z,2008-09-11T21:00:00Z,2008-09-12T00:00:00Z,2008-09-12T03:00:00Z,2008-09-12T06:00:00Z,2008-09-12T09:00:00Z,2008-09-12T12:00:00Z,2008-09-12T15:00:00Z,2008-09-12T18:00:00Z,2008-09-12T21:00:00Z,2008-09-13T00:00:00Z,2008-09-13T03:00:00Z,2008-09-13T06:00:00Z,2008-09-13T09:00:00Z,2008-09-13T12:00:00Z,2008-09-13T15:00:00Z,2008-09-13T18:00:00Z,2008-09-13T21:00:00Z,2008-09-14T00:00:00Z,2008-09-14T06:00:00Z,2008-09-14T12:00:00Z,2008-09-14T18:00:00Z,2008-09-15T00:00:00Z,2008-09-15T06:00:00Z,2008-09-15T12:00:00Z,2008-09-15T18:00:00Z,2008-09-16T00:00:00Z,2008-09-16T06:00:00Z,2008-09-16T12:00:00Z,2008-09-16T18:00:00Z,2008-09-17T00:00:00Z,2008-09-17T06:00:00Z,2008-09-17T12:00:00Z,2008-09-17T18:00:00Z,2008-09-18T00:00:00Z,2008-09-18T06:00:00Z,2008-09-18T12:00:00Z,2008-09-18T18:00:00Z,2008-09-19T00:00:00Z</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-09-09T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-09-09T00:00:00Z</Dimension>
       
@@ -1438,6 +1468,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1465,7 +1496,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988576.6181"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.098706" maxx="72.642087" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2016-04-14T00:00:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2016-04-14T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2016-04-14T00:00:00Z</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2016-04-13T06:23:00Z" multipleValues="0" nearestValue="0" current="1">2016-04-13T06:23:00Z</Dimension>
       
@@ -1488,6 +1519,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1528,6 +1560,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1562,7 +1595,7 @@
 	      <Layer queryable="1">
       <Name>test:origintimes:radar:origintime_20130910T103000</Name>
       <Title>Radar frames as separate origintimes origintime 20130910T103000</Title>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2013-09-10T10:30:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2013-09-10T10:30:00Z" multipleValues="0" nearestValue="0" current="1">2013-09-10T10:30:00Z</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2013-09-10T10:30:00Z</Dimension>
       
@@ -1580,7 +1613,7 @@
 	      <Layer queryable="1">
       <Name>test:origintimes:radar:origintime_20130910T103500</Name>
       <Title>Radar frames as separate origintimes origintime 20130910T103500</Title>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2013-09-10T10:35:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2013-09-10T10:35:00Z" multipleValues="0" nearestValue="0" current="1">2013-09-10T10:35:00Z</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2013-09-10T10:35:00Z</Dimension>
       
@@ -1601,6 +1634,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1626,7 +1660,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.962" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">1900-01-01T00:00:00Z/2020-01-01T00:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">1900-01-01T00:00:00Z/2020-01-01T00:00:00Z/PT10M</Dimension>
       
 
 	  
@@ -1987,6 +2021,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2012,7 +2047,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.962" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">1921-01-01T00:00:00Z/2020-01-01T00:00:00Z/PT15M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">1921-01-01T00:00:00Z/2020-01-01T00:00:00Z/PT15M</Dimension>
       
       <Dimension name="interval_start" units="minute" default="15" multipleValues="0" nearestValue="0">15,30,0,60</Dimension>
       
@@ -2036,6 +2071,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2061,7 +2097,7 @@
       <BoundingBox CRS="EPSG:3067" minx="79740.744416" miny="6629137.99342" maxx="757427.080708" maxy="7793443.42334"/>
       <BoundingBox CRS="EPSG:3857" minx="2170730.07047" miny="8355344.07112" maxx="3551091.7563" maxy="11101341.6052"/>
       <BoundingBox CRS="EPSG:4326" minx="59.8" miny="19.5" maxx="70.1" maxy="31.9"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2026-03-31T18:00:00Z/2026-03-31T18:45:00Z/PT15M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2026-03-31T18:45:00Z" multipleValues="0" nearestValue="0" current="1">2026-03-31T18:00:00Z/2026-03-31T18:45:00Z/PT15M</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2026-03-31T17:58:00Z" multipleValues="0" nearestValue="0" current="1">2026-03-31T17:58:00Z</Dimension>
       
@@ -2084,6 +2120,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2120,6 +2157,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2171,6 +2209,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2198,7 +2237,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6531162.37899" maxx="269241.641265" maxy="7004267.60824"/>
       <BoundingBox CRS="EPSG:3857" minx="1004484.87426" miny="7192406.47349" maxx="2499117.68086" maxy="9086905.12844"/>
       <BoundingBox CRS="EPSG:4326" minx="54.117319" miny="9.023441" maxx="62.945522" maxy="22.449956"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2012-02-27T14:22:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2012-02-27T14:22:00Z" multipleValues="0" nearestValue="0" current="1">2012-02-27T14:22:00Z</Dimension>
       
       </Layer>
 
@@ -2209,6 +2248,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2236,7 +2276,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.15288" maxx="689665.399717" maxy="7331804.83812"/>
       <BoundingBox CRS="EPSG:3857" minx="1018754.49849" miny="7056810.10216" maxx="3371519.21443" maxy="9850204.1155"/>
       <BoundingBox CRS="EPSG:4326" minx="53.397202" miny="9.151627" maxx="65.902471" maxy="30.286872"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2012-02-27T14:22:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2012-02-27T14:22:00Z" multipleValues="0" nearestValue="0" current="1">2012-02-27T14:22:00Z</Dimension>
       
 
 	  
@@ -2479,6 +2519,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2517,6 +2558,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2548,191 +2590,6 @@
 
 	  </Layer>
         <Layer queryable="0">
-      <Title>variant</Title>
-
-	
-	  <Layer queryable="0">
-      <Title>variant:ecmwf</Title>
-
-	  
-	    <Layer queryable="1">
-      <Name>variant:ecmwf:temperature</Name>
-      <Title>EC Title</Title>
-      <Abstract>ECMWF abstract</Abstract>
-      <CRS>AUTO2:42001</CRS>
-      <CRS>AUTO2:42002</CRS>
-      <CRS>AUTO2:42003</CRS>
-      <CRS>AUTO2:42004</CRS>
-      <CRS>AUTO2:97001</CRS>
-      <CRS>AUTO2:97002</CRS>
-      <CRS>AUTO2:97003</CRS>
-      <CRS>CRS:27</CRS>
-      <CRS>CRS:83</CRS>
-      <CRS>CRS:84</CRS>
-      <CRS>CRS:SmartMetEurope</CRS>
-      <CRS>CRS:SmartMetScandinavia</CRS>
-      <CRS>EPSG:3035</CRS>
-      <CRS>EPSG:3067</CRS>
-      <CRS>EPSG:3857</CRS>
-      <CRS>EPSG:4326</CRS>
-      <EX_GeographicBoundingBox>
-        <westBoundLongitude>-180</westBoundLongitude>
-        <eastBoundLongitude>180</eastBoundLongitude>
-        <southBoundLatitude>-90</southBoundLatitude>
-        <northBoundLatitude>90</northBoundLatitude>
-      </EX_GeographicBoundingBox>
-      <BoundingBox CRS="CRS:27" minx="-180" miny="-90" maxx="180" maxy="90"/>
-      <BoundingBox CRS="CRS:83" minx="-180" miny="-90" maxx="180" maxy="90"/>
-      <BoundingBox CRS="CRS:84" minx="-180" miny="-90" maxx="180" maxy="90"/>
-      <BoundingBox CRS="CRS:SmartMetEurope" minx="-4460461.91185" miny="-7976606.61703" maxx="7898979.003" maxy="-476105.949907"/>
-      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2093861.75205" miny="-4187723.00404" maxx="2030248.64172" maxy="-1804341.79271"/>
-      <BoundingBox CRS="EPSG:3035" minx="196462.668605" miny="-146473.113242" maxx="6971477.48452" maxy="7824928.56446"/>
-      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
-      <BoundingBox CRS="EPSG:3857" minx="-20037508.3428" miny="-20048966.104" maxx="20037508.3428" maxy="20048966.104"/>
-      <BoundingBox CRS="EPSG:4326" minx="-90" miny="-180" maxx="90" maxy="180"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2015-03-13T12:00:00Z</Dimension>
-      
-      <Dimension name="reference_time" units="ISO8601" default="2015-03-13T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2015-03-13T00:00:00Z</Dimension>
-      
-      <Style>
-        <Name>default</Name>
-        <Title>Default style</Title>
-        <LegendURL width="500" height="990">
-          <Format>image/png</Format>
-          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=variant%3Aecmwf%3Atemperature&amp;width=500&amp;height=990"/>
-        </LegendURL>
-      </Style>
-      </Layer>
-
-	    </Layer>
-	  <Layer queryable="0">
-      <Title>variant:pal</Title>
-
-	  
-	    <Layer queryable="0">
-      <Title>variant:pal:hirestemperature</Title>
-      <CRS>AUTO2:42001</CRS>
-      <CRS>AUTO2:42002</CRS>
-      <CRS>AUTO2:42003</CRS>
-      <CRS>AUTO2:42004</CRS>
-      <CRS>AUTO2:97001</CRS>
-      <CRS>AUTO2:97002</CRS>
-      <CRS>AUTO2:97003</CRS>
-      <CRS>CRS:27</CRS>
-      <CRS>CRS:83</CRS>
-      <CRS>CRS:84</CRS>
-      <CRS>CRS:SmartMetEurope</CRS>
-      <CRS>CRS:SmartMetScandinavia</CRS>
-      <CRS>EPSG:3035</CRS>
-      <CRS>EPSG:3067</CRS>
-      <CRS>EPSG:3857</CRS>
-      <CRS>EPSG:4326</CRS>
-      <EX_GeographicBoundingBox>
-        <westBoundLongitude>-9.09870632718</westBoundLongitude>
-        <eastBoundLongitude>49</eastBoundLongitude>
-        <southBoundLatitude>51.3</southBoundLatitude>
-        <northBoundLatitude>72.6420840803</northBoundLatitude>
-      </EX_GeographicBoundingBox>
-      <BoundingBox CRS="CRS:27" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
-      <BoundingBox CRS="CRS:83" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
-      <BoundingBox CRS="CRS:84" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
-      <BoundingBox CRS="CRS:SmartMetEurope" minx="-1370208.73749" miny="-4187723.34552" maxx="2635419.79321" maxy="-2658587.1382"/>
-      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2036555.48431" miny="-4187723.45532" maxx="2030248.64172" maxy="-1820504.97055"/>
-      <BoundingBox CRS="EPSG:3035" minx="3132117.51421" miny="3006482.43753" maxx="5793050.59535" maxy="6643949.4465"/>
-      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
-      <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
-      <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.098706" maxx="72.642084" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
-      
-      <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
-      
-
-	    
-	      <Layer queryable="1">
-      <Name>variant:pal:hirestemperature</Name>
-      <Title>PAL Skandinavia HiRes Temperature</Title>
-      <Abstract>PAL HiRes abstract</Abstract>
-      <Style>
-        <Name>default</Name>
-        <Title>Default style</Title>
-        <LegendURL width="500" height="1959">
-          <Format>image/png</Format>
-          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=variant%3Apal%3Ahirestemperature&amp;width=500&amp;height=1959"/>
-        </LegendURL>
-      </Style>
-      </Layer>
-
-	      
-	      <Layer queryable="1">
-      <Name>variant:pal:temperature</Name>
-      <Title>PAL Title</Title>
-      <Abstract>PAL abstract</Abstract>
-      <Style>
-        <Name>default</Name>
-        <Title>Default style</Title>
-        <LegendURL width="500" height="990">
-          <Format>image/png</Format>
-          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=variant%3Apal%3Atemperature&amp;width=500&amp;height=990"/>
-        </LegendURL>
-      </Style>
-      </Layer>
-
-	      </Layer></Layer>
-	  <Layer queryable="0">
-      <Title>variant:ground</Title>
-
-	  
-	    <Layer queryable="1">
-      <Name>variant:ground:groundtemperature</Name>
-      <Title>PAL Skandinavia GroundTemperature</Title>
-      <Abstract>PAL Ground abstract</Abstract>
-      <CRS>AUTO2:42001</CRS>
-      <CRS>AUTO2:42002</CRS>
-      <CRS>AUTO2:42003</CRS>
-      <CRS>AUTO2:42004</CRS>
-      <CRS>AUTO2:97001</CRS>
-      <CRS>AUTO2:97002</CRS>
-      <CRS>AUTO2:97003</CRS>
-      <CRS>CRS:27</CRS>
-      <CRS>CRS:83</CRS>
-      <CRS>CRS:84</CRS>
-      <CRS>CRS:SmartMetEurope</CRS>
-      <CRS>CRS:SmartMetScandinavia</CRS>
-      <CRS>EPSG:3035</CRS>
-      <CRS>EPSG:3067</CRS>
-      <CRS>EPSG:3857</CRS>
-      <CRS>EPSG:4326</CRS>
-      <EX_GeographicBoundingBox>
-        <westBoundLongitude>-9.09870632718</westBoundLongitude>
-        <eastBoundLongitude>49</eastBoundLongitude>
-        <southBoundLatitude>51.3</southBoundLatitude>
-        <northBoundLatitude>72.6420874231</northBoundLatitude>
-      </EX_GeographicBoundingBox>
-      <BoundingBox CRS="CRS:27" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642087"/>
-      <BoundingBox CRS="CRS:83" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642087"/>
-      <BoundingBox CRS="CRS:84" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642087"/>
-      <BoundingBox CRS="CRS:SmartMetEurope" minx="-1370208.73749" miny="-4187723.34552" maxx="2635419.79321" maxy="-2658587.1382"/>
-      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2036555.48431" miny="-4187723.45532" maxx="2030248.64172" maxy="-1820504.97055"/>
-      <BoundingBox CRS="EPSG:3035" minx="3132117.51421" miny="3006482.43753" maxx="5793050.91148" maxy="6643949.4465"/>
-      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
-      <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988576.6181"/>
-      <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.098706" maxx="72.642087" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2016-04-14T00:00:00Z</Dimension>
-      
-      <Dimension name="reference_time" units="ISO8601" default="2016-04-13T06:23:00Z" multipleValues="0" nearestValue="0" current="1">2016-04-13T06:23:00Z</Dimension>
-      
-      <Style>
-        <Name>default</Name>
-        <Title>Default style</Title>
-        <LegendURL width="180" height="520">
-          <Format>image/png</Format>
-          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=variant%3Aground%3Agroundtemperature&amp;width=180&amp;height=520"/>
-        </LegendURL>
-      </Style>
-      </Layer>
-
-	    </Layer></Layer>
-        <Layer queryable="0">
       <Title>grid</Title>
 
 	
@@ -2742,6 +2599,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2769,7 +2627,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-6874915.7489" miny="2875744.62435" maxx="8880137.9769" maxy="14528694.1657"/>
       <BoundingBox CRS="EPSG:4326" minx="25" miny="-61.758419" maxx="78.295213" maxy="79.771637"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-04T12:00:00Z,2008-08-04T15:00:00Z,2008-08-04T18:00:00Z,2008-08-04T21:00:00Z,2008-08-05T00:00:00Z,2008-08-05T03:00:00Z,2008-08-05T06:00:00Z,2008-08-05T09:00:00Z,2008-08-05T12:00:00Z,2008-08-05T15:00:00Z,2008-08-05T18:00:00Z,2008-08-05T21:00:00Z,2008-08-06T00:00:00Z,2008-08-06T03:00:00Z,2008-08-06T06:00:00Z,2008-08-06T09:00:00Z,2008-08-06T12:00:00Z,2008-08-06T15:00:00Z,2008-08-06T18:00:00Z,2008-08-06T21:00:00Z,2008-08-07T00:00:00Z,2008-08-07T03:00:00Z,2008-08-07T06:00:00Z,2008-08-07T09:00:00Z,2008-08-07T12:00:00Z,2008-08-07T15:00:00Z,2008-08-07T18:00:00Z,2008-08-07T21:00:00Z,2008-08-08T00:00:00Z,2008-08-08T03:00:00Z,2008-08-08T06:00:00Z,2008-08-08T09:00:00Z,2008-08-08T12:00:00Z,2008-08-08T15:00:00Z,2008-08-08T18:00:00Z,2008-08-08T21:00:00Z,2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z,2008-08-09T09:00:00Z,2008-08-09T12:00:00Z,2008-08-09T18:00:00Z,2008-08-10T00:00:00Z,2008-08-10T06:00:00Z,2008-08-10T12:00:00Z,2008-08-10T18:00:00Z,2008-08-11T00:00:00Z,2008-08-11T06:00:00Z,2008-08-11T12:00:00Z,2008-08-11T18:00:00Z,2008-08-12T00:00:00Z,2008-08-12T06:00:00Z,2008-08-12T12:00:00Z,2008-08-12T18:00:00Z,2008-08-13T00:00:00Z,2008-08-13T06:00:00Z,2008-08-13T12:00:00Z,2008-08-13T18:00:00Z,2008-08-14T00:00:00Z,2008-08-14T06:00:00Z,2008-08-14T12:00:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-14T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-04T12:00:00Z,2008-08-04T15:00:00Z,2008-08-04T18:00:00Z,2008-08-04T21:00:00Z,2008-08-05T00:00:00Z,2008-08-05T03:00:00Z,2008-08-05T06:00:00Z,2008-08-05T09:00:00Z,2008-08-05T12:00:00Z,2008-08-05T15:00:00Z,2008-08-05T18:00:00Z,2008-08-05T21:00:00Z,2008-08-06T00:00:00Z,2008-08-06T03:00:00Z,2008-08-06T06:00:00Z,2008-08-06T09:00:00Z,2008-08-06T12:00:00Z,2008-08-06T15:00:00Z,2008-08-06T18:00:00Z,2008-08-06T21:00:00Z,2008-08-07T00:00:00Z,2008-08-07T03:00:00Z,2008-08-07T06:00:00Z,2008-08-07T09:00:00Z,2008-08-07T12:00:00Z,2008-08-07T15:00:00Z,2008-08-07T18:00:00Z,2008-08-07T21:00:00Z,2008-08-08T00:00:00Z,2008-08-08T03:00:00Z,2008-08-08T06:00:00Z,2008-08-08T09:00:00Z,2008-08-08T12:00:00Z,2008-08-08T15:00:00Z,2008-08-08T18:00:00Z,2008-08-08T21:00:00Z,2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z,2008-08-09T09:00:00Z,2008-08-09T12:00:00Z,2008-08-09T18:00:00Z,2008-08-10T00:00:00Z,2008-08-10T06:00:00Z,2008-08-10T12:00:00Z,2008-08-10T18:00:00Z,2008-08-11T00:00:00Z,2008-08-11T06:00:00Z,2008-08-11T12:00:00Z,2008-08-11T18:00:00Z,2008-08-12T00:00:00Z,2008-08-12T06:00:00Z,2008-08-12T12:00:00Z,2008-08-12T18:00:00Z,2008-08-13T00:00:00Z,2008-08-13T06:00:00Z,2008-08-13T12:00:00Z,2008-08-13T18:00:00Z,2008-08-14T00:00:00Z,2008-08-14T06:00:00Z,2008-08-14T12:00:00Z</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-04T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-04T12:00:00Z</Dimension>
       
@@ -2855,12 +2713,15 @@
       </Layer>
 
 	    </Layer>
-	  <Layer queryable="0">
-      <Title>grid:datatile_temperature</Title>
+	  <Layer queryable="1">
+      <Name>grid:ensemble_temperature</Name>
+      <Title>Ensemble temperature</Title>
+      <Abstract>Temperature of the perturbed ensemble members, selected with the member dimension</Abstract>
       <CRS>AUTO2:42001</CRS>
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2888,9 +2749,60 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1014831.28694" miny="6674532.79847" maxx="5459811.1915" maxy="11993207.6346"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.116385" maxx="72.654494" maxy="49.046318"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-05T07:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-05T07:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" default="2008-08-05T05:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z</Dimension>
+      
+      <Dimension name="member" units="" default="1" multipleValues="0" nearestValue="0">1,2</Dimension>
+      
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="150" height="485">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Aensemble_temperature&amp;width=150&amp;height=485"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	  
+	  <Layer queryable="0">
+      <Title>grid:datatile_temperature</Title>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-9.1163845586</westBoundLongitude>
+        <eastBoundLongitude>49.0463184173</eastBoundLongitude>
+        <southBoundLatitude>51.3</southBoundLatitude>
+        <northBoundLatitude>72.6544943943</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-9.116385" miny="51.3" maxx="49.046318" maxy="72.654494"/>
+      <BoundingBox CRS="CRS:83" minx="-9.116385" miny="51.3" maxx="49.046318" maxy="72.654494"/>
+      <BoundingBox CRS="CRS:84" minx="-9.116385" miny="51.3" maxx="49.046318" maxy="72.654494"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-1371429.64481" miny="-4187723.27032" maxx="2638049.87618" maxy="-2656845.86119"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2037684.39758" miny="-4187723.5041" maxx="2030248.64172" maxy="-1820192.25969"/>
+      <BoundingBox CRS="EPSG:3035" minx="3132117.66304" miny="3005298.1555" maxx="5794224.23953" maxy="6643949.4465"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
+      <BoundingBox CRS="EPSG:3857" minx="-1014831.28694" miny="6674532.79847" maxx="5459811.1915" maxy="11993207.6346"/>
+      <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.116385" maxx="72.654494" maxy="49.046318"/>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
 
 	  
@@ -2901,12 +2813,12 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:datatile_temperature:origintime_20080805T030000</Name>
-      <Title>Temperature datatile origintime 20080805T030000</Title>
+      <Name>grid:datatile_temperature:origintime_20080805T050000</Name>
+      <Title>Temperature datatile origintime 20080805T050000</Title>
       <Abstract>Temperature encoded as RGBA datatile</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -2920,12 +2832,12 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:datatile_temperature:origintime_20080805T050000</Name>
-      <Title>Temperature datatile origintime 20080805T050000</Title>
+      <Name>grid:datatile_temperature:origintime_20080805T030000</Name>
+      <Title>Temperature datatile origintime 20080805T030000</Title>
       <Abstract>Temperature encoded as RGBA datatile</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -2945,11 +2857,11 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:precipitation_1:origintime_20080805T030000</Name>
-      <Title>Demo product origintime 20080805T030000</Title>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Name>grid:precipitation_1:origintime_20080805T050000</Name>
+      <Title>Demo product origintime 20080805T050000</Title>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -2963,11 +2875,11 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:precipitation_1:origintime_20080805T050000</Name>
-      <Title>Demo product origintime 20080805T050000</Title>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Name>grid:precipitation_1:origintime_20080805T030000</Name>
+      <Title>Demo product origintime 20080805T030000</Title>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -2987,11 +2899,11 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:precipitation_kgm2_1:origintime_20080805T030000</Name>
-      <Title>Demo product origintime 20080805T030000</Title>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Name>grid:precipitation_kgm2_1:origintime_20080805T050000</Name>
+      <Title>Demo product origintime 20080805T050000</Title>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3005,11 +2917,11 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:precipitation_kgm2_1:origintime_20080805T050000</Name>
-      <Title>Demo product origintime 20080805T050000</Title>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Name>grid:precipitation_kgm2_1:origintime_20080805T030000</Name>
+      <Title>Demo product origintime 20080805T030000</Title>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3029,12 +2941,12 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:raster_1:origintime_20080805T030000</Name>
-      <Title>Temperature origintime 20080805T030000</Title>
+      <Name>grid:raster_1:origintime_20080805T050000</Name>
+      <Title>Temperature origintime 20080805T050000</Title>
       <Abstract>Temperature raster</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3048,12 +2960,12 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:raster_1:origintime_20080805T050000</Name>
-      <Title>Temperature origintime 20080805T050000</Title>
+      <Name>grid:raster_1:origintime_20080805T030000</Name>
+      <Title>Temperature origintime 20080805T030000</Title>
       <Abstract>Temperature raster</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3073,12 +2985,12 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:raster_2:origintime_20080805T030000</Name>
-      <Title>Clouds origintime 20080805T030000</Title>
+      <Name>grid:raster_2:origintime_20080805T050000</Name>
+      <Title>Clouds origintime 20080805T050000</Title>
       <Abstract>Clouds raster</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3092,12 +3004,12 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:raster_2:origintime_20080805T050000</Name>
-      <Title>Clouds origintime 20080805T050000</Title>
+      <Name>grid:raster_2:origintime_20080805T030000</Name>
+      <Title>Clouds origintime 20080805T030000</Title>
       <Abstract>Clouds raster</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3117,12 +3029,12 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:raster_3:origintime_20080805T030000</Name>
-      <Title>Precipitation origintime 20080805T030000</Title>
+      <Name>grid:raster_3:origintime_20080805T050000</Name>
+      <Title>Precipitation origintime 20080805T050000</Title>
       <Abstract>Precipitation raster</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3136,12 +3048,12 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:raster_3:origintime_20080805T050000</Name>
-      <Title>Precipitation origintime 20080805T050000</Title>
+      <Name>grid:raster_3:origintime_20080805T030000</Name>
+      <Title>Precipitation origintime 20080805T030000</Title>
       <Abstract>Precipitation raster</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3161,12 +3073,12 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:temperature_1:origintime_20080805T030000</Name>
-      <Title>Temperature origintime 20080805T030000</Title>
+      <Name>grid:temperature_1:origintime_20080805T050000</Name>
+      <Title>Temperature origintime 20080805T050000</Title>
       <Abstract>Temperature</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3180,12 +3092,12 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:temperature_1:origintime_20080805T050000</Name>
-      <Title>Temperature origintime 20080805T050000</Title>
+      <Name>grid:temperature_1:origintime_20080805T030000</Name>
+      <Title>Temperature origintime 20080805T030000</Title>
       <Abstract>Temperature</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3205,12 +3117,12 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:temperature_2:origintime_20080805T030000</Name>
-      <Title>Temperature origintime 20080805T030000</Title>
+      <Name>grid:temperature_2:origintime_20080805T050000</Name>
+      <Title>Temperature origintime 20080805T050000</Title>
       <Abstract>Temperature</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3224,12 +3136,12 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:temperature_2:origintime_20080805T050000</Name>
-      <Title>Temperature origintime 20080805T050000</Title>
+      <Name>grid:temperature_2:origintime_20080805T030000</Name>
+      <Title>Temperature origintime 20080805T030000</Title>
       <Abstract>Temperature</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3249,12 +3161,12 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:temperature_3:origintime_20080805T030000</Name>
-      <Title>Temperature origintime 20080805T030000</Title>
+      <Name>grid:temperature_3:origintime_20080805T050000</Name>
+      <Title>Temperature origintime 20080805T050000</Title>
       <Abstract>Temperature</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3268,12 +3180,12 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:temperature_3:origintime_20080805T050000</Name>
-      <Title>Temperature origintime 20080805T050000</Title>
+      <Name>grid:temperature_3:origintime_20080805T030000</Name>
+      <Title>Temperature origintime 20080805T030000</Title>
       <Abstract>Temperature</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3293,12 +3205,12 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:temperature_4:origintime_20080805T030000</Name>
-      <Title>Temperature origintime 20080805T030000</Title>
+      <Name>grid:temperature_4:origintime_20080805T050000</Name>
+      <Title>Temperature origintime 20080805T050000</Title>
       <Abstract>Temperature</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3312,12 +3224,12 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:temperature_4:origintime_20080805T050000</Name>
-      <Title>Temperature origintime 20080805T050000</Title>
+      <Name>grid:temperature_4:origintime_20080805T030000</Name>
+      <Title>Temperature origintime 20080805T030000</Title>
       <Abstract>Temperature</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3337,12 +3249,12 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:temperature_5:origintime_20080805T030000</Name>
-      <Title>Temperature origintime 20080805T030000</Title>
+      <Name>grid:temperature_5:origintime_20080805T050000</Name>
+      <Title>Temperature origintime 20080805T050000</Title>
       <Abstract>Temperature</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3356,12 +3268,12 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:temperature_5:origintime_20080805T050000</Name>
-      <Title>Temperature origintime 20080805T050000</Title>
+      <Name>grid:temperature_5:origintime_20080805T030000</Name>
+      <Title>Temperature origintime 20080805T030000</Title>
       <Abstract>Temperature</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3381,12 +3293,12 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:temperature_6:origintime_20080805T030000</Name>
-      <Title>Temperature origintime 20080805T030000</Title>
+      <Name>grid:temperature_6:origintime_20080805T050000</Name>
+      <Title>Temperature origintime 20080805T050000</Title>
       <Abstract>Temperature</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3400,12 +3312,12 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:temperature_6:origintime_20080805T050000</Name>
-      <Title>Temperature origintime 20080805T050000</Title>
+      <Name>grid:temperature_6:origintime_20080805T030000</Name>
+      <Title>Temperature origintime 20080805T030000</Title>
       <Abstract>Temperature</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3425,11 +3337,11 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:wind_direction_1:origintime_20080805T030000</Name>
-      <Title>Wind demo origintime 20080805T030000</Title>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Name>grid:wind_direction_1:origintime_20080805T050000</Name>
+      <Title>Wind demo origintime 20080805T050000</Title>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3443,11 +3355,11 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:wind_direction_1:origintime_20080805T050000</Name>
-      <Title>Wind demo origintime 20080805T050000</Title>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Name>grid:wind_direction_1:origintime_20080805T030000</Name>
+      <Title>Wind demo origintime 20080805T030000</Title>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3467,11 +3379,11 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:wind_speed_1:origintime_20080805T030000</Name>
-      <Title>Wind demo origintime 20080805T030000</Title>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Name>grid:wind_speed_1:origintime_20080805T050000</Name>
+      <Title>Wind demo origintime 20080805T050000</Title>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3485,11 +3397,11 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:wind_speed_1:origintime_20080805T050000</Name>
-      <Title>Wind demo origintime 20080805T050000</Title>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Name>grid:wind_speed_1:origintime_20080805T030000</Name>
+      <Title>Wind demo origintime 20080805T030000</Title>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3509,11 +3421,11 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:wind_speed_2:origintime_20080805T030000</Name>
-      <Title>Wind demo origintime 20080805T030000</Title>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Name>grid:wind_speed_2:origintime_20080805T050000</Name>
+      <Title>Wind demo origintime 20080805T050000</Title>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3527,11 +3439,11 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:wind_speed_2:origintime_20080805T050000</Name>
-      <Title>Wind demo origintime 20080805T050000</Title>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Name>grid:wind_speed_2:origintime_20080805T030000</Name>
+      <Title>Wind demo origintime 20080805T030000</Title>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3551,11 +3463,11 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:wind_speed_and_direction_1:origintime_20080805T030000</Name>
-      <Title>Wind demo origintime 20080805T030000</Title>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Name>grid:wind_speed_and_direction_1:origintime_20080805T050000</Name>
+      <Title>Wind demo origintime 20080805T050000</Title>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3569,11 +3481,11 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:wind_speed_and_direction_1:origintime_20080805T050000</Name>
-      <Title>Wind demo origintime 20080805T050000</Title>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Name>grid:wind_speed_and_direction_1:origintime_20080805T030000</Name>
+      <Title>Wind demo origintime 20080805T030000</Title>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3593,11 +3505,11 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:wind_speed_and_direction_2:origintime_20080805T030000</Name>
-      <Title>Wind demo origintime 20080805T030000</Title>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Name>grid:wind_speed_and_direction_2:origintime_20080805T050000</Name>
+      <Title>Wind demo origintime 20080805T050000</Title>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3611,11 +3523,11 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:wind_speed_and_direction_2:origintime_20080805T050000</Name>
-      <Title>Wind demo origintime 20080805T050000</Title>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Name>grid:wind_speed_and_direction_2:origintime_20080805T030000</Name>
+      <Title>Wind demo origintime 20080805T030000</Title>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3635,12 +3547,12 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:wind_stream_1:origintime_20080805T030000</Name>
-      <Title>Wind streamlines origintime 20080805T030000</Title>
+      <Name>grid:wind_stream_1:origintime_20080805T050000</Name>
+      <Title>Wind streamlines origintime 20080805T050000</Title>
       <Abstract>Wind streamlines</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3654,12 +3566,12 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:wind_stream_1:origintime_20080805T050000</Name>
-      <Title>Wind streamlines origintime 20080805T050000</Title>
+      <Name>grid:wind_stream_1:origintime_20080805T030000</Name>
+      <Title>Wind streamlines origintime 20080805T030000</Title>
       <Abstract>Wind streamlines</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3679,12 +3591,12 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:wind_stream_2:origintime_20080805T030000</Name>
-      <Title>Wind streamlines origintime 20080805T030000</Title>
+      <Name>grid:wind_stream_2:origintime_20080805T050000</Name>
+      <Title>Wind streamlines origintime 20080805T050000</Title>
       <Abstract>Wind streamlines</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3698,12 +3610,12 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:wind_stream_2:origintime_20080805T050000</Name>
-      <Title>Wind streamlines origintime 20080805T050000</Title>
+      <Name>grid:wind_stream_2:origintime_20080805T030000</Name>
+      <Title>Wind streamlines origintime 20080805T030000</Title>
       <Abstract>Wind streamlines</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3723,12 +3635,12 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:wind_stream_3:origintime_20080805T030000</Name>
-      <Title>Wind streamlines origintime 20080805T030000</Title>
+      <Name>grid:wind_stream_3:origintime_20080805T050000</Name>
+      <Title>Wind streamlines origintime 20080805T050000</Title>
       <Abstract>Wind streamlines</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3742,12 +3654,12 @@
 
 	      
 	      <Layer queryable="1">
-      <Name>grid:wind_stream_3:origintime_20080805T050000</Name>
-      <Title>Wind streamlines origintime 20080805T050000</Title>
+      <Name>grid:wind_stream_3:origintime_20080805T030000</Name>
+      <Title>Wind streamlines origintime 20080805T030000</Title>
       <Abstract>Wind streamlines</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
@@ -3767,29 +3679,10 @@
 
 	    
 	      <Layer queryable="1">
-      <Name>grid:wind_stream_4:origintime_20080805T030000</Name>
-      <Title>Wind streamlines origintime 20080805T030000</Title>
-      <Abstract>Wind streamlines</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
-      
-      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
-      
-      <Style>
-        <Name>default</Name>
-        <Title>Wind streamlines</Title><Abstract>Wind streamlines</Abstract>
-        <LegendURL width="30" height="10">
-          <Format>image/png</Format>
-          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Awind_stream_4&amp;width=30&amp;height=10"/>
-        </LegendURL>
-      </Style>
-      </Layer>
-
-	      
-	      <Layer queryable="1">
       <Name>grid:wind_stream_4:origintime_20080805T050000</Name>
       <Title>Wind streamlines origintime 20080805T050000</Title>
       <Abstract>Wind streamlines</Abstract>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T05:00:00Z</Dimension>
       
@@ -3803,15 +3696,43 @@
       </Style>
       </Layer>
 
-	      </Layer></Layer>
-	  <Layer queryable="1">
-      <Name>grid:ensemble_temperature</Name>
-      <Title>Ensemble temperature</Title>
-      <Abstract>Temperature of the perturbed ensemble members, selected with the member dimension</Abstract>
+	      
+	      <Layer queryable="1">
+      <Name>grid:wind_stream_4:origintime_20080805T030000</Name>
+      <Title>Wind streamlines origintime 20080805T030000</Title>
+      <Abstract>Wind streamlines</Abstract>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" multipleValues="0" nearestValue="0">2008-08-05T03:00:00Z</Dimension>
+      
+      <Style>
+        <Name>default</Name>
+        <Title>Wind streamlines</Title><Abstract>Wind streamlines</Abstract>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Awind_stream_4&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	      </Layer></Layer></Layer>
+        <Layer queryable="0">
+      <Title>variant</Title>
+
+	
+	  <Layer queryable="0">
+      <Title>variant:ecmwf</Title>
+
+	  
+	    <Layer queryable="1">
+      <Name>variant:ecmwf:temperature</Name>
+      <Title>EC Title</Title>
+      <Abstract>ECMWF abstract</Abstract>
       <CRS>AUTO2:42001</CRS>
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3825,47 +3746,46 @@
       <CRS>EPSG:3857</CRS>
       <CRS>EPSG:4326</CRS>
       <EX_GeographicBoundingBox>
-        <westBoundLongitude>-9.1163845586</westBoundLongitude>
-        <eastBoundLongitude>49.0463184173</eastBoundLongitude>
-        <southBoundLatitude>51.3</southBoundLatitude>
-        <northBoundLatitude>72.6544943943</northBoundLatitude>
+        <westBoundLongitude>-180</westBoundLongitude>
+        <eastBoundLongitude>180</eastBoundLongitude>
+        <southBoundLatitude>-90</southBoundLatitude>
+        <northBoundLatitude>90</northBoundLatitude>
       </EX_GeographicBoundingBox>
-      <BoundingBox CRS="CRS:27" minx="-9.116385" miny="51.3" maxx="49.046318" maxy="72.654494"/>
-      <BoundingBox CRS="CRS:83" minx="-9.116385" miny="51.3" maxx="49.046318" maxy="72.654494"/>
-      <BoundingBox CRS="CRS:84" minx="-9.116385" miny="51.3" maxx="49.046318" maxy="72.654494"/>
-      <BoundingBox CRS="CRS:SmartMetEurope" minx="-1371429.64481" miny="-4187723.27032" maxx="2638049.87618" maxy="-2656845.86119"/>
-      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2037684.39758" miny="-4187723.5041" maxx="2030248.64172" maxy="-1820192.25969"/>
-      <BoundingBox CRS="EPSG:3035" minx="3132117.66304" miny="3005298.1555" maxx="5794224.23953" maxy="6643949.4465"/>
+      <BoundingBox CRS="CRS:27" minx="-180" miny="-90" maxx="180" maxy="90"/>
+      <BoundingBox CRS="CRS:83" minx="-180" miny="-90" maxx="180" maxy="90"/>
+      <BoundingBox CRS="CRS:84" minx="-180" miny="-90" maxx="180" maxy="90"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-4460461.91185" miny="-7976606.61703" maxx="7898979.003" maxy="-476105.949907"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2093861.75205" miny="-4187723.00404" maxx="2030248.64172" maxy="-1804341.79271"/>
+      <BoundingBox CRS="EPSG:3035" minx="196462.668605" miny="-146473.113242" maxx="6971477.48452" maxy="7824928.56446"/>
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
-      <BoundingBox CRS="EPSG:3857" minx="-1014831.28694" miny="6674532.79847" maxx="5459811.1915" maxy="11993207.6346"/>
-      <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.116385" maxx="72.654494" maxy="49.046318"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-05T07:00:00Z/PT1H</Dimension>
+      <BoundingBox CRS="EPSG:3857" minx="-20037508.3428" miny="-20048966.104" maxx="20037508.3428" maxy="20048966.104"/>
+      <BoundingBox CRS="EPSG:4326" minx="-90" miny="-180" maxx="90" maxy="180"/>
+      <Dimension name="time" units="ISO8601" default="2015-03-13T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2015-03-13T12:00:00Z</Dimension>
       
-      <Dimension name="reference_time" units="ISO8601" default="2008-08-05T05:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z</Dimension>
-      
-      <Dimension name="member" units="" default="1" multipleValues="0" nearestValue="0">1,2</Dimension>
+      <Dimension name="reference_time" units="ISO8601" default="2015-03-13T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2015-03-13T00:00:00Z</Dimension>
       
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
-        <LegendURL width="150" height="485">
+        <LegendURL width="500" height="990">
           <Format>image/png</Format>
-          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Aensemble_temperature&amp;width=150&amp;height=485"/>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=variant%3Aecmwf%3Atemperature&amp;width=500&amp;height=990"/>
         </LegendURL>
       </Style>
       </Layer>
 
-	  </Layer>
-        <Layer queryable="0">
-      <Title>ely</Title>
-
-	
+	    </Layer>
 	  <Layer queryable="0">
-      <Title>ely:elymap</Title>
+      <Title>variant:pal</Title>
+
+	  
+	    <Layer queryable="0">
+      <Title>variant:pal:hirestemperature</Title>
       <CRS>AUTO2:42001</CRS>
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3893,7 +3813,136 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.098706" maxx="72.642084" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
+      
+
+	    
+	      <Layer queryable="1">
+      <Name>variant:pal:hirestemperature</Name>
+      <Title>PAL Skandinavia HiRes Temperature</Title>
+      <Abstract>PAL HiRes abstract</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="500" height="1959">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=variant%3Apal%3Ahirestemperature&amp;width=500&amp;height=1959"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	      
+	      <Layer queryable="1">
+      <Name>variant:pal:temperature</Name>
+      <Title>PAL Title</Title>
+      <Abstract>PAL abstract</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="500" height="990">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=variant%3Apal%3Atemperature&amp;width=500&amp;height=990"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	      </Layer></Layer>
+	  <Layer queryable="0">
+      <Title>variant:ground</Title>
+
+	  
+	    <Layer queryable="1">
+      <Name>variant:ground:groundtemperature</Name>
+      <Title>PAL Skandinavia GroundTemperature</Title>
+      <Abstract>PAL Ground abstract</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-9.09870632718</westBoundLongitude>
+        <eastBoundLongitude>49</eastBoundLongitude>
+        <southBoundLatitude>51.3</southBoundLatitude>
+        <northBoundLatitude>72.6420874231</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642087"/>
+      <BoundingBox CRS="CRS:83" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642087"/>
+      <BoundingBox CRS="CRS:84" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642087"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-1370208.73749" miny="-4187723.34552" maxx="2635419.79321" maxy="-2658587.1382"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2036555.48431" miny="-4187723.45532" maxx="2030248.64172" maxy="-1820504.97055"/>
+      <BoundingBox CRS="EPSG:3035" minx="3132117.51421" miny="3006482.43753" maxx="5793050.91148" maxy="6643949.4465"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
+      <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988576.6181"/>
+      <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.098706" maxx="72.642087" maxy="49"/>
+      <Dimension name="time" units="ISO8601" default="2016-04-14T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2016-04-14T00:00:00Z</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2016-04-13T06:23:00Z" multipleValues="0" nearestValue="0" current="1">2016-04-13T06:23:00Z</Dimension>
+      
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="180" height="520">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=variant%3Aground%3Agroundtemperature&amp;width=180&amp;height=520"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    </Layer></Layer>
+        <Layer queryable="0">
+      <Title>ely</Title>
+
+	
+	  <Layer queryable="0">
+      <Title>ely:elymap</Title>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-9.09870632718</westBoundLongitude>
+        <eastBoundLongitude>49</eastBoundLongitude>
+        <southBoundLatitude>51.3</southBoundLatitude>
+        <northBoundLatitude>72.6420840803</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
+      <BoundingBox CRS="CRS:83" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
+      <BoundingBox CRS="CRS:84" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-1370208.73749" miny="-4187723.34552" maxx="2635419.79321" maxy="-2658587.1382"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2036555.48431" miny="-4187723.45532" maxx="2030248.64172" maxy="-1820504.97055"/>
+      <BoundingBox CRS="EPSG:3035" minx="3132117.51421" miny="3006482.43753" maxx="5793050.59535" maxy="6643949.4465"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
+      <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
+      <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.098706" maxx="72.642084" maxy="49"/>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       

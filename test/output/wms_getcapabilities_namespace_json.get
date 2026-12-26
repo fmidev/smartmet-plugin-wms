@@ -36,14 +36,33 @@
 			},
 			"Fees": "The use of this service and the returned data is limited. Contract with FMI is required for any kind of use.",
 			"AccessConstraints": "The use of this service and the returned data is limited. Contract with FMI is required for any kind of use.",
-			"LayerLimit": 1000,
-			"MaxWidth": 10000,
-			"MaxHeight": 10000
+			"LayerLimit": 10,
+			"MaxWidth": 4579,
+			"MaxHeight": 4579
 		},
 		"Capability":
 		{
 			"Request":
-			{
+			{"GetFeatureInfo":
+				{
+					"Format": ["application/json","text/html"],
+					"DCPType":
+					[
+						{
+							"HTTP":
+							{
+								"Get":
+								{
+									"OnlineResource":
+									{
+										"xlink:type": "simple",
+										"xlink:href": "http://smartmet.fmi.fi/wms"
+									}
+								}
+							}
+						}
+					]
+				},
 				"GetCapabilities":
 				{
 					"Format": ["text/xml","application/json"],
@@ -106,7 +125,7 @@
 			},
 			"Exception":
 			{
-				"Format": ["XML","application/json"]
+				"Format": ["XML","application/json","INIMAGE","BLANK"]
 			},
 		"inspire_vs:ExtendedCapabilities":
 		{
@@ -148,7 +167,7 @@
 	"queryable": 1,
 	"Name": "ely:elymap",
 	"Abstract": "ELY map",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:42005","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
 		"westBoundLongitude": -9.09870632718,
@@ -227,6 +246,7 @@
 			"name": "time",
 			"units": "ISO8601",
 			"value": "2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H",
+			"default": "2008-08-09T06:00:00Z",
 			"multipleValues": 0,
 			"nearestValue": 0,
 			"current": 1}
@@ -268,7 +288,7 @@
 	"Title": "ELY map",
 	"queryable": 1,
 	"Name": "ely:wmsmap",
-	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
+	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:42005","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
 		"westBoundLongitude": -9.09870632718,
@@ -347,6 +367,7 @@
 			"name": "time",
 			"units": "ISO8601",
 			"value": "2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H",
+			"default": "2008-08-09T06:00:00Z",
 			"multipleValues": 0,
 			"nearestValue": 0,
 			"current": 1}

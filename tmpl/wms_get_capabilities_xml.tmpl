@@ -40,36 +40,36 @@ no attributes, the value will be stored in "variable".
 
     <-TMPL_if defined(service.contact_information.contact_person_primary)>
     <ContactPersonPrimary>
-      <ContactPerson><TMPL_var service.contact_information.contact_person_primary.contact_person></ContactPerson>
-      <ContactOrganization><TMPL_var service.contact_information.contact_person_primary.contact_organization></ContactOrganization>
+      <ContactPerson><TMPL_var XMLESCAPE(service.contact_information.contact_person_primary.contact_person)></ContactPerson>
+      <ContactOrganization><TMPL_var XMLESCAPE(service.contact_information.contact_person_primary.contact_organization)></ContactOrganization>
     </ContactPersonPrimary>
     <-/TMPL_if>
 
     <-TMPL_if defined(service.contact_information.contact_position)>
-    <ContactPosition><TMPL_var service.contact_information.contact_position></ContactPosition>
+    <ContactPosition><TMPL_var XMLESCAPE(service.contact_information.contact_position)></ContactPosition>
     <-/TMPL_if->
 
     <-TMPL_if defined(service.contact_information.contact_address)>
     <ContactAddress>
-      <AddressType>    <-TMPL_var service.contact_information.contact_address.address_type->     </AddressType>
-      <Address>        <-TMPL_var service.contact_information.contact_address.address->          </Address>
-      <City>           <-TMPL_var service.contact_information.contact_address.city->             </City>
-      <StateOrProvince><-TMPL_var service.contact_information.contact_address.state_or_province-></StateOrProvince>
-      <PostCode>       <-TMPL_var service.contact_information.contact_address.post_code->        </PostCode>
-      <Country>        <-TMPL_var service.contact_information.contact_address.country->          </Country>
+      <AddressType>    <-TMPL_var XMLESCAPE(service.contact_information.contact_address.address_type)->     </AddressType>
+      <Address>        <-TMPL_var XMLESCAPE(service.contact_information.contact_address.address)->          </Address>
+      <City>           <-TMPL_var XMLESCAPE(service.contact_information.contact_address.city)->             </City>
+      <StateOrProvince><-TMPL_var XMLESCAPE(service.contact_information.contact_address.state_or_province)-></StateOrProvince>
+      <PostCode>       <-TMPL_var XMLESCAPE(service.contact_information.contact_address.post_code)->        </PostCode>
+      <Country>        <-TMPL_var XMLESCAPE(service.contact_information.contact_address.country)->          </Country>
     </ContactAddress>
     <-/TMPL_if->
 
     <-TMPL_if defined(service.contact_information.contact_voice_telephone)>
-    <ContactVoiceTelephone><TMPL_var service.contact_information.contact_voice_telephone></ContactVoiceTelephone>
+    <ContactVoiceTelephone><TMPL_var XMLESCAPE(service.contact_information.contact_voice_telephone)></ContactVoiceTelephone>
     <-/TMPL_if->
 
     <-TMPL_if defined(service.contact_information.contact_facsimile_telephone)>
-    <ContactFacsimileTelephone><TMPL_var service.contact_information.contact_facsimile_telephone></ContactFacsimileTelephone>
+    <ContactFacsimileTelephone><TMPL_var XMLESCAPE(service.contact_information.contact_facsimile_telephone)></ContactFacsimileTelephone>
     <-/TMPL_if->
 
     <-TMPL_if defined(service.contact_information.contact_electronic_mail_address)>
-    <ContactElectronicMailAddress><TMPL_var service.contact_information.contact_electronic_mail_address></ContactElectronicMailAddress>
+    <ContactElectronicMailAddress><TMPL_var XMLESCAPE(service.contact_information.contact_electronic_mail_address)></ContactElectronicMailAddress>
     <-/TMPL_if>
   </ContactInformation>
   <-/TMPL_if->
@@ -199,7 +199,7 @@ no attributes, the value will be stored in "variable".
       <-TMPL_if defined(capability.master_layer.no_subsets)  > noSubsets="  <-TMPL_var capability.master_layer.no_subsets>"  <-/TMPL_if->
       <-TMPL_if defined(capability.master_layer.fixed_width) > fixedWidth=" <-TMPL_var capability.master_layer.fixed_width>" <-/TMPL_if->
       <-TMPL_if defined(capability.master_layer.fixed_height)> fixedHeight="<-TMPL_var capability.master_layer.fixed_height>"<-/TMPL_if->>
-    <Title><TMPL_var capability.master_layer.title></Title>
+    <Title><TMPL_var XMLESCAPE(capability.master_layer.title)></Title>
     <-TMPL_if defined(capability.master_layer.abstract)><Abstract><TMPL_var XMLESCAPE(capability.master_layer.abstract)></Abstract><-/TMPL_if->
     <-TMPL_foreach capability.layer as layer>
       <-TMPL_if defined(capability.newfeature)>
@@ -437,7 +437,7 @@ no attributes, the value will be stored in "variable".
         <Name><TMPL_if defined(style.name)><TMPL_var XMLESCAPE(style.name)></TMPL_if></Name>
         <Title><TMPL_if defined(style.title)><TMPL_var XMLESCAPE(style.title)></TMPL_if></Title>
 
-        <-TMPL_if defined(style.abstract)><Abstract><TMPL_var style.abstract></Abstract><-/TMPL_if>
+        <-TMPL_if defined(style.abstract)><Abstract><TMPL_var XMLESCAPE(style.abstract)></Abstract><-/TMPL_if>
 
         <-TMPL_if defined(style.legend_url)->
         <-TMPL_foreach style.legend_url as legend_url>

@@ -176,13 +176,13 @@ class Handler
                          bool isCnfRequest,
                          int theStage,
                          bool* theDimensionsChanged = nullptr);
-  void wmsPreprocessLayers(Dali::State& theState,
-                           Spine::HTTP::Request& theRequest,
-                           const GetMap& theGetMap,
-                           const std::vector<std::string>& theNames,
-                           std::vector<Json::Value>& theJsons,
-                           bool isCnfRequest,
-                           int theStage);
+  std::vector<std::string> wmsPreprocessLayers(Dali::State& theState,
+                                               Spine::HTTP::Request& theRequest,
+                                               const GetMap& theGetMap,
+                                               const std::vector<std::string>& theNames,
+                                               std::vector<Json::Value>& theJsons,
+                                               bool isCnfRequest,
+                                               int theStage);
   void formatWmsExceptionResponse(const Fmi::Exception& wmsException,
                                   const std::string& theFormat,
                                   bool isdebug,

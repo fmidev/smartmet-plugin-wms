@@ -36,7 +36,7 @@
       <Dimension>
         <ows:Identifier>Time</ows:Identifier>
         <ows:UOM>ISO8601</ows:UOM>
-        <Default>2008-08-05T03:00:00Z</Default>
+        <Default>2008-08-09T06:00:00Z</Default>
         <Current>true</Current>
         <Value>2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Value>
       </Dimension>
@@ -97,7 +97,7 @@
       <Dimension>
         <ows:Identifier>Time</ows:Identifier>
         <ows:UOM>ISO8601</ows:UOM>
-        <Default>2008-08-04T12:00:00Z</Default>
+        <Default>2008-08-14T12:00:00Z</Default>
         <Current>true</Current>
         <Value>2008-08-04T12:00:00Z</Value>
         <Value>2008-08-04T15:00:00Z</Value>

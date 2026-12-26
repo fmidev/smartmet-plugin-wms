@@ -414,6 +414,20 @@ void push_layer_capabilities(CTPP::CDT& layersCapabilities,
 }
 }  // namespace
 
+// An optional limit, at most the given maximum. Zero means unlimited.
+void set_limit(CTPP::CDT& tmpl,
+               const libconfig::Config& config,
+               const std::string& variable,
+               int maximum)
+{
+  set_optional(tmpl, config, "wms.get_capabilities.service", variable);
+  if (maximum <= 0)
+    return;
+  int limit = maximum;
+  config.lookupValue("wms.get_capabilities.service." + variable, limit);
+  tmpl[variable] = std::min(limit, maximum);
+}
+
 CTPP::CDT Config::get_request(const libconfig::Config& config,
                               const std::string& prefix,
                               const std::string& variable) const
@@ -574,9 +588,14 @@ CTPP::CDT Config::get_capabilities(const libconfig::Config& config) const
 
   set_optional(service, config, "wms.get_capabilities.service", "fees");
   set_optional(service, config, "wms.get_capabilities.service", "access_constraints");
-  set_optional(service, config, "wms.get_capabilities.service", "layer_limit");
-  set_optional(service, config, "wms.get_capabilities.service", "max_width");
-  set_optional(service, config, "wms.get_capabilities.service", "max_height");
+  // The advertised limits must not exceed the real ones. An image of the maximum width and height
+  // must be possible too, even though a wider image is accepted if it is not as high.
+  const auto max_side =
+      std::min(static_cast<int>(Dali::Projection::max_image_side),
+               static_cast<int>(std::sqrt(static_cast<double>(itsDaliConfig.maxImageSize()))));
+  set_limit(service, config, "layer_limit", static_cast<int>(itsDaliConfig.maxWMSLayers()));
+  set_limit(service, config, "max_width", max_side);
+  set_limit(service, config, "max_height", max_side);
 
   capabilities["service"] = service;
 

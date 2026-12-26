@@ -1,0 +1,1 @@
+{"detail":"Intervals are not supported in datetime, a tile is available for a single time only: 2008-08-05T00:00:00Z/2008-08-05T06:00:00Z","status":400,"title":"Bad Request","type":"https://www.rfc-editor.org/rfc/rfc9110"}

@@ -30,9 +30,9 @@
   </ContactInformation>
   <Fees>The use of this service and the returned data is limited. Contract with FMI is required for any kind of use.</Fees>
   <AccessConstraints>The use of this service and the returned data is limited. Contract with FMI is required for any kind of use.</AccessConstraints>
-  <LayerLimit>1000</LayerLimit>
-  <MaxWidth>10000</MaxWidth>
-  <MaxHeight>10000</MaxHeight>
+  <LayerLimit>10</LayerLimit>
+  <MaxWidth>4579</MaxWidth>
+  <MaxHeight>4579</MaxHeight>
 </Service>
 <Capability>
   <Request>
@@ -71,11 +71,28 @@
           </Post>
         </HTTP>
       </DCPType>
-    </GetMap>
+    </GetMap><GetFeatureInfo>
+      <Format>application/json</Format>
+      
+      <Format>text/html</Format>
+      
+      
+      <DCPType>
+        <HTTP>
+          <Get>
+            <OnlineResource xlink:type="simple"
+                            xlink:href="http://smartmet.fmi.fi/wms"/>
+          </Get>
+          
+        </HTTP>
+      </DCPType>
+    </GetFeatureInfo>
   </Request>
   <Exception>
     <Format>XML</Format>
     <Format>application/json</Format>
+    <Format>INIMAGE</Format>
+    <Format>BLANK</Format>
   </Exception>
   <inspire_vs:ExtendedCapabilities>
     <inspire_common:MetadataUrl xsi:type="inspire_common:resourceLocatorType">
@@ -104,6 +121,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -131,7 +149,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -151,6 +169,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -178,7 +197,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -199,6 +218,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -226,7 +246,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-6874915.7489" miny="2875744.62435" maxx="8880137.97689" maxy="14528694.1657"/>
       <BoundingBox CRS="EPSG:4326" minx="25" miny="-61.7584189427" maxx="78.2952125985" maxy="79.7716366973"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-14T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-04T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-04T12:00:00Z</Dimension>
       
@@ -240,6 +260,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -267,7 +288,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-6874915.7489" miny="2875744.62435" maxx="8880137.97689" maxy="14528694.1657"/>
       <BoundingBox CRS="EPSG:4326" minx="25" miny="-61.7584189427" maxx="78.2952125985" maxy="79.7716366973"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-14T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-04T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-04T12:00:00Z</Dimension>
       
@@ -281,6 +302,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -308,7 +330,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-6874915.7489" miny="2875744.62435" maxx="8880137.97689" maxy="14528694.1657"/>
       <BoundingBox CRS="EPSG:4326" minx="25" miny="-61.7584189427" maxx="78.2952125985" maxy="79.7716366973"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-14T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-04T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-04T12:00:00Z</Dimension>
       
@@ -322,6 +344,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -349,7 +372,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-6874915.7489" miny="2875744.62435" maxx="8880137.97689" maxy="14528694.1657"/>
       <BoundingBox CRS="EPSG:4326" minx="25" miny="-61.7584189427" maxx="78.2952125985" maxy="79.7716366973"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-14T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-04T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-04T12:00:00Z</Dimension>
       
@@ -363,6 +386,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -390,7 +414,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-6874915.7489" miny="2875744.62435" maxx="8880137.97689" maxy="14528694.1657"/>
       <BoundingBox CRS="EPSG:4326" minx="25" miny="-61.7584189427" maxx="78.2952125985" maxy="79.7716366973"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-14T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-04T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-04T12:00:00Z</Dimension>
       
@@ -404,6 +428,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -431,7 +456,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-6874915.7489" miny="2875744.62435" maxx="8880137.97689" maxy="14528694.1657"/>
       <BoundingBox CRS="EPSG:4326" minx="25" miny="-61.7584189427" maxx="78.2952125985" maxy="79.7716366973"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-14T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-04T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-04T12:00:00Z</Dimension>
       <Style>
@@ -452,6 +477,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -479,7 +505,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-6874915.7489" miny="2875744.62435" maxx="8880137.97689" maxy="14528694.1657"/>
       <BoundingBox CRS="EPSG:4326" minx="25" miny="-61.7584189427" maxx="78.2952125985" maxy="79.7716366973"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-14T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-04T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-04T12:00:00Z</Dimension>
       <Style>
@@ -500,6 +526,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -527,7 +554,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-6874915.7489" miny="2875744.62435" maxx="8880137.97689" maxy="14528694.1657"/>
       <BoundingBox CRS="EPSG:4326" minx="25" miny="-61.7584189427" maxx="78.2952125985" maxy="79.7716366973"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-14T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-04T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-04T12:00:00Z</Dimension>
       <Style>
@@ -547,6 +574,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -590,6 +618,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -617,7 +646,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -638,6 +667,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -674,6 +704,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -699,7 +730,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT15M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT15M</Dimension>
       
       <Dimension name="interval_start" units="minute" default="15" multipleValues="0" nearestValue="0">15,30,0,60</Dimension>
       
@@ -722,6 +753,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -749,7 +781,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       
@@ -763,6 +795,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -800,6 +833,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -836,6 +870,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -863,7 +898,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -898,6 +933,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -935,6 +971,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -972,6 +1009,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1009,6 +1047,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1036,7 +1075,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -1057,6 +1096,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1084,7 +1124,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -1104,6 +1144,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1129,7 +1170,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1147,6 +1188,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1172,7 +1214,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1190,6 +1232,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1215,7 +1258,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1233,6 +1276,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1258,7 +1302,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1276,6 +1320,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1301,7 +1346,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1319,6 +1364,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1344,7 +1390,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1362,6 +1408,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1387,7 +1434,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1405,6 +1452,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1430,7 +1478,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1448,6 +1496,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1473,7 +1522,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1491,6 +1540,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1516,7 +1566,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1534,6 +1584,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1559,7 +1610,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1577,6 +1628,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1602,7 +1654,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1620,6 +1672,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1645,7 +1698,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1663,6 +1716,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1688,7 +1742,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1706,6 +1760,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1731,7 +1786,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1749,6 +1804,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1774,7 +1830,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1792,6 +1848,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1817,7 +1874,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1835,6 +1892,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1860,7 +1918,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1878,6 +1936,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1903,7 +1962,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1921,6 +1980,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1946,7 +2006,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -1964,6 +2024,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -1989,7 +2050,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -2007,6 +2068,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2032,7 +2094,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -2050,6 +2112,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2075,7 +2138,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -2093,6 +2156,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2118,7 +2182,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -2136,6 +2200,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2161,7 +2226,7 @@
       <BoundingBox CRS="EPSG:3067" minx="45660.9619997" miny="6540052.018" maxx="763573.573884" maxy="7785498.26548"/>
       <BoundingBox CRS="EPSG:3857" minx="2003750.83428" miny="8180386.88594" maxx="3673543.19618" maxy="11068715.6594"/>
       <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT10M</Dimension>
       <Style>
         <Name>default</Name>
         <Title>Default style</Title>
@@ -2180,6 +2245,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2217,6 +2283,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2254,6 +2321,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2291,6 +2359,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2327,6 +2396,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2354,7 +2424,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -2395,6 +2465,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2422,7 +2493,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -2456,6 +2527,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2483,7 +2555,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -2503,6 +2575,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2530,7 +2603,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -2550,6 +2623,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2577,7 +2651,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -2597,6 +2671,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2624,7 +2699,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -2644,6 +2719,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2671,7 +2747,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -2691,6 +2767,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2718,7 +2795,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -2739,6 +2816,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2766,7 +2844,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -2786,6 +2864,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2813,7 +2892,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -2854,6 +2933,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2897,6 +2977,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2924,7 +3005,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -2944,6 +3025,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -2971,7 +3053,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -2991,6 +3073,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3018,7 +3101,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -3043,6 +3126,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3070,7 +3154,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -3116,6 +3200,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3143,7 +3228,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -3168,6 +3253,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3195,7 +3281,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -3227,6 +3313,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3254,7 +3341,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -3286,6 +3373,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3313,7 +3401,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -3340,6 +3428,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3367,7 +3456,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -3394,6 +3483,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3421,7 +3511,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -3448,6 +3538,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3475,7 +3566,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -3502,6 +3593,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3529,7 +3621,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       
@@ -3553,6 +3645,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3580,7 +3673,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -3600,6 +3693,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3627,7 +3721,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -3647,6 +3741,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3674,7 +3769,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -3694,6 +3789,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3721,7 +3817,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -3741,6 +3837,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3768,7 +3865,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -3788,6 +3885,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3815,7 +3913,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -3836,6 +3934,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3863,7 +3962,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>
@@ -3884,6 +3983,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>
@@ -3911,7 +4011,7 @@
       <BoundingBox CRS="EPSG:3067" minx="43547.7892277" miny="6522236.1489" maxx="764796.715584" maxy="7795461.18754"/>
       <BoundingBox CRS="EPSG:3857" minx="-1012863.35522" miny="6674532.79847" maxx="5454655.04887" maxy="11988575.3708"/>
       <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.09870632718" maxx="72.6420840803" maxy="49"/>
-      <Dimension name="time" units="ISO8601" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-09T00:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
       
       <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
       <Style>

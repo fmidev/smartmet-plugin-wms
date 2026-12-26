@@ -30,9 +30,9 @@
   </ContactInformation>
   <Fees>The use of this service and the returned data is limited. Contract with FMI is required for any kind of use.</Fees>
   <AccessConstraints>The use of this service and the returned data is limited. Contract with FMI is required for any kind of use.</AccessConstraints>
-  <LayerLimit>1000</LayerLimit>
-  <MaxWidth>10000</MaxWidth>
-  <MaxHeight>10000</MaxHeight>
+  <LayerLimit>10</LayerLimit>
+  <MaxWidth>4579</MaxWidth>
+  <MaxHeight>4579</MaxHeight>
 </Service>
 <Capability>
   <Request>
@@ -71,11 +71,28 @@
           </Post>
         </HTTP>
       </DCPType>
-    </GetMap>
+    </GetMap><GetFeatureInfo>
+      <Format>application/json</Format>
+      
+      <Format>text/html</Format>
+      
+      
+      <DCPType>
+        <HTTP>
+          <Get>
+            <OnlineResource xlink:type="simple"
+                            xlink:href="http://smartmet.fmi.fi/wms"/>
+          </Get>
+          
+        </HTTP>
+      </DCPType>
+    </GetFeatureInfo>
   </Request>
   <Exception>
     <Format>XML</Format>
     <Format>application/json</Format>
+    <Format>INIMAGE</Format>
+    <Format>BLANK</Format>
   </Exception>
   <inspire_vs:ExtendedCapabilities>
     <inspire_common:MetadataUrl xsi:type="inspire_common:resourceLocatorType">
@@ -104,6 +121,7 @@
       <CRS>AUTO2:42002</CRS>
       <CRS>AUTO2:42003</CRS>
       <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
       <CRS>AUTO2:97001</CRS>
       <CRS>AUTO2:97002</CRS>
       <CRS>AUTO2:97003</CRS>

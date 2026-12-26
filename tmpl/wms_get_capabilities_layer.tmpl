@@ -165,7 +165,7 @@
         <Name><TMPL_if defined(style.name)><TMPL_var XMLESCAPE(style.name)></TMPL_if></Name>
         <Title><TMPL_if defined(style.title)><TMPL_var XMLESCAPE(style.title)></TMPL_if></Title>
 
-        <-TMPL_if defined(style.abstract)><Abstract><TMPL_var style.abstract></Abstract><-/TMPL_if>
+        <-TMPL_if defined(style.abstract)><Abstract><TMPL_var XMLESCAPE(style.abstract)></Abstract><-/TMPL_if>
 
         <-TMPL_if defined(style.legend_url)->
         <-TMPL_foreach style.legend_url as legend_url>

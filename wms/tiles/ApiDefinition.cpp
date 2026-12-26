@@ -547,9 +547,8 @@ std::vector<std::string> conformanceClasses()
       "http://www.opengis.net/spec/ogcapi-tiles-1/1.0/conf/tilesets-list",
       "http://www.opengis.net/spec/ogcapi-tiles-1/1.0/conf/geodata-tilesets",
       "http://www.opengis.net/spec/ogcapi-tiles-1/1.0/conf/png",
-      "http://www.opengis.net/spec/ogcapi-tiles-1/1.0/conf/webp",
       "http://www.opengis.net/spec/ogcapi-tiles-1/1.0/conf/mvt",
-      "http://www.opengis.net/spec/ogcapi-tiles-1/1.0/conf/geotiff",
+      "http://www.opengis.net/spec/ogcapi-tiles-1/1.0/conf/tiff",
       // OGC API - Styles (Part 1: Core) with the Mapbox style encoding
       "http://www.opengis.net/spec/ogcapi-styles-1/1.0/conf/core",
       "http://www.opengis.net/spec/ogcapi-styles-1/1.0/conf/mapbox-styles"};

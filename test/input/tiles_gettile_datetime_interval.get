@@ -1,0 +1,2 @@
+GET /tiles/collections/test:t2m_p/tiles/EPSG:4326/5/4/36?f=png&datetime=2008-08-05T00:00:00Z/2008-08-05T06:00:00Z HTTP/1.0
+

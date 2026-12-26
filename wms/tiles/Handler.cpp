@@ -23,6 +23,7 @@
 #include "../wmts/TileMatrix.h"
 #include "ApiDefinition.h"
 #include "Config.h"
+#include <boost/algorithm/string.hpp>
 #include <boost/algorithm/string/classification.hpp>
 #include <boost/algorithm/string/split.hpp>
 #include <ctpp2/CDT.hpp>
@@ -37,6 +38,7 @@
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
 #include <macgyver/TemplateFormatter.h>
+#include <macgyver/TimeParser.h>
 #include <spine/Convenience.h>
 #include <spine/FmiApiKey.h>
 #include <spine/HTTP.h>
@@ -167,6 +169,108 @@ std::string extensionOrParamToMime(const std::string& f)
     return "application/vnd.mapbox-vector-tile";
   if (f == "datatile" || f == "application/x-datatile+png")
     return "application/x-datatile+png";
+  return {};
+}
+
+// The formats of the Accept header in the order of preference when their weights are equal
+const std::vector<std::string> negotiated_formats{"image/webp",
+                                                  "image/svg+xml",
+                                                  "image/png",
+                                                  "application/vnd.mapbox-vector-tile",
+                                                  "image/tiff",
+                                                  "application/x-datatile+png"};
+
+// The weight of a media range of the Accept header, 1 by default
+double accept_weight(const std::vector<std::string>& params)
+{
+  for (std::size_t i = 1; i < params.size(); i++)
+  {
+    const auto param = boost::algorithm::to_lower_copy(boost::algorithm::trim_copy(params[i]));
+    if (!boost::algorithm::starts_with(param, "q="))
+      continue;
+    try
+    {
+      return Fmi::stod(param.substr(2));
+    }
+    catch (...)
+    {
+      return 0;
+    }
+  }
+  return 1;
+}
+
+// The format preferred by the Accept header, empty if none of the formats is acceptable
+std::string accepted_format(const std::string& accept)
+{
+  std::map<std::string, double> weights;
+  std::vector<std::string> ranges;
+  boost::algorithm::split(ranges, accept, boost::algorithm::is_any_of(","));
+  for (const auto& range : ranges)
+  {
+    std::vector<std::string> params;
+    boost::algorithm::split(params, range, boost::algorithm::is_any_of(";"));
+    const auto type = boost::algorithm::to_lower_copy(boost::algorithm::trim_copy(params[0]));
+    weights[type] = accept_weight(params);
+  }
+
+  std::string best;
+  double best_weight = 0;
+  for (const auto& format : negotiated_formats)
+  {
+    const auto pos = weights.find(format);
+    if (pos != weights.end() && pos->second > best_weight)
+    {
+      best = format;
+      best_weight = pos->second;
+    }
+  }
+
+  // PNG is the default format for the wildcards, unless it is explicitly refused
+  if (weights.find("image/png") == weights.end())
+    for (const char* wildcard : {"image/*", "*/*"})
+    {
+      const auto pos = weights.find(wildcard);
+      if (pos != weights.end() && pos->second > best_weight)
+      {
+        best = "image/png";
+        best_weight = pos->second;
+      }
+    }
+  return best;
+}
+
+// Describe the first invalid dimension value of the request, empty if there are none
+std::string invalid_dimension(const Spine::HTTP::Request& theRequest)
+{
+  for (const char* name : {"datetime", "TIME", "reference_time"})
+  {
+    const auto value = Spine::optional_string(theRequest.getParameter(name), "");
+    if (value.empty() || boost::algorithm::iequals(value, "current"))
+      continue;
+    if (value.find('/') != std::string::npos)
+      return std::string("Intervals are not supported in ") + name +
+             ", a tile is available for a single time only: " + value;
+    try
+    {
+      Fmi::TimeParser::parse(value);
+    }
+    catch (...)
+    {
+      return std::string("Invalid ") + name + ": " + value;
+    }
+  }
+
+  const auto elevation = Spine::optional_string(theRequest.getParameter("elevation"), "");
+  try
+  {
+    if (!elevation.empty())
+      Fmi::stod(elevation);
+  }
+  catch (...)
+  {
+    return "Invalid elevation: " + elevation;
+  }
   return {};
 }
 
@@ -631,7 +735,25 @@ QueryStatus Handler::routeGetTile(Dali::State& theState,
     return QueryStatus::OK;
   }
 
+  const auto dimension_error = invalid_dimension(theRequest);
+  if (!dimension_error.empty())
+  {
+    sendError(400, "Bad Request", dimension_error, theResponse);
+    return QueryStatus::OK;
+  }
+
   std::string format = negotiateFormat(theRequest);
+  if (format.empty())
+  {
+    if (auto requested = theRequest.getParameter("f"))
+      sendError(400, "Bad Request", "Unsupported tile format: " + *requested, theResponse);
+    else
+      sendError(406,
+                "Not Acceptable",
+                "None of the formats in the Accept header is available",
+                theResponse);
+    return QueryStatus::OK;
+  }
   if (!itsTilesConfig->isValidFormat(format))
   {
     sendError(400, "Bad Request", "Unsupported tile format: " + format, theResponse);
@@ -676,6 +798,13 @@ QueryStatus Handler::routeGetFeatureInfo(const Spine::Reactor& theReactor,
     return QueryStatus::OK;
   }
 
+  const auto dimension_error = invalid_dimension(theRequest);
+  if (!dimension_error.empty())
+  {
+    sendError(400, "Bad Request", dimension_error, theResponse);
+    return QueryStatus::OK;
+  }
+
   return handleGetFeatureInfo(theReactor,
                               theState,
                               theRequest,
@@ -708,7 +837,14 @@ QueryStatus Handler::handleLandingPage(const std::string& base, Spine::HTTP::Res
                           "http://www.opengis.net/def/rel/ogc/1.0/conformance",
                           "application/json",
                           "Conformance classes"));
+    // OGC API - Common has the URIs of the relation types, other OGC API standards the short names
+    links.append(
+        makeLink(base + "/conformance", "conformance", "application/json", "Conformance classes"));
     links.append(makeLink(base + "/collections", "data", "application/json", "Collections"));
+    links.append(makeLink(base + "/collections",
+                          "http://www.opengis.net/def/rel/ogc/1.0/data",
+                          "application/json",
+                          "Collections"));
     links.append(makeLink(base + "/tileMatrixSets",
                           "http://www.opengis.net/def/rel/ogc/1.0/tiling-schemes",
                           "application/json",
@@ -865,7 +1001,9 @@ QueryStatus Handler::handleTileMatrixSet(const std::string& base,
       Json::Value entry;
       entry["id"] = tm.identifier;
       entry["scaleDenominator"] = tm.scale_denominator;
-      entry["cellSize"] = tm.scale_denominator * WMTS::OGC_PIXEL_SIZE;
+      // In the units of the CRS
+      entry["cellSize"] = tm.scale_denominator * WMTS::OGC_PIXEL_SIZE /
+                          (tms->is_geographic ? WMTS::METERS_PER_DEGREE : 1.0);
       entry["cornerOfOrigin"] = "topLeft";
       // pointOfOrigin in the CRS in the axis order of the CRS
       Json::Value point(Json::arrayValue);
@@ -954,7 +1092,7 @@ QueryStatus Handler::handleCollections(const std::string& base,
       Json::Value links(Json::arrayValue);
       links.append(makeLink(coll_base, "self", "application/json", id));
       links.append(makeLink(coll_base + "/tiles",
-                            "http://www.opengis.net/def/rel/ogc/1.0/tiling-schemes",
+                            "http://www.opengis.net/def/rel/ogc/1.0/tilesets-map",
                             "application/json",
                             "Available tile sets"));
       entry["links"] = links;
@@ -1036,7 +1174,7 @@ QueryStatus Handler::handleCollection(const std::string& base,
     Json::Value links(Json::arrayValue);
     links.append(makeLink(coll_base, "self", "application/json", collId));
     links.append(makeLink(coll_base + "/tiles",
-                          "http://www.opengis.net/def/rel/ogc/1.0/tiling-schemes",
+                          "http://www.opengis.net/def/rel/ogc/1.0/tilesets-map",
                           "application/json",
                           "Available tile sets"));
     doc["links"] = links;
@@ -1163,11 +1301,8 @@ QueryStatus Handler::handleTilesetMetadata(const std::string& base,
 
     for (const auto& fmt : itsTilesConfig->supportedFormats())
     {
-      links.append(makeLink(tile_template + "?f=" + fmt,
-                            "http://www.opengis.net/def/rel/ogc/1.0/map",
-                            fmt,
-                            collId + " tiles as " + fmt,
-                            true));
+      links.append(
+          makeLink(tile_template + "?f=" + fmt, "item", fmt, collId + " tiles as " + fmt, true));
     }
     doc["links"] = links;
 
@@ -2161,26 +2296,15 @@ std::string Handler::computeBaseUrl(const Spine::HTTP::Request& req) const
 
 std::string Handler::negotiateFormat(const Spine::HTTP::Request& req) const
 {
-  // 1. 'f' query parameter
+  // 1. 'f' query parameter, empty if the format is not known
   auto f_param = req.getParameter("f");
-  if (f_param)
-  {
-    std::string m = extensionOrParamToMime(*f_param);
-    if (!m.empty())
-      return m;
-  }
+  if (f_param && !f_param->empty())
+    return extensionOrParamToMime(*f_param);
 
-  // 2. Accept header
+  // 2. Accept header, empty if none of the formats is acceptable
   auto accept = req.getHeader("Accept");
-  if (accept)
-  {
-    if (accept->find("image/webp") != std::string::npos)
-      return "image/webp";
-    if (accept->find("image/svg+xml") != std::string::npos)
-      return "image/svg+xml";
-    if (accept->find("image/png") != std::string::npos)
-      return "image/png";
-  }
+  if (accept && !accept->empty())
+    return accepted_format(*accept);
 
   // 3. Default
   return "image/png";
