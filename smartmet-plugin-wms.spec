@@ -232,8 +232,6 @@ rm -rf $RPM_BUILD_ROOT
 %changelog
 * Sat Dec 26 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.26-1.fmi
 - Added a limit for the total number of noise octaves in a product
-
-* Fri Dec 25 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.25-2.fmi
 - Added limits for wind rose sectors, stream steps, frame tic steps, smoothing passes, legend label formats and noise octaves
 - SVG event attributes are not accepted
 - Projections are given as definitions only, not as files or URLs
