@@ -14,6 +14,7 @@
 #include "Properties.h"
 #include "Text.h"
 #include "Views.h"
+#include "WarnedURLs.h"
 #include "Webp.h"
 #include "press/Settings.h"
 #include <json/forwards.h>
@@ -42,7 +43,7 @@ class Product : public Properties
  public:
   ~Product() override;
   void init(Json::Value& theJson, const State& theState, const Config& theConfig);
-  void check_errors(const std::string& name, std::set<std::string>& warnedURLs) const;
+  void check_errors(const std::string& name, WarnedURLs& warnedURLs) const;
 
   void generate(CTPP::CDT& theGlobals, State& theState);
   void checkAnimationMemory(const Config& theConfig,

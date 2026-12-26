@@ -12,6 +12,7 @@
 #include "PrecontourWorker.h"
 #include "Product.h"
 #include "StyleSheet.h"
+#include "WarnedURLs.h"
 #include "press/ConverterCache.h"
 #include <json/value.h>
 #include <macgyver/Cache.h>
@@ -350,7 +351,7 @@ class Plugin : public SmartMetPlugin
 
   // URLs which have already generated a warning or qid duplicates or on some other problem. We do
   // not wish to fill the logs with the same warnings again and again.
-  std::set<std::string> itsWarnedURLs;
+  WarnedURLs itsWarnedURLs;
 
 };  // class Plugin
 

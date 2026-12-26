@@ -309,11 +309,11 @@ void Product::checkAnimationMemory(const Config& theConfig,
  */
 // ----------------------------------------------------------------------
 
-void Product::check_errors(const std::string& name, std::set<std::string>& warnedURLs) const
+void Product::check_errors(const std::string& name, WarnedURLs& warnedURLs) const
 {
   try
   {
-    if (warnedURLs.find(name) != warnedURLs.end())
+    if (warnedURLs.contains(name))
       return;
 
     // For now these checks are not comprehensive. The qids used by Isoband, Isoline and Title
@@ -338,9 +338,10 @@ void Product::check_errors(const std::string& name, std::set<std::string>& warne
       for (const auto& err : errors)
         message += "\n" + err;
       message += '\n';
-      std::cerr << message;
 
-      warnedURLs.insert(name);
+      // Another thread may have warned about the same product meanwhile
+      if (warnedURLs.insert(name))
+        std::cerr << message;
     }
   }
   catch (...)
