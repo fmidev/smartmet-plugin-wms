@@ -112,7 +112,7 @@ void validate_options(const get_legend_graphic_request_options& options,
     {
       throw Fmi::Exception(BCP, "Invalid SLD-specification version!")
           .addParameter(WMS_EXCEPTION_CODE, WMS_OPERATION_NOT_SUPPORTED)
-          .addParameter("Requested SLD-specification version", options.format)
+          .addParameter("Requested SLD-specification version", options.sld_version)
           .addParameter("Supported SLD-specification version",
                         boost::algorithm::join(itsConfig.supportedMapFormats(), "','"));
     }
@@ -249,8 +249,6 @@ void GetLegendGraphic::parseHTTPRequest(const Engine::Querydata::Engine& theQEng
     if (height)
       theRequest.addParameter("projection.ysize", *height);
 
-    theRequest.removeParameter("format");
-    theRequest.addParameter("type", Dali::demimetype(itsParameters.format));
     theRequest.addParameter("projection.crs", "EPSG:4326");
     theRequest.addParameter("projection.bbox", "0,0,1,1");
 
@@ -301,12 +299,12 @@ void GetLegendGraphic::resolveTime(Spine::HTTP::Request& theRequest,
         if (mostCurrentTime.is_not_a_date_time())
           theRequest.removeParameter("time");
         else
+        {
+          // The first value would be used if the parameter was given twice
+          theRequest.removeParameter("time");
           theRequest.addParameter("time", Fmi::to_iso_string(mostCurrentTime));
+        }
       }
-    }
-    else
-    {
-      theRequest.addParameter("time", time_str);
     }
   }
   catch (...)
