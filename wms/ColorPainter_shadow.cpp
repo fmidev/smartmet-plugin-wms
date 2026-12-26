@@ -165,7 +165,7 @@ void paint_shadow(const ColorPainter_shadow::Shadow& shadow,uint width,uint heig
   for (uint y = 0; y < height; y++)
   {
     Fmi::check_cancelled();
-    int dyy = y + dy;
+    int dyy = y - dy;
     uint yy = height - y -1;
     int py = yy * width;
     int yp = (yy+dy) * width;
