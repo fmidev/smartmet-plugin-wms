@@ -113,6 +113,13 @@ Attributes* frame_attributes(TableAttributes& theAttributes, const std::string& 
   return nullptr;
 }
 
+// The attributes of a column, the last ones given are used for the remaining columns
+
+const Attributes& column_attributes(const std::vector<Attributes>& theAttributes, unsigned int col)
+{
+  return (col < theAttributes.size() ? theAttributes[col] : theAttributes.back());
+}
+
 }  // namespace
 
 text_style_t TableAttributes::titleTextStyle() const
@@ -122,20 +129,12 @@ text_style_t TableAttributes::titleTextStyle() const
 
 text_style_t TableAttributes::headerTextStyle(unsigned int col)
 {
-  unsigned int nColumns = columns.text.size();
-  if (col < nColumns)
-    return getTextStyle(header.text[col], text_style_t());
-
-  return getTextStyle(header.text[nColumns - 1], text_style_t());
+  return getTextStyle(column_attributes(header.text, col), text_style_t());
 }
 
 text_style_t TableAttributes::columnTextStyle(unsigned int col)
 {
-  unsigned int nColumns = columns.text.size();
-  if (col < nColumns)
-    return getTextStyle(columns.text[col], text_style_t());
-
-  return getTextStyle(columns.text[nColumns - 1], text_style_t());
+  return getTextStyle(column_attributes(columns.text, col), text_style_t());
 }
 
 text_style_t TableAttributes::footerTextStyle() const
@@ -185,6 +184,10 @@ void TextTable::addTableAttributes(const Json::Value& attributes, const std::str
         texts.push_back(textAttributes);
       }
     }
+
+    if (texts.empty())
+      throw Fmi::Exception(
+          BCP, "TextTable: Error: text-attribute of header and columns must not be empty!");
   }
 }
 
@@ -261,7 +264,7 @@ void TextTable::addData(const std::vector<std::string>& theData)
     itsTableContent.insert(
         std::make_pair(std::pair<unsigned int, unsigned int>(row, column), cellInfo));
     rowHeightMax = std::max(cellInfo.dimension.height, rowHeightMax);
-    if (row == 0 && column >= itsColumnWidths.size())  // first row
+    if (column >= itsColumnWidths.size())
       itsColumnWidths.push_back(cellInfo.dimension.width);
     itsColumnWidths[column] = std::max(cellInfo.dimension.width, itsColumnWidths[column]);
   }
@@ -374,19 +377,19 @@ void TextTable::makeTable(const Attributes& /* theFrameAttributes */,
         theState.addAttributes(theGlobals, line_cdt, itsAttributes.columns.frame);
         theLayersCdt.PushBack(line_cdt);
       }
-      const TableCell cell = itsHeaderCellInfo[i];
+      if (i < itsHeaderCellInfo.size())  // the data may have more columns than the header
+      {
+        const TableCell& cell = itsHeaderCellInfo[i];
 
-      unsigned int attributeIndex =
-          (i < itsAttributes.header.text.size() ? i : itsAttributes.header.text.size() - 1);
-
-      addTextField(x + 2,
-                   y1 + (header_dimension.height / cell.rows.size()) - 5,
-                   itsColumnWidths[i],
-                   cell.rows,
-                   itsAttributes.header.text[attributeIndex],
-                   theGlobals,
-                   theLayersCdt,
-                   theState);
+        addTextField(x + 2,
+                     y1 + (header_dimension.height / cell.rows.size()) - 5,
+                     itsColumnWidths[i],
+                     cell.rows,
+                     column_attributes(itsAttributes.header.text, i),
+                     theGlobals,
+                     theLayersCdt,
+                     theState);
+      }
 
       xoffset += itsColumnWidths[i];
     }
@@ -408,7 +411,7 @@ void TextTable::makeTable(const Attributes& /* theFrameAttributes */,
   unsigned int nRows = itsRowHeights.size();
   unsigned int nColumns = itsColumnWidths.size();
   unsigned int yoffset = 0;
-  for (unsigned int i = 0; i < nRows - 1; i++)
+  for (unsigned int i = 0; i + 1 < nRows; i++)
   {
     yoffset += itsRowHeights[i];
     unsigned int x1 = itsXCoord;
@@ -428,7 +431,7 @@ void TextTable::makeTable(const Attributes& /* theFrameAttributes */,
 
   // vertical lines
   unsigned int xoffset = 0;
-  for (unsigned int i = 0; i < nColumns - 1; i++)
+  for (unsigned int i = 0; i + 1 < nColumns; i++)
   {
     xoffset += itsColumnWidths[i];
     unsigned int x = itsXCoord + xoffset;
@@ -452,11 +455,12 @@ void TextTable::makeTable(const Attributes& /* theFrameAttributes */,
     unsigned int xoffset = 0;
     for (unsigned int column = 0; column < nColumns; column++)
     {
-      const Attributes& textAttributes =
-          (column < itsAttributes.columns.text.size() ? itsAttributes.columns.text[column]
-                                                      : itsAttributes.columns.text.back());
-      const TableCell& cell =
-          itsTableContent.at(std::pair<unsigned int, unsigned int>(row, column));
+      const auto pos = itsTableContent.find(std::make_pair(row, column));
+      if (pos == itsTableContent.end())  // rows may have different numbers of columns
+        break;
+
+      const Attributes& textAttributes = column_attributes(itsAttributes.columns.text, column);
+      const TableCell& cell = pos->second;
       addTextField(itsXCoord + xoffset,
                    itsYCoord + cell.yoffset + itsTitleCellInfo.dimension.height +
                        header_dimension.height - 5,
