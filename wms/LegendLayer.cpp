@@ -382,7 +382,7 @@ void LegendLayer::generate_from_symbol_vector(CTPP::CDT& theGlobals,
       if (!symbol.symbol)
         throw Fmi::Exception(BCP, "Array of symbols must define a symbol for each array member");
 
-      theState.addAttributes(theGlobals, symbol_cdt, symbols.attributes);
+      theState.addAttributes(theGlobals, symbol_cdt, symbol.attributes);
 
       std::string iri = *symbol.symbol;
       std::string IRI = Iri::normalize(iri);
