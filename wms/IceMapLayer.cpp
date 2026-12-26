@@ -1027,8 +1027,8 @@ void IceMapLayer::handleIceEgg(const Fmi::Feature& theResultItem,
     double xRight = envelope.MaxX;
     double yTop = envelope.MaxY;
 
-    double xMiddle = fabs(xLeft + xRight) * 0.5;
-    double yMiddle = fabs(yBottom + yTop) * 0.5;
+    double xMiddle = (xLeft + xRight) * 0.5;
+    double yMiddle = (yBottom + yTop) * 0.5;
 
     // We draw a bounding ellipse for the original rectangle,
     // so we need a new bounding box limits for ellipse
@@ -1113,7 +1113,7 @@ void IceMapLayer::handleIceEgg(const Fmi::Feature& theResultItem,
     text_style_t text_style;
     text_style = getTextStyle(theFilter.text_attributes, text_style);
     text_dimension_t text_dimension = getTextDimension("1234567890", text_style);
-    auto transformation = LonLatToXYTransformation(projection);
+    auto transformation = XYTransformation(projection);
 
     // Add row by row to get more precise y-position inside the egg
     for (unsigned int i = 0; i < rows.size(); i++)
@@ -1133,8 +1133,7 @@ void IceMapLayer::handleIceEgg(const Fmi::Feature& theResultItem,
         ypos = firstHorizontalY;
       else
         ypos = zeroHorizontalY;
-      if (!transformation.transform(xpos, ypos))
-        continue;
+      transformation.transform(xpos, ypos);
       ypos += (text_dimension.height / 10.0);
       addTextField(
           xpos, ypos, rows2, theFilter.text_attributes, theGlobals, theLayersCdt, theState);
