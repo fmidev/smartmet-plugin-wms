@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=hirlam_wind&time=201804060600&type=mvt&projection.crs=EPSG:3857&wind.multiplier=2&wind.positions.dx=300&wind.positions.dy=300&map.disable=mvt&graticule.disable=mvt HTTP/1.0

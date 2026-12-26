@@ -1814,6 +1814,7 @@ std::string ArrowLayer::generateGeoTiff(State& theState)
         {
           // u/v → meteorological direction (band 1) + speed (band 2)
           uv_to_direction_speed(v1, v2, nodata, band1[dst], band2[dst]);
+          band2[dst] = converted_speed(band2[dst], nodata, multiplier, offset);
         }
         else
         {
@@ -1983,11 +1984,14 @@ void ArrowLayer::addMVTLayer(MVTTileBuilder& theBuilder, State& theState)
       if (pointvalue.size() < 2)
         continue;
 
-      const double wspd = pointvalue[0];
+      double wspd = pointvalue[0];
       const double wdir = pointvalue[1];
 
       if (wspd == kFloatMissing || wdir == kFloatMissing)
         continue;
+
+      // The arrow symbols are selected with the converted speed
+      wspd = multiplier.value_or(1.0) * wspd + offset.value_or(0.0);
 
       double x = pointvalue.point().latlon.X();
       double y = pointvalue.point().latlon.Y();
