@@ -60,15 +60,10 @@ void CloudCeilingLayer::addStations(Engine::Observation::Settings& settings,
     Locus::QueryOptions options;
     auto locations = geoengine.keywordSearch(options, itsKeyword);
 
+    // Stations outside the image are discarded once their coordinates have been projected
     for (const auto& loc : locations)
-    {
       if (loc->fmisid)
-      {
-        if (loc->longitude >= box.xmin() && loc->longitude <= box.xmax() &&
-            loc->latitude >= box.ymin() && loc->latitude <= box.ymax())
-          settings.taggedFMISIDs.emplace_back(Fmi::to_string(*loc->fmisid), *loc->fmisid);
-      }
-    }
+        settings.taggedFMISIDs.emplace_back(Fmi::to_string(*loc->fmisid), *loc->fmisid);
   }
 
   // Check fmisid
