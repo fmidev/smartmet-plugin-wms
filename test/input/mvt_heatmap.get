@@ -1,0 +1,1 @@
+GET /dali?customer=test&product=heatmap&time=20130805T1500&type=mvt&projection.crs=EPSG:3857&projection.bboxcrs=EPSG:4326 HTTP/1.0

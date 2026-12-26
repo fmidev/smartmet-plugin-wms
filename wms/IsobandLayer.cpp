@@ -1720,6 +1720,10 @@ void IsobandLayer::addMVTLayer(MVTTileBuilder& theBuilder, State& theState)
     auto valueshash = qhash;
     Fmi::hash_combine(valueshash, options.data_hash_value());
 
+    // Heatmap querydata has just 1 fixed parameter (1/pressure)
+    if (heatmap.resolution)
+      options.parameter = TS::ParameterFactory::instance().parse("1");
+
     const auto& qEngine = theState.getQEngine();
 
     CoordinatesPtr coords =
