@@ -150,6 +150,14 @@ void Intersection::init(const Json::Value& theJson, const Config& theConfig)
     json = theJson.get("offset", nulljson);
     if (!json.isNull())
       offset = json.asDouble();
+
+    // Resolved here since observations are tested without initializing any isobands
+    if (!unit_conversion.empty())
+    {
+      auto conv = theConfig.unitConversion(unit_conversion);
+      multiplier = conv.multiplier;
+      offset = conv.offset;
+    }
   }
   catch (...)
   {
@@ -292,12 +300,6 @@ void Intersection::init(const std::optional<std::string>& theProducer,
 
     // The limits are in the converted units, as with querydata: convert the values with the
     // grid engine's functions (unit_conversion, multiplier and offset were ignored here)
-    if (!unit_conversion.empty())
-    {
-      auto conv = theState.getConfig().unitConversion(unit_conversion);
-      multiplier = conv.multiplier;
-      offset = conv.offset;
-    }
     if (multiplier && *multiplier != 1.0)
       param = "MUL{" + param + ";" + fmt::format("{}", *multiplier) + "}";
     if (offset && *offset != 0.0)
@@ -468,13 +470,6 @@ void Intersection::init(const std::optional<std::string>& theProducer,
     // The map box decides how global data is turned around the globe, as for the isobands
     // being intersected
     options.bbox = Fmi::BBox(theProjection.getBox());
-
-    if (!unit_conversion.empty())
-    {
-      auto conv = theState.getConfig().unitConversion(unit_conversion);
-      multiplier = conv.multiplier;
-      offset = conv.offset;
-    }
 
     if (multiplier || offset)
       options.transformation(multiplier ? *multiplier : 1.0, offset ? *offset : 0.0);
