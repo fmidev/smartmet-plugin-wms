@@ -175,6 +175,26 @@ sub LineSequenceMatches {
     return 1;
 }
 
+# Compare two protoc-decoded vector tiles. Floating point attribute values may differ
+# by the rounding of different compilers and library versions, everything else must be equal.
+sub MvtTextMatches {
+    my ($expected, $result) = @_;
+    return 1 if $expected eq $result;
+    my @exp = split(/\n/, $expected);
+    my @res = split(/\n/, $result);
+    return 0 if scalar(@exp) != scalar(@res);
+    my $number = qr/^\s*(double|float)_value: (-?\d[\d.]*(?:e[-+]?\d+)?)$/;
+    for my $i (0..$#exp) {
+        next if $exp[$i] eq $res[$i];
+        my ($etype, $e) = $exp[$i] =~ $number or return 0;
+        my ($rtype, $r) = $res[$i] =~ $number or return 0;
+        return 0 if $etype ne $rtype;
+        my $scale = abs($e) > 1 ? abs($e) : 1;
+        return 0 if abs($e - $r) > 1e-5 * $scale;
+    }
+    return 1;
+}
+
 # Split xmllint-formatted capabilities output into:
 #   header:   lines up to and including the root <Layer> container's open tag
 #             plus any non-Layer children (e.g. <Title>) before the first child
@@ -401,7 +421,7 @@ if ($MIME eq 'application/vnd.mapbox-vector-tile' || $MIME eq 'application/octet
         my $decoded_expected = do { local $/; <$efh> };
         close $efh;
 
-        if ($decoded_result eq $decoded_expected) {
+        if (MvtTextMatches($decoded_expected, $decoded_result)) {
             print "OK     ";
             Cleanup();
             exit(0);

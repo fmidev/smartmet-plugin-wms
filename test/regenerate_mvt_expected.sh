@@ -19,7 +19,10 @@ cd "$(dirname "$0")"
 MVT_TESTS="tiles_gettile_mvt_isoband.get \
            tiles_gettile_mvt_isoline.get \
            tiles_gettile_mvt_circles.get \
-           tiles_gettile_mvt_numbers.get"
+           tiles_gettile_mvt_numbers.get \
+           mvt_heatmap.get \
+           mvt_level.get \
+           mvt_wind_multiplier.get"
 
 echo "*** Relinking the plugin so PluginTest loads the current encoder..."
 make -C .. wms.so
