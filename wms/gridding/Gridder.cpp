@@ -471,7 +471,9 @@ bool Gridder::hasProducer(const std::string& theProducer) const
 std::vector<std::string> Gridder::parameters(const std::string& theProducer) const
 {
   std::vector<std::string> names;
-  for (const auto& p : producer(theProducer)->parameters)
+  // Not in the loop, which would not keep it alive if the definition file is changed meanwhile
+  const auto config = producer(theProducer);
+  for (const auto& p : config->parameters)
     names.push_back(p.name);
   return names;
 }
