@@ -10,7 +10,7 @@ repository:
 
     https://github.com/opengeospatial/ogcapi-common/tree/master/collections/openapi/schemas
 
-Downloaded 2026-09-21 from commit 3828187a8f (2026-08-14).
+Downloaded 2026-12-28 from commit 3625aafdbe (2026-12-01).
 
 | Directory | Contents |
 |-----------|----------|

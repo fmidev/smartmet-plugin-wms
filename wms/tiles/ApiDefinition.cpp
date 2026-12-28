@@ -541,7 +541,10 @@ std::vector<std::string> conformanceClasses()
 {
   std::vector<std::string> ret{
       "http://www.opengis.net/spec/ogcapi-common-1/1.0/conf/core",
-      "http://www.opengis.net/spec/ogcapi-common-2/0.1/conf/collections",
+      "http://www.opengis.net/spec/ogcapi-common-2/1.0/conf/collections",
+      // The published version of Common Part 2 has https in the identifiers
+      "https://www.opengis.net/spec/ogcapi-common-2/1.0/conf/collections",
+      "https://www.opengis.net/spec/ogcapi-common-2/1.0/conf/json",
       "http://www.opengis.net/spec/ogcapi-tiles-1/1.0/conf/core",
       "http://www.opengis.net/spec/ogcapi-tiles-1/1.0/conf/tileset",
       "http://www.opengis.net/spec/ogcapi-tiles-1/1.0/conf/tilesets-list",

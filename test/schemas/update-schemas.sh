@@ -21,7 +21,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 OGCAPI_COMMON_REPO=opengeospatial/ogcapi-common
-OGCAPI_COMMON_SHA=${OGCAPI_COMMON_SHA:-3828187a8fc5e98386743afcdd0c0d650855956f}
+OGCAPI_COMMON_SHA=${OGCAPI_COMMON_SHA:-3625aafdbec724600be2a3033d93e95b03d609ca}
 OGCAPI_COMMON_PATH=collections/openapi/schemas
 # The schemas a collections response can reach; the download follows their $refs.
 OGCAPI_ROOTS="common-geodata/collections.yaml common-geodata/collectionDesc-UAD.yaml"
