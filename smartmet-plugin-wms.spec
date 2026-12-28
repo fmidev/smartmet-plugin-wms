@@ -4,8 +4,8 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
-Version: 26.12.26
-Release: 3%{?dist}.fmi
+Version: 26.12.28
+Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -230,6 +230,26 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Mon Dec 28 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.28-1.fmi
+- minresolution, maxresolution, enable and disable are applied to all layer types
+- Vector tiles: heatmaps are supported, the level of number and symbol layers is selected, multiplier and offset are applied to the wind speed
+- WMTS and Tiles: fixed the ETag of tiles without a product hash and refreshing of the cached dimension names
+- WMS exceptions no longer have an ETag of zero
+- Fixed the hash values of OSM and weather front layers and weather objects, the CSS contents were missing
+- Layer styles no longer inherit the title and abstract of the previous style, and a missing title does not break GetCapabilities
+- Map products followed by other layers are recognized as map layers
+- Products without views are reported in the legend preparation
+- Fixed data races in the capabilities modification time and the warned URLs
+- Observation layers, weather objects and individual legend symbols use their css and attribute settings
+- Fixed the positions of ice map texts, graticule label angles and negative coordinates in point geometries
+- METAR layers and cloud ceilings find all stations in projected coordinate systems
+- Intersections: unit conversion works for observations too
+- Aggregation: the first data time after the valid time is kept and backwards intervals are accepted
+- TFP: missing values are given to the contour engine as NaN
+- Text tables without rows or with rows of different lengths are accepted
+- Stream painter: fixed line colours with an alpha component; shadow painter: the bottom rows have shadows too
+- GetLegendGraphic requests with time=current use the latest time of the layer
+
 * Sat Dec 26 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.26-3.fmi
 - The coordinate analysis of the grids in the projectedCoordinates.preload setting of the grid engine is prepared at startup
 - Map layers copy and clip only the features which may touch the tile
