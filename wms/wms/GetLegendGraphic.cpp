@@ -238,16 +238,18 @@ void GetLegendGraphic::parseHTTPRequest(const Engine::Querydata::Engine& theQEng
     theRequest.removeParameter("format");
     theRequest.addParameter("type", Dali::demimetype(itsParameters.format));
 
-    // Convert WMS width & height to projection xsize & ysize. Only given values are passed on:
-    // they override the size of the generated legend (Handler::wmsPrepareGetLegendGraphicQuery)
+    // Convert WMS width & height to projection xsize & ysize. The layers drawn into the legend
+    // need a projection size also when none is given. The handler removes the default values
+    // once the product has been initialized, since only given values override the size of the
+    // generated legend (Handler::wmsPrepareGetLegendGraphicQuery)
     auto width = theRequest.getParameter("WIDTH");
     auto height = theRequest.getParameter("HEIGHT");
     theRequest.removeParameter("width");
     theRequest.removeParameter("height");
-    if (width)
-      theRequest.addParameter("projection.xsize", *width);
-    if (height)
-      theRequest.addParameter("projection.ysize", *height);
+    theRequest.addParameter("projection.xsize",
+                            width ? *width : Fmi::to_string(itsParameters.width));
+    theRequest.addParameter("projection.ysize",
+                            height ? *height : Fmi::to_string(itsParameters.height));
 
     theRequest.addParameter("projection.crs", "EPSG:4326");
     theRequest.addParameter("projection.bbox", "0,0,1,1");
@@ -305,6 +307,13 @@ void GetLegendGraphic::resolveTime(Spine::HTTP::Request& theRequest,
           theRequest.addParameter("time", Fmi::to_iso_string(mostCurrentTime));
         }
       }
+    }
+    else
+    {
+      // The layers read the time from the lower case name. The first value would be used if
+      // the parameter was given twice
+      theRequest.removeParameter("time");
+      theRequest.addParameter("time", time_str);
     }
   }
   catch (...)

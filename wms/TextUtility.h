@@ -41,6 +41,11 @@ struct text_style_t
   std::string textanchor = "start";
 };
 
+// Replace the predefined XML entities (&lt; &gt; &amp; &quot; &apos;) by their characters.
+// Configured titles and abstracts may have been escaped in advance for the capabilities,
+// which are escaped when they are written. Other text is returned as it is.
+std::string decodeXmlEntities(const std::string& text);
+
 text_dimension_t getTextDimension(const std::string& text, const text_style_t& textStyle);
 text_dimension_t getTextDimension(const std::vector<std::string>& rows,
                                   const text_style_t& textStyle);

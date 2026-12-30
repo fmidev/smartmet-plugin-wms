@@ -12,6 +12,8 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <string>
+#include <utility>
 
 namespace SmartMet
 {
@@ -19,6 +21,39 @@ namespace Plugin
 {
 namespace Dali
 {
+
+std::string decodeXmlEntities(const std::string& text)
+{
+  if (text.find('&') == std::string::npos)
+    return text;
+
+  static const std::pair<const char*, char> entities[] = {
+      {"&lt;", '<'}, {"&gt;", '>'}, {"&amp;", '&'}, {"&quot;", '"'}, {"&apos;", '\''}};
+
+  std::string result;
+  result.reserve(text.size());
+  for (std::size_t pos = 0; pos < text.size();)
+  {
+    bool decoded = false;
+    if (text[pos] == '&')
+    {
+      for (const auto& entity : entities)
+      {
+        const std::size_t len = std::char_traits<char>::length(entity.first);
+        if (text.compare(pos, len, entity.first) == 0)
+        {
+          result += entity.second;
+          pos += len;
+          decoded = true;
+          break;
+        }
+      }
+    }
+    if (!decoded)
+      result += text[pos++];
+  }
+  return result;
+}
 
 namespace
 {

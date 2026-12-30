@@ -1013,6 +1013,12 @@ QueryStatus Handler::wmsGetLegendGraphicQuery(Dali::State& theState,
       if (product.type.empty())
         product.type = theState.getType();
 
+      // Only a given size overrides the size of the generated legend
+      if (!theRequest.getParameter("WIDTH"))
+        thisRequest.removeParameter("projection.xsize");
+      if (!theRequest.getParameter("HEIGHT"))
+        thisRequest.removeParameter("projection.ysize");
+
       wmsPrepareGetLegendGraphicQuery(theState, thisRequest, product);
     }
     catch (...)

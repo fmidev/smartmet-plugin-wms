@@ -4,8 +4,8 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
-Version: 26.12.28
-Release: 3%{?dist}.fmi
+Version: 26.12.30
+Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-wms
@@ -230,6 +230,11 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Wed Dec 30 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.30-1.fmi
+- Fixed GetLegendGraphic with an explicit TIME for layers drawing observations as symbols: the time did not reach the layers, and the request failed with "Time has not been set for all layers"
+- Fixed GetLegendGraphic without WIDTH and HEIGHT for legends whose sample layers need a projection size
+- Titles and abstracts escaped in advance in the configuration (T&lt;0) are no longer escaped twice in the capabilities
+
 * Mon Dec 28 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.28-3.fmi
 - Tiles conformance declares the published OGC API - Common Part 2 classes
 

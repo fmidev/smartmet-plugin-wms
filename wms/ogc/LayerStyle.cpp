@@ -1,5 +1,6 @@
 #include "LayerStyle.h"
 #include "Text.h"
+#include "../TextUtility.h"
 #include <macgyver/Exception.h>
 #include <ostream>
 
@@ -35,10 +36,13 @@ CTPP::CDT LayerStyle::getCapabilities(const std::string& language,
     style["name"] = name;
 
     // The title is mandatory in the response, one product without it must not break all of it
-    style["title"] = (title ? title->translate(language, defaultLanguage) : name);
+    // Text escaped in advance in the configuration is decoded, the response is escaped
+    // when it is written
+    style["title"] =
+        (title ? Dali::decodeXmlEntities(title->translate(language, defaultLanguage)) : name);
 
     if (abstract)
-      style["abstract"] = abstract->translate(language, defaultLanguage);
+      style["abstract"] = Dali::decodeXmlEntities(abstract->translate(language, defaultLanguage));
 
     // Style legend URL
 

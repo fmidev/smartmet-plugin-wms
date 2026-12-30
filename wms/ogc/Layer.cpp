@@ -2151,9 +2151,9 @@ void Layer::addBaseInfo(CTPP::CDT& layer,
   if (!name.empty())
     layer["name"] = name;
   if (title)
-    layer["title"] = title->translate(language, defaultLanguage);
+    layer["title"] = Dali::decodeXmlEntities(title->translate(language, defaultLanguage));
   if (abstract)
-    layer["abstract"] = abstract->translate(language, defaultLanguage);
+    layer["abstract"] = Dali::decodeXmlEntities(abstract->translate(language, defaultLanguage));
   if (opaque == 1)
     layer["opaque"] = *opaque;
   if (queryable == 1)

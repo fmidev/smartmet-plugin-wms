@@ -7,7 +7,7 @@
         {
             "name": "red",
             "title": "Red borders",
-            "abstract": "Borders in red",
+            "abstract": "Borders in red when T&lt;0",
             "layers": [
                 {
                     "qid": "borders",

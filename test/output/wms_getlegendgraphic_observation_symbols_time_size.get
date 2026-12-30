@@ -1,0 +1,172 @@
+<svg width="200" height="100" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<title>Temperature observations as coloured circles</title>
+<defs>
+<style type="text/css"><![CDATA[
+ text { font-family:Roboto; }
+
+ ]]>
+</style>
+
+
+</defs>
+
+<g>
+ <g id="view1">
+  <g>
+  
+  <text x="20" y="20">Temperature</text>
+  <g class="Temperature_38_inf">
+  </g>
+  <text x="70" y="50">38...</text>
+  <g class="Temperature_36_38">
+  </g>
+  <text x="70" y="85">36...38</text>
+  <g class="Temperature_34_36">
+  </g>
+  <text x="70" y="120">34...36</text>
+  <g class="Temperature_32_34">
+  </g>
+  <text x="70" y="155">32...34</text>
+  <g class="Temperature_30_32">
+  </g>
+  <text x="70" y="190">30...32</text>
+  <g class="Temperature_28_30">
+  </g>
+  <text x="70" y="225">28...30</text>
+  <g class="Temperature_26_28">
+  </g>
+  <text x="70" y="260">26...28</text>
+  <g class="Temperature_24_26">
+  </g>
+  <text x="70" y="295">24...26</text>
+  <g class="Temperature_22_24">
+  </g>
+  <text x="70" y="330">22...24</text>
+  <g class="Temperature_20_22">
+  </g>
+  <text x="70" y="365">20...22</text>
+  <g class="Temperature_18_20">
+  </g>
+  <text x="70" y="400">18...20</text>
+  <g class="Temperature_16_18">
+  </g>
+  <text x="70" y="435">16...18</text>
+  <g class="Temperature_14_16">
+  </g>
+  <text x="70" y="470">14...16</text>
+  <g class="Temperature_12_14">
+  </g>
+  <text x="70" y="505">12...14</text>
+  <g class="Temperature_10_12">
+  </g>
+  <text x="70" y="540">10...12</text>
+  <g class="Temperature_8_10">
+  </g>
+  <text x="70" y="575">8...10</text>
+  <g class="Temperature_6_8">
+  </g>
+  <text x="70" y="610">6...8</text>
+  <g class="Temperature_4_6">
+  </g>
+  <text x="70" y="645">4...6</text>
+  <g class="Temperature_2_4">
+  </g>
+  <text x="70" y="680">2...4</text>
+  <g class="Temperature_1_2">
+  </g>
+  <text x="70" y="715">1...2</text>
+  <g class="Temperature_0_1">
+  </g>
+  <text x="70" y="750">0...1</text>
+  <g class="Temperature_1_0">
+  </g>
+  <text x="70" y="785">-1...0</text>
+  <g class="Temperature_2_1">
+  </g>
+  <text x="70" y="820">-2...-1</text>
+  <g class="Temperature_3_2">
+  </g>
+  <text x="70" y="855">-3...-2</text>
+  <g class="Temperature_4_3">
+  </g>
+  <text x="70" y="890">-4...-3</text>
+  <g class="Temperature_5_4">
+  </g>
+  <text x="70" y="925">-5...-4</text>
+  <g class="Temperature_6_5">
+  </g>
+  <text x="70" y="960">-6...-5</text>
+  <g class="Temperature_8_6">
+  </g>
+  <text x="70" y="995">-8...-6</text>
+  <g class="Temperature_10_8">
+  </g>
+  <text x="70" y="1030">-10...-8</text>
+  <g class="Temperature_12_10">
+  </g>
+  <text x="70" y="1065">-12...-10</text>
+  <g class="Temperature_14_12">
+  </g>
+  <text x="70" y="1100">-14...-12</text>
+  <g class="Temperature_16_14">
+  </g>
+  <text x="70" y="1135">-16...-14</text>
+  <g class="Temperature_18_16">
+  </g>
+  <text x="70" y="1170">-18...-16</text>
+  <g class="Temperature_20_18">
+  </g>
+  <text x="70" y="1205">-20...-18</text>
+  <g class="Temperature_22_20">
+  </g>
+  <text x="70" y="1240">-22...-20</text>
+  <g class="Temperature_24_22">
+  </g>
+  <text x="70" y="1275">-24...-22</text>
+  <g class="Temperature_26_24">
+  </g>
+  <text x="70" y="1310">-26...-24</text>
+  <g class="Temperature_28_26">
+  </g>
+  <text x="70" y="1345">-28...-26</text>
+  <g class="Temperature_30_28">
+  </g>
+  <text x="70" y="1380">-30...-28</text>
+  <g class="Temperature_32_30">
+  </g>
+  <text x="70" y="1415">-32...-30</text>
+  <g class="Temperature_34_32">
+  </g>
+  <text x="70" y="1450">-34...-32</text>
+  <g class="Temperature_36_34">
+  </g>
+  <text x="70" y="1485">-36...-34</text>
+  <g class="Temperature_38_36">
+  </g>
+  <text x="70" y="1520">-38...-36</text>
+  <g class="Temperature_40_38">
+  </g>
+  <text x="70" y="1555">-40...-38</text>
+  <g class="Temperature_42_40">
+  </g>
+  <text x="70" y="1590">-42...-40</text>
+  <g class="Temperature_44_42">
+  </g>
+  <text x="70" y="1625">-44...-42</text>
+  <g class="Temperature_46_44">
+  </g>
+  <text x="70" y="1660">-46...-44</text>
+  <g class="Temperature_48_46">
+  </g>
+  <text x="70" y="1695">-48...-46</text>
+  <g class="Temperature_50_48">
+  </g>
+  <text x="70" y="1730">-50...-48</text>
+  <g class="Temperature_inf_50">
+  </g>
+  <text x="70" y="1765">...-50</text>
+  </g>
+ </g>
+</g>
+
+</svg>

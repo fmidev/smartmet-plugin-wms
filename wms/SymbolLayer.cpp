@@ -1099,7 +1099,9 @@ std::size_t SymbolLayer::hash_value(const State& theState) const
     std::optional<std::uint64_t> flash_generation;
     std::size_t observation_fingerprint = 0;
 
-    if (theState.isObservation(paraminfo.producer))
+    // A layer without a time is the sample of a legend, which reads no observations.
+    // Drawing any other layer without a time fails.
+    if (hasValidTime() && theState.isObservation(paraminfo.producer))
     {
 #ifndef WITHOUT_OBSERVATION
       // The flash data fingerprint changes exactly when strokes are added to the time
