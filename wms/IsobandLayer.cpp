@@ -286,8 +286,8 @@ void IsobandLayer::init(Json::Value& theJson,
 // ----------------------------------------------------------------------
 
 // Add the observation points inside the image to the heatmap
-void IsobandLayer::addHeatmapPoints(heatmap_t* hm,
-                                    const heatmap_stamp_t* hms,
+void IsobandLayer::addHeatmapPoints(HeatmapGrid& hm,
+                                    const HeatmapStamp& hms,
                                     const TS::TimeSeriesVector& values,
                                     std::size_t nrows,
                                     const Fmi::SpatialReference& crs,
@@ -322,7 +322,7 @@ void IsobandLayer::addHeatmapPoints(heatmap_t* hm,
     if (Properties::inside(box, x, y))
     {
       NFmiPoint gridPoint = grid.LatLonToGrid(lon, lat);
-      heatmap_add_point_with_stamp(hm, lround(gridPoint.X()), lround(gridPoint.Y()), hms);
+      hm.add(lround(gridPoint.X()), lround(gridPoint.Y()), hms);
     }
   }
 }
@@ -401,7 +401,7 @@ std::shared_ptr<Engine::Querydata::QImpl> IsobandLayer::buildHeatmap(
     height = std::max(height, 2U);
 
     NFmiGrid grid(newarea.get(), width, height);
-    std::unique_ptr<heatmap_t, void (*)(heatmap_t*)> hm(nullptr, heatmap_free);
+    HeatmapGrid hm;
     unsigned radius = 0;
 
     if (result)
@@ -412,9 +412,7 @@ std::shared_ptr<Engine::Querydata::QImpl> IsobandLayer::buildHeatmap(
       {
         const auto nrows = values[0].size();
 
-        hm.reset(heatmap_new(width, height));
-        if (!hm)
-          throw Fmi::Exception(BCP, "Heatmap allocation failed");
+        hm = HeatmapGrid(width, height);
 
         // The stamp has (2*radius+1)^2 cells, and both settings can be set in the query string
         const double stamp_radius = std::round(*heatmap.radius / *heatmap.resolution);
@@ -424,11 +422,7 @@ std::shared_ptr<Engine::Querydata::QImpl> IsobandLayer::buildHeatmap(
               .addParameter("resolution", Fmi::to_string(*heatmap.resolution));
         radius = static_cast<unsigned>(std::max(stamp_radius, 1.0));
 
-        auto hms = heatmap.getStamp(radius);
-        if (!hms)
-          throw Fmi::Exception(BCP, "Heatmap stamp generation failed");
-
-        addHeatmapPoints(hm.get(), hms.get(), values, nrows, crs, *newarea, box, grid);
+        addHeatmapPoints(hm, heatmap.getStamp(radius), values, nrows, crs, *newarea, box, grid);
       }
     }
 
@@ -459,9 +453,9 @@ std::shared_ptr<Engine::Querydata::QImpl> IsobandLayer::buildHeatmap(
     NFmiFastQueryInfo dstinfo(data.get());
     dstinfo.First();
 
-    if (result && hm && hm->buf != nullptr)
+    if (!hm.empty())
     {
-      float* v = hm->buf;
+      const float* v = hm.values().data();
 
       for (dstinfo.ResetLocation(); dstinfo.NextLocation();)
         dstinfo.FloatValue(*v++);
@@ -484,10 +478,10 @@ std::shared_ptr<Engine::Querydata::QImpl> IsobandLayer::buildHeatmap(
     // The heatmap itself: the observations of the window may still change (late strokes, a cache
     // still filling, a database outage), and the engine values and contour caches are keyed by
     // this hash, so the hash must change with the data.
-    if (hm && hm->buf != nullptr)
+    if (!hm.empty())
     {
-      const std::string_view bytes(reinterpret_cast<const char*>(hm->buf),
-                                   std::size_t(width) * height * sizeof(*hm->buf));
+      const std::string_view bytes(reinterpret_cast<const char*>(hm.values().data()),
+                                   hm.values().size() * sizeof(float));
       Fmi::hash_combine(hash, std::hash<std::string_view>{}(bytes));
     }
 

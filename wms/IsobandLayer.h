@@ -165,8 +165,8 @@ class IsobandLayer : public Layer
                   const Fmi::SpatialReference& crs,
                   const Fmi::Box& box);
 
-  void addHeatmapPoints(heatmap_t* hm,
-                        const heatmap_stamp_t* hms,
+  void addHeatmapPoints(HeatmapGrid& hm,
+                        const HeatmapStamp& hms,
                         const TS::TimeSeriesVector& values,
                         std::size_t nrows,
                         const Fmi::SpatialReference& crs,

@@ -175,4 +175,4 @@ Multi-level: in-memory image cache (hash-keyed), filesystem cache for templates/
 
 `REQUIRES = gdal jsoncpp cairo fmt librsvg ctpp2 configpp webp`
 
-SmartMet libraries linked: `grid-content`, `grid-files`, `timeseries`, `spine`, `newbase`, `macgyver`, `trax`, `gis`, `giza`, `locus`, `dynlib`. Also: `heatmap`, `protobuf`, `boost_thread`, `boost_regex`, `boost_iostreams`.
+SmartMet libraries linked: `grid-content`, `grid-files`, `timeseries`, `spine`, `newbase`, `macgyver`, `trax`, `gis`, `giza`, `locus`, `dynlib`. Also: `protobuf`, `boost_thread`, `boost_regex`, `boost_iostreams`.

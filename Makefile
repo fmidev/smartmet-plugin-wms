@@ -56,7 +56,6 @@ LIBS += $(PREFIX_LDFLAGS) \
 	-lboost_regex \
 	-lboost_iostreams \
 	-lbz2 -lz \
-	-lheatmap \
 	-llcms2 $(PRESS_QPDF_LIBS) $(PANGO_LIBS) \
 	-lprotobuf
 

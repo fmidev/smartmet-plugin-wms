@@ -4,7 +4,7 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet WMS/Dali plugin
 Name: %{SPECNAME}
-Version: 26.12.30
+Version: 27.1.2
 Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
@@ -69,7 +69,6 @@ BuildRequires: pango-devel
 BuildRequires: bzip2-devel
 BuildRequires: libconfig17-devel
 BuildRequires: libwebp13-devel
-BuildRequires: heatmap-devel
 %if %{defined el7}
 BuildRequires: librsvg2-devel = 2.40.6
 #TestRequires: librsvg2-devel = 2.40.6
@@ -230,6 +229,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
+* Sat Jan  2 2027 Mika Heiskanen <mika.heiskanen@fmi.fi> - 27.1.2-1.fmi
+- Replaced the external heatmap library with our own code
+
 * Wed Dec 30 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.30-1.fmi
 - Fixed GetLegendGraphic with an explicit TIME for layers drawing observations as symbols: the time did not reach the layers, and the request failed with "Time has not been set for all layers"
 - Fixed GetLegendGraphic without WIDTH and HEIGHT for legends whose sample layers need a projection size

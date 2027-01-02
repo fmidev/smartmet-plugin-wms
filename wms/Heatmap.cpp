@@ -6,24 +6,23 @@
 #include <macgyver/Hash.h>
 #include <algorithm>
 #include <cmath>
-#include <cstdlib>
-#include <vector>
 
 namespace
 {
 float linearKernel(float d)
 {
-  return d;
+  return 1 - d;
 }
 
 float sqrtKernel(float d)
 {
-  return sqrtf(d);
+  return 1 - sqrtf(d);
 }
 
+// 1 at the centre, decaying outwards, and zero outside the radius as with the other kernels
 float expKernel(float d, double deviation)
 {
-  return static_cast<float>(exp(-0.5 * sqrtf(d / deviation)));
+  return (d < 1 ? static_cast<float>(exp(-0.5 * sqrtf(d / deviation))) : 0.0F);
 }
 }  // namespace
 
@@ -97,57 +96,18 @@ void Heatmap::init(Json::Value& theJson, const Config& theConfig)
  */
 // ----------------------------------------------------------------------
 
-std::unique_ptr<heatmap_stamp_t, void (*)(heatmap_stamp_t*)> Heatmap::getStamp(unsigned r)
+HeatmapStamp Heatmap::getStamp(unsigned r) const
 {
   try
   {
-    heatmap_stamp_t* hms = nullptr;
-
     if (*kernel == "linear")
-      hms = heatmap_stamp_gen_nonlinear(r, &linearKernel);
-    else if (*kernel == "sqrt")
-      hms = heatmap_stamp_gen_nonlinear(r, &sqrtKernel);
-    else if (*kernel == "exp")
-    {
-      // Code below to is copied from heatmap_stamp_gen_nonlinear() (heatmap.c).
-      //
-      // The kernel call is different, passing second argument (deviation) too.
-      // heatmap_stamp_load makes a copy of the stamp buffer; it must be deleted at return.
+      return {r, linearKernel};
+    if (*kernel == "sqrt")
+      return {r, sqrtKernel};
+    if (*kernel == "exp")
+      return {r, [this](float d) { return expKernel(d, *deviation); }};
 
-      unsigned long d = 2 * r + 1;
-
-      auto* stamp = static_cast<float*>(std::calloc(d * d, sizeof(float)));
-
-      if (stamp == nullptr)
-        throw Fmi::Exception(BCP, "Could not allocate memory for heatmap stamp");
-
-      // Safely deallocate the data in case of exceptions
-      std::unique_ptr<float, decltype(free)*> delete_stamp{stamp, free};
-
-      for (unsigned int y = 0; y < d; ++y)
-      {
-        float* line = stamp + y * d;
-
-        for (unsigned int x = 0; x < d; ++x, ++line)
-        {
-          const auto dist =
-              static_cast<float>(sqrt(((x - r) * (x - r) + (y - r) * (y - r))) / (r + 1));
-          // Unlike the distance shapes above the kernel itself is the stamp value: 1 at the
-          // centre, decaying outwards, and zero outside the radius as with the other kernels
-          if (dist < 1)
-            *line = std::clamp(expKernel(dist, *deviation), 0.0F, 1.0F);
-        }
-      }
-
-      hms = heatmap_stamp_load(d, d, stamp);
-    }
-    else
-      throw Fmi::Exception(BCP, "Heatmap does not support kernel '" + *kernel + "'");
-
-    if (hms == nullptr)
-      throw Fmi::Exception(BCP, "Heatmap stamp generation failed");
-
-    return {hms, heatmap_stamp_free};
+    throw Fmi::Exception(BCP, "Heatmap does not support kernel '" + *kernel + "'");
   }
   catch (...)
   {
