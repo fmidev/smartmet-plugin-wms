@@ -16,7 +16,6 @@
 #include "Projection.h"
 #include "State.h"
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/grid/Engine.h>
 #include <engines/querydata/Q.h>
 #include <fmt/format.h>
@@ -37,6 +36,7 @@
 #include <grid-files/map/Topography.h>
 #include <json/value.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -320,7 +320,7 @@ void RasterLayer::init(Json::Value& theJson,
   }
 }
 
-void RasterLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void RasterLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -557,8 +557,8 @@ bool RasterLayer::isNewImageRequired(const State& theState)
   }
 }
 
-void RasterLayer::generate_output(CTPP::CDT& theGlobals,
-                                  CTPP::CDT& theLayersCdt,
+void RasterLayer::generate_output(Fmi::CDT& theGlobals,
+                                  Fmi::CDT& theLayersCdt,
                                   const State& theState,
                                   const T::Coordinate_vec* coordinates,
                                   std::vector<float>& values1,
@@ -603,7 +603,7 @@ void RasterLayer::generate_output(CTPP::CDT& theGlobals,
       svg_image = svgImage.str();
     }
 
-    CTPP::CDT object_cdt;
+    Fmi::CDT object_cdt;
     std::string objectKey;
     const auto& box = projection.getBox();
 
@@ -616,7 +616,7 @@ void RasterLayer::generate_output(CTPP::CDT& theGlobals,
     // addClipRect(theLayersCdt, theGlobals, box, theState);
 
     // Generate streamlines as use tags statements inside <g>..</g>
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
 
@@ -640,8 +640,8 @@ void RasterLayer::generate_output(CTPP::CDT& theGlobals,
   }
 }
 
-void RasterLayer::generate_gridEngine(CTPP::CDT& theGlobals,
-                                      CTPP::CDT& theLayersCdt,
+void RasterLayer::generate_gridEngine(Fmi::CDT& theGlobals,
+                                      Fmi::CDT& theLayersCdt,
                                       const State& theState)
 {
   try
@@ -801,8 +801,8 @@ void RasterLayer::generate_gridEngine(CTPP::CDT& theGlobals,
   }
 }
 
-void RasterLayer::generate_qEngine(CTPP::CDT& theGlobals,
-                                   CTPP::CDT& theLayersCdt,
+void RasterLayer::generate_qEngine(Fmi::CDT& theGlobals,
+                                   Fmi::CDT& theLayersCdt,
                                    const State& theState)
 {
   try
@@ -918,7 +918,7 @@ void RasterLayer::addGridParameterInfo(ParameterInfos& infos, const State& theSt
  */
 // ----------------------------------------------------------------------
 
-void RasterLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void RasterLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // not implemented yet
 }

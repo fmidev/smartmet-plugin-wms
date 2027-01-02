@@ -11,7 +11,7 @@
 #include <map>
 #include <string>
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
 }
@@ -34,7 +34,7 @@ class Styles
 
  public:
   void init(Json::Value& theJson, const Config& theConfig);
-  void generate(CTPP::CDT& theGlobals, State& theState) const;
+  void generate(Fmi::CDT& theGlobals, State& theState) const;
   std::size_t hash_value(const State& theState) const;
 };
 

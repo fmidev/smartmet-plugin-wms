@@ -31,7 +31,7 @@ BuildRequires: smartmet-library-dynlib-devel >= 26.12.3-2
 BuildRequires: smartmet-library-giza-devel >= 26.12.3-2
 BuildRequires: smartmet-library-grid-content-devel >= 26.12.21
 BuildRequires: smartmet-library-grid-files-devel >= 26.12.21
-BuildRequires: smartmet-library-macgyver-devel >= 26.12.21
+BuildRequires: smartmet-library-macgyver-devel >= 27.1.2
 BuildRequires: smartmet-library-spine-devel >= 26.12.3
 BuildRequires: smartmet-library-timeseries-devel >= 26.12.3
 %if %{with authentication}
@@ -52,7 +52,6 @@ BuildRequires: smartmet-engine-satellite-devel >= 26.12.3
 BuildRequires: smartmet-library-gis-devel >= 26.12.21-4
 BuildRequires: smartmet-library-trax-devel >= 26.12.3-3
 BuildRequires: %{smartmet_fmt_devel}
-BuildRequires: ctpp2 >= 2.8.8
 BuildRequires: jsoncpp-devel
 BuildRequires: lcms2-devel
 BuildRequires: libicu-devel
@@ -89,7 +88,6 @@ Requires: libgs
 %if 0%{?rhel} && 0%{rhel} >= 9
 Requires: qpdf-libs >= 10.3
 %endif
-Requires: ctpp2 >= 2.8.8
 Requires: libconfig17
 Requires: libwebp13
 %if 0%{?rhel} && 0%{rhel} < 9
@@ -117,7 +115,7 @@ Requires: smartmet-library-grid-content >= 26.12.21
 Requires: smartmet-library-grid-files >= 26.12.21
 Requires: smartmet-library-gis >= 26.12.21-4
 Requires: smartmet-library-trax >= 26.12.3-3
-Requires: smartmet-library-macgyver >= 26.12.21
+Requires: smartmet-library-macgyver >= 27.1.2
 Requires: smartmet-library-spine >= 26.12.3
 Requires: smartmet-swagger-ui
 Requires: smartmet-library-timeseries >= 26.12.3
@@ -171,7 +169,7 @@ Obsoletes: smartmet-brainstorm-dali-debuginfo < 16.11.1
 #TestRequires: smartmet-library-giza-devel >= 26.12.3-2
 #TestRequires: smartmet-library-trax-devel >= 26.12.3-3
 #TestRequires: smartmet-library-newbase-devel >= 26.12.3
-#TestRequires: smartmet-library-macgyver-devel >= 26.12.21
+#TestRequires: smartmet-library-macgyver-devel >= 27.1.2
 #TestRequires: smartmet-library-spine-devel >= 26.12.3
 #TestRequires: smartmet-library-timeseries-devel >= 26.12.3
 #TestRequires: smartmet-engine-grid-devel >= 26.12.21-1
@@ -224,13 +222,17 @@ rm -rf $RPM_BUILD_ROOT
 %defattr(0775,root,root,0775)
 %{_datadir}/smartmet/plugins/wms.so
 %defattr(0664,root,root,0775)
-%{_datadir}/smartmet/wms/*.c2t
+%{_datadir}/smartmet/wms/*.tmpl
 %dir %attr(0755,root,root) %{_datadir}/smartmet/config-schema
 %{_datadir}/smartmet/config-schema/plugins.wms.json
 
 %changelog
 * Sat Jan  2 2027 Mika Heiskanen <mika.heiskanen@fmi.fi> - 27.1.2-1.fmi
 - Replaced the external heatmap library with our own code
+- Use the new template engine of macgyver: Fmi::CDT and Fmi::TemplateFormatter
+- The templates are installed as source files (*.tmpl) to /usr/share/smartmet/wms and are no longer compiled. Customized templates must be installed as .tmpl files with the files they include
+- Real numbers in the output may have more digits than before
+- Requires smartmet-library-macgyver >= 27.1.2
 
 * Wed Dec 30 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.30-1.fmi
 - Fixed GetLegendGraphic with an explicit TIME for layers drawing observations as symbols: the time did not reach the layers, and the request failed with "Time has not been set for all layers"

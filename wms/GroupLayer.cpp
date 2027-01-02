@@ -4,9 +4,9 @@
 #include "Layers.h"
 #include "State.h"
 #include <json/value.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
-#include <ctpp2/CDT.hpp>
 #include <macgyver/StringConversion.h>
 #include <string>
 
@@ -54,7 +54,7 @@ void GroupLayer::init(Json::Value& theJson,
  */
 // ----------------------------------------------------------------------
 
-bool GroupLayer::generateStart(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+bool GroupLayer::generateStart(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   if (!validLayer(theState))
     return false;
@@ -72,10 +72,10 @@ bool GroupLayer::generateStart(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, S
     attrs.add("transform", transform);
   }
 
-  CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
   group_cdt["start"] = "<g";
   group_cdt["end"] = "";
-  group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+  group_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
   theState.addAttributes(theGlobals, group_cdt, attrs);
   theLayersCdt.PushBack(group_cdt);
   // Page positions of the layers inside (press pointgrid thin.group)
@@ -83,13 +83,13 @@ bool GroupLayer::generateStart(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, S
   return true;
 }
 
-void GroupLayer::generateEnd(CTPP::CDT& theLayersCdt, State& theState) const
+void GroupLayer::generateEnd(Fmi::CDT& theLayersCdt, State& theState) const
 {
   theState.popTranslation();
-  CTPP::CDT end_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT end_cdt(Fmi::CDT::HASH_VAL);
   end_cdt["start"] = "";
   end_cdt["end"] = "</g>";
-  end_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+  end_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
   theLayersCdt.PushBack(end_cdt);
 }
 
@@ -99,7 +99,7 @@ void GroupLayer::generateEnd(CTPP::CDT& theLayersCdt, State& theState) const
  */
 // ----------------------------------------------------------------------
 
-void GroupLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void GroupLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -134,7 +134,7 @@ void GroupLayer::check_warnings(Warnings& warnings) const
  */
 // ----------------------------------------------------------------------
 
-void GroupLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void GroupLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // not implemented yet
 }

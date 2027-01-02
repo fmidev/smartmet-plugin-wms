@@ -8,13 +8,13 @@
 #include "Projection.h"
 #include "State.h"
 #include <boost/algorithm/string/join.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/satellite/Engine.h>
 #include <fmt/format.h>
 #include <gis/Box.h>
 #include <gis/SpatialReference.h>
 #include <giza/Giza.h>
 #include <json/value.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -272,7 +272,7 @@ Engine::Satellite::Image SatelliteLayer::renderPixels(
  */
 // ----------------------------------------------------------------------
 
-void SatelliteLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void SatelliteLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -340,7 +340,7 @@ void SatelliteLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
       svg_image_hash = image->hash;
     }
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
 
@@ -372,7 +372,7 @@ void SatelliteLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
  */
 // ----------------------------------------------------------------------
 
-void SatelliteLayer::getFeatureInfo(CTPP::CDT& theInfo, const State& theState) {}
+void SatelliteLayer::getFeatureInfo(Fmi::CDT& theInfo, const State& theState) {}
 
 // ----------------------------------------------------------------------
 /*!

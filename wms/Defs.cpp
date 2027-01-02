@@ -5,8 +5,8 @@
 #include "State.h"
 #include "Symbols.h"
 #include "Warnings.h"
-#include <ctpp2/CDT.hpp>
 #include <json/value.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <map>
@@ -107,13 +107,13 @@ void Defs::check_warnings(Warnings& warnings) const
  */
 // ----------------------------------------------------------------------
 
-void Defs::generate(CTPP::CDT& theGlobals, State& theState)
+void Defs::generate(Fmi::CDT& theGlobals, State& theState)
 {
   try
   {
     theState.inDefs(true);
     styles.generate(theGlobals, theState);
-    theGlobals["layers"] = CTPP::CDT(CTPP::CDT::ARRAY_VAL);
+    theGlobals["layers"] = Fmi::CDT(Fmi::CDT::ARRAY_VAL);
     layers.generate(theGlobals, theGlobals["layers"], theState);
     theState.inDefs(false);
   }

@@ -11,11 +11,11 @@ namespace Dali
 
 // ----------------------------------------------------------------------
 /*!
- * \brief No-op generate — geotiff products bypass the CTPP pipeline
+ * \brief No-op generate — geotiff products bypass the template pipeline
  */
 // ----------------------------------------------------------------------
-void GeoTiffLayer::generate(CTPP::CDT& /*theGlobals*/,
-                             CTPP::CDT& /*theLayersCdt*/,
+void GeoTiffLayer::generate(Fmi::CDT& /*theGlobals*/,
+                             Fmi::CDT& /*theLayersCdt*/,
                              State& /*theState*/)
 {
 }

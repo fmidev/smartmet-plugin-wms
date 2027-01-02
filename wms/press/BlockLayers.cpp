@@ -9,8 +9,8 @@
 #include "press/Repeat.h"
 #include "press/TableModel.h"
 #include "press/ViewTime.h"
-#include <ctpp2/CDT.hpp>
 #include <fmt/format.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/LocalDateTime.h>
@@ -1011,7 +1011,7 @@ void WeatherMapLayer::init(Json::Value& theJson,
   }
 }
 
-void WeatherMapLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void WeatherMapLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -1020,10 +1020,10 @@ void WeatherMapLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, S
 
     if (!clip_id.empty())
     {
-      CTPP::CDT clip_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT clip_cdt(Fmi::CDT::HASH_VAL);
       clip_cdt["start"] = "<clipPath";
       clip_cdt["end"] = "</clipPath>";
-      clip_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+      clip_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
       clip_cdt["attributes"]["id"] = clip_id;
       clip_cdt["cdata"] =
           fmt::format(R"(<rect x="0" y="0" width="{}" height="{}"/>)", width_, height_);

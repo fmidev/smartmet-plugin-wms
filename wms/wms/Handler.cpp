@@ -32,7 +32,6 @@
 #include "RequestType.h"
 #include <boost/algorithm/string.hpp>
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/geonames/Engine.h>
 #include <fmt/printf.h>
 #include <giza/Svg.h>
@@ -40,6 +39,7 @@
 #include <grid-files/common/Typedefs.h>
 #include <json/writer.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -93,20 +93,19 @@ namespace
  */
 // ----------------------------------------------------------------------
 
-void replace_nan_with_null(CTPP::CDT& theData)
+void replace_nan_with_null(Fmi::CDT& theData)
 {
   switch (theData.GetType())
   {
-    case CTPP::CDT::REAL_VAL:
-    case CTPP::CDT::STRING_REAL_VAL:
+    case Fmi::CDT::REAL_VAL:
       if (std::isnan(theData.GetFloat()))
         theData = "null";
       break;
-    case CTPP::CDT::HASH_VAL:
+    case Fmi::CDT::HASH_VAL:
       for (auto it = theData.Begin(); it != theData.End(); ++it)
         replace_nan_with_null(it->second);
       break;
-    case CTPP::CDT::ARRAY_VAL:
+    case Fmi::CDT::ARRAY_VAL:
       for (unsigned int i = 0; i < theData.Size(); i++)
         replace_nan_with_null(theData.At(i));
       break;
@@ -662,7 +661,7 @@ void Handler::formatWmsExceptionResponse(const Fmi::Exception& wmsException,
   {
     auto format = getExceptionFormat(theFormat);
 
-    CTPP::CDT hash;
+    Fmi::CDT hash;
 
     const Fmi::Exception* e = wmsException.getExceptionByParameterName(WMS_EXCEPTION_CODE);
 
@@ -1350,7 +1349,7 @@ std::optional<QueryStatus> Handler::serveWithoutTemplate(Dali::State& theState,
     return QueryStatus::OK;
   }
 
-  // GeoTiff: bypass CTPP/SVG pipeline entirely and return raw grid data
+  // GeoTiff: bypass template/SVG pipeline entirely and return raw grid data
   if (theProduct.type == "geotiff")
   {
     auto bytes = theProduct.generateGeoTiff(theState);
@@ -1361,7 +1360,7 @@ std::optional<QueryStatus> Handler::serveWithoutTemplate(Dali::State& theState,
     return QueryStatus::OK;
   }
 
-  // DataTile: bypass CTPP/SVG pipeline and return RGBA-encoded float data PNG
+  // DataTile: bypass template/SVG pipeline and return RGBA-encoded float data PNG
   if (theProduct.type == "datatile")
   {
     auto bytes = theProduct.generateDataTile(theState);
@@ -1383,7 +1382,7 @@ std::optional<QueryStatus> Handler::serveWithoutTemplate(Dali::State& theState,
  */
 // ----------------------------------------------------------------------
 
-std::optional<QueryStatus> Handler::generateSvg(CTPP::CDT& hash,
+std::optional<QueryStatus> Handler::generateSvg(Fmi::CDT& hash,
                                                 std::string& output,
                                                 const Fmi::SharedFormatter& tmpl,
                                                 Dali::State& theState,
@@ -1464,7 +1463,7 @@ QueryStatus Handler::generateAnimation(Dali::State& theState,
     {
       Fmi::check_cancelled();
 
-      CTPP::CDT hash(CTPP::CDT::HASH_VAL);
+      Fmi::CDT hash(Fmi::CDT::HASH_VAL);
       // if (requestType == RequestType::GET_LEGEND_GRAPHIC)
       //   hash["legend"] = "true";
 
@@ -1604,7 +1603,7 @@ QueryStatus Handler::wmsGenerateProduct(Dali::State& theState,
 
   // Build the response CDT
   RequestType requestType = WMS::requestType(theRequest);
-  CTPP::CDT hash(CTPP::CDT::HASH_VAL);
+  Fmi::CDT hash(Fmi::CDT::HASH_VAL);
   if (requestType == RequestType::GET_LEGEND_GRAPHIC)
     hash["legend"] = "true";
 
@@ -1652,7 +1651,7 @@ QueryStatus Handler::wmsGenerateFeatureInfo(Dali::State& theState,
   // We do not cache the results
   // std::size_t product_hash = 0;
 
-  CTPP::CDT info(CTPP::CDT::HASH_VAL);
+  Fmi::CDT info(Fmi::CDT::HASH_VAL);
   try
   {
     // WMS 1.3.0 says the parameters are i and j, but we use x,y in code
@@ -1691,7 +1690,7 @@ QueryStatus Handler::wmsGenerateFeatureInfo(Dali::State& theState,
     info["x"] = pixel_i;
     info["y"] = pixel_j;
 
-    info["features"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    info["features"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
 
     theProduct.getFeatureInfo(info, theState);
     // std::cout << fmt::format("Generated CDT:\n{}\n", info.RecursiveDump());
@@ -2071,7 +2070,7 @@ QueryStatus Handler::handleWmsException(Fmi::Exception& exception,
     auto tmpl = theState.getPlugin().getTemplate(*product.svg_tmpl);
 
     // Build the response CDT
-    CTPP::CDT hash(CTPP::CDT::HASH_VAL);
+    Fmi::CDT hash(Fmi::CDT::HASH_VAL);
 
     product.generate(hash, theState);
 

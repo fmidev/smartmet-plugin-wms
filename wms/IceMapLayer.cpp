@@ -16,13 +16,13 @@
 #include <boost/asio.hpp>
 #include <boost/timer/timer.hpp>
 #include <boost/variant/static_visitor.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/gis/MapOptions.h>
 #include <gis/Box.h>
 #include <gis/OGR.h>
 #include <gis/SpatialReference.h>
 #include <gis/Types.h>
 #include <json/reader.h>
+#include <macgyver/CDT.h>
 #include <macgyver/DateTime.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
@@ -276,7 +276,7 @@ NamePosition location_name_position(int thePosition,
 }
 
 // Include the markers, symbols and patterns used by ice maps
-void add_ice_map_includes(CTPP::CDT& includes, State& theState)
+void add_ice_map_includes(Fmi::CDT& includes, State& theState)
 {
   std::vector<std::string> markers{"spearhead"};
 
@@ -468,7 +468,7 @@ void IceMapLayer::init(Json::Value& theJson,
  */
 // ----------------------------------------------------------------------
 
-void IceMapLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void IceMapLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -508,7 +508,7 @@ void IceMapLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State
     mapOptions.schema = schema;
     mapOptions.table = table;
 
-    CTPP::CDT theGroupCdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT theGroupCdt(Fmi::CDT::HASH_VAL);
     if (!theState.inDefs())
     {
       theGroupCdt["start"] = "<g";
@@ -621,7 +621,7 @@ std::size_t IceMapLayer::hash_value(const State& theState) const
 }
 
 void IceMapLayer::handleSymbol(const Fmi::Feature& theResultItem,
-                               CTPP::CDT& theGroupCdt,
+                               Fmi::CDT& theGroupCdt,
                                const State& /* theState */) const
 {
   try
@@ -645,7 +645,7 @@ void IceMapLayer::handleSymbol(const Fmi::Feature& theResultItem,
       y -= 5;
 
       // Start generating the hash
-      CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
       tag_cdt["start"] = "<use";
       tag_cdt["end"] = "/>";
       tag_cdt["attributes"]["xlink:href"] = "#" + iri;
@@ -662,9 +662,9 @@ void IceMapLayer::handleSymbol(const Fmi::Feature& theResultItem,
 
 void IceMapLayer::handleTextField(const Fmi::Feature& theResultItem,
                                   const PostGISLayerFilter& theFilter,
-                                  CTPP::CDT& theGlobals,
-                                  CTPP::CDT& theLayersCdt,
-                                  CTPP::CDT& /* theGroupCdt */,
+                                  Fmi::CDT& theGlobals,
+                                  Fmi::CDT& theLayersCdt,
+                                  Fmi::CDT& /* theGroupCdt */,
                                   const State& theState) const
 {
   try
@@ -703,9 +703,9 @@ void IceMapLayer::handleTextField(const Fmi::Feature& theResultItem,
 
 void IceMapLayer::handleNamedLocation(const Fmi::Feature& theResultItem,
                                       const PostGISLayerFilter& theFilter,
-                                      CTPP::CDT& theGlobals,
-                                      CTPP::CDT& theLayersCdt,
-                                      CTPP::CDT& theGroupCdt,
+                                      Fmi::CDT& theGlobals,
+                                      Fmi::CDT& theLayersCdt,
+                                      Fmi::CDT& theGroupCdt,
                                       const State& theState) const
 {
   try
@@ -724,7 +724,7 @@ void IceMapLayer::handleNamedLocation(const Fmi::Feature& theResultItem,
       transformation.transform(x, y);
 
       // Start generating the hash
-      CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
       tag_cdt["start"] = "<use";
       tag_cdt["end"] = "/>";
 
@@ -799,8 +799,8 @@ void IceMapLayer::handleNamedLocation(const Fmi::Feature& theResultItem,
 
 void IceMapLayer::handleLabel(const Fmi::Feature& theResultItem,
                               const PostGISLayerFilter& theFilter,
-                              CTPP::CDT& theGlobals,
-                              CTPP::CDT& theLayersCdt,
+                              Fmi::CDT& theGlobals,
+                              Fmi::CDT& theLayersCdt,
                               const State& theState) const
 {
   try
@@ -882,7 +882,7 @@ void IceMapLayer::handleLabel(const Fmi::Feature& theResultItem,
 
       text_dimension_t rectangleDimension = getTextDimension(rows, text_style);
 
-      CTPP::CDT background_rect_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT background_rect_cdt(Fmi::CDT::HASH_VAL);
       background_rect_cdt["start"] = "<rect";
       background_rect_cdt["end"] = "</rect>";
       background_rect_cdt["attributes"]["width"] = Fmi::to_string(rectangleDimension.width);
@@ -904,8 +904,8 @@ void IceMapLayer::handleLabel(const Fmi::Feature& theResultItem,
 
 void IceMapLayer::handleMeanTemperature(const Fmi::Feature& theResultItem,
                                         const PostGISLayerFilter& theFilter,
-                                        CTPP::CDT& theGlobals,
-                                        CTPP::CDT& theLayersCdt,
+                                        Fmi::CDT& theGlobals,
+                                        Fmi::CDT& theLayersCdt,
                                         const State& theState) const
 {
   try
@@ -941,7 +941,7 @@ void IceMapLayer::handleMeanTemperature(const Fmi::Feature& theResultItem,
     transformation.transform(xpos, ypos);
 
     // background ellipse
-    CTPP::CDT background_ellipse_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT background_ellipse_cdt(Fmi::CDT::HASH_VAL);
     background_ellipse_cdt["start"] = "<ellipse";
     background_ellipse_cdt["end"] = "</ellipse>";
 
@@ -955,7 +955,7 @@ void IceMapLayer::handleMeanTemperature(const Fmi::Feature& theResultItem,
     theLayersCdt.PushBack(background_ellipse_cdt);
 
     // mean temperature text
-    CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT text_cdt(Fmi::CDT::HASH_VAL);
     text_cdt["start"] = "<text";
     text_cdt["end"] = "</text>";
     text_cdt["cdata"] = Fmi::safexmlescape(mean_temperature);
@@ -975,8 +975,8 @@ void IceMapLayer::handleMeanTemperature(const Fmi::Feature& theResultItem,
 
 void IceMapLayer::handleTrafficRestrictions(const Fmi::Feature& /* theResultItem */,
                                             const PostGISLayerFilter& theFilter,
-                                            CTPP::CDT& theGlobals,
-                                            CTPP::CDT& theLayersCdt,
+                                            Fmi::CDT& theGlobals,
+                                            Fmi::CDT& theLayersCdt,
                                             const State& theState) const
 {
   try
@@ -1009,9 +1009,9 @@ void IceMapLayer::handleTrafficRestrictions(const Fmi::Feature& /* theResultItem
 void IceMapLayer::handleIceEgg(const Fmi::Feature& theResultItem,
                                const PostGISLayerFilter& theFilter,
                                unsigned int& theMapId,
-                               CTPP::CDT& theGlobals,
-                               CTPP::CDT& theGroupCdt,
-                               CTPP::CDT& theLayersCdt,
+                               Fmi::CDT& theGlobals,
+                               Fmi::CDT& theGroupCdt,
+                               Fmi::CDT& theLayersCdt,
                                const State& theState) const
 {
   try
@@ -1154,9 +1154,9 @@ void IceMapLayer::addLocationName(double theXPos,
                                   int thePosition,
                                   int theArrowAngle,
                                   const PostGISLayerFilter& theFilter,
-                                  CTPP::CDT& theGlobals,
-                                  CTPP::CDT& theLayersCdt,
-                                  CTPP::CDT& /* theGroupCdt */,
+                                  Fmi::CDT& theGlobals,
+                                  Fmi::CDT& theLayersCdt,
+                                  Fmi::CDT& /* theGroupCdt */,
                                   const State& theState)
 {
   try
@@ -1202,7 +1202,7 @@ void IceMapLayer::addLocationName(double theXPos,
 
     if (!first_name.empty())
     {
-      CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT text_cdt(Fmi::CDT::HASH_VAL);
       text_cdt["start"] = "<text";
       text_cdt["end"] = "</text>";
       text_cdt["cdata"] = Fmi::safexmlescape(first_name);
@@ -1215,7 +1215,7 @@ void IceMapLayer::addLocationName(double theXPos,
     // second name
     if (!second_name.empty())
     {
-      CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT text_cdt(Fmi::CDT::HASH_VAL);
       text_cdt["start"] = "<text";
       text_cdt["end"] = "</text>";
       text_cdt["cdata"] = Fmi::safexmlescape(second_name);
@@ -1233,7 +1233,7 @@ void IceMapLayer::addLocationName(double theXPos,
         lround(theArrowAngle >= 90 && theArrowAngle <= 270 ? x_coord
                                                            : x_coord + text_dimension_first.width);
 
-    CTPP::CDT arrow_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT arrow_cdt(Fmi::CDT::HASH_VAL);
     arrow_cdt["start"] = "<line";
     arrow_cdt["end"] = "</line>";
     arrow_cdt["attributes"]["x1"] = Fmi::to_string(lround(arrow_x_coord));
@@ -1263,8 +1263,8 @@ void IceMapLayer::addLocationName(double theXPos,
 void IceMapLayer::handleGeometry(const Fmi::Feature& theResultItem,
                                  const PostGISLayerFilter& theFilter,
                                  unsigned int& theMapId,
-                                 CTPP::CDT& theGlobals,
-                                 CTPP::CDT& theGroupCdt,
+                                 Fmi::CDT& theGlobals,
+                                 Fmi::CDT& theGroupCdt,
                                  const State& theState) const
 {
   try
@@ -1285,7 +1285,7 @@ void IceMapLayer::handleGeometry(const Fmi::Feature& theResultItem,
     // Store the path with unique ID
     std::string iri = (qid + Fmi::to_string(theMapId++));
 
-    CTPP::CDT map_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT map_cdt(Fmi::CDT::HASH_VAL);
     map_cdt["iri"] = iri;
     map_cdt["type"] = Geometry::name(*geom, theState.getType());
     map_cdt["layertype"] = "icemap";
@@ -1304,7 +1304,7 @@ void IceMapLayer::handleGeometry(const Fmi::Feature& theResultItem,
     if (!theState.inDefs())
     {
       // Add the SVG use element
-      CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
       tag_cdt["start"] = "<use";
       tag_cdt["end"] = "/>";
       theState.addAttributes(theGlobals, tag_cdt, theFilter.attributes);
@@ -1323,9 +1323,9 @@ void IceMapLayer::handleGeometry(const Fmi::Feature& theResultItem,
 void IceMapLayer::handleResultItem(const Fmi::Feature& theResultItem,
                                    const PostGISLayerFilter& theFilter,
                                    unsigned int& theMapId,
-                                   CTPP::CDT& theGlobals,
-                                   CTPP::CDT& theLayersCdt,
-                                   CTPP::CDT& theGroupCdt,
+                                   Fmi::CDT& theGlobals,
+                                   Fmi::CDT& theLayersCdt,
+                                   Fmi::CDT& theGroupCdt,
                                    const State& theState) const
 {
   std::string layer_subtype = getParameterValue("layer_subtype");
@@ -1422,7 +1422,7 @@ std::vector<std::string> IceMapLayer::getAttributeColumns() const
  */
 // ----------------------------------------------------------------------
 
-void IceMapLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void IceMapLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available at least not yet
 }

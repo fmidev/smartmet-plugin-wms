@@ -5,9 +5,8 @@
 #include "Config.h"
 #include <boost/algorithm/string/replace.hpp>
 #include <boost/algorithm/string/std_containers_traits.hpp>  // IWYU pragma: keep
-#include <ctpp2/CDT.hpp>
-#include <ctpp2/CTPP2Logger.hpp>  // logging level defines
 #include <fmt/printf.h>
+#include <macgyver/CDT.h>
 #include <macgyver/DateTime.h>
 #include <macgyver/Exception.h>
 #include <macgyver/TemplateFormatter.h>
@@ -76,7 +75,7 @@ std::string resolveGetMapURI(const Spine::HTTP::Request& theRequest)
  * Patch protocol for HTTP/GET or HTTP/POST online resources
  */
 
-void patch_protocol(CTPP::CDT& dcptype,
+void patch_protocol(Fmi::CDT& dcptype,
                     const std::string& protocol,
                     const std::string& method,
                     const std::string& newprotocol)
@@ -98,7 +97,7 @@ void patch_protocol(CTPP::CDT& dcptype,
  * Patch online_resource settings for a specific request type
  */
 
-void patch_protocols(CTPP::CDT& dcptypes, const std::string& newprotocol)
+void patch_protocols(Fmi::CDT& dcptypes, const std::string& newprotocol)
 {
   for (std::size_t i = 0; i < dcptypes.Size(); i++)
   {
@@ -174,7 +173,7 @@ std::string GetCapabilities::response(const Fmi::SharedFormatter& theFormatter,
       throw Fmi::Exception::Trace(BCP, "Failed to get apikey from the query");
     }
 
-    CTPP::CDT hash;
+    Fmi::CDT hash;
     try
     {
       hash = theConfig.getCapabilitiesResponseVariables();
@@ -184,7 +183,7 @@ std::string GetCapabilities::response(const Fmi::SharedFormatter& theFormatter,
       throw Fmi::Exception::Trace(BCP, "Failed to extract capabilities from configuration file");
     }
 
-    CTPP::CDT configuredLayers;
+    Fmi::CDT configuredLayers;
     // Layer hierarchy type: default value is flat, can be
     // overwritten in configuration file, and finally
     // can be overwritten in URL
@@ -270,22 +269,18 @@ std::string GetCapabilities::response(const Fmi::SharedFormatter& theFormatter,
     std::string log;
     try
     {
-      bool isdebug = Spine::optional_bool(theRequest.getParameter("debug"), false);
-      if (isdebug)
-        theFormatter->process(hash, ret, log, CTPP2_LOG_DEBUG);
-      else
-        theFormatter->process(hash, ret, log);
+      theFormatter->process(hash, ret, log);
     }
     catch (const std::exception& e)
     {
-      throw Fmi::Exception::Trace(BCP, "CTPP formatter failed")
+      throw Fmi::Exception::Trace(BCP, "Template formatter failed")
           .addParameter("what", e.what())
-          .addParameter("log enabled by debug=1", log);
+          .addParameter("log", log);
     }
     catch (...)
     {
-      throw Fmi::Exception::Trace(BCP, "CTPP formatter failed")
-          .addParameter("log enabled by debug=1", log);
+      throw Fmi::Exception::Trace(BCP, "Template formatter failed")
+          .addParameter("log", log);
     }
 
     // Finish up with host name replacements. The values are spliced into the rendered

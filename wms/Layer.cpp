@@ -24,7 +24,6 @@
 #endif
 #include "press/LayerCondition.h"
 #include "wms/Exception.h"
-#include <ctpp2/CDT.hpp>
 #include <engines/grid/Engine.h>
 #include <engines/observation/Settings.h>
 #include <engines/querydata/ParameterOptions.h>
@@ -48,6 +47,7 @@
 #include <grid-files/grid/Typedefs.h>
 #include <json/reader.h>
 #include <macgyver/Cache.h>
+#include <macgyver/CDT.h>
 #include <macgyver/DateTime.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
@@ -280,7 +280,7 @@ void Layer::init(Json::Value& theJson,
  */
 // ----------------------------------------------------------------------
 
-void Layer::addCss(CTPP::CDT& theGlobals, const State& theState) const
+void Layer::addCss(Fmi::CDT& theGlobals, const State& theState) const
 {
   if (css)
   {
@@ -834,8 +834,8 @@ bool Layer::validType(const std::string& theType) const
  */
 // ----------------------------------------------------------------------
 
-void Layer::addClipRect(CTPP::CDT& theCdt,
-                        CTPP::CDT& theGlobals,
+void Layer::addClipRect(Fmi::CDT& theCdt,
+                        Fmi::CDT& theGlobals,
                         const Fmi::Box& theBox,
                         const State& theState)
 {
@@ -848,7 +848,7 @@ void Layer::addClipRect(CTPP::CDT& theCdt,
   auto id = theState.generateUniqueId();
   attributes.add("clip-path", "url(#" + id + ')');
 
-  CTPP::CDT clip_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT clip_cdt(Fmi::CDT::HASH_VAL);
   clip_cdt["start"] = "<clipPath";
   clip_cdt["end"] = "</clipPath>";
 
@@ -988,7 +988,7 @@ std::map<std::string, double> Layer::getClipBoundingBox(const Fmi::Box& theBox,
 // ----------------------------------------------------------------------
 
 std::optional<std::pair<double, double>> Layer::pixel_to_lonlat(
-    const CTPP::CDT& theInfo, const Fmi::Box& box, const Fmi::SpatialReference& crs) const
+    const Fmi::CDT& theInfo, const Fmi::Box& box, const Fmi::SpatialReference& crs) const
 {
   Fmi::CoordinateTransformation transformation(crs, "WGS84");
   double lon = theInfo["x"].GetFloat();
@@ -1040,7 +1040,7 @@ std::string Layer::json_string(const std::string& theValue)
   return ret;
 }
 
-void Layer::enrich_with_station_info(CTPP::CDT& theInfo, const State& theState, int fmisid) const
+void Layer::enrich_with_station_info(Fmi::CDT& theInfo, const State& theState, int fmisid) const
 {
   theInfo["features"]["Fmisid"] = fmisid;
   theInfo["features"]["URL"] =
@@ -1220,7 +1220,7 @@ std::string Layer::getLegendLabelText(double theValue, const State& theState) co
  */
 // ----------------------------------------------------------------------
 
-void Layer::getFeatureValue(CTPP::CDT& theInfo, const State& theState)
+void Layer::getFeatureValue(Fmi::CDT& theInfo, const State& theState)
 {
   try
   {
@@ -1243,7 +1243,7 @@ void Layer::getFeatureValue(CTPP::CDT& theInfo, const State& theState)
  */
 // ----------------------------------------------------------------------
 
-void Layer::getQuerydataValue(CTPP::CDT& theInfo, const State& theState)
+void Layer::getQuerydataValue(Fmi::CDT& theInfo, const State& theState)
 {
   try
   {
@@ -1320,7 +1320,7 @@ void Layer::getQuerydataValue(CTPP::CDT& theInfo, const State& theState)
  */
 // ----------------------------------------------------------------------
 
-void Layer::getGridValue(CTPP::CDT& theInfo, const State& theState)
+void Layer::getGridValue(Fmi::CDT& theInfo, const State& theState)
 {
   try
   {
@@ -1453,7 +1453,7 @@ void Layer::getGridValue(CTPP::CDT& theInfo, const State& theState)
  */
 // ----------------------------------------------------------------------
 
-void Layer::getObservationValue(CTPP::CDT& theInfo, const State& theState)
+void Layer::getObservationValue(Fmi::CDT& theInfo, const State& theState)
 {
   try
   {

@@ -11,12 +11,12 @@
 #include "State.h"
 #include "Station.h"
 #include "Stations.h"
-#include <ctpp2/CDT.hpp>
 #include <engines/observation/Engine.h>
 #include <gis/Box.h>
 #include <gis/CoordinateTransformation.h>
 #include <gis/SpatialReference.h>
 #include <json/value.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/NearTree.h>
@@ -116,7 +116,7 @@ StationSymbolPriorities ObservationLayer::getProcessedData(const State& theState
   }
 }
 
-void ObservationLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void ObservationLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -139,7 +139,7 @@ void ObservationLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, 
 
     addCss(theGlobals, theState);
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "";
 
@@ -176,7 +176,7 @@ void ObservationLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, 
       }
 
       // Start generating the hash
-      CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT text_cdt(Fmi::CDT::HASH_VAL);
       text_cdt["start"] = "<text";
       text_cdt["end"] = "</text>";
       text_cdt["cdata"] = ("&#" + Fmi::to_string(ssp.symbol) + ";");
@@ -205,7 +205,7 @@ void ObservationLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, 
  */
 // ----------------------------------------------------------------------
 
-void ObservationLayer::getFeatureInfo(CTPP::CDT& theInfo, const State& theState)
+void ObservationLayer::getFeatureInfo(Fmi::CDT& theInfo, const State& theState)
 {
   try
   {

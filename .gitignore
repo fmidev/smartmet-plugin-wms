@@ -10,7 +10,6 @@ obj/
 *.pb.h
 *.pb.cc
 *.pb.cpp
-*.c2t
 compile_commands.json
 .gdb_history
 /smartmet-plugin-wms.tar.gz

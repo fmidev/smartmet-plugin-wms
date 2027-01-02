@@ -26,10 +26,10 @@
 #include <boost/algorithm/string/predicate.hpp>
 #include <boost/algorithm/string/replace.hpp>
 #include <boost/algorithm/string/split.hpp>
-#include <ctpp2/CDT.hpp>
 #include <fmt/printf.h>
 #include <json/value.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/DateTime.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
@@ -167,15 +167,15 @@ std::string invalidTime(const Spine::HTTP::Request& theRequest, const std::strin
 }
 
 // Append the names of the dimensions in the array, or of a single dimension hash if allowed
-void append_dimension_names(CTPP::CDT& dims, bool allow_hash, std::vector<std::string>& names)
+void append_dimension_names(Fmi::CDT& dims, bool allow_hash, std::vector<std::string>& names)
 {
-  if (dims.GetType() == CTPP::CDT::ARRAY_VAL)
+  if (dims.GetType() == Fmi::CDT::ARRAY_VAL)
   {
     for (std::size_t d = 0; d < dims.Size(); ++d)
       if (dims[d].Exists("name"))
         names.push_back(dims[d].At("name").GetString());
   }
-  else if (allow_hash && dims.GetType() == CTPP::CDT::HASH_VAL && dims.Exists("name"))
+  else if (allow_hash && dims.GetType() == Fmi::CDT::HASH_VAL && dims.Exists("name"))
   {
     names.push_back(dims.At("name").GetString());
   }
@@ -249,10 +249,10 @@ std::string dimension_identifier(const std::string& name)
 
 // Reshape one WMS dimension entry (a HASH with name/default/value) into a
 // WMTS <Dimension> and its RESTful ResourceURL placeholder.
-void add_dimension(CTPP::CDT& e,
-                   CTPP::CDT& wl,
+void add_dimension(Fmi::CDT& e,
+                   Fmi::CDT& wl,
                    const WMS::Config& wmsConfig,
-                   CTPP::CDT& dims,
+                   Fmi::CDT& dims,
                    std::string& dim_path)
 {
   if (!e.Exists("name"))
@@ -262,7 +262,7 @@ void add_dimension(CTPP::CDT& e,
     return;
   const std::string identifier = dimension_identifier(name);
 
-  CTPP::CDT dim(CTPP::CDT::HASH_VAL);
+  Fmi::CDT dim(Fmi::CDT::HASH_VAL);
   dim["identifier"] = identifier;
   if (e.Exists("units") && !e.At("units").GetString().empty())
     dim["uom"] = e.At("units").GetString();
@@ -288,7 +288,7 @@ void add_dimension(CTPP::CDT& e,
   // one value, as GeoServer and ADAGUC emit it.
   if (e.Exists("value"))
   {
-    CTPP::CDT values(CTPP::CDT::ARRAY_VAL);
+    Fmi::CDT values(Fmi::CDT::ARRAY_VAL);
     std::vector<std::string> parts;
     // Boost 1.69 (RHEL8) split() takes the input by reference, no temporaries
     const std::string value = e.At("value").GetString();
@@ -303,11 +303,11 @@ void add_dimension(CTPP::CDT& e,
 }
 
 // WGS84 bounding box of the layer
-void add_layer_bbox(CTPP::CDT& layer, CTPP::CDT& wl)
+void add_layer_bbox(Fmi::CDT& layer, Fmi::CDT& wl)
 {
   if (wl.Exists("ex_geographic_bounding_box"))
   {
-    CTPP::CDT& bb = wl.At("ex_geographic_bounding_box");
+    Fmi::CDT& bb = wl.At("ex_geographic_bounding_box");
     if (bb.Exists("west_bound_longitude"))
       layer["bbox_min_x"] = bb.At("west_bound_longitude");
     if (bb.Exists("east_bound_longitude"))
@@ -320,7 +320,7 @@ void add_layer_bbox(CTPP::CDT& layer, CTPP::CDT& wl)
 }
 
 // Styles — carry over from WMS layer, ensuring at least 'default' exists.
-void add_layer_styles(CTPP::CDT& layer, CTPP::CDT& wl)
+void add_layer_styles(Fmi::CDT& layer, Fmi::CDT& wl)
 {
   // The WMS capabilities hash names a style with "name" (<Name> in WMS
   // 1.3.0) but the WMTS template reads "identifier" (<ows:Identifier>), so
@@ -329,12 +329,12 @@ void add_layer_styles(CTPP::CDT& layer, CTPP::CDT& wl)
   // to put in the ResourceURL {Style} segment.
   if (wl.Exists("style"))
   {
-    CTPP::CDT& wms_styles = wl.At("style");
+    Fmi::CDT& wms_styles = wl.At("style");
     std::size_t si = 0;
     for (std::size_t i = 0; i < wms_styles.Size(); ++i)
     {
-      CTPP::CDT& src = wms_styles[i];
-      CTPP::CDT style(CTPP::CDT::HASH_VAL);
+      Fmi::CDT& src = wms_styles[i];
+      Fmi::CDT style(Fmi::CDT::HASH_VAL);
       if (src.Exists("name"))
         style["identifier"] = src.At("name");
       if (src.Exists("title"))
@@ -349,7 +349,7 @@ void add_layer_styles(CTPP::CDT& layer, CTPP::CDT& wl)
 
   if (!layer.Exists("styles"))
   {
-    CTPP::CDT default_style(CTPP::CDT::HASH_VAL);
+    Fmi::CDT default_style(Fmi::CDT::HASH_VAL);
     default_style["identifier"] = "default";
     default_style["title"] = "Default";
     layer["styles"][0] = default_style;
@@ -366,9 +366,9 @@ void add_layer_styles(CTPP::CDT& layer, CTPP::CDT& wl)
 // (time -> Time, elevation -> Elevation, reference_time -> Reference_time)
 // to match what the GeoWeb OpenLayers client substitutes into the tile
 // URL template (WMTSDimensionsFromDimensions upper-cases the first letter).
-void add_layer_dimensions(CTPP::CDT& layer, CTPP::CDT& wl, const WMS::Config& wmsConfig)
+void add_layer_dimensions(Fmi::CDT& layer, Fmi::CDT& wl, const WMS::Config& wmsConfig)
 {
-  CTPP::CDT dims(CTPP::CDT::ARRAY_VAL);
+  Fmi::CDT dims(Fmi::CDT::ARRAY_VAL);
   std::string dim_path;
   // time_dimension is a list ([time, reference_time]); elevation_dimension may
   // be either a list or a single dimension hash — handle both shapes.
@@ -376,13 +376,13 @@ void add_layer_dimensions(CTPP::CDT& layer, CTPP::CDT& wl, const WMS::Config& wm
   {
     if (!wl.Exists(src))
       continue;
-    CTPP::CDT& node = wl.At(src);
-    if (node.GetType() == CTPP::CDT::ARRAY_VAL)
+    Fmi::CDT& node = wl.At(src);
+    if (node.GetType() == Fmi::CDT::ARRAY_VAL)
     {
       for (std::size_t d = 0; d < node.Size(); ++d)
         add_dimension(node[d], wl, wmsConfig, dims, dim_path);
     }
-    else if (node.GetType() == CTPP::CDT::HASH_VAL)
+    else if (node.GetType() == Fmi::CDT::HASH_VAL)
     {
       add_dimension(node, wl, wmsConfig, dims, dim_path);
     }
@@ -395,10 +395,10 @@ void add_layer_dimensions(CTPP::CDT& layer, CTPP::CDT& wl, const WMS::Config& wm
 }
 
 // WMTS capabilities of a WMS capabilities layer
-CTPP::CDT layer_capabilities(CTPP::CDT& wl, const Config& wmtsConfig)
+Fmi::CDT layer_capabilities(Fmi::CDT& wl, const Config& wmtsConfig)
 {
   const auto& wmsConfig = wmtsConfig.wmsConfig();
-  CTPP::CDT layer(CTPP::CDT::HASH_VAL);
+  Fmi::CDT layer(Fmi::CDT::HASH_VAL);
 
   if (wl.Exists("name"))
     layer["identifier"] = wl.At("name");
@@ -425,9 +425,9 @@ CTPP::CDT layer_capabilities(CTPP::CDT& wl, const Config& wmtsConfig)
 }
 
 // Capabilities of a tile matrix set
-CTPP::CDT tile_matrix_set_cdt(const TileMatrixSet& tms)
+Fmi::CDT tile_matrix_set_cdt(const TileMatrixSet& tms)
 {
-  CTPP::CDT tms_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT tms_cdt(Fmi::CDT::HASH_VAL);
   tms_cdt["identifier"] = tms.identifier;
   tms_cdt["crs"] = tms.crs;
   if (!tms.well_known_scale_set.empty())
@@ -436,7 +436,7 @@ CTPP::CDT tile_matrix_set_cdt(const TileMatrixSet& tms)
   for (std::size_t tm_i = 0; tm_i < tms.tile_matrices.size(); ++tm_i)
   {
     const auto& tm = tms.tile_matrices[tm_i];
-    CTPP::CDT tm_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT tm_cdt(Fmi::CDT::HASH_VAL);
     tm_cdt["identifier"] = tm.identifier;
     tm_cdt["scale_denominator"] = fmt::format("{:.10g}", tm.scale_denominator);
     // In the axis order of the CRS, for example latitude first in EPSG:4326
@@ -745,7 +745,7 @@ QueryStatus Handler::query(const Spine::Reactor& theReactor,
 
 // -----------------------------------------------------------------------
 /*!
- * \brief Produce WMTS GetCapabilities XML response via CTPP2 template
+ * \brief Produce WMTS GetCapabilities XML response via a template
  */
 // -----------------------------------------------------------------------
 QueryStatus Handler::handleGetCapabilities(Dali::State& theState,
@@ -757,7 +757,7 @@ QueryStatus Handler::handleGetCapabilities(Dali::State& theState,
     auto tmpl = theState.getPlugin().getTemplate("wmts_get_capabilities");
     const auto& wmsConfig = itsWMTSConfig->wmsConfig();
 
-    CTPP::CDT hash(CTPP::CDT::HASH_VAL);
+    Fmi::CDT hash(Fmi::CDT::HASH_VAL);
     hash["version"] = "1.0.0";
     hash["service"]["title"] = "WMTS";
     hash["service"]["abstract"] = "";
@@ -788,7 +788,7 @@ QueryStatus Handler::handleGetCapabilities(Dali::State& theState,
 
     // NAMESPACE restricts the listing like in WMS GetCapabilities
     const auto wms_namespace = theRequest.getParameter("namespace");
-    CTPP::CDT layer_list = wmsConfig.getCapabilities(apikey,
+    Fmi::CDT layer_list = wmsConfig.getCapabilities(apikey,
                                                      language,
                                                      {},  // starttime
                                                      {},  // endtime
@@ -798,10 +798,10 @@ QueryStatus Handler::handleGetCapabilities(Dali::State& theState,
                                                      false,   // show_hidden
                                                      false);  // multiple_intervals
 
-    CTPP::CDT layers_cdt(CTPP::CDT::ARRAY_VAL);
+    Fmi::CDT layers_cdt(Fmi::CDT::ARRAY_VAL);
     for (std::size_t i = 0; i < layer_list.Size(); ++i)
     {
-      // CTPP2 CDT::At() has no const overload — use non-const access
+      // CDT::At() has no const overload — use non-const access
       layers_cdt.PushBack(layer_capabilities(layer_list[i], *itsWMTSConfig));
     }
     hash["layers"] = layers_cdt;
@@ -1366,7 +1366,7 @@ QueryStatus Handler::generateTile(Dali::State& theState,
       return QueryStatus::OK;
     }
 
-    // GeoTiff: bypass CTPP/SVG pipeline entirely and return raw grid data
+    // GeoTiff: bypass template/SVG pipeline entirely and return raw grid data
     if (theProduct.type == "geotiff")
     {
       auto bytes = theProduct.generateGeoTiff(theState);
@@ -1377,7 +1377,7 @@ QueryStatus Handler::generateTile(Dali::State& theState,
       return QueryStatus::OK;
     }
 
-    // MVT: bypass CTPP/SVG pipeline and return protobuf-encoded vector tile
+    // MVT: bypass template/SVG pipeline and return protobuf-encoded vector tile
     if (theProduct.type == "mvt")
     {
       auto bytes = theProduct.generateMVT(theState);
@@ -1388,7 +1388,7 @@ QueryStatus Handler::generateTile(Dali::State& theState,
       return QueryStatus::OK;
     }
 
-    // DataTile: bypass CTPP/SVG pipeline and return RGBA-encoded float data PNG
+    // DataTile: bypass template/SVG pipeline and return RGBA-encoded float data PNG
     if (theProduct.type == "datatile")
     {
       auto bytes = theProduct.generateDataTile(theState);
@@ -1404,7 +1404,7 @@ QueryStatus Handler::generateTile(Dali::State& theState,
 
     auto tmpl = theState.getPlugin().getTemplate(*theProduct.svg_tmpl);
 
-    CTPP::CDT hash(CTPP::CDT::HASH_VAL);
+    Fmi::CDT hash(Fmi::CDT::HASH_VAL);
     theProduct.generate(hash, theState);
 
     std::string output;
@@ -1442,7 +1442,7 @@ void Handler::sendException(const std::string& code,
   try
   {
     auto tmpl = theState.getPlugin().getTemplate("wmts_exception");
-    CTPP::CDT hash(CTPP::CDT::HASH_VAL);
+    Fmi::CDT hash(Fmi::CDT::HASH_VAL);
     hash["exception_code"] = code;
     hash["exception_text"] = text;
 

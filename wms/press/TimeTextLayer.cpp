@@ -7,10 +7,10 @@
 #include "press/TableModel.h"
 #include "press/Names.h"
 #include "press/TimeFormat.h"
-#include <ctpp2/CDT.hpp>
 #include <engines/geonames/Engine.h>
 #include <engines/querydata/Engine.h>
 #include <fmt/format.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -165,7 +165,7 @@ std::string TimeTextLayer::effectiveZone(const State& theState) const
  */
 // ----------------------------------------------------------------------
 
-void TimeTextLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void TimeTextLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -245,7 +245,7 @@ void TimeTextLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Sta
       }
     }
 
-    CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT text_cdt(Fmi::CDT::HASH_VAL);
     text_cdt["start"] = "<text";
     text_cdt["end"] = "</text>";
     theState.addAttributes(theGlobals, text_cdt, attributes);
@@ -260,7 +260,7 @@ void TimeTextLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Sta
   }
 }
 
-void TimeTextLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void TimeTextLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

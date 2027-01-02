@@ -8,13 +8,13 @@
 #include "State.h"
 #include <boost/regex.hpp>
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/avi/Engine.h>
 #include <fmt/format.h>
 #include <gis/Box.h>
 #include <gis/CoordinateTransformation.h>
 #include <gis/SpatialReference.h>
 #include <json/value.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -501,7 +501,7 @@ std::pair<double, double> north_direction(const MetarData& d,
 }
 
 // Push a single <text> CDT
-void push_text(CTPP::CDT& theLayersCdt,
+void push_text(Fmi::CDT& theLayersCdt,
                const std::string& text_val,
                int x,
                int y,
@@ -509,7 +509,7 @@ void push_text(CTPP::CDT& theLayersCdt,
                int font_size,
                const std::string& txt_color)
 {
-  CTPP::CDT tc(CTPP::CDT::HASH_VAL);
+  Fmi::CDT tc(Fmi::CDT::HASH_VAL);
   tc["start"] = "<text";
   tc["end"] = "</text>";
   tc["cdata"] = Fmi::safexmlescape(text_val);
@@ -887,7 +887,7 @@ std::size_t MetarLayer::hash_value(const State& theState) const
 // getFeatureInfo (stub)
 // ======================================================================
 
-void MetarLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void MetarLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
 }
 
@@ -897,7 +897,7 @@ void MetarLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theSta
  */
 // ----------------------------------------------------------------------
 
-void MetarLayer::addStationSymbols(CTPP::CDT& theLayersCdt,
+void MetarLayer::addStationSymbols(Fmi::CDT& theLayersCdt,
                                    int sx,
                                    int sy,
                                    const MetarData& d,
@@ -911,7 +911,7 @@ void MetarLayer::addStationSymbols(CTPP::CDT& theLayersCdt,
   const int box_sz = std::max(4, font_size - 2);
 
   // Container for the self-closing status box and wind barb tags
-  CTPP::CDT symbols_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT symbols_cdt(Fmi::CDT::HASH_VAL);
   symbols_cdt["start"] = "";
   symbols_cdt["end"] = "";
 
@@ -919,7 +919,7 @@ void MetarLayer::addStationSymbols(CTPP::CDT& theLayersCdt,
   std::string sc = (show_status ? statusColor(d) : std::string());
   if (!sc.empty())
   {
-    CTPP::CDT r(CTPP::CDT::HASH_VAL);
+    Fmi::CDT r(Fmi::CDT::HASH_VAL);
     r["start"] = "<rect";
     r["end"] = "/>";
     r["attributes"]["x"] = Fmi::to_string(sx - box_sz / 2);
@@ -947,7 +947,7 @@ void MetarLayer::addStationSymbols(CTPP::CDT& theLayersCdt,
                                   barb_len);
     if (!bp.empty())
     {
-      CTPP::CDT pc(CTPP::CDT::HASH_VAL);
+      Fmi::CDT pc(Fmi::CDT::HASH_VAL);
       pc["start"] = "<path";
       pc["end"] = "/>";
       pc["attributes"]["d"] = bp;
@@ -972,7 +972,7 @@ void MetarLayer::addStationSymbols(CTPP::CDT& theLayersCdt,
 // ----------------------------------------------------------------------
 
 void MetarLayer::addStationTexts(
-    CTPP::CDT& theLayersCdt, int sx, int sy, const MetarData& d, int B) const
+    Fmi::CDT& theLayersCdt, int sx, int sy, const MetarData& d, int B) const
 {
   const std::string txt_color = color.empty() ? "black" : color;
   const int line_h = static_cast<int>(font_size * 1.25);
@@ -1041,7 +1041,7 @@ void MetarLayer::addStationTexts(
 // generate
 // ======================================================================
 
-void MetarLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void MetarLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -1179,7 +1179,7 @@ void MetarLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     addClipRect(theLayersCdt, theGlobals, box, theState);
 
     // Outer SVG group
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "";
     theState.addAttributes(theGlobals, group_cdt, attributes);

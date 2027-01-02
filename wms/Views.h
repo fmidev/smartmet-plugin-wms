@@ -20,7 +20,7 @@ class View;
 struct Warnings;
 }  // namespace SmartMet::Plugin::Dali
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
 }
@@ -43,8 +43,8 @@ class Views
 
   void check_warnings(Warnings& warnings) const;
 
-  void generate(CTPP::CDT& theGlobals, State& theState);
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState);
+  void generate(Fmi::CDT& theGlobals, State& theState);
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState);
 
   std::size_t hash_value(const State& theState) const;
 

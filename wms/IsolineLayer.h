@@ -21,12 +21,9 @@
 #include <vector>
 
 class OGRGeometry;
-namespace CTPP
-{
-class CDT;
-}  // namespace CTPP
 namespace Fmi
 {
+class CDT;
 class Box;
 }  // namespace Fmi
 namespace SmartMet::Engine::Gis
@@ -54,8 +51,8 @@ class IsolineLayer : public Layer
             const Config& theConfig,
             const Properties& theProperties) override;
 
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) override;
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) override;
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) override;
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) override;
   std::string generateGeoTiff(State& theState) override;
   std::string generateDataTile(State& theState) override;
   void addMVTLayer(class MVTTileBuilder& builder, State& theState) override;
@@ -115,9 +112,9 @@ class IsolineLayer : public Layer
                                           const Fmi::DateTime& valid_time,
                                           const std::vector<double>& isovalues,
                                           const Fmi::Box& box) const;
-  void addIsoline(CTPP::CDT& theGlobals,
-                  CTPP::CDT& object_cdt,
-                  CTPP::CDT& group_cdt,
+  void addIsoline(Fmi::CDT& theGlobals,
+                  Fmi::CDT& object_cdt,
+                  Fmi::CDT& group_cdt,
                   State& theState,
                   const OGRGeometry& geom,
                   const Isoline& isoline,

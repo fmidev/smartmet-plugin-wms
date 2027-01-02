@@ -20,7 +20,6 @@
 #include "WindRose.h"
 #include <boost/math/constants/constants.hpp>
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/observation/Engine.h>
 #include <engines/observation/Settings.h>
 #include <gis/Box.h>
@@ -28,6 +27,7 @@
 #include <gis/SpatialReference.h>
 #include <json/value.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -346,15 +346,15 @@ std::pair<int, int> image_coordinates(const Fmi::CoordinateTransformation& trans
 }
 
 // Add a <use> tag for the symbol
-void add_symbol(CTPP::CDT& group_cdt,
-                CTPP::CDT& theGlobals,
+void add_symbol(Fmi::CDT& group_cdt,
+                Fmi::CDT& theGlobals,
                 State& theState,
                 const std::string& iri,
                 const Attributes& attributes,
                 int x,
                 int y)
 {
-  CTPP::CDT symbol_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT symbol_cdt(Fmi::CDT::HASH_VAL);
   symbol_cdt["start"] = "<use";
   symbol_cdt["end"] = "/>";
 
@@ -372,8 +372,8 @@ void add_symbol(CTPP::CDT& group_cdt,
 }
 
 // Draw the wind rose sectors
-void add_rose_sectors(CTPP::CDT& group_cdt,
-                      CTPP::CDT& theGlobals,
+void add_rose_sectors(Fmi::CDT& group_cdt,
+                      Fmi::CDT& theGlobals,
                       State& theState,
                       const WindRose& windrose,
                       const WindRoseData& wdata,
@@ -403,7 +403,7 @@ void add_rose_sectors(CTPP::CDT& group_cdt,
       double x2 = xrose + r * cos(angle2 - pi / 2);
       double y2 = yrose + r * sin(angle2 - pi / 2);
 
-      CTPP::CDT sector_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT sector_cdt(Fmi::CDT::HASH_VAL);
       sector_cdt["start"] = "<path";
       sector_cdt["end"] = "/>";
 
@@ -424,8 +424,8 @@ void add_rose_sectors(CTPP::CDT& group_cdt,
 }
 
 // Connect the station to the wind rose
-void add_connector(CTPP::CDT& group_cdt,
-                   CTPP::CDT& theGlobals,
+void add_connector(Fmi::CDT& group_cdt,
+                   Fmi::CDT& theGlobals,
                    State& theState,
                    const Connector& connector,
                    int xstation,
@@ -470,7 +470,7 @@ void add_connector(CTPP::CDT& group_cdt,
   // And render if there is something left to draw
   if (ok)
   {
-    CTPP::CDT line_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT line_cdt(Fmi::CDT::HASH_VAL);
     line_cdt["start"] = "<line";
     line_cdt["end"] = "/>";
 
@@ -486,15 +486,15 @@ void add_connector(CTPP::CDT& group_cdt,
 }
 
 // Draw the title
-void add_title(std::list<CTPP::CDT>& text_layers,
-               CTPP::CDT& theGlobals,
+void add_title(std::list<Fmi::CDT>& text_layers,
+               Fmi::CDT& theGlobals,
                State& theState,
                const Title& title,
                const std::string& text,
                int xrose,
                int yrose)
 {
-  CTPP::CDT title_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT title_cdt(Fmi::CDT::HASH_VAL);
   title_cdt["start"] = "<text";
   title_cdt["end"] = "</text>";
   title_cdt["cdata"] = Fmi::safexmlescape(text);
@@ -507,8 +507,8 @@ void add_title(std::list<CTPP::CDT>& text_layers,
 }
 
 // Draw the observations
-void add_observations(std::list<CTPP::CDT>& text_layers,
-                      CTPP::CDT& theGlobals,
+void add_observations(std::list<Fmi::CDT>& text_layers,
+                      Fmi::CDT& theGlobals,
                       State& theState,
                       const Observations& observations,
                       const WindRoseData& wdata,
@@ -527,7 +527,7 @@ void add_observations(std::list<CTPP::CDT>& text_layers,
     else
       throw Fmi::Exception(BCP, "Unknown WindRoseLayer parameter '" + observation.parameter + "'");
 
-    CTPP::CDT obs_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT obs_cdt(Fmi::CDT::HASH_VAL);
     obs_cdt["start"] = "<text";
     obs_cdt["end"] = "</text>";
     obs_cdt["cdata"] = Fmi::safexmlescape(observation.label.print(value, theState));
@@ -604,7 +604,7 @@ void WindRoseLayer::init(Json::Value& theJson,
  */
 // ----------------------------------------------------------------------
 
-void WindRoseLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void WindRoseLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   if (theState.getConfig().obsEngineDisabled())
     throw std::runtime_error("Cannot use WindRoseLayer when the observation engine is disabled");
@@ -653,7 +653,7 @@ void WindRoseLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Sta
 
     // Generate wind roses inside a <g>...</g>
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "";
 
@@ -661,7 +661,7 @@ void WindRoseLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Sta
     theState.addAttributes(theGlobals, group_cdt, attributes);
 
     // Collect the text layers separately
-    std::list<CTPP::CDT> text_layers;
+    std::list<Fmi::CDT> text_layers;
 
     for (const auto& station : stations.stations)
     {
@@ -844,7 +844,7 @@ std::map<int, WindRoseData> WindRoseLayer::getObservations(const State& theState
  */
 // ----------------------------------------------------------------------
 
-void WindRoseLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void WindRoseLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

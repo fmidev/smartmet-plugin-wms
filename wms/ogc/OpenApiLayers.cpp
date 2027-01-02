@@ -4,7 +4,7 @@
 #include "Layer.h"
 #include "LayerHierarchy.h"
 #include <boost/algorithm/string.hpp>
-#include <ctpp2/CDT.hpp>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/StringConversion.h>
 #include <algorithm>
@@ -22,7 +22,7 @@ namespace
 {
 // Selectable levels of an elevation dimension. A single level 0 is surface data, which
 // has nothing to select.
-void add_elevations(CTPP::CDT& dim, std::vector<std::string>& elevations)
+void add_elevations(Fmi::CDT& dim, std::vector<std::string>& elevations)
 {
   if (!dim.Exists("value"))
     return;
@@ -48,7 +48,7 @@ void add_elevations(CTPP::CDT& dim, std::vector<std::string>& elevations)
 }
 
 // The WMTS identifier of a dimension: the name capitalized (see wmts/Handler.cpp)
-void add_dimension(CTPP::CDT& dim, std::vector<std::string>& dimensions)
+void add_dimension(Fmi::CDT& dim, std::vector<std::string>& dimensions)
 {
   if (!dim.Exists("name"))
     return;
@@ -61,29 +61,29 @@ void add_dimension(CTPP::CDT& dim, std::vector<std::string>& dimensions)
   dimensions.push_back(identifier);
 }
 
-void add_dimensions(CTPP::CDT& node, std::vector<std::string>& dimensions)
+void add_dimensions(Fmi::CDT& node, std::vector<std::string>& dimensions)
 {
-  if (node.GetType() == CTPP::CDT::ARRAY_VAL)
+  if (node.GetType() == Fmi::CDT::ARRAY_VAL)
     for (std::size_t i = 0; i < node.Size(); ++i)
       add_dimension(node[i], dimensions);
-  else if (node.GetType() == CTPP::CDT::HASH_VAL)
+  else if (node.GetType() == Fmi::CDT::HASH_VAL)
     add_dimension(node, dimensions);
 }
 
 // Selectable levels of all the elevation dimensions
-void add_all_elevations(CTPP::CDT& dim, std::vector<std::string>& elevations)
+void add_all_elevations(Fmi::CDT& dim, std::vector<std::string>& elevations)
 {
-  if (dim.GetType() == CTPP::CDT::ARRAY_VAL)
+  if (dim.GetType() == Fmi::CDT::ARRAY_VAL)
     for (std::size_t j = 0; j < dim.Size(); ++j)
       add_elevations(dim[j], elevations);
-  else if (dim.GetType() == CTPP::CDT::HASH_VAL)
+  else if (dim.GetType() == Fmi::CDT::HASH_VAL)
     add_elevations(dim, elevations);
 }
 
 // Add the names of the styles in the capabilities style list, skipping duplicates
-void add_styles(CTPP::CDT& styles, std::vector<std::string>& names)
+void add_styles(Fmi::CDT& styles, std::vector<std::string>& names)
 {
-  if (styles.GetType() != CTPP::CDT::ARRAY_VAL)
+  if (styles.GetType() != Fmi::CDT::ARRAY_VAL)
     return;
   for (std::size_t j = 0; j < styles.Size(); ++j)
     if (styles[j].Exists("name"))
@@ -105,13 +105,13 @@ std::vector<OpenApiLayer> openApiLayers(const WMS::Config& wmsConfig,
     const auto& language = daliConfig.defaultLanguage();
 
     // The layers the apikey has access to, as in the capabilities
-    CTPP::CDT layers = wmsConfig.getCapabilities(
+    Fmi::CDT layers = wmsConfig.getCapabilities(
         apikey, language, {}, {}, {}, {}, LayerHierarchy::HierarchyType::flat, false, false);
 
     std::vector<OpenApiLayer> ret;
     for (std::size_t i = 0; i < layers.Size(); ++i)
     {
-      CTPP::CDT& layer = layers[i];
+      Fmi::CDT& layer = layers[i];
       if (!layer.Exists("name"))
         continue;
 

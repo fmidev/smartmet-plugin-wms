@@ -23,13 +23,13 @@
 
 #include "Attributes.h"
 #include "Layer.h"
-#include <ctpp2/CDT.hpp>
 #include <engines/gis/MapOptions.h>
 #include <engines/osm/Scene.h>
 #include <json/value.h>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <macgyver/CDT.h>
 #include <optional>
 #include <string>
 #include <utility>
@@ -54,8 +54,8 @@ class OSMLayer : public Layer
             const Config& theConfig,
             const Properties& theProperties) override;
 
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) override;
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) override;
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) override;
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) override;
   void addMVTLayer(class MVTTileBuilder& builder, State& theState) override;
 
   // Layer interface: for vector tile datasets, returns the MVT tile at the
@@ -82,12 +82,12 @@ class OSMLayer : public Layer
 
   void initFeatureSets(Json::Value& theJson, const Config& theConfig);
   static FeatureSet parseFeatureSet(Json::Value& theJson, const Config& theConfig);
-  CTPP::CDT generateFeatureSet(CTPP::CDT& theGlobals,
+  Fmi::CDT generateFeatureSet(Fmi::CDT& theGlobals,
                                const FeatureSet& theFeatureSet,
                                State& theState,
                                int& theMapId) const;
-  void addPath(CTPP::CDT& theGlobals,
-               CTPP::CDT& theGroupCdt,
+  void addPath(Fmi::CDT& theGlobals,
+               Fmi::CDT& theGroupCdt,
                const OGRGeometry& theGeom,
                const FeatureSet& theFeatureSet,
                const State& theState,
@@ -98,7 +98,7 @@ class OSMLayer : public Layer
 
   // ---- Vector tile datasets (alternative to PostGIS feature_sets) ----
   bool isDataset() const { return !itsOptions.dataset.empty(); }
-  void generateDataset(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
+  void generateDataset(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState);
   void initDataset(Json::Value& theJson);
   void parseOverrides(const Json::Value& theJson);
   void parseSources(const Json::Value& theJson);

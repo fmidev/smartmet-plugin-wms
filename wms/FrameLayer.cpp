@@ -8,10 +8,10 @@
 #include "State.h"
 #include "TextUtility.h"
 #include <boost/algorithm/string.hpp>
-#include <ctpp2/CDT.hpp>
 #include <gis/Box.h>
 #include <gis/SpatialReference.h>
 #include <json/value.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -324,14 +324,14 @@ void FrameLayer::init(Json::Value& theJson,
  */
 // ----------------------------------------------------------------------
 
-void FrameLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void FrameLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
     const auto box = projection.getBox();
     const auto& crs = projection.getCRS();
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     if (!theState.inDefs())
     {
       group_cdt["start"] = "<g";
@@ -344,7 +344,7 @@ void FrameLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     //    std::string iri = Fmi::to_string(937);
     std::string iri = qid;
 
-    CTPP::CDT frame_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT frame_cdt(Fmi::CDT::HASH_VAL);
     frame_cdt["iri"] = iri;
     frame_cdt["type"] = Geometry::name(*itsGeom, theState.getType());
 
@@ -364,7 +364,7 @@ void FrameLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     if (!theState.inDefs())
     {
       // Add the SVG use element
-      CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
       tag_cdt["start"] = "<use";
       tag_cdt["end"] = "/>";
       theState.addAttributes(theGlobals, tag_cdt, attributes);
@@ -380,10 +380,10 @@ void FrameLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
   }
 }
 
-void FrameLayer::addScaleNumber(CTPP::CDT& theLayersCdt, double x, double y, const std::string& num)
+void FrameLayer::addScaleNumber(Fmi::CDT& theLayersCdt, double x, double y, const std::string& num)
 {
   // add coordinate number
-  CTPP::CDT textCdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT textCdt(Fmi::CDT::HASH_VAL);
   textCdt["start"] = "<text";
   textCdt["end"] = "</text>";
   textCdt["cdata"] = Fmi::safexmlescape(num);
@@ -397,9 +397,9 @@ void FrameLayer::addScaleNumber(CTPP::CDT& theLayersCdt, double x, double y, con
   theLayersCdt.PushBack(textCdt);
 }
 
-void FrameLayer::addTic(CTPP::CDT& theLayersCdt, double x1, double y1, double x2, double y2)
+void FrameLayer::addTic(Fmi::CDT& theLayersCdt, double x1, double y1, double x2, double y2)
 {
-  CTPP::CDT lineCdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT lineCdt(Fmi::CDT::HASH_VAL);
   lineCdt["start"] = "<line";
   lineCdt["end"] = "</line>";
   lineCdt["attributes"]["x1"] = Fmi::to_string(x1);
@@ -412,7 +412,7 @@ void FrameLayer::addTic(CTPP::CDT& theLayersCdt, double x1, double y1, double x2
   theLayersCdt.PushBack(lineCdt);
 }
 
-void FrameLayer::addLatitudeTics(CTPP::CDT& theLayersCdt,
+void FrameLayer::addLatitudeTics(Fmi::CDT& theLayersCdt,
                                  LonLatToXYTransformation& transformation,
                                  const std::map<double, TicInfo>& latitudeTics,
                                  const text_style_t& labelStyle,
@@ -456,7 +456,7 @@ void FrameLayer::addLatitudeTics(CTPP::CDT& theLayersCdt,
   }
 }
 
-void FrameLayer::addLongitudeTics(CTPP::CDT& theLayersCdt,
+void FrameLayer::addLongitudeTics(Fmi::CDT& theLayersCdt,
                                   LonLatToXYTransformation& transformation,
                                   const std::map<double, TicInfo>& longitudeTics,
                                   const text_style_t& labelStyle,
@@ -504,7 +504,7 @@ void FrameLayer::addLongitudeTics(CTPP::CDT& theLayersCdt,
   }
 }
 
-void FrameLayer::addScale(CTPP::CDT& theLayersCdt, const State& /* theState */)
+void FrameLayer::addScale(Fmi::CDT& theLayersCdt, const State& /* theState */)
 {
   if (!itsScale)
     return;
@@ -544,7 +544,7 @@ void FrameLayer::addScale(CTPP::CDT& theLayersCdt, const State& /* theState */)
  */
 // ----------------------------------------------------------------------
 
-void FrameLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void FrameLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

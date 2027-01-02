@@ -6,10 +6,10 @@
 #include <utility>
 #include <vector>
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
-}  // namespace CTPP
+}  // namespace Fmi
 namespace SmartMet::Plugin::Dali
 {
 class State;
@@ -75,8 +75,8 @@ class TextTable
   void addContent(const Json::Value& tableDataJson);
   void makeTable(const Attributes& theFrameAttributes,
                  const Attributes& theTextAttributes,
-                 CTPP::CDT& theGlobals,
-                 CTPP::CDT& theLayersCdt,
+                 Fmi::CDT& theGlobals,
+                 Fmi::CDT& theLayersCdt,
                  const State& theState) const;
 
  private:

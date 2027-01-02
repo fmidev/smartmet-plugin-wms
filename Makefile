@@ -2,7 +2,7 @@ SUBNAME = wms
 SPEC = smartmet-plugin-$(SUBNAME)
 INCDIR = smartmet/plugins/$(SUBNAME)
 
-REQUIRES = gdal jsoncpp cairo fmt librsvg ctpp2 configpp webp icu-i18n
+REQUIRES = gdal jsoncpp cairo fmt librsvg configpp webp icu-i18n
 
 include $(or $(PREFIX),$(shell smartbuildcfg --prefix))/share/smartmet/devel/makefile.inc
 
@@ -62,7 +62,6 @@ LIBS += $(PREFIX_LDFLAGS) \
 # Templates
 
 TEMPLATES = $(wildcard tmpl/*.tmpl)
-BYTECODES = $(TEMPLATES:%.tmpl=%.c2t)
 
 # What to install
 
@@ -113,7 +112,7 @@ INCLUDES := -I$(SUBNAME) $(INCLUDES)
 
 # The rules
 
-all: objdir proto $(LIBFILE) templates
+all: objdir proto $(LIBFILE)
 debug: all
 release: all
 profile: all
@@ -155,7 +154,6 @@ clean:
 	rm -rf $(objdir)
 	rm -f $(SUBNAME)/vector_tile.pb.h $(SUBNAME)/vector_tile.pb.cc
 	find . -name '*~' -exec rm -f {} ';'
-	find . -name '*.c2t' -exec rm -f {} ';'
 	find . -name '*.d' -exec rm -f {} ';'
 	find . -name '.#*' -exec rm -f {} ';'
 	$(MAKE) -C test $@
@@ -180,7 +178,7 @@ install:
 	@mkdir -p $(plugindir)
 	$(INSTALL_PROG) $(LIBFILE) $(plugindir)/$(LIBFILE)
 	@mkdir -p $(datadir)/smartmet/wms
-	@list=`ls -1 tmpl/*.c2t`; \
+	@list=`ls -1 tmpl/*.tmpl`; \
 	echo $(INSTALL_DATA) $$list "$(datadir)/smartmet/wms"; \
         $(INSTALL_DATA) $$list "$(datadir)/smartmet/wms";
 	@mkdir -p $(datadir)/smartmet/config-schema
@@ -224,14 +222,10 @@ obj/gridding/%.o: $(SUBNAME)/gridding/%.cpp
 obj/press/%.o: $(SUBNAME)/press/%.cpp
 	$(CXX) $(CFLAGS) $(INCLUDES) -c -MD -MF obj/press/$*.d -MT $@ -o $@ $<
 
-templates: $(BYTECODES)
-
-%.c2t:	%.tmpl
-	ctpp2c $< $@
-
-# Templates which include others
-tmpl/wms_get_capabilities_xml.c2t: tmpl/wms_get_capabilities_layer.tmpl
-tmpl/wms_get_capabilities_json.c2t: tmpl/wms_get_capabilities_layer_json.tmpl
+# The templates are used as such, there is nothing to compile.
+# The target remains since the tests ask for it.
+.PHONY: templates
+templates:
 
 -include $(wildcard obj/*.d)
 -include $(wildcard obj/wms/*.d)

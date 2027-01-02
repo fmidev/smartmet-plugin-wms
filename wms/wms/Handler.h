@@ -17,12 +17,9 @@
 #include <string>
 #include <vector>
 
-namespace CTPP
-{
-class CDT;
-}  // namespace CTPP
 namespace Fmi
 {
+class CDT;
 class Exception;
 }  // namespace Fmi
 namespace SmartMet::Plugin::OGC
@@ -153,7 +150,7 @@ class Handler
                                                   Spine::HTTP::Response& theResponse,
                                                   Dali::Product& theProduct,
                                                   std::size_t product_hash);
-  std::optional<QueryStatus> generateSvg(CTPP::CDT& hash,
+  std::optional<QueryStatus> generateSvg(Fmi::CDT& hash,
                                          std::string& output,
                                          const Fmi::SharedFormatter& tmpl,
                                          Dali::State& theState,

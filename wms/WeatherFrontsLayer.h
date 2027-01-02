@@ -25,10 +25,10 @@
 #include <string>
 #include <vector>
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
-}  // namespace CTPP
+}  // namespace Fmi
 namespace SmartMet::Plugin::Dali
 {
 enum class FrontType;
@@ -61,9 +61,9 @@ class WeatherFrontsLayer : public Layer
             const Config& theConfig,
             const Properties& theProperties) override;
 
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) override;
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) override;
 
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) override;
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) override;
 
   std::size_t hash_value(const State& theState) const override;
 
@@ -71,8 +71,8 @@ class WeatherFrontsLayer : public Layer
   // Render a single front as a <path> def + <use> stroke + glyph group.
   void renderFrontLine(const std::vector<std::pair<double, double>>& screenPts,
                        FrontType type,
-                       CTPP::CDT& theGlobals,
-                       CTPP::CDT& theLayersCdt,
+                       Fmi::CDT& theGlobals,
+                       Fmi::CDT& theLayersCdt,
                        const State& theState) const;
 
   const FrontStyle& styleFor(FrontType type) const;

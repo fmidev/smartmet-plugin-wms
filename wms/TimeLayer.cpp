@@ -9,7 +9,6 @@
 #include "Projection.h"
 #include "State.h"
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/geonames/Engine.h>
 #include <engines/grid/Engine.h>
 #include <engines/querydata/Q.h>
@@ -22,6 +21,7 @@
 #include <grid-content/queryServer/definition/QueryParameter.h>
 #include <grid-files/common/AttributeList.h>
 #include <json/value.h>
+#include <macgyver/CDT.h>
 #include <macgyver/DateTime.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
@@ -211,7 +211,7 @@ void TimeLayer::init(Json::Value& theJson,
  */
 // ----------------------------------------------------------------------
 
-void TimeLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void TimeLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -350,7 +350,7 @@ std::string TimeLayer::timeText(const Fmi::DateTime& valid_time,
  */
 // ----------------------------------------------------------------------
 
-void TimeLayer::setTextPosition(CTPP::CDT& text_cdt) const
+void TimeLayer::setTextPosition(Fmi::CDT& text_cdt) const
 {
   const auto& box = projection.getBox();
 
@@ -360,7 +360,7 @@ void TimeLayer::setTextPosition(CTPP::CDT& text_cdt) const
     text_cdt["attributes"]["y"] = ((*y) >= 0 ? (*y) : box.height() + (*y));
 }
 
-void TimeLayer::generate_gridEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void TimeLayer::generate_gridEngine(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -481,7 +481,7 @@ void TimeLayer::generate_gridEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersC
 
     // Generate a <text>cdata<text> layer
 
-    CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT text_cdt(Fmi::CDT::HASH_VAL);
     text_cdt["start"] = "<text";
     text_cdt["end"] = "</text>";
 
@@ -512,7 +512,7 @@ void TimeLayer::generate_gridEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersC
   }
 }
 
-void TimeLayer::generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void TimeLayer::generate_qEngine(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -541,7 +541,7 @@ void TimeLayer::generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt,
 
     // Generate a <text>cdata<text> layer
 
-    CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT text_cdt(Fmi::CDT::HASH_VAL);
     text_cdt["start"] = "<text";
     text_cdt["end"] = "</text>";
 
@@ -583,7 +583,7 @@ void TimeLayer::generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt,
  */
 // ----------------------------------------------------------------------
 
-void TimeLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void TimeLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

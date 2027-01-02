@@ -13,11 +13,11 @@
 #include "ParameterInfo.h"
 #include "State.h"
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/querydata/Q.h>
 #include <fmt/format.h>
 #include <json/value.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -251,11 +251,11 @@ void HovmoellerLayer::renderTimeLevel(std::ostringstream& svg,
 
 // ----------------------------------------------------------------------
 /*!
- * \brief Generate SVG content into the CTPP CDT
+ * \brief Generate SVG content into the CDT
  */
 // ----------------------------------------------------------------------
 
-void HovmoellerLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void HovmoellerLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -314,7 +314,7 @@ void HovmoellerLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, S
 
     // ---- assemble CDT layer entry ----
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
     theState.addAttributes(theGlobals, group_cdt, attributes);

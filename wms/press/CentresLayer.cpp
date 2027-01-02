@@ -6,10 +6,10 @@
 #include "press/LocalExtrema.h"
 #include "press/Settings.h"
 #include "press/TableJson.h"
-#include <ctpp2/CDT.hpp>
 #include <engines/geonames/Engine.h>
 #include <gis/Box.h>
 #include <gis/DEM.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -93,8 +93,8 @@ CentresLayer::Mark parseMark(Json::Value& theJson, const char* theName, const Co
   return mark;
 }
 
-void addMark(CTPP::CDT& theGlobals,
-             CTPP::CDT& theGroup,
+void addMark(Fmi::CDT& theGlobals,
+             Fmi::CDT& theGroup,
              State& theState,
              const CentresLayer::Mark& theMark,
              const NumberFormat& theFormat,
@@ -484,7 +484,7 @@ void CentresLayer::init(Json::Value& theJson,
  */
 // ----------------------------------------------------------------------
 
-void CentresLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void CentresLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -556,10 +556,10 @@ void CentresLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
     if (!qid.empty() && attrs.value("id").empty())
       attrs.add("id", qid);
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
-    group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    group_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
     theState.addAttributes(theGlobals, group_cdt, attrs);
 
     const auto nx = static_cast<unsigned long>(info->GridXNumber());
@@ -598,7 +598,7 @@ void CentresLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
  */
 // ----------------------------------------------------------------------
 
-void CentresLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void CentresLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

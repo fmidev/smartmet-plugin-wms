@@ -17,7 +17,6 @@
 #include "Select.h"
 #include "State.h"
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/grid/Engine.h>
 #include <engines/querydata/ParameterOptions.h>
 #include <fmt/printf.h>
@@ -33,6 +32,7 @@
 #include <grid-files/grid/Typedefs.h>
 #include <json/value.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/LocalDateTime.h>
@@ -299,8 +299,8 @@ void SymbolLayer::init(Json::Value& theJson,
  */
 // ----------------------------------------------------------------------
 
-bool SymbolLayer::symbolTag(CTPP::CDT& theGlobals,
-                            CTPP::CDT& tag_cdt,
+bool SymbolLayer::symbolTag(Fmi::CDT& theGlobals,
+                            Fmi::CDT& tag_cdt,
                             State& theState,
                             const Positions::Point& point,
                             double value) const
@@ -362,8 +362,8 @@ bool SymbolLayer::symbolTag(CTPP::CDT& theGlobals,
  */
 // ----------------------------------------------------------------------
 
-int SymbolLayer::addGridSymbols(CTPP::CDT& theGlobals,
-                                CTPP::CDT& group_cdt,
+int SymbolLayer::addGridSymbols(Fmi::CDT& theGlobals,
+                                Fmi::CDT& group_cdt,
                                 State& theState,
                                 const std::vector<PointData>& pointvalues,
                                 double xmultiplier,
@@ -388,7 +388,7 @@ int SymbolLayer::addGridSymbols(CTPP::CDT& theGlobals,
 
     // Start generating the hash
 
-    CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
     if (!symbolTag(theGlobals, tag_cdt, theState, point, value))
       continue;
 
@@ -403,8 +403,8 @@ int SymbolLayer::addGridSymbols(CTPP::CDT& theGlobals,
  */
 // ----------------------------------------------------------------------
 
-int SymbolLayer::addSymbols(CTPP::CDT& theGlobals,
-                            CTPP::CDT& group_cdt,
+int SymbolLayer::addSymbols(Fmi::CDT& theGlobals,
+                            Fmi::CDT& group_cdt,
                             State& theState,
                             const std::vector<PointData>& pointvalues,
                             double xmultiplier,
@@ -429,7 +429,7 @@ int SymbolLayer::addSymbols(CTPP::CDT& theGlobals,
 
     // Start generating the hash
 
-    CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
     if (!symbolTag(theGlobals, tag_cdt, theState, point, value))
       continue;
 
@@ -572,7 +572,7 @@ void SymbolLayer::addGridParameter(const Engine::Grid::Engine& gridEngine,
  */
 // ----------------------------------------------------------------------
 
-void SymbolLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void SymbolLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -598,8 +598,8 @@ void SymbolLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State
   }
 }
 
-void SymbolLayer::generate_gridEngine(CTPP::CDT& theGlobals,
-                                      CTPP::CDT& theLayersCdt,
+void SymbolLayer::generate_gridEngine(Fmi::CDT& theGlobals,
+                                      Fmi::CDT& theLayersCdt,
                                       State& theState)
 {
   try
@@ -761,7 +761,7 @@ void SymbolLayer::generate_gridEngine(CTPP::CDT& theGlobals,
 
     // Begin a G-group, put arrows into it as tags
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
 
@@ -791,7 +791,7 @@ void SymbolLayer::generate_gridEngine(CTPP::CDT& theGlobals,
   }
 }
 
-void SymbolLayer::generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void SymbolLayer::generate_qEngine(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -876,7 +876,7 @@ void SymbolLayer::generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCd
 
     // Begin a G-group, put arrows into it as tags
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
 
@@ -931,7 +931,7 @@ void SymbolLayer::addGridParameterInfo(ParameterInfos& infos, const State& theSt
  */
 // ----------------------------------------------------------------------
 
-void SymbolLayer::getFeatureInfo(CTPP::CDT& theInfo, const State& theState)
+void SymbolLayer::getFeatureInfo(Fmi::CDT& theInfo, const State& theState)
 {
   try
   {

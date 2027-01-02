@@ -6,8 +6,8 @@
 #include "press/Settings.h"
 #include "press/TableJson.h"
 #include "press/TimeFormat.h"
-#include <ctpp2/CDT.hpp>
 #include <engines/geonames/Engine.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/LocalDateTime.h>
@@ -245,7 +245,7 @@ std::vector<std::optional<double>> observationValues(const ChartLayer::Series& t
 }
 
 // A line, rect or polyline with the default stroke the CSS of the class can override
-CTPP::CDT stroked(const std::string& theTag, const std::string& theClass)
+Fmi::CDT stroked(const std::string& theTag, const std::string& theClass)
 {
   auto cdt = element(theTag, theClass);
   cdt["attributes"]["fill"] = "none";
@@ -253,7 +253,7 @@ CTPP::CDT stroked(const std::string& theTag, const std::string& theClass)
   return cdt;
 }
 
-CTPP::CDT anchoredText(double theX,
+Fmi::CDT anchoredText(double theX,
                        double theY,
                        const std::string& theClass,
                        const std::string& theText,
@@ -264,7 +264,7 @@ CTPP::CDT anchoredText(double theX,
   return cdt;
 }
 
-void addDash(CTPP::CDT& theCdt, const std::vector<double>& theDash)
+void addDash(Fmi::CDT& theCdt, const std::vector<double>& theDash)
 {
   if (theDash.empty())
     return;
@@ -512,7 +512,7 @@ std::size_t ChartLayer::seriesModelHash(const Series& theSeries, const State& th
  */
 // ----------------------------------------------------------------------
 
-void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void ChartLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -624,10 +624,10 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     if (!qid.empty() && attrs.value("id").empty())
       attrs.add("id", qid);
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
-    group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    group_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
     theState.addAttributes(theGlobals, group_cdt, attrs);
 
     // No values at all: no y axis and no lines
@@ -792,7 +792,7 @@ void ChartLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
  */
 // ----------------------------------------------------------------------
 
-void ChartLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void ChartLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

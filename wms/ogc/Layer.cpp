@@ -94,7 +94,7 @@ double clamp_longitude(double lon)
 // Set the longitude range of an EX_GeographicBoundingBox. Wrapping the edges separately into
 // [-180...180] would turn for example 0...359.9 into 0...-0.1 and 180.000001 into -179.999999,
 // hence ranges spanning the globe or crossing the antimeridian are given as -180...180.
-void set_longitude_range(CTPP::CDT& theBBox, double theWest, double theEast)
+void set_longitude_range(Fmi::CDT& theBBox, double theWest, double theEast)
 {
   double west = clamp_longitude(theWest);
   double east = clamp_longitude(theEast);
@@ -2057,10 +2057,10 @@ void Layer::initProjectedBBoxes()
 namespace
 {
 // The interval dimensions of a layer in capabilities
-CTPP::CDT interval_dimension_cdt(const IntervalDimension& intervalDimension)
+Fmi::CDT interval_dimension_cdt(const IntervalDimension& intervalDimension)
 {
-  CTPP::CDT interval_dimension_list(CTPP::CDT::ARRAY_VAL);
-  CTPP::CDT interval_dimension_start(CTPP::CDT::HASH_VAL);
+  Fmi::CDT interval_dimension_list(Fmi::CDT::ARRAY_VAL);
+  Fmi::CDT interval_dimension_start(Fmi::CDT::HASH_VAL);
 
   interval_dimension_start["name"] = "interval_start";
   interval_dimension_start["units"] = "minute";
@@ -2069,7 +2069,7 @@ CTPP::CDT interval_dimension_cdt(const IntervalDimension& intervalDimension)
   interval_dimension_start["default"] = intervalDimension.getDefaultStartInterval();
   interval_dimension_start["value"] = intervalDimension.getStartIntervals();
 
-  CTPP::CDT interval_dimension_end(CTPP::CDT::HASH_VAL);
+  Fmi::CDT interval_dimension_end(Fmi::CDT::HASH_VAL);
   interval_dimension_end["name"] = "interval_end";
   interval_dimension_end["units"] = "minute";
   interval_dimension_end["multiple_values"] = 0;
@@ -2083,10 +2083,10 @@ CTPP::CDT interval_dimension_cdt(const IntervalDimension& intervalDimension)
 }
 
 // The ensemble member dimension of a layer in capabilities
-CTPP::CDT member_dimension_cdt(const MemberDimension& memberDimension)
+Fmi::CDT member_dimension_cdt(const MemberDimension& memberDimension)
 {
-  CTPP::CDT member_dimension_list(CTPP::CDT::ARRAY_VAL);
-  CTPP::CDT member_dimension(CTPP::CDT::HASH_VAL);
+  Fmi::CDT member_dimension_list(Fmi::CDT::ARRAY_VAL);
+  Fmi::CDT member_dimension(Fmi::CDT::HASH_VAL);
   member_dimension["name"] = "member";
   member_dimension["units"] = "";
   member_dimension["multiple_values"] = 0;
@@ -2098,9 +2098,9 @@ CTPP::CDT member_dimension_cdt(const MemberDimension& memberDimension)
 }
 
 // A bounding box entry in capabilities
-CTPP::CDT bbox_cdt(const std::string& id, double minx, double miny, double maxx, double maxy)
+Fmi::CDT bbox_cdt(const std::string& id, double minx, double miny, double maxx, double maxy)
 {
-  CTPP::CDT bb(CTPP::CDT::HASH_VAL);
+  Fmi::CDT bb(Fmi::CDT::HASH_VAL);
   bb["crs"] = id;
   bb["minx"] = minx;
   bb["miny"] = miny;
@@ -2112,7 +2112,7 @@ CTPP::CDT bbox_cdt(const std::string& id, double minx, double miny, double maxx,
 // The bounding box of the layer in a reference. WMS 1.3.0 gives the coordinates in the axis
 // order of the reference, as GetMap reads the BBOX: latitude or northing first for example in
 // EPSG:4326 and EPSG:3035, longitude or easting first for example in CRS:84 and EPSG:3067.
-CTPP::CDT crs_bbox_cdt(const std::string& id,
+Fmi::CDT crs_bbox_cdt(const std::string& id,
                        const SupportedReference& ref,
                        double west,
                        double south,
@@ -2124,14 +2124,14 @@ CTPP::CDT crs_bbox_cdt(const std::string& id,
   return bbox_cdt(id, west, south, east, north);
 }
 
-CTPP::CDT crs_bbox_cdt(const std::string& id,
+Fmi::CDT crs_bbox_cdt(const std::string& id,
                        const SupportedReference& ref,
                        const Spine::BoundingBox& box)
 {
   return crs_bbox_cdt(id, ref, box.xMin, box.yMin, box.xMax, box.yMax);
 }
 
-CTPP::CDT crs_bbox_cdt(const std::string& id, const SupportedReference& ref, const Fmi::BBox& box)
+Fmi::CDT crs_bbox_cdt(const std::string& id, const SupportedReference& ref, const Fmi::BBox& box)
 {
   return crs_bbox_cdt(id, ref, box.west, box.south, box.east, box.north);
 }
@@ -2143,7 +2143,7 @@ CTPP::CDT crs_bbox_cdt(const std::string& id, const SupportedReference& ref, con
  */
 // ----------------------------------------------------------------------
 
-void Layer::addBaseInfo(CTPP::CDT& layer,
+void Layer::addBaseInfo(Fmi::CDT& layer,
                         const std::string& language,
                         const std::string& defaultLanguage) const
 {
@@ -2168,7 +2168,7 @@ void Layer::addBaseInfo(CTPP::CDT& layer,
     layer["fixed_height"] = *fixed_height;
   if (keywords)
   {
-    CTPP::CDT kwords(CTPP::CDT::ARRAY_VAL);
+    Fmi::CDT kwords(Fmi::CDT::ARRAY_VAL);
     for (const auto& kword : *keywords)
       kwords.PushBack(kword);
     layer["keyword"] = kwords;
@@ -2181,10 +2181,10 @@ void Layer::addBaseInfo(CTPP::CDT& layer,
  */
 // ----------------------------------------------------------------------
 
-void Layer::addCrsInfo(CTPP::CDT& layer) const
+void Layer::addCrsInfo(Fmi::CDT& layer) const
 {
-  CTPP::CDT layer_crs_list(CTPP::CDT::ARRAY_VAL);
-  CTPP::CDT layer_bbox_list(CTPP::CDT::ARRAY_VAL);
+  Fmi::CDT layer_crs_list(Fmi::CDT::ARRAY_VAL);
+  Fmi::CDT layer_bbox_list(Fmi::CDT::ARRAY_VAL);
 
   for (const auto& id_ref : refs)
   {
@@ -2223,7 +2223,7 @@ void Layer::addCrsInfo(CTPP::CDT& layer) const
   }
 }
 
-std::optional<CTPP::CDT> Layer::getLayerBaseInfo(const std::string& language,
+std::optional<Fmi::CDT> Layer::getLayerBaseInfo(const std::string& language,
                                                  const std::string& defaultLanguage,
                                                  bool show_hidden) const
 {
@@ -2232,7 +2232,7 @@ std::optional<CTPP::CDT> Layer::getLayerBaseInfo(const std::string& language,
     if (hidden && !show_hidden)
       return {};
 
-    CTPP::CDT layer(CTPP::CDT::HASH_VAL);
+    Fmi::CDT layer(Fmi::CDT::HASH_VAL);
 
     // Layer name, title and abstract
     addBaseInfo(layer, language, defaultLanguage);
@@ -2245,7 +2245,7 @@ std::optional<CTPP::CDT> Layer::getLayerBaseInfo(const std::string& language,
   }
 }
 
-std::optional<CTPP::CDT> Layer::getGeographicBoundingBoxInfo(bool show_hidden) const
+std::optional<Fmi::CDT> Layer::getGeographicBoundingBoxInfo(bool show_hidden) const
 {
   try
   {
@@ -2253,9 +2253,9 @@ std::optional<CTPP::CDT> Layer::getGeographicBoundingBoxInfo(bool show_hidden) c
       return {};
 
     // Layer geographic bounding boxes
-    CTPP::CDT layer(CTPP::CDT::HASH_VAL);
+    Fmi::CDT layer(Fmi::CDT::HASH_VAL);
 
-    CTPP::CDT layer_bbox(CTPP::CDT::HASH_VAL);
+    Fmi::CDT layer_bbox(Fmi::CDT::HASH_VAL);
     set_longitude_range(layer_bbox, geographicBoundingBox.xMin, geographicBoundingBox.xMax);
     layer_bbox["south_bound_latitude"] = clamp_latitude(geographicBoundingBox.yMin);
     layer_bbox["north_bound_latitude"] = clamp_latitude(geographicBoundingBox.yMax);
@@ -2269,20 +2269,20 @@ std::optional<CTPP::CDT> Layer::getGeographicBoundingBoxInfo(bool show_hidden) c
   }
 }
 
-std::optional<CTPP::CDT> Layer::getProjectedBoundingBoxInfo(bool show_hidden) const
+std::optional<Fmi::CDT> Layer::getProjectedBoundingBoxInfo(bool show_hidden) const
 {
   try
   {
     if (hidden && !show_hidden)
       return {};
 
-    CTPP::CDT layer(CTPP::CDT::HASH_VAL);
+    Fmi::CDT layer(Fmi::CDT::HASH_VAL);
 
     // Layer CRS list and their bounding boxes
     if (!refs.empty())
     {
-      CTPP::CDT layer_crs_list(CTPP::CDT::ARRAY_VAL);
-      CTPP::CDT layer_bbox_list(CTPP::CDT::ARRAY_VAL);
+      Fmi::CDT layer_crs_list(Fmi::CDT::ARRAY_VAL);
+      Fmi::CDT layer_bbox_list(Fmi::CDT::ARRAY_VAL);
 
       for (const auto& id_ref : refs)
       {
@@ -2358,9 +2358,9 @@ Layer::getLimitedCapabilitiesInterval(const std::optional<Fmi::DateTime>& startt
 namespace
 {
 // The time dimension of a layer in capabilities
-CTPP::CDT time_dimension_cdt(const TimeDimension& td, const std::string& dim_string)
+Fmi::CDT time_dimension_cdt(const TimeDimension& td, const std::string& dim_string)
 {
-  CTPP::CDT layer_dimension(CTPP::CDT::HASH_VAL);
+  Fmi::CDT layer_dimension(Fmi::CDT::HASH_VAL);
   layer_dimension["name"] = "time";
   layer_dimension["units"] = "ISO8601";
   layer_dimension["multiple_values"] = 0;
@@ -2375,9 +2375,9 @@ CTPP::CDT time_dimension_cdt(const TimeDimension& td, const std::string& dim_str
 }
 
 // The reference time dimension listing the available origin times
-CTPP::CDT origintimes_dimension_cdt(const std::vector<Fmi::DateTime>& origintimes)
+Fmi::CDT origintimes_dimension_cdt(const std::vector<Fmi::DateTime>& origintimes)
 {
-  CTPP::CDT reference_time_dimension(CTPP::CDT::HASH_VAL);
+  Fmi::CDT reference_time_dimension(Fmi::CDT::HASH_VAL);
   StepTimeDimension orgintimesDimension(origintimes);
   reference_time_dimension["name"] = "reference_time";
   reference_time_dimension["units"] = "ISO8601";
@@ -2392,7 +2392,7 @@ CTPP::CDT origintimes_dimension_cdt(const std::vector<Fmi::DateTime>& origintime
 }
 }  // namespace
 
-std::optional<CTPP::CDT> Layer::getTimeDimensionInfo(
+std::optional<Fmi::CDT> Layer::getTimeDimensionInfo(
     bool multiple_intervals,
     const std::optional<Fmi::DateTime>& starttime,
     const std::optional<Fmi::DateTime>& endtime,
@@ -2406,9 +2406,9 @@ std::optional<CTPP::CDT> Layer::getTimeDimensionInfo(
 
     auto [time1, time2] = getLimitedCapabilitiesInterval(starttime, endtime);
 
-    CTPP::CDT layer(CTPP::CDT::HASH_VAL);
+    Fmi::CDT layer(Fmi::CDT::HASH_VAL);
 
-    CTPP::CDT layer_dimension_list(CTPP::CDT::ARRAY_VAL);
+    Fmi::CDT layer_dimension_list(Fmi::CDT::ARRAY_VAL);
     if (timeDimensions)
     {
       if (reference_time)
@@ -2422,8 +2422,8 @@ std::optional<CTPP::CDT> Layer::getTimeDimensionInfo(
           if (dim_string.empty())
             return {};
 
-          CTPP::CDT layer_dimension = time_dimension_cdt(td, dim_string);
-          CTPP::CDT reference_time_dimension(CTPP::CDT::HASH_VAL);
+          Fmi::CDT layer_dimension = time_dimension_cdt(td, dim_string);
+          Fmi::CDT reference_time_dimension(Fmi::CDT::HASH_VAL);
           reference_time_dimension["name"] = "reference_time";
           reference_time_dimension["units"] = "ISO8601";
           reference_time_dimension["multiple_values"] = 0;
@@ -2459,14 +2459,14 @@ std::optional<CTPP::CDT> Layer::getTimeDimensionInfo(
   }
 }
 
-std::optional<CTPP::CDT> Layer::getIntervalDimensionInfo(bool show_hidden) const
+std::optional<Fmi::CDT> Layer::getIntervalDimensionInfo(bool show_hidden) const
 {
   try
   {
     if ((hidden && !show_hidden) || !intervalDimension)
       return {};
 
-    CTPP::CDT layer(CTPP::CDT::HASH_VAL);
+    Fmi::CDT layer(Fmi::CDT::HASH_VAL);
     layer["interval_dimension"] = interval_dimension_cdt(*intervalDimension);
 
     return layer;
@@ -2477,19 +2477,19 @@ std::optional<CTPP::CDT> Layer::getIntervalDimensionInfo(bool show_hidden) const
   }
 }
 
-std::optional<CTPP::CDT> Layer::getReferenceDimensionInfo(bool show_hidden) const
+std::optional<Fmi::CDT> Layer::getReferenceDimensionInfo(bool show_hidden) const
 {
   try
   {
     if (hidden && !show_hidden)
       return {};
 
-    CTPP::CDT layer(CTPP::CDT::HASH_VAL);
+    Fmi::CDT layer(Fmi::CDT::HASH_VAL);
 
-    CTPP::CDT layer_dimension_list(CTPP::CDT::ARRAY_VAL);
+    Fmi::CDT layer_dimension_list(Fmi::CDT::ARRAY_VAL);
     if (timeDimensions)
     {
-      CTPP::CDT reference_time_dimension(CTPP::CDT::HASH_VAL);
+      Fmi::CDT reference_time_dimension(Fmi::CDT::HASH_VAL);
       const std::vector<Fmi::DateTime>& origintimes = timeDimensions->getOrigintimes();
       bool showOrigintimes = !origintimes.empty() && !origintimes.front().is_not_a_date_time();
       if (showOrigintimes)
@@ -2519,14 +2519,14 @@ std::optional<CTPP::CDT> Layer::getReferenceDimensionInfo(bool show_hidden) cons
   }
 }
 
-std::optional<CTPP::CDT> Layer::getMemberDimensionInfo(bool show_hidden) const
+std::optional<Fmi::CDT> Layer::getMemberDimensionInfo(bool show_hidden) const
 {
   try
   {
     if (hidden && !show_hidden)
       return {};
 
-    CTPP::CDT layer(CTPP::CDT::HASH_VAL);
+    Fmi::CDT layer(Fmi::CDT::HASH_VAL);
     if (memberDimension)
       layer["member_dimension"] = member_dimension_cdt(*memberDimension);
     return layer;
@@ -2537,19 +2537,19 @@ std::optional<CTPP::CDT> Layer::getMemberDimensionInfo(bool show_hidden) const
   }
 }
 
-std::optional<CTPP::CDT> Layer::getElevationDimensionInfo(bool show_hidden) const
+std::optional<Fmi::CDT> Layer::getElevationDimensionInfo(bool show_hidden) const
 {
   try
   {
     if (hidden && !show_hidden)
       return {};
 
-    CTPP::CDT layer(CTPP::CDT::HASH_VAL);
-    CTPP::CDT layer_dimension_list(CTPP::CDT::ARRAY_VAL);
+    Fmi::CDT layer(Fmi::CDT::HASH_VAL);
+    Fmi::CDT layer_dimension_list(Fmi::CDT::ARRAY_VAL);
 
     if (elevationDimension && elevationDimension->isOK())
     {
-      CTPP::CDT layer_dimension(CTPP::CDT::HASH_VAL);
+      Fmi::CDT layer_dimension(Fmi::CDT::HASH_VAL);
       layer_dimension["name"] = "elevation";
       layer_dimension["units"] = elevationDimension->getLevelName();
       layer_dimension["unit_symbol"] = elevationDimension->getUnitSymbol();
@@ -2571,7 +2571,7 @@ std::optional<CTPP::CDT> Layer::getElevationDimensionInfo(bool show_hidden) cons
   }
 }
 
-std::optional<CTPP::CDT> Layer::getStyleInfo(const std::string& language,
+std::optional<Fmi::CDT> Layer::getStyleInfo(const std::string& language,
                                              const std::string& defaultLanguage,
                                              bool show_hidden) const
 {
@@ -2580,12 +2580,12 @@ std::optional<CTPP::CDT> Layer::getStyleInfo(const std::string& language,
     if (hidden && !show_hidden)
       return {};
 
-    CTPP::CDT layer(CTPP::CDT::HASH_VAL);
+    Fmi::CDT layer(Fmi::CDT::HASH_VAL);
 
     // Layer styles
     if (!itsStyles.empty())
     {
-      CTPP::CDT layer_style_list(CTPP::CDT::ARRAY_VAL);
+      Fmi::CDT layer_style_list(Fmi::CDT::ARRAY_VAL);
       for (const auto& style : itsStyles)
         layer_style_list.PushBack(style.second.getCapabilities(language, defaultLanguage));
 
@@ -2644,7 +2644,7 @@ const std::shared_ptr<TimeDimensions>& Layer::getTimeDimensions() const
   return timeDimensions;
 }
 
-std::optional<CTPP::CDT> Layer::generateGetCapabilities(
+std::optional<Fmi::CDT> Layer::generateGetCapabilities(
     bool multiple_intervals,
     bool show_hidden,
     const Engine::Gis::Engine& /* gisengine */,
@@ -2662,7 +2662,7 @@ std::optional<CTPP::CDT> Layer::generateGetCapabilities(
     // std::cout << "________________________________________________________\n" << *this <<
     // '\n';
 
-    CTPP::CDT layer(CTPP::CDT::HASH_VAL);
+    Fmi::CDT layer(Fmi::CDT::HASH_VAL);
 
     // Layer dimensions handled first in case there is nothing available
 
@@ -2676,7 +2676,7 @@ std::optional<CTPP::CDT> Layer::generateGetCapabilities(
       if (dim_string.empty())
         return {};
 
-      CTPP::CDT layer_dimension_list(CTPP::CDT::ARRAY_VAL);
+      Fmi::CDT layer_dimension_list(Fmi::CDT::ARRAY_VAL);
       layer_dimension_list.PushBack(time_dimension_cdt(td, dim_string));
 
       const std::vector<Fmi::DateTime>& origintimes = timeDimensions->getOrigintimes();
@@ -2695,7 +2695,7 @@ std::optional<CTPP::CDT> Layer::generateGetCapabilities(
     // the same rule.
     if (elevationDimension && elevationDimension->isOK())
     {
-      CTPP::CDT layer_dimension(CTPP::CDT::HASH_VAL);
+      Fmi::CDT layer_dimension(Fmi::CDT::HASH_VAL);
 
       layer_dimension["name"] = "elevation";
       layer_dimension["units"] = elevationDimension->getUnitSymbol();
@@ -2707,7 +2707,7 @@ std::optional<CTPP::CDT> Layer::generateGetCapabilities(
       layer_dimension["value"] = elevationDimension->getCapabilities();
 
       // A list like the other dimensions and getElevationDimensionInfo()
-      CTPP::CDT layer_dimension_list(CTPP::CDT::ARRAY_VAL);
+      Fmi::CDT layer_dimension_list(Fmi::CDT::ARRAY_VAL);
       layer_dimension_list.PushBack(layer_dimension);
       layer["elevation_dimension"] = layer_dimension_list;
     }
@@ -2720,7 +2720,7 @@ std::optional<CTPP::CDT> Layer::generateGetCapabilities(
 
     // Layer geographic bounding boxes
 
-    CTPP::CDT layer_bbox(CTPP::CDT::HASH_VAL);
+    Fmi::CDT layer_bbox(Fmi::CDT::HASH_VAL);
     set_longitude_range(layer_bbox, geographicBoundingBox.xMin, geographicBoundingBox.xMax);
     layer_bbox["south_bound_latitude"] = clamp_latitude(geographicBoundingBox.yMin);
     layer_bbox["north_bound_latitude"] = clamp_latitude(geographicBoundingBox.yMax);
@@ -2735,10 +2735,10 @@ std::optional<CTPP::CDT> Layer::generateGetCapabilities(
 
 #if 0
     {
-      CTPP::CDT layer_attribution(CTPP::CDT::HASH_VAL);
+      Fmi::CDT layer_attribution(Fmi::CDT::HASH_VAL);
       layer_attribution["title"] = "";
       layer_attribution["online_resource"] = "http://www.www.www";
-      CTPP::CDT layer_attribution_logo_url(CTPP::CDT::HASH_VAL);
+      Fmi::CDT layer_attribution_logo_url(Fmi::CDT::HASH_VAL);
       layer_attribution_logo_url["width"] = 0;
       layer_attribution_logo_url["height"] = 0;
       layer_attribution_logo_url["format"] = "png";
@@ -2752,9 +2752,9 @@ std::optional<CTPP::CDT> Layer::generateGetCapabilities(
 
 #if 0
     {
-      CTPP::CDT layer_authority_url_list(CTPP::CDT::ARRAY_VAL);
+      Fmi::CDT layer_authority_url_list(Fmi::CDT::ARRAY_VAL);
 
-      CTPP::CDT layer_authority_url(CTPP::CDT::HASH_VAL);
+      Fmi::CDT layer_authority_url(Fmi::CDT::HASH_VAL);
       layer_authority_url["name"] = "FMI";
       layer_authority_url["online_resource"] = "http://www.www.www";
       layer_authority_url_list.PushBack(layer_authority_url);
@@ -2769,9 +2769,9 @@ std::optional<CTPP::CDT> Layer::generateGetCapabilities(
 
 #if 0
     {
-      CTPP::CDT layer_identifier_list(CTPP::CDT::ARRAY_VAL);
+      Fmi::CDT layer_identifier_list(Fmi::CDT::ARRAY_VAL);
 
-      CTPP::CDT layer_identifier(CTPP::CDT::HASH_VAL);
+      Fmi::CDT layer_identifier(Fmi::CDT::HASH_VAL);
       layer_identifier["authority"] = "FMI";
       layer_identifier["value"] = "foo bar";
       layer_identifier_list.PushBack(layer_identifier);
@@ -2786,9 +2786,9 @@ std::optional<CTPP::CDT> Layer::generateGetCapabilities(
 
 #if 0
     {
-      CTPP::CDT layer_metadata_url_list(CTPP::CDT::ARRAY_VAL);
+      Fmi::CDT layer_metadata_url_list(Fmi::CDT::ARRAY_VAL);
 
-      CTPP::CDT layer_metadata_url(CTPP::CDT::HASH_VAL);
+      Fmi::CDT layer_metadata_url(Fmi::CDT::HASH_VAL);
       layer_metadata_url["type"] = "XML";
       layer_metadata_url["format"] = "XML";
       layer_metadata_url["online_resource"] = "http://www.www.www";
@@ -2804,9 +2804,9 @@ std::optional<CTPP::CDT> Layer::generateGetCapabilities(
 
 #if 0
     {
-      CTPP::CDT layer_data_url_list(CTPP::CDT::ARRAY_VAL);
+      Fmi::CDT layer_data_url_list(Fmi::CDT::ARRAY_VAL);
 
-      CTPP::CDT layer_data_url(CTPP::CDT::HASH_VAL);
+      Fmi::CDT layer_data_url(Fmi::CDT::HASH_VAL);
       layer_data_url["type"] = "XML";
       layer_data_url["format"] = "XML";
       layer_data_url["online_resource"] = "http://www.www.www";
@@ -2821,7 +2821,7 @@ std::optional<CTPP::CDT> Layer::generateGetCapabilities(
     // Layer styles
     if (!itsStyles.empty())
     {
-      CTPP::CDT layer_style_list(CTPP::CDT::ARRAY_VAL);
+      Fmi::CDT layer_style_list(Fmi::CDT::ARRAY_VAL);
 
       for (const auto& item : itsStyles)
         layer_style_list.PushBack(item.second.getCapabilities(language, defaultLanguage));
@@ -2977,16 +2977,16 @@ bool Layer::hasIdenticalProjectedBBox(const std::string& id, const Fmi::BBox& bb
   return (pos != projected_bbox.end() && identical_bbox(bbox, pos->second));
 }
 
-std::optional<CTPP::CDT> Layer::getProjectedBoundingBoxDelta(const Layer& inherited, bool show_hidden) const
+std::optional<Fmi::CDT> Layer::getProjectedBoundingBoxDelta(const Layer& inherited, bool show_hidden) const
 {
   try
   {
     if (hidden && !show_hidden)
       return {};
 
-    CTPP::CDT layer(CTPP::CDT::HASH_VAL);
-    CTPP::CDT delta_crs_list(CTPP::CDT::ARRAY_VAL);
-    CTPP::CDT delta_bbox_list(CTPP::CDT::ARRAY_VAL);
+    Fmi::CDT layer(Fmi::CDT::HASH_VAL);
+    Fmi::CDT delta_crs_list(Fmi::CDT::ARRAY_VAL);
+    Fmi::CDT delta_bbox_list(Fmi::CDT::ARRAY_VAL);
 
     for (const auto& id_ref : refs)
     {

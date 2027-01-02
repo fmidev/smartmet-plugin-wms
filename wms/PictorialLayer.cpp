@@ -4,7 +4,6 @@
 #include "JsonTools.h"
 #include "PictorialPaths.h"
 #include "State.h"
-#include <ctpp2/CDT.hpp>
 #include <engines/grid/Engine.h>
 #include <engines/querydata/Q.h>
 #include <fmt/format.h>
@@ -20,6 +19,7 @@
 #include <grid-files/grid/GridValueList.h>
 #include <json/value.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -588,7 +588,7 @@ void PictorialLayer::readGrid(Nodes& theNodes, const State& theState)
  */
 // ----------------------------------------------------------------------
 
-void PictorialLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void PictorialLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -738,7 +738,7 @@ void PictorialLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
     addCss(theGlobals, theState);
     addClipRect(theLayersCdt, theGlobals, box, theState);
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
     theState.addAttributes(theGlobals, group_cdt, attributes);
@@ -760,7 +760,7 @@ void PictorialLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
  */
 // ----------------------------------------------------------------------
 
-void PictorialLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */) {}
+void PictorialLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */) {}
 
 // ----------------------------------------------------------------------
 /*!

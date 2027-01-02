@@ -6,8 +6,8 @@
 #include "State.h"
 #include "Warnings.h"
 #include "press/LayerCondition.h"
-#include <ctpp2/CDT.hpp>
 #include <json/value.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -104,7 +104,7 @@ void View::check_warnings(Warnings& warnings) const
  */
 // ----------------------------------------------------------------------
 
-void View::generate(CTPP::CDT& theGlobals, CTPP::CDT& theViewCdt, State& theState)
+void View::generate(Fmi::CDT& theGlobals, Fmi::CDT& theViewCdt, State& theState)
 {
   try
   {
@@ -121,7 +121,7 @@ void View::generate(CTPP::CDT& theGlobals, CTPP::CDT& theViewCdt, State& theStat
     if (theState.qidAttributes() && !qid.empty())
       theViewCdt["attributes"]["data-qid"] = Fmi::safexmlescape(qid);
 
-    theViewCdt["layers"] = CTPP::CDT(CTPP::CDT::ARRAY_VAL);
+    theViewCdt["layers"] = Fmi::CDT(Fmi::CDT::ARRAY_VAL);
 
     layers.generate(theGlobals, theViewCdt["layers"], theState);
   }
@@ -148,7 +148,7 @@ void View::addGridParameterInfo(ParameterInfos& infos, const State& theState) co
  */
 // ----------------------------------------------------------------------
 
-void View::getFeatureInfo(CTPP::CDT& theInfo, const State& theState)
+void View::getFeatureInfo(Fmi::CDT& theInfo, const State& theState)
 {
   layers.getFeatureInfo(theInfo, theState);
 }

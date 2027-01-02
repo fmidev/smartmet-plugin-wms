@@ -1,6 +1,6 @@
 #include "Styles.h"
-#include <ctpp2/CDT.hpp>
 #include <json/value.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -94,14 +94,14 @@ void Styles::init(Json::Value& theJson, const Config& /* theConfig */)
  */
 // ----------------------------------------------------------------------
 
-void Styles::generate(CTPP::CDT& theGlobals, State& /* theState */) const
+void Styles::generate(Fmi::CDT& theGlobals, State& /* theState */) const
 {
   try
   {
     // Add to styles
     for (const auto& style : styles)
     {
-      CTPP::CDT css(CTPP::CDT::HASH_VAL);
+      Fmi::CDT css(Fmi::CDT::HASH_VAL);
       for (const auto& setting : style.second)
       {
         css[setting.first] = setting.second;

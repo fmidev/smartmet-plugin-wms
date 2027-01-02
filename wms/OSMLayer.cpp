@@ -17,7 +17,6 @@
 #include "State.h"
 #include "XYTransformation.h"
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/gis/Engine.h>
 #include <engines/osm/Engine.h>
 #include <engines/osm/Style.h>
@@ -26,6 +25,7 @@
 #include <gis/Box.h>
 #include <gis/OGR.h>
 #include <gis/Types.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -120,14 +120,14 @@ std::vector<std::pair<std::string, std::string>> apply_overrides(
 // Add an SVG element to a group. Text halos are marked with paint-order="stroke", which older
 // librsvg versions (2.42 in RHEL8) ignore, drawing the halo over the text. Such text is drawn
 // twice instead: first the halo alone, then the text without a stroke on top of it.
-void addElement(CTPP::CDT& theGroup,
+void addElement(Fmi::CDT& theGroup,
                 const std::string& theTag,
                 const std::vector<std::pair<std::string, std::string>>& theAttributes,
                 const std::string& theContent)
 {
   auto make_tag = [&](auto&& theSelect)
   {
-    CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
     tag_cdt["start"] = "<" + theTag;
     for (const auto& [name, value] : theAttributes)
       theSelect(tag_cdt["attributes"], name, value);
@@ -145,14 +145,14 @@ void addElement(CTPP::CDT& theGroup,
 
   if (!halo)
   {
-    theGroup.PushBack(make_tag([](CTPP::CDT& attrs, const std::string& name,
+    theGroup.PushBack(make_tag([](Fmi::CDT& attrs, const std::string& name,
                                   const std::string& value) { attrs[name] = value; }));
     return;
   }
 
   // The halo: the stroke, and the fill in the stroke colour
   theGroup.PushBack(make_tag(
-      [&](CTPP::CDT& attrs, const std::string& name, const std::string& value)
+      [&](Fmi::CDT& attrs, const std::string& name, const std::string& value)
       {
         if (name == "paint-order" || name == "fill" || name == "fill-opacity")
           return;
@@ -165,7 +165,7 @@ void addElement(CTPP::CDT& theGroup,
 
   // The text without a stroke
   theGroup.PushBack(make_tag(
-      [](CTPP::CDT& attrs, const std::string& name, const std::string& value)
+      [](Fmi::CDT& attrs, const std::string& name, const std::string& value)
       {
         if (name != "paint-order" && name.compare(0, 6, "stroke") != 0)
           attrs[name] = value;
@@ -327,9 +327,9 @@ OGRGeometryPtr clipGeometry(const OGRGeometry& theGeom,
   return geom;
 }
 
-CTPP::CDT makeGroup()
+Fmi::CDT makeGroup()
 {
-  CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
   group_cdt["start"] = "<g";
   group_cdt["end"] = "</g>";
   return group_cdt;
@@ -668,7 +668,7 @@ OSMLayer::FeatureSet OSMLayer::parseFeatureSet(Json::Value& theJson, const Confi
  */
 // ----------------------------------------------------------------------
 
-void OSMLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void OSMLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -705,7 +705,7 @@ void OSMLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& t
  */
 // ----------------------------------------------------------------------
 
-CTPP::CDT OSMLayer::generateFeatureSet(CTPP::CDT& theGlobals,
+Fmi::CDT OSMLayer::generateFeatureSet(Fmi::CDT& theGlobals,
                                        const FeatureSet& theFeatureSet,
                                        State& theState,
                                        int& theMapId) const
@@ -765,7 +765,7 @@ CTPP::CDT OSMLayer::generateFeatureSet(CTPP::CDT& theGlobals,
     if (!pos || !reserveLabel(placed_labels, makeLabelBox(pos->first, pos->second, name)))
       continue;
 
-    CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT text_cdt(Fmi::CDT::HASH_VAL);
     text_cdt["start"] = "<text";
     text_cdt["end"] = "</text>";
     text_cdt["cdata"] = Fmi::safexmlescape(name);
@@ -783,15 +783,15 @@ CTPP::CDT OSMLayer::generateFeatureSet(CTPP::CDT& theGlobals,
  */
 // ----------------------------------------------------------------------
 
-void OSMLayer::addPath(CTPP::CDT& theGlobals,
-                       CTPP::CDT& theGroupCdt,
+void OSMLayer::addPath(Fmi::CDT& theGlobals,
+                       Fmi::CDT& theGroupCdt,
                        const OGRGeometry& theGeom,
                        const FeatureSet& theFeatureSet,
                        const State& theState,
                        int& theMapId) const
 {
   std::string iri = qid + Fmi::to_string(theMapId++);
-  CTPP::CDT map_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT map_cdt(Fmi::CDT::HASH_VAL);
   map_cdt["iri"] = iri;
   map_cdt["type"] = Geometry::name(theGeom, theState.getType());
   map_cdt["layertype"] = "osm";
@@ -800,7 +800,7 @@ void OSMLayer::addPath(CTPP::CDT& theGlobals,
   theState.addPresentationAttributes(map_cdt, theFeatureSet.css, theFeatureSet.attributes);
   theGlobals["paths"][iri] = map_cdt;
 
-  CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
   tag_cdt["start"] = "<use";
   tag_cdt["end"] = "/>";
   tag_cdt["attributes"]["xlink:href"] = "#" + iri;
@@ -911,7 +911,7 @@ std::optional<std::string> OSMLayer::getRawMVTBytes(const State& theState) const
  */
 // ----------------------------------------------------------------------
 
-void OSMLayer::generateDataset(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void OSMLayer::generateDataset(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -970,7 +970,7 @@ void OSMLayer::generateDataset(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, S
  */
 // ----------------------------------------------------------------------
 
-void OSMLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void OSMLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
 }
 

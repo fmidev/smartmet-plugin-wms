@@ -2,7 +2,7 @@
 #include "Attributes.h"
 #include "State.h"
 #include <boost/functional/hash.hpp>
-#include <ctpp2/CDT.hpp>
+#include <macgyver/CDT.h>
 #include <macgyver/LRUCache.h>
 #include <macgyver/StringConversion.h>
 #include <algorithm>
@@ -174,8 +174,8 @@ void addTextField(double xPos,
                   double yPos,
                   const std::vector<std::string>& rows,
                   const Attributes& attributes,
-                  CTPP::CDT& globals,
-                  CTPP::CDT& layersCdt,
+                  Fmi::CDT& globals,
+                  Fmi::CDT& layersCdt,
                   const State& state)
 {
   if (rows.empty())
@@ -188,7 +188,7 @@ void addTextField(double xPos,
 
   for (unsigned int i = 0; i < rows.size(); i++)
   {
-    CTPP::CDT textCdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT textCdt(Fmi::CDT::HASH_VAL);
     textCdt["start"] = "<text";
     textCdt["end"] = "</text>";
     textCdt["cdata"] = Fmi::safexmlescape(rows[i]);
@@ -206,8 +206,8 @@ void addTextField(double xPos,
                   double fieldWidth,
                   const std::vector<std::string>& rows,
                   const Attributes& attributes,
-                  CTPP::CDT& globals,
-                  CTPP::CDT& layersCdt,
+                  Fmi::CDT& globals,
+                  Fmi::CDT& layersCdt,
                   const State& state)
 {
   if (rows.empty())
@@ -229,7 +229,7 @@ void addTextField(double xPos,
 
   for (unsigned int i = 0; i < rows.size(); i++)
   {
-    CTPP::CDT textCdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT textCdt(Fmi::CDT::HASH_VAL);
     textCdt["start"] = "<text";
     textCdt["end"] = "</text>";
     textCdt["cdata"] = Fmi::safexmlescape(rows[i]);

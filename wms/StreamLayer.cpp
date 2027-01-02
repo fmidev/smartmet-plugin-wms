@@ -9,7 +9,6 @@
 #include "State.h"
 #include <boost/math/constants/constants.hpp>
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/grid/Engine.h>
 #include <engines/querydata/ParameterOptions.h>
 #include <fmt/format.h>
@@ -26,6 +25,7 @@
 #include <grid-files/identification/GridDef.h>
 #include <json/value.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/DateTime.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
@@ -636,7 +636,7 @@ std::vector<OGRGeometryPtr> StreamLayer::getStreamsQuerydata(const State& theSta
  */
 // ----------------------------------------------------------------------
 
-void StreamLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void StreamLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -663,7 +663,7 @@ void StreamLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State
       theGlobals["css"][name] = theState.getStyle(*css);
     }
 
-    CTPP::CDT object_cdt;
+    Fmi::CDT object_cdt;
     std::string objectKey;
 
     if (!paraminfo.parameter.empty())
@@ -677,7 +677,7 @@ void StreamLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State
     addClipRect(theLayersCdt, theGlobals, box, theState);
 
     // Generate streamlines as use tags statements inside <g>..</g>
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
 
@@ -762,7 +762,7 @@ void StreamLayer::addGridParameterInfo(ParameterInfos& infos, const State& theSt
  */
 // ----------------------------------------------------------------------
 
-void StreamLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void StreamLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // TODO();
 }

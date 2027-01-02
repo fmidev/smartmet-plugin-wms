@@ -3,8 +3,8 @@
 #include "ParameterInfo.h"
 #include "Projection.h"
 #include "State.h"
-#include <ctpp2/CDT.hpp>
 #include <gis/Box.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -44,7 +44,7 @@ void BackgroundLayer::init(Json::Value& theJson,
  */
 // ----------------------------------------------------------------------
 
-void BackgroundLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void BackgroundLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -79,14 +79,14 @@ void BackgroundLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, S
     // The output consists of a rect tag only. We could output a group
     // only without any tags, but the output is nicer looking this way
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "";
     group_cdt["end"] = "";
-    group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    group_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
 
     // Use tag inside layer instead
 
-    CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
     tag_cdt["start"] = "<rect";
     tag_cdt["end"] = "/>";
     theState.addAttributes(theGlobals, tag_cdt, attributes);
@@ -108,7 +108,7 @@ void BackgroundLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, S
  */
 // ----------------------------------------------------------------------
 
-void BackgroundLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void BackgroundLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

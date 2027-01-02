@@ -11,7 +11,6 @@
 #include "State.h"
 #include "ValueTools.h"
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/geonames/Engine.h>
 #include <engines/observation/Engine.h>
 #include <engines/observation/Settings.h>
@@ -20,6 +19,7 @@
 #include <gis/CoordinateTransformation.h>
 #include <json/value.h>
 #include <locus/QueryOptions.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/StringConversion.h>
 #include <newbase/NFmiGlobals.h>
@@ -274,7 +274,7 @@ void CloudCeilingLayer::init(Json::Value& theJson,
   }
 }
 
-void CloudCeilingLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void CloudCeilingLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -339,7 +339,7 @@ void CloudCeilingLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt,
     // Tags do not work, they do not have cdata enabled in the
     // template
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "";
 
@@ -384,7 +384,7 @@ void CloudCeilingLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt,
  */
 // ----------------------------------------------------------------------
 
-void CloudCeilingLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void CloudCeilingLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // TODO();
 }

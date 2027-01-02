@@ -11,12 +11,12 @@
 #include "Projection.h"
 #include "State.h"
 #include "SyntheticFrontSource.h"
-#include <ctpp2/CDT.hpp>
 #include <fmt/format.h>
 #include <gis/Box.h>
 #include <gis/CoordinateTransformation.h>
 #include <gis/SpatialReference.h>
 #include <json/value.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/StringConversion.h>
 #include <macgyver/Hash.h>
@@ -241,8 +241,8 @@ void WeatherFrontsLayer::init(Json::Value& theJson,
 
 // ======================================================================
 
-void WeatherFrontsLayer::generate(CTPP::CDT& theGlobals,
-                                  CTPP::CDT& theLayersCdt,
+void WeatherFrontsLayer::generate(Fmi::CDT& theGlobals,
+                                  Fmi::CDT& theLayersCdt,
                                   State& theState)
 {
   try
@@ -261,7 +261,7 @@ void WeatherFrontsLayer::generate(CTPP::CDT& theGlobals,
     if (curves.empty())
       return;
 
-    CTPP::CDT layerGroup(CTPP::CDT::HASH_VAL);
+    Fmi::CDT layerGroup(Fmi::CDT::HASH_VAL);
     layerGroup["start"] = "<g";
     layerGroup["end"] = "";
     if (!qid.empty())
@@ -310,8 +310,8 @@ void WeatherFrontsLayer::generate(CTPP::CDT& theGlobals,
 
 void WeatherFrontsLayer::renderFrontLine(const std::vector<std::pair<double, double>>& screenPts,
                                          FrontType type,
-                                         CTPP::CDT& theGlobals,
-                                         CTPP::CDT& theLayersCdt,
+                                         Fmi::CDT& theGlobals,
+                                         Fmi::CDT& theLayersCdt,
                                          const State& theState) const
 {
   if (screenPts.size() < 2)
@@ -322,7 +322,7 @@ void WeatherFrontsLayer::renderFrontLine(const std::vector<std::pair<double, dou
   if (!theState.addId(iri))
     throw Fmi::Exception(BCP, "Non-unique ID for front path").addParameter("ID", iri);
 
-  CTPP::CDT pathCdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT pathCdt(Fmi::CDT::HASH_VAL);
   pathCdt["iri"] = iri;
   pathCdt["data"] = buildPathData(screenPts);
   pathCdt["layertype"] = "front";
@@ -331,11 +331,11 @@ void WeatherFrontsLayer::renderFrontLine(const std::vector<std::pair<double, dou
   const std::string glyphs = buildGlyphGroup(
       screenPts, style.glyph_css, style.glyph1, style.glyph2, style.font_size, style.spacing);
 
-  CTPP::CDT frontCdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT frontCdt(Fmi::CDT::HASH_VAL);
   frontCdt["start"] = "<g";
   frontCdt["attributes"]["class"] = Fmi::safexmlescape("front-" + style.line_css);
 
-  CTPP::CDT useCdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT useCdt(Fmi::CDT::HASH_VAL);
   useCdt["start"] = "<use";
   useCdt["end"] = "/>";
   useCdt["attributes"]["class"] = Fmi::safexmlescape(style.line_css);
@@ -358,7 +358,7 @@ const WeatherFrontsLayer::FrontStyle& WeatherFrontsLayer::styleFor(FrontType typ
 
 // ======================================================================
 
-void WeatherFrontsLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void WeatherFrontsLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // Front curves do not expose per-pixel feature info.
 }

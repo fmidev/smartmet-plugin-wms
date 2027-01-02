@@ -18,7 +18,6 @@
 #include "SubdivideGate.h"
 #include <boost/algorithm/string.hpp>
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/contour/Engine.h>
 #include <engines/gis/Engine.h>
 #include <engines/grid/Engine.h>
@@ -34,6 +33,7 @@
 #include <grid-files/common/AttributeList.h>
 #include <json/value.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -885,9 +885,9 @@ std::vector<OGRGeometryPtr> IsolineLayer::getIsolinesQuerydata(const std::vector
  */
 // ----------------------------------------------------------------------
 
-void IsolineLayer::addIsoline(CTPP::CDT& theGlobals,
-                              CTPP::CDT& object_cdt,
-                              CTPP::CDT& group_cdt,
+void IsolineLayer::addIsoline(Fmi::CDT& theGlobals,
+                              Fmi::CDT& object_cdt,
+                              Fmi::CDT& group_cdt,
                               State& theState,
                               const OGRGeometry& geom,
                               const Isoline& isoline,
@@ -901,7 +901,7 @@ void IsolineLayer::addIsoline(CTPP::CDT& theGlobals,
   if (!theState.addId(iri) && !theState.animation_enabled)
     throw Fmi::Exception(BCP, "Non-unique ID assigned to isoline").addParameter("ID", iri);
 
-  CTPP::CDT isoline_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT isoline_cdt(Fmi::CDT::HASH_VAL);
   isoline_cdt["iri"] = iri;
   isoline_cdt["time"] = Fmi::to_iso_extended_string(getValidTime());
   isoline_cdt["parameter"] = paraminfo.parameter;
@@ -948,7 +948,7 @@ void IsolineLayer::addIsoline(CTPP::CDT& theGlobals,
 
     if (!arcCoordinates.empty())
     {
-      CTPP::CDT arc_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT arc_cdt(Fmi::CDT::HASH_VAL);
       arc_cdt["data"] = arcCoordinates;
       theGlobals["arcs"][theState.insertCounter] = arc_cdt;
       theState.insertCounter++;
@@ -960,7 +960,7 @@ void IsolineLayer::addIsoline(CTPP::CDT& theGlobals,
   }
 
   // Add the SVG use element
-  CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
   tag_cdt["start"] = "<use";
   tag_cdt["end"] = "/>";
   theState.addAttributes(theGlobals, tag_cdt, isoline.attributes);
@@ -974,7 +974,7 @@ void IsolineLayer::addIsoline(CTPP::CDT& theGlobals,
  */
 // ----------------------------------------------------------------------
 
-void IsolineLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void IsolineLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -1019,7 +1019,7 @@ void IsolineLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
       theGlobals["css"][name] = theState.getStyle(*css);
     }
 
-    CTPP::CDT object_cdt;
+    Fmi::CDT object_cdt;
     std::string objectKey = "isoline:" + paraminfo.parameter + ":" + qid;
     object_cdt["objectKey"] = objectKey;
 
@@ -1029,7 +1029,7 @@ void IsolineLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
 
     // Generate isolines as use tags statements inside <g>..</g>
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
     // Add attributes to the group, not the isobands
@@ -1088,7 +1088,7 @@ void IsolineLayer::addGridParameterInfo(ParameterInfos& infos, const State& theS
  */
 // ----------------------------------------------------------------------
 
-void IsolineLayer::getFeatureInfo(CTPP::CDT& theInfo, const State& theState)
+void IsolineLayer::getFeatureInfo(Fmi::CDT& theInfo, const State& theState)
 {
   try
   {

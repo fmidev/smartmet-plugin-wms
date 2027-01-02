@@ -12,10 +12,10 @@
 #include "../ogc/LayerProxy.h"
 #include "../ogc/LegendGraphicSettings.h"
 #include "../ogc/SupportedReference.h"
-#include <ctpp2/CDT.hpp>
 #include <json/value.h>
 #include <macgyver/AtomicSharedPtr.h>
 #include <macgyver/Cache.h>
+#include <macgyver/CDT.h>
 #include <macgyver/DateTime.h>
 #include <chrono>
 #include <ctime>
@@ -138,7 +138,7 @@ class Config
   Config operator=(Config&& other) = delete;
 
 #ifndef WITHOUT_AUTHENTICATION
-  CTPP::CDT getCapabilities(const std::optional<std::string>& apikey,
+  Fmi::CDT getCapabilities(const std::optional<std::string>& apikey,
                             const std::string& language,
                             const std::optional<Fmi::DateTime>& starttime,
                             const std::optional<Fmi::DateTime>& endtime,
@@ -149,7 +149,7 @@ class Config
                             bool multiple_intervals,
                             bool authenticate = true) const;
 #else
-  CTPP::CDT getCapabilities(const std::optional<std::string>& apikey,
+  Fmi::CDT getCapabilities(const std::optional<std::string>& apikey,
                             const std::string& language,
                             const std::optional<Fmi::DateTime>& starttime,
                             const std::optional<Fmi::DateTime>& endtime,
@@ -229,7 +229,7 @@ class Config
                                             const std::string& language) const;
 
   bool inspireExtensionSupported() const;
-  CTPP::CDT getCapabilitiesResponseVariables() const;
+  Fmi::CDT getCapabilitiesResponseVariables() const;
 
   void shutdown();
 
@@ -273,8 +273,8 @@ class Config
   void parse_references();
   void parse_length_units(const libconfig::Config& config);
   void parse_auto2_references(const libconfig::Config& config);
-  CTPP::CDT get_capabilities(const libconfig::Config& config) const;
-  CTPP::CDT get_request(const libconfig::Config& config,
+  Fmi::CDT get_capabilities(const libconfig::Config& config) const;
+  Fmi::CDT get_request(const libconfig::Config& config,
                         const std::string& prefix,
                         const std::string& variable) const;
 
@@ -323,7 +323,7 @@ class Config
   bool itsInspireExtensionSupported = false;
 
   // Valid WMS layers (name -> layer proxy). This must be a shared pointer
-  // and must be used via atomic_load and atomic_store, since CTPP::CDT is not thread safe.
+  // and must be used via atomic_load and atomic_store, since Fmi::CDT is not thread safe.
 
   using LayerMap = std::map<std::string, LayerProxy>;
   Fmi::AtomicSharedPtr<LayerMap> itsLayers;

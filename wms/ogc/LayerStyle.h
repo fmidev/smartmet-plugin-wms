@@ -12,8 +12,8 @@
 #pragma once
 
 #include "../Text.h"
-#include <ctpp2/CDT.hpp>
 #include <iosfwd>
+#include <macgyver/CDT.h>
 #include <optional>
 #include <set>
 #include <string>
@@ -42,7 +42,7 @@ struct LayerStyle
   std::optional<Dali::Text> abstract;
 
   LegendURL legend_url;
-  CTPP::CDT getCapabilities(const std::string& language, const std::string& defaultLanguage) const;
+  Fmi::CDT getCapabilities(const std::string& language, const std::string& defaultLanguage) const;
 };
 
 // Layers with optional alternative styles

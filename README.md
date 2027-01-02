@@ -113,7 +113,7 @@ configure both products and the plugin itself.
 
 The [programmer's tutorial](docs/tutorial.md) walks through the rendering
 pipeline end to end: product JSON, URL overrides, the C++ object model, the
-CTPP2 data tree and templates, SVG to raster conversion, GeoJSON/KML/GeoTIFF/
+data tree and templates, SVG to raster conversion, GeoJSON/KML/GeoTIFF/
 MVT/DataTile outputs, and how WMS, WMTS and OGC API Tiles relate.
 
 [Grid support](docs/grid-support.md) (developer notes) explains how layers get their data

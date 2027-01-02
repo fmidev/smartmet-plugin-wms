@@ -22,12 +22,12 @@ std::ostream& operator<<(std::ostream& ost, const LayerStyle& layerStyle)
   return ost;
 }
 
-CTPP::CDT LayerStyle::getCapabilities(const std::string& language,
+Fmi::CDT LayerStyle::getCapabilities(const std::string& language,
                                        const std::string& defaultLanguage) const
 {
   try
   {
-    CTPP::CDT style(CTPP::CDT::HASH_VAL);
+    Fmi::CDT style(Fmi::CDT::HASH_VAL);
 
     // Style name, title and abstract
 
@@ -46,9 +46,9 @@ CTPP::CDT LayerStyle::getCapabilities(const std::string& language,
 
     // Style legend URL
 
-    CTPP::CDT style_legend_url_list(CTPP::CDT::ARRAY_VAL);
+    Fmi::CDT style_legend_url_list(Fmi::CDT::ARRAY_VAL);
 
-    CTPP::CDT style_legend_url(CTPP::CDT::HASH_VAL);
+    Fmi::CDT style_legend_url(Fmi::CDT::HASH_VAL);
     style_legend_url["format"] = legend_url.format;
     style_legend_url["online_resource"] = legend_url.online_resource;
     if (!legend_url.width.empty() && !legend_url.height.empty())
@@ -64,14 +64,14 @@ CTPP::CDT LayerStyle::getCapabilities(const std::string& language,
 #if 0
     // Style sheet not implemented
 
-    CTPP::CDT style_style_sheet_url(CTPP::CDT::HASH_VAL);
+    Fmi::CDT style_style_sheet_url(Fmi::CDT::HASH_VAL);
     style_style_sheet_url["format"] = "css";
     style_style_sheet_url["online_resource"] = "http://www.www.wwws/style.css";
     style["style_sheet_url"] = style_style_sheet_url;
 
     // Style URL not implemented
 
-    CTPP::CDT style_style_url(CTPP::CDT::HASH_VAL);
+    Fmi::CDT style_style_url(Fmi::CDT::HASH_VAL);
     style_style_url["format"] = "css";
     style_style_url["online_resource"] = "http://www.www.wwws/style.css";
     style["style_url"] = style_style_url;

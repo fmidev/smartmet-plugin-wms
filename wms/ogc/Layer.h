@@ -11,9 +11,9 @@
 #include "LayerStyle.h"
 #include "LegendGraphicInfo.h"
 #include "SupportedReference.h"
-#include <ctpp2/CDT.hpp>
 #include <gis/BBox.h>
 #include <json/value.h>
+#include <macgyver/CDT.h>
 #include <macgyver/DateTime.h>
 #include <spine/Value.h>
 #include <iosfwd>
@@ -51,10 +51,10 @@ class Layer
 {
  private:
   void setProductFile(const std::string& theProductFile);
-  void addBaseInfo(CTPP::CDT& layer,
+  void addBaseInfo(Fmi::CDT& layer,
                    const std::string& language,
                    const std::string& defaultLanguage) const;
-  void addCrsInfo(CTPP::CDT& layer) const;
+  void addCrsInfo(Fmi::CDT& layer) const;
   bool hasIdenticalProjectedBBox(const std::string& id, const Fmi::BBox& bbox) const;
 
  protected:
@@ -134,7 +134,7 @@ class Layer
   // Returns projected bounding box / CRS entries that differ from
   // `inherited`.  If all entries are identical returns an empty optional.
   // Used by LayerHierarchy to emit only the delta vs an ancestor.
-  std::optional<CTPP::CDT> getProjectedBoundingBoxDelta(const Layer& inherited,
+  std::optional<Fmi::CDT> getProjectedBoundingBoxDelta(const Layer& inherited,
                                                         bool show_hidden = false) const;
 
   bool isHidden() const { return hidden; }
@@ -182,7 +182,7 @@ class Layer
   Fmi::DateTime mostCurrentTime(const std::optional<Fmi::DateTime>& reference_time) const;
   // Empty for hidden layers
 
-  std::optional<CTPP::CDT> generateGetCapabilities(
+  std::optional<Fmi::CDT> generateGetCapabilities(
       bool multiple_intervals,
       bool show_hidden,
       const Engine::Gis::Engine& gisengine,
@@ -195,22 +195,22 @@ class Layer
   std::map<std::string, Json::Value> getSubstitutions() const { return itsSubstitutions; }
 
   // Empty for hidden layers unless show_hidden is set
-  std::optional<CTPP::CDT> getLayerBaseInfo(const std::string& language,
+  std::optional<Fmi::CDT> getLayerBaseInfo(const std::string& language,
                                             const std::string& defaultLanguage,
                                             bool show_hidden = false) const;
-  std::optional<CTPP::CDT> getGeographicBoundingBoxInfo(bool show_hidden = false) const;
-  std::optional<CTPP::CDT> getProjectedBoundingBoxInfo(bool show_hidden = false) const;
-  std::optional<CTPP::CDT> getTimeDimensionInfo(
+  std::optional<Fmi::CDT> getGeographicBoundingBoxInfo(bool show_hidden = false) const;
+  std::optional<Fmi::CDT> getProjectedBoundingBoxInfo(bool show_hidden = false) const;
+  std::optional<Fmi::CDT> getTimeDimensionInfo(
       bool multiple_intervals,
       const std::optional<Fmi::DateTime>& starttime,
       const std::optional<Fmi::DateTime>& endtime,
       const std::optional<Fmi::DateTime>& reference_time,
       bool show_hidden = false) const;
-  std::optional<CTPP::CDT> getIntervalDimensionInfo(bool show_hidden = false) const;
-  std::optional<CTPP::CDT> getReferenceDimensionInfo(bool show_hidden = false) const;
-  std::optional<CTPP::CDT> getElevationDimensionInfo(bool show_hidden = false) const;
-  std::optional<CTPP::CDT> getMemberDimensionInfo(bool show_hidden = false) const;
-  std::optional<CTPP::CDT> getStyleInfo(const std::string& language,
+  std::optional<Fmi::CDT> getIntervalDimensionInfo(bool show_hidden = false) const;
+  std::optional<Fmi::CDT> getReferenceDimensionInfo(bool show_hidden = false) const;
+  std::optional<Fmi::CDT> getElevationDimensionInfo(bool show_hidden = false) const;
+  std::optional<Fmi::CDT> getMemberDimensionInfo(bool show_hidden = false) const;
+  std::optional<Fmi::CDT> getStyleInfo(const std::string& language,
                                         const std::string& defaultLanguage,
                                         bool show_hidden = false) const;
   const std::shared_ptr<TimeDimensions>& getTimeDimensions() const;

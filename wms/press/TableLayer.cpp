@@ -5,8 +5,8 @@
 #include "press/Settings.h"
 #include "press/TableJson.h"
 #include "press/TimeFormat.h"
-#include <ctpp2/CDT.hpp>
 #include <engines/geonames/Engine.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/TimeZoneFactory.h>
@@ -211,7 +211,7 @@ Fmi::LocalDateTime TableLayer::headerTime(const CellContext& theContext,
  */
 // ----------------------------------------------------------------------
 
-void TableLayer::addDecorations(CTPP::CDT& theGroup) const
+void TableLayer::addDecorations(Fmi::CDT& theGroup) const
 {
   const auto nrows = geometry.transpose ? times.days.size() : locations.size();
   const auto ncols = geometry.transpose ? locations.size() : times.days.size();
@@ -279,7 +279,7 @@ void TableLayer::addDecorations(CTPP::CDT& theGroup) const
  */
 // ----------------------------------------------------------------------
 
-void TableLayer::addHeaders(CTPP::CDT& theGroup, const CellContext& theContext) const
+void TableLayer::addHeaders(Fmi::CDT& theGroup, const CellContext& theContext) const
 {
   // Location names are row headers unless transposed
   const auto& loc_header = geometry.transpose ? column_header : row_header;
@@ -323,8 +323,8 @@ void TableLayer::addHeaders(CTPP::CDT& theGroup, const CellContext& theContext) 
  */
 // ----------------------------------------------------------------------
 
-void TableLayer::addCells(CTPP::CDT& theGlobals,
-                          CTPP::CDT& theGroup,
+void TableLayer::addCells(Fmi::CDT& theGlobals,
+                          Fmi::CDT& theGroup,
                           State& theState,
                           const CellContext& theContext) const
 {
@@ -367,7 +367,7 @@ void TableLayer::addCells(CTPP::CDT& theGlobals,
  */
 // ----------------------------------------------------------------------
 
-void TableLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void TableLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -394,10 +394,10 @@ void TableLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     if (!qid.empty() && attrs.value("id").empty())
       attrs.add("id", qid);
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
-    group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    group_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
     theState.addAttributes(theGlobals, group_cdt, attrs);
 
     addDecorations(group_cdt);
@@ -418,7 +418,7 @@ void TableLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
  */
 // ----------------------------------------------------------------------
 
-void TableLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void TableLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

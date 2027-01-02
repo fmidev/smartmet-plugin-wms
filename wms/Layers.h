@@ -20,7 +20,7 @@ namespace SmartMet::Plugin::Dali
 struct Warnings;
 }  // namespace SmartMet::Plugin::Dali
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
 }
@@ -46,11 +46,11 @@ class Layers
 
   void check_warnings(Warnings& warnings) const;
 
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState);
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState);
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState);
 
-  bool getProjection(CTPP::CDT& theGlobals,
-                     CTPP::CDT& theLayersCdt,
+  bool getProjection(Fmi::CDT& theGlobals,
+                     Fmi::CDT& theLayersCdt,
                      State& theState,
                      Projection& projection);
   std::optional<std::string> getProjectionParameter();
@@ -65,7 +65,7 @@ class Layers
   std::list<std::shared_ptr<Layer> > layers;
 
  private:
-  Projection gridProjection(CTPP::CDT& theGlobals, State& theState);
+  Projection gridProjection(Fmi::CDT& theGlobals, State& theState);
 };
 
 }  // namespace Dali

@@ -8,12 +8,12 @@
 #include "StyleSheet.h"
 #include "gridding/Gridder.h"
 #include "press/PointThinning.h"
-#include <ctpp2/CDT.hpp>
 #include <engines/observation/Engine.h>
 #include <engines/querydata/Engine.h>
 #include <engines/querydata/Model.h>
 #include <grid-files/common/GeneralFunctions.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -865,7 +865,7 @@ bool State::addId(const std::string& theID) const
  */
 // ----------------------------------------------------------------------
 
-void State::addAttributes(CTPP::CDT& theGlobals, const Attributes& theAttributes) const
+void State::addAttributes(Fmi::CDT& theGlobals, const Attributes& theAttributes) const
 {
   try
   {
@@ -905,8 +905,8 @@ void State::addAttributes(CTPP::CDT& theGlobals, const Attributes& theAttributes
  */
 // ----------------------------------------------------------------------
 
-void State::addAttributes(CTPP::CDT& theGlobals,
-                          CTPP::CDT& theLocals,
+void State::addAttributes(Fmi::CDT& theGlobals,
+                          Fmi::CDT& theLocals,
                           const Attributes& theAttributes) const
 {
   try
@@ -986,7 +986,7 @@ void State::addAttributes(CTPP::CDT& theGlobals,
  */
 // ----------------------------------------------------------------------
 
-void State::addPresentationAttributes(CTPP::CDT& theLayer,
+void State::addPresentationAttributes(Fmi::CDT& theLayer,
                                       const std::optional<std::string>& theCSS,
                                       const Attributes& theAttributes) const
 {
@@ -1010,7 +1010,7 @@ void State::addPresentationAttributes(CTPP::CDT& theLayer,
  */
 // ----------------------------------------------------------------------
 
-void State::addPresentationAttributes(CTPP::CDT& theLayer,
+void State::addPresentationAttributes(Fmi::CDT& theLayer,
                                       const std::optional<std::string>& theCSS,
                                       const Attributes& theLayerAttributes,
                                       const Attributes& theObjectAttributes) const

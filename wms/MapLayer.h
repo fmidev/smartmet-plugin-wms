@@ -13,10 +13,10 @@
 #include <cstddef>
 #include <optional>
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
-}  // namespace CTPP
+}  // namespace Fmi
 
 namespace SmartMet
 {
@@ -34,8 +34,8 @@ class MapLayer : public Layer
             const Config& theConfig,
             const Properties& theProperties) override;
 
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) override;
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) override;
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) override;
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) override;
   void addMVTLayer(class MVTTileBuilder& builder, State& theState) override;
 
   std::size_t hash_value(const State& theState) const override;
@@ -46,8 +46,8 @@ class MapLayer : public Layer
   std::optional<MapStyles> styles;
 
  private:
-  void generate_full_map(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
-  void generate_styled_map(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, const State& theState);
+  void generate_full_map(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState);
+  void generate_styled_map(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, const State& theState);
   Engine::Querydata::Q getStylingData(const State& theState);
 
 };  // class MapLayer

@@ -3,12 +3,12 @@
 #include "JsonTools.h"
 #include "Projection.h"
 #include "State.h"
-#include <ctpp2/CDT.hpp>
 #include <fmt/printf.h>
 #include <gis/Box.h>
 #include <gis/CoordinateTransformation.h>
 #include <gis/OGR.h>
 #include <json/value.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -1295,8 +1295,8 @@ void GraticuleLayer::init(Json::Value& theJson,
  */
 // ----------------------------------------------------------------------
 
-void GraticuleLayer::addGraticuleLines(CTPP::CDT& theGlobals,
-                                       CTPP::CDT& theLayersCdt,
+void GraticuleLayer::addGraticuleLines(Fmi::CDT& theGlobals,
+                                       Fmi::CDT& theLayersCdt,
                                        State& theState,
                                        const Graticule& graticule,
                                        const OGRGeometry* labeled,
@@ -1304,7 +1304,7 @@ void GraticuleLayer::addGraticuleLines(CTPP::CDT& theGlobals,
                                        const Fmi::SpatialReference& crs,
                                        const Fmi::Box& box)
 {
-  CTPP::CDT graticule_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT graticule_cdt(Fmi::CDT::HASH_VAL);
 
   // Store the path with unique QID
   std::string iri = qid + (qid.empty() ? "" : ".") + theState.makeQid("graticule");
@@ -1340,7 +1340,7 @@ void GraticuleLayer::addGraticuleLines(CTPP::CDT& theGlobals,
   theGlobals["paths"][iri] = graticule_cdt;
 
   // Add the SVG use element
-  CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
   tag_cdt["start"] = "<use";
   tag_cdt["end"] = "/>";
   theState.addAttributes(theGlobals, tag_cdt, graticule.attributes);
@@ -1356,8 +1356,8 @@ void GraticuleLayer::addGraticuleLines(CTPP::CDT& theGlobals,
  */
 // ----------------------------------------------------------------------
 
-void GraticuleLayer::addGraticuleLabels(CTPP::CDT& theGlobals,
-                                        CTPP::CDT& theLayersCdt,
+void GraticuleLayer::addGraticuleLabels(Fmi::CDT& theGlobals,
+                                        Fmi::CDT& theLayersCdt,
                                         State& theState,
                                         const Graticule& graticule,
                                         const Fmi::SpatialReference& crs,
@@ -1372,7 +1372,7 @@ void GraticuleLayer::addGraticuleLabels(CTPP::CDT& theGlobals,
       throw Fmi::Exception(BCP, "Non-unique ID assigned to graticule labels")
           .addParameter("ID", num_iri);
 
-    CTPP::CDT num_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT num_cdt(Fmi::CDT::HASH_VAL);
     num_cdt["attributes"]["id"] = num_iri;
     num_cdt["start"] = "  <g";
     num_cdt["end"] = "";
@@ -1383,7 +1383,7 @@ void GraticuleLayer::addGraticuleLabels(CTPP::CDT& theGlobals,
 
     for (const auto& label : labels)
     {
-      CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT text_cdt(Fmi::CDT::HASH_VAL);
       text_cdt["start"] = "   <text";
       text_cdt["end"] = "</text>";
       text_cdt["cdata"] = Fmi::safexmlescape(label.text);
@@ -1424,7 +1424,7 @@ void GraticuleLayer::addGraticuleLabels(CTPP::CDT& theGlobals,
  */
 // ----------------------------------------------------------------------
 
-void GraticuleLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void GraticuleLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -1469,11 +1469,11 @@ void GraticuleLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
       throw Fmi::Exception(BCP, "Non-unique ID assigned to graticule")
           .addParameter("ID", group_iri);
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["attributes"]["id"] = group_iri;
     group_cdt["start"] = "<g";
     group_cdt["end"] = "";
-    group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    group_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
     theState.addAttributes(theGlobals, group_cdt, attributes);
     theLayersCdt.PushBack(group_cdt);
 
@@ -1504,7 +1504,7 @@ void GraticuleLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
       throw Fmi::Exception(BCP, "Non-unique ID assigned to graticule labels")
           .addParameter("ID", labels_iri);
 
-    CTPP::CDT labels_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT labels_cdt(Fmi::CDT::HASH_VAL);
     labels_cdt["attributes"]["id"] = labels_iri;
     labels_cdt["start"] = " <g";
     labels_cdt["end"] = "";
@@ -1531,7 +1531,7 @@ void GraticuleLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
  */
 // ----------------------------------------------------------------------
 
-void GraticuleLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void GraticuleLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no interesting info to return
 }

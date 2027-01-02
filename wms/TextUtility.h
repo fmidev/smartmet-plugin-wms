@@ -3,10 +3,10 @@
 #include <string>
 #include <vector>
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
-}  // namespace CTPP
+}  // namespace Fmi
 namespace SmartMet::Plugin::Dali
 {
 class Attributes;
@@ -54,16 +54,16 @@ void addTextField(double xPos,
                   double yPos,
                   const std::vector<std::string>& rows,
                   const Attributes& attributes,
-                  CTPP::CDT& globals,
-                  CTPP::CDT& layersCdt,
+                  Fmi::CDT& globals,
+                  Fmi::CDT& layersCdt,
                   const State& state);
 void addTextField(double xPos,
                   double yPos,
                   double fieldWidth,
                   const std::vector<std::string>& rows,
                   const Attributes& attributes,
-                  CTPP::CDT& globals,
-                  CTPP::CDT& layersCdt,
+                  Fmi::CDT& globals,
+                  Fmi::CDT& layersCdt,
                   const State& state);
 
 }  // namespace Dali

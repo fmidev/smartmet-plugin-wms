@@ -25,10 +25,10 @@
 #include <string>
 #include <vector>
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
-}  // namespace CTPP
+}  // namespace Fmi
 
 namespace SmartMet
 {
@@ -110,9 +110,9 @@ class MetarLayer : public Layer
             const Config& theConfig,
             const Properties& theProperties) override;
 
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) override;
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) override;
 
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) override;
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) override;
 
   std::size_t hash_value(const State& theState) const override;
 
@@ -155,7 +155,7 @@ class MetarLayer : public Layer
                              const std::string& icao_hint);
 
   // Add the status box and the wind barb of a station
-  void addStationSymbols(CTPP::CDT& theLayersCdt,
+  void addStationSymbols(Fmi::CDT& theLayersCdt,
                          int sx,
                          int sy,
                          const MetarData& d,
@@ -164,7 +164,7 @@ class MetarLayer : public Layer
                          int B) const;
 
   // Add the texts of a station
-  void addStationTexts(CTPP::CDT& theLayersCdt, int sx, int sy, const MetarData& d, int B) const;
+  void addStationTexts(Fmi::CDT& theLayersCdt, int sx, int sy, const MetarData& d, int B) const;
 
   // Format integer temperature/dewpoint: -12→"M12", 3→"03"
   static std::string formatTemp(int t);

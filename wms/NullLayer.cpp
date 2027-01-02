@@ -57,8 +57,8 @@ void NullLayer::check_warnings(Warnings& warnings) const
  */
 // ----------------------------------------------------------------------
 
-void NullLayer::generate(CTPP::CDT& /* theGlobals */,
-                         CTPP::CDT& /* theLayersCdt */,
+void NullLayer::generate(Fmi::CDT& /* theGlobals */,
+                         Fmi::CDT& /* theLayersCdt */,
                          State& /* theState */)
 {
 }
@@ -69,7 +69,7 @@ void NullLayer::generate(CTPP::CDT& /* theGlobals */,
  */
 // ----------------------------------------------------------------------
 
-void NullLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void NullLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

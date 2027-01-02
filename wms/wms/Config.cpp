@@ -268,11 +268,11 @@ bool looks_valid_filename(const std::string& name)
 }
 
 /*
- * libconfig aggregates cannot be converted directly to CTPP counterparts,
+ * libconfig aggregates cannot be converted directly to CDT counterparts,
  * but it can be done for scalars.
  */
 
-void set_scalar(CTPP::CDT& tmpl,
+void set_scalar(Fmi::CDT& tmpl,
                 const libconfig::Config& config,
                 const std::string& path,
                 const std::string& variable)
@@ -303,7 +303,7 @@ void set_scalar(CTPP::CDT& tmpl,
   }
 }
 
-void set_mandatory(CTPP::CDT& tmpl,
+void set_mandatory(Fmi::CDT& tmpl,
                    const libconfig::Config& config,
                    const std::string& prefix,
                    const std::string& variable)
@@ -312,7 +312,7 @@ void set_mandatory(CTPP::CDT& tmpl,
   set_scalar(tmpl, config, path, variable);
 }
 
-void set_optional(CTPP::CDT& tmpl,
+void set_optional(Fmi::CDT& tmpl,
                   const libconfig::Config& config,
                   const std::string& prefix,
                   const std::string& variable)
@@ -392,8 +392,8 @@ void check_namespace_length(const std::string& pattern,
 }
 
 // Append the layer capabilities unless they are outside the requested namespace
-void push_layer_capabilities(CTPP::CDT& layersCapabilities,
-                             const CTPP::CDT& cdt,
+void push_layer_capabilities(Fmi::CDT& layersCapabilities,
+                             const Fmi::CDT& cdt,
                              const std::optional<std::string>& wms_namespace)
 {
   if (!wms_namespace)
@@ -414,7 +414,7 @@ void push_layer_capabilities(CTPP::CDT& layersCapabilities,
 }  // namespace
 
 // An optional limit, at most the given maximum. Zero means unlimited.
-void set_limit(CTPP::CDT& tmpl,
+void set_limit(Fmi::CDT& tmpl,
                const libconfig::Config& config,
                const std::string& variable,
                int maximum)
@@ -427,15 +427,15 @@ void set_limit(CTPP::CDT& tmpl,
   tmpl[variable] = std::min(limit, maximum);
 }
 
-CTPP::CDT Config::get_request(const libconfig::Config& config,
+Fmi::CDT Config::get_request(const libconfig::Config& config,
                               const std::string& prefix,
                               const std::string& variable) const
 {
-  CTPP::CDT request(CTPP::CDT::HASH_VAL);
+  Fmi::CDT request(Fmi::CDT::HASH_VAL);
 
   const std::string path = prefix + "." + variable;
 
-  CTPP::CDT format_list(CTPP::CDT::ARRAY_VAL);
+  Fmi::CDT format_list(Fmi::CDT::ARRAY_VAL);
   if (variable != "getmap")
   {
     const auto& formats = config.lookup(path + ".format");
@@ -455,26 +455,26 @@ CTPP::CDT Config::get_request(const libconfig::Config& config,
   const auto& dcptypes = config.lookup(path + ".dcptype");
   if (dcptypes.isArray())
     throw Fmi::Exception(BCP, path + ".dcptype must be an array");
-  CTPP::CDT dcptype_list(CTPP::CDT::ARRAY_VAL);
+  Fmi::CDT dcptype_list(Fmi::CDT::ARRAY_VAL);
 
   for (int i = 0; i < dcptypes.getLength(); i++)
   {
     const auto& dcptype_http = dcptypes[i]["http"];
 
-    CTPP::CDT http(CTPP::CDT::HASH_VAL);
-    CTPP::CDT get(CTPP::CDT::HASH_VAL);
+    Fmi::CDT http(Fmi::CDT::HASH_VAL);
+    Fmi::CDT get(Fmi::CDT::HASH_VAL);
 
     get["online_resource"] = dcptype_http["get"]["online_resource"].c_str();
     http["get"] = get;
 
     if (dcptype_http.exists("post"))
     {
-      CTPP::CDT post(CTPP::CDT::HASH_VAL);
+      Fmi::CDT post(Fmi::CDT::HASH_VAL);
       post["online_resource"] = dcptype_http["post"]["online_resource"].c_str();
       http["post"] = post;
     }
 
-    CTPP::CDT dcptype_element(CTPP::CDT::HASH_VAL);
+    Fmi::CDT dcptype_element(Fmi::CDT::HASH_VAL);
     dcptype_element["http"] = http;
     dcptype_list.PushBack(dcptype_element);
   }
@@ -483,25 +483,25 @@ CTPP::CDT Config::get_request(const libconfig::Config& config,
   return request;
 }
 
-CTPP::CDT Config::get_capabilities(const libconfig::Config& config) const
+Fmi::CDT Config::get_capabilities(const libconfig::Config& config) const
 {
-  // Extract capabilities into a CTTP hash
+  // Extract capabilities into a CDT hash
 
-  CTPP::CDT capabilities(CTPP::CDT::HASH_VAL);
+  Fmi::CDT capabilities(Fmi::CDT::HASH_VAL);
 
   set_mandatory(capabilities, config, "wms.get_capabilities", "version");
   set_optional(capabilities, config, "wms.get_capabilities", "headers");
 
   // Service part of capabilities
 
-  CTPP::CDT service(CTPP::CDT::HASH_VAL);
+  Fmi::CDT service(Fmi::CDT::HASH_VAL);
 
   set_mandatory(service, config, "wms.get_capabilities.service", "title");
   set_optional(service, config, "wms.get_capabilities.service", "abstract");
 
   if (config.exists("wms.get_capabilities.service.keywords"))
   {
-    CTPP::CDT keywords(CTPP::CDT::ARRAY_VAL);
+    Fmi::CDT keywords(Fmi::CDT::ARRAY_VAL);
 
     const auto& settings = config.lookup("wms.get_capabilities.service.keywords");
 
@@ -518,11 +518,11 @@ CTPP::CDT Config::get_capabilities(const libconfig::Config& config) const
 
   if (config.exists("wms.get_capabilities.service.contact_information"))
   {
-    CTPP::CDT contact_information(CTPP::CDT::HASH_VAL);
+    Fmi::CDT contact_information(Fmi::CDT::HASH_VAL);
 
     if (config.exists("wms.get_capabilities.service.contact_information.contact_person_primary"))
     {
-      CTPP::CDT contact_person_primary(CTPP::CDT::HASH_VAL);
+      Fmi::CDT contact_person_primary(Fmi::CDT::HASH_VAL);
       set_mandatory(contact_person_primary,
                     config,
                     "wms.get_capabilities.service.contact_information.contact_person_primary",
@@ -541,7 +541,7 @@ CTPP::CDT Config::get_capabilities(const libconfig::Config& config) const
 
     if (config.exists("wms.get_capabilities.service.contact_information.contact_address"))
     {
-      CTPP::CDT contact_address(CTPP::CDT::HASH_VAL);
+      Fmi::CDT contact_address(Fmi::CDT::HASH_VAL);
       set_mandatory(contact_address,
                     config,
                     "wms.get_capabilities.service.contact_information.contact_address",
@@ -600,11 +600,11 @@ CTPP::CDT Config::get_capabilities(const libconfig::Config& config) const
 
   // Capability part
 
-  CTPP::CDT capability(CTPP::CDT::HASH_VAL);
+  Fmi::CDT capability(Fmi::CDT::HASH_VAL);
 
   // Request subpart
 
-  CTPP::CDT request(CTPP::CDT::HASH_VAL);
+  Fmi::CDT request(Fmi::CDT::HASH_VAL);
 
   // Two obligatory parts and one optional one
   request["getcapabilities"] =
@@ -622,7 +622,7 @@ CTPP::CDT Config::get_capabilities(const libconfig::Config& config) const
   const auto& exceptions = config.lookup("wms.get_capabilities.capability.exception");
   if (!exceptions.isArray())
     throw Fmi::Exception(BCP, "wms.get_capabilities.capability.exception must be an array");
-  CTPP::CDT exception_list(CTPP::CDT::ARRAY_VAL);
+  Fmi::CDT exception_list(Fmi::CDT::ARRAY_VAL);
   for (int i = 0; i < exceptions.getLength(); i++)
     exception_list.PushBack(exceptions[i].c_str());
   capability["exception"] = exception_list;
@@ -631,8 +631,8 @@ CTPP::CDT Config::get_capabilities(const libconfig::Config& config) const
 
   if (config.exists("wms.get_capabilities.capability.extended_capabilities.inspire"))
   {
-    CTPP::CDT extended_capabilities(CTPP::CDT::HASH_VAL);
-    CTPP::CDT inspire(CTPP::CDT::HASH_VAL);
+    Fmi::CDT extended_capabilities(Fmi::CDT::HASH_VAL);
+    Fmi::CDT inspire(Fmi::CDT::HASH_VAL);
 
     const std::string prefix = "wms.get_capabilities.capability.extended_capabilities.inspire";
     set_mandatory(inspire, config, prefix, "metadata_url");
@@ -645,7 +645,7 @@ CTPP::CDT Config::get_capabilities(const libconfig::Config& config) const
 
   // The master layer settings
 
-  CTPP::CDT master_layer(CTPP::CDT::HASH_VAL);
+  Fmi::CDT master_layer(Fmi::CDT::HASH_VAL);
   set_mandatory(master_layer, config, "wms.get_capabilities.capability.master_layer", "title");
   set_optional(master_layer, config, "wms.get_capabilities.capability.master_layer", "abstract");
   set_optional(master_layer, config, "wms.get_capabilities.capability.master_layer", "queryable");
@@ -1344,7 +1344,7 @@ void Config::updateModificationTime()
 }
 
 #ifndef WITHOUT_AUTHENTICATION
-CTPP::CDT Config::getCapabilities(const std::optional<std::string>& apikey,
+Fmi::CDT Config::getCapabilities(const std::optional<std::string>& apikey,
                                   const std::string& language,
                                   const std::optional<Fmi::DateTime>& starttime,
                                   const std::optional<Fmi::DateTime>& endtime,
@@ -1355,7 +1355,7 @@ CTPP::CDT Config::getCapabilities(const std::optional<std::string>& apikey,
                                   bool multiple_intervals,
                                   bool authenticate) const
 #else
-CTPP::CDT Config::getCapabilities(const std::optional<std::string>& apikey,
+Fmi::CDT Config::getCapabilities(const std::optional<std::string>& apikey,
                                   const std::string& language,
                                   const std::optional<Fmi::DateTime>& starttime,
                                   const std::optional<Fmi::DateTime>& endtime,
@@ -1399,7 +1399,7 @@ CTPP::CDT Config::getCapabilities(const std::optional<std::string>& apikey,
     }
 
     // Return array of individual layer capabilities
-    CTPP::CDT layersCapabilities(CTPP::CDT::ARRAY_VAL);
+    Fmi::CDT layersCapabilities(Fmi::CDT::ARRAY_VAL);
 
     const std::string wmsService = "wms";
 
@@ -2048,7 +2048,7 @@ bool Config::inspireExtensionSupported() const
   return itsInspireExtensionSupported;
 }
 
-CTPP::CDT Config::getCapabilitiesResponseVariables() const
+Fmi::CDT Config::getCapabilitiesResponseVariables() const
 {
   return get_capabilities(itsDaliConfig.getConfig());
 }

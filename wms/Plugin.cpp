@@ -36,7 +36,6 @@
 #endif
 #include <boost/algorithm/string.hpp>
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/avi/Engine.h>
 #include <engines/contour/Engine.h>
 #include <engines/geonames/Engine.h>
@@ -57,6 +56,7 @@
 #include <json/writer.h>
 #include <macgyver/AnsiEscapeCodes.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/DateTime.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
@@ -669,7 +669,7 @@ void Dali::Plugin::daliQuery(Spine::Reactor & /* theReactor */,
       return;
     }
 
-    // GeoTiff: bypass CTPP/SVG pipeline entirely and return raw grid data
+    // GeoTiff: bypass template/SVG pipeline entirely and return raw grid data
     if (product.type == "geotiff")
     {
       auto bytes = product.generateGeoTiff(theState);
@@ -680,7 +680,7 @@ void Dali::Plugin::daliQuery(Spine::Reactor & /* theReactor */,
       return;
     }
 
-    // MVT: bypass CTPP/SVG pipeline and return protobuf-encoded vector tile
+    // MVT: bypass template/SVG pipeline and return protobuf-encoded vector tile
     if (product.type == "mvt")
     {
       auto bytes = product.generateMVT(theState);
@@ -691,7 +691,7 @@ void Dali::Plugin::daliQuery(Spine::Reactor & /* theReactor */,
       return;
     }
 
-    // DataTile: bypass CTPP/SVG pipeline and return RGBA-encoded float data PNG
+    // DataTile: bypass template/SVG pipeline and return RGBA-encoded float data PNG
     if (product.type == "datatile")
     {
       auto bytes = product.generateDataTile(theState);
@@ -710,7 +710,7 @@ void Dali::Plugin::daliQuery(Spine::Reactor & /* theReactor */,
     auto tmpl = getTemplate(*product.svg_tmpl);
 
     // Build the response CDT
-    CTPP::CDT hash(CTPP::CDT::HASH_VAL);
+    Fmi::CDT hash(Fmi::CDT::HASH_VAL);
     {
       std::unique_ptr<boost::timer::auto_cpu_timer> mytimer;
       if (theState.useTimer())
@@ -742,12 +742,6 @@ void Dali::Plugin::daliQuery(Spine::Reactor & /* theReactor */,
         mytimer = std::make_unique<boost::timer::auto_cpu_timer>(2, report);
       }
       tmpl->process(hash, output, log);
-    }
-    catch (const CTPP::CTPPException &)
-    {
-      throw Fmi::Exception::Trace(BCP, "Template processing error!")
-          .addParameter("Template", *product.svg_tmpl)
-          .addParameter("Product", product_name);
     }
     catch (...)
     {
@@ -2141,7 +2135,7 @@ Fmi::SharedFormatter Plugin::getTemplate(const std::string &theName) const
 {
   try
   {
-    std::string tmpl_path = (itsConfig.templateDirectory() + "/" + check_attack(theName) + ".c2t");
+    std::string tmpl_path = (itsConfig.templateDirectory() + "/" + check_attack(theName) + ".tmpl");
 
     return itsTemplateFactory.get(tmpl_path);
   }

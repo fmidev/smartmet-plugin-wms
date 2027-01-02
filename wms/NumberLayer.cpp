@@ -17,7 +17,6 @@
 #include "Select.h"
 #include "State.h"
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/grid/Engine.h>
 #include <engines/querydata/ParameterOptions.h>
 #include <engines/querydata/Q.h>
@@ -36,6 +35,7 @@
 #include <grid-files/grid/Typedefs.h>
 #include <json/value.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/DateTime.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
@@ -234,8 +234,8 @@ std::string symbol_transform(int x,
  */
 // ----------------------------------------------------------------------
 
-void NumberLayer::addSymbols(CTPP::CDT& theGlobals,
-                             CTPP::CDT& group_cdt,
+void NumberLayer::addSymbols(Fmi::CDT& theGlobals,
+                             Fmi::CDT& group_cdt,
                              State& theState,
                              const PointValues& pointvalues,
                              double xmultiplier,
@@ -248,7 +248,7 @@ void NumberLayer::addSymbols(CTPP::CDT& theGlobals,
       Fmi::check_cancelled();
     // Start generating the hash
 
-    CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
     tag_cdt["start"] = "<use";
     tag_cdt["end"] = "/>";
 
@@ -298,8 +298,8 @@ void NumberLayer::addSymbols(CTPP::CDT& theGlobals,
  */
 // ----------------------------------------------------------------------
 
-int NumberLayer::addNumbers(CTPP::CDT& theGlobals,
-                            CTPP::CDT& theLayersCdt,
+int NumberLayer::addNumbers(Fmi::CDT& theGlobals,
+                            Fmi::CDT& theLayersCdt,
                             State& theState,
                             const PointValues& pointvalues,
                             double xmultiplier,
@@ -325,7 +325,7 @@ int NumberLayer::addNumbers(CTPP::CDT& theGlobals,
     if (!txt.empty())
     {
       // Generate a text tag
-      CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT text_cdt(Fmi::CDT::HASH_VAL);
       text_cdt["start"] = "<text";
       text_cdt["end"] = "</text>";
       text_cdt["cdata"] = Fmi::safexmlescape(txt);
@@ -421,7 +421,7 @@ void NumberLayer::init(Json::Value& theJson,
   }
 }
 
-void NumberLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void NumberLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -447,8 +447,8 @@ void NumberLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State
   }
 }
 
-void NumberLayer::generate_gridEngine(CTPP::CDT& theGlobals,
-                                      CTPP::CDT& theLayersCdt,
+void NumberLayer::generate_gridEngine(Fmi::CDT& theGlobals,
+                                      Fmi::CDT& theLayersCdt,
                                       State& theState)
 {
   try
@@ -616,7 +616,7 @@ void NumberLayer::generate_gridEngine(CTPP::CDT& theGlobals,
     // Tags do not work, they do not have cdata enabled in the
     // template
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "";
 
@@ -658,7 +658,7 @@ void NumberLayer::generate_gridEngine(CTPP::CDT& theGlobals,
  */
 // ----------------------------------------------------------------------
 
-void NumberLayer::generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void NumberLayer::generate_qEngine(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -782,7 +782,7 @@ void NumberLayer::generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCd
     // Tags do not work, they do not have cdata enabled in the
     // template
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "";
 
@@ -843,7 +843,7 @@ void NumberLayer::addGridParameterInfo(ParameterInfos& infos, const State& theSt
  */
 // ----------------------------------------------------------------------
 
-void NumberLayer::getFeatureInfo(CTPP::CDT& theInfo, const State& theState)
+void NumberLayer::getFeatureInfo(Fmi::CDT& theInfo, const State& theState)
 {
   try
   {

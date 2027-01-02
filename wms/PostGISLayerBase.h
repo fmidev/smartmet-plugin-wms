@@ -44,8 +44,8 @@ class PostGISLayerBase : public Layer
             const Config& theConfig,
             const Properties& theProperties) override;
 
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) override = 0;
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) override = 0;
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) override = 0;
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) override = 0;
 
   std::size_t hash_value(const State& theState) const override;
 

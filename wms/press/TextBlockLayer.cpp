@@ -12,8 +12,8 @@
 #include "press/TextWrap.h"
 #include "press/TimeFormat.h"
 #include "press/UnicodeLayout.h"
-#include <ctpp2/CDT.hpp>
 #include <fmt/format.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -330,7 +330,7 @@ double TextBlockLayer::firstBaseline(double theStep) const
  */
 // ----------------------------------------------------------------------
 
-void TextBlockLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void TextBlockLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -414,10 +414,10 @@ void TextBlockLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
     if (!has_size)
       attrs.add("font-size", fmt::format("{}px", default_font_size));
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
-    group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    group_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
     theState.addAttributes(theGlobals, group_cdt, attrs);
 
     for (std::size_t i = 0; i < lines.size(); ++i)
@@ -428,7 +428,7 @@ void TextBlockLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
       for (const auto& word : lines[i].words)
         joined += (joined.empty() ? "" : " ") + word;
 
-      CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT text_cdt(Fmi::CDT::HASH_VAL);
       text_cdt["start"] = "<text";
       text_cdt["end"] = ">" + Fmi::safexmlescape(joined) + "</text>";
       text_cdt["attributes"]["x"] = coord(lines[i].x);
@@ -471,8 +471,8 @@ void TextBlockLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
 
 void TextBlockLayer::generateUnicode(const std::string& theContent,
                                      const std::string& theLanguage,
-                                     CTPP::CDT& theGlobals,
-                                     CTPP::CDT& theLayersCdt,
+                                     Fmi::CDT& theGlobals,
+                                     Fmi::CDT& theLayersCdt,
                                      State& theState) const
 {
   const auto style = getTextStyle(attributes, text_style_t());
@@ -514,10 +514,10 @@ void TextBlockLayer::generateUnicode(const std::string& theContent,
   if (!has_size)
     attrs.add("font-size", fmt::format("{}px", default_font_size));
 
-  CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
   group_cdt["start"] = "<g";
   group_cdt["end"] = "</g>";
-  group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+  group_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
   theState.addAttributes(theGlobals, group_cdt, attrs);
 
   for (std::size_t i = 0; i < lines.size(); ++i)
@@ -529,7 +529,7 @@ void TextBlockLayer::generateUnicode(const std::string& theContent,
       spans += "<tspan x=\"" + coord(piece.x) + "\" direction=\"" + (piece.rtl ? "rtl" : "ltr") +
                "\" unicode-bidi=\"bidi-override\">" + Fmi::safexmlescape(piece.text) +
                "</tspan>";
-    CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT text_cdt(Fmi::CDT::HASH_VAL);
     text_cdt["start"] = "<text";
     text_cdt["end"] = ">" + spans + "</text>";
     text_cdt["attributes"]["y"] = coord(y0 + static_cast<double>(i) * step);
@@ -539,7 +539,7 @@ void TextBlockLayer::generateUnicode(const std::string& theContent,
   theLayersCdt.PushBack(group_cdt);
 }
 
-void TextBlockLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void TextBlockLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

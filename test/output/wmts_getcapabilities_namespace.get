@@ -17,8 +17,8 @@
       <ows:Title>ELY map</ows:Title>
       <ows:Abstract>ELY map</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>ely:elymap</ows:Identifier>
       <Style>
@@ -78,8 +78,8 @@
     <Layer>
       <ows:Title>ELY map</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>ely:wmsmap</ows:Identifier>
       <Style>

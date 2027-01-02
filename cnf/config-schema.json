@@ -669,7 +669,7 @@
       "template": {
         "type": "string",
         "default": "svg",
-        "doc": "Default CTPP2 template."
+        "doc": "Default template."
       },
       "templatedir": {
         "type": "string",

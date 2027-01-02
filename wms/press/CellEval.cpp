@@ -10,8 +10,8 @@
 #include "press/LayerCondition.h"
 #include "press/Names.h"
 #include "press/Settings.h"
-#include <ctpp2/CDT.hpp>
 #include <fmt/format.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/LocalDateTime.h>
@@ -45,18 +45,18 @@ std::string coord(double theValue)
   return s;
 }
 
-CTPP::CDT element(const std::string& theTag, const std::string& theClass)
+Fmi::CDT element(const std::string& theTag, const std::string& theClass)
 {
-  CTPP::CDT cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT cdt(Fmi::CDT::HASH_VAL);
   cdt["start"] = "<" + theTag;
   cdt["end"] = "/>";
-  cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+  cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
   if (!theClass.empty())
     cdt["attributes"]["class"] = Fmi::safexmlescape(theClass);
   return cdt;
 }
 
-CTPP::CDT text(double theX, double theY, const std::string& theClass, const std::string& theText)
+Fmi::CDT text(double theX, double theY, const std::string& theClass, const std::string& theText)
 {
   auto cdt = element("text", theClass);
   cdt["attributes"]["x"] = coord(theX);
@@ -514,8 +514,8 @@ TimeRange cellWindow(const CellAggregate& theAggregate,
 
 namespace
 {
-void addSymbol(CTPP::CDT& theGlobals,
-               CTPP::CDT& theGroup,
+void addSymbol(Fmi::CDT& theGlobals,
+               Fmi::CDT& theGroup,
                State& theState,
                const Cell& theCell,
                const std::string& theClass,
@@ -563,8 +563,8 @@ void addSymbol(CTPP::CDT& theGlobals,
  */
 // ----------------------------------------------------------------------
 
-void addCell(CTPP::CDT& theGlobals,
-             CTPP::CDT& theGroup,
+void addCell(Fmi::CDT& theGlobals,
+             Fmi::CDT& theGroup,
              State& theState,
              const Cell& theCell,
              const NumberFormat& theFormat,

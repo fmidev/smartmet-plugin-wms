@@ -10,7 +10,6 @@
 #include "JsonTools.h"
 #include "Projection.h"
 #include "State.h"
-#include <ctpp2/CDT.hpp>
 #include <engines/querydata/Engine.h>
 #include <engines/querydata/Q.h>
 #include <fmt/format.h>
@@ -19,6 +18,7 @@
 #include <gis/CoordinateTransformation.h>
 #include <gis/SpatialReference.h>
 #include <json/value.h>
+#include <macgyver/CDT.h>
 #include <macgyver/DateTime.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
@@ -350,8 +350,8 @@ std::vector<DetectedLine> runLineDetector(
 
 // ---------------------------------------------------------------------------
 
-void WeatherObjectsLayer::generate(CTPP::CDT& theGlobals,
-                                   CTPP::CDT& theLayersCdt,
+void WeatherObjectsLayer::generate(Fmi::CDT& theGlobals,
+                                   Fmi::CDT& theLayersCdt,
                                    State& theState)
 {
   try
@@ -360,7 +360,7 @@ void WeatherObjectsLayer::generate(CTPP::CDT& theGlobals,
     auto crs = projection.getCRS();
     Fmi::CoordinateTransformation transformation("WGS84", crs);
 
-    CTPP::CDT layerGroup(CTPP::CDT::HASH_VAL);
+    Fmi::CDT layerGroup(Fmi::CDT::HASH_VAL);
     layerGroup["start"] = "<g";
     layerGroup["end"] = "\n</g>";
     if (!qid.empty())
@@ -425,7 +425,7 @@ void WeatherObjectsLayer::generate(CTPP::CDT& theGlobals,
 
 // ---------------------------------------------------------------------------
 
-void WeatherObjectsLayer::getFeatureInfo(CTPP::CDT& /*theInfo*/, const State& /*theState*/)
+void WeatherObjectsLayer::getFeatureInfo(Fmi::CDT& /*theInfo*/, const State& /*theState*/)
 {
 }
 

@@ -4,8 +4,8 @@
 #include "Config.h"
 #include "State.h"
 #include "SvgResources.h"
-#include <ctpp2/CDT.hpp>
 #include <json/value.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -175,14 +175,14 @@ std::string style_text(const std::map<std::string, std::string>& style)
  */
 // ----------------------------------------------------------------------
 
-void Attributes::generate(CTPP::CDT& theLocals, const State& theState) const
+void Attributes::generate(Fmi::CDT& theLocals, const State& theState) const
 {
   try
   {
     const auto& regular_attributes = theState.getConfig().regularAttributes();
     const auto& presentation_attributes = theState.getConfig().presentationAttributes();
 
-    CTPP::CDT attrs = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    Fmi::CDT attrs = Fmi::CDT(Fmi::CDT::HASH_VAL);
 
     // Collect presentation attributes into a single style attribute
     std::map<std::string, std::string> style;
@@ -248,7 +248,7 @@ std::string Attributes::getSelector() const
   return ret;
 }
 
-void Attributes::generatePresentation(CTPP::CDT& theLocals,
+void Attributes::generatePresentation(Fmi::CDT& theLocals,
                                       const State& theState,
                                       const std::map<std::string, std::string>& theStyle) const
 {

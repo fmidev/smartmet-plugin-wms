@@ -6,8 +6,8 @@
 #include "press/ExtremeText.h"
 #include "press/Settings.h"
 #include "press/TableJson.h"
-#include <ctpp2/CDT.hpp>
 #include <engines/geonames/Engine.h>
+#include <macgyver/CDT.h>
 #include <macgyver/CharsetTools.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
@@ -260,7 +260,7 @@ std::string ExtremeLayer::stationName(const std::string& theDataName,
  */
 // ----------------------------------------------------------------------
 
-void ExtremeLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void ExtremeLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -429,10 +429,10 @@ void ExtremeLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
     if (!qid.empty() && attrs.value("id").empty())
       attrs.add("id", qid);
 
-    CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT text_cdt(Fmi::CDT::HASH_VAL);
     text_cdt["start"] = "<text";
     text_cdt["end"] = "</text>";
-    text_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    text_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
     theState.addAttributes(theGlobals, text_cdt, attrs);
     text_cdt["attributes"]["x"] = coord(x);
     text_cdt["attributes"]["y"] = coord(y);
@@ -451,7 +451,7 @@ void ExtremeLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
  */
 // ----------------------------------------------------------------------
 
-void ExtremeLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void ExtremeLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

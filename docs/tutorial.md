@@ -24,8 +24,8 @@ used throughout is the test product `t2m_p`, whose files are:
 2. [How products are configured in JSON](#2-how-products-are-configured-in-json)
 3. [How the URL modifies the JSON](#3-how-the-url-modifies-the-json)
 4. [How the JSON becomes C++ objects](#4-how-the-json-becomes-c-objects)
-5. [How CTPP2 CDT stores the calculated values](#5-how-ctpp2-cdt-stores-the-calculated-values)
-6. [How CTPP2 templates turn the CDT into SVG](#6-how-ctpp2-templates-turn-the-cdt-into-svg)
+5. [How the CDT stores the calculated values](#5-how-the-cdt-stores-the-calculated-values)
+6. [How templates turn the CDT into SVG](#6-how-templates-turn-the-cdt-into-svg)
 7. [Template structure and the SVG it produces, side by side](#7-template-structure-and-the-svg-it-produces-side-by-side)
 8. [What a retained rendering model buys us](#8-what-a-retained-rendering-model-buys-us)
 9. [How raster images are made from the SVG](#9-how-raster-images-are-made-from-the-svg)
@@ -46,7 +46,7 @@ Reading top to bottom on the left: `Plugin::requestHandler` routes by URL path
 (`/wms`, `/wmts`, `/tiles`, otherwise Dali) and `Plugin::daliQuery` does the rest. The
 product JSON is read and expanded (sections 2 and 3), turned into `Product`, `View` and
 `Layer` objects (section 4), and hashed; a hash hit returns cached bytes or a 304 with no
-rendering at all. Otherwise the layers fill a CTPP2 data tree (section 5), a template
+rendering at all. Otherwise the layers fill a data tree (section 5), a template
 turns it into text (sections 6 and 10), and Giza converts SVG text into PNG, WebP, PDF
 or PostScript when asked (section 9). GeoTIFF, MVT and DataTile requests leave the path
 before any data tree exists and query the grid engine directly (section 11).
@@ -361,13 +361,14 @@ well, otherwise a changed setting may serve a stale cached image.
 
 ---
 
-## 5. How CTPP2 CDT stores the calculated values
+## 5. How the CDT stores the calculated values
 
 ### 5.1 What a CDT is
 
-CTPP2 is the template engine. Its data model is the **CDT** (`CTPP::CDT`), a dynamically
+The template engine is `Fmi::TemplateFormatter` of the macgyver library. Its data model is
+the **CDT** (`Fmi::CDT`), a dynamically
 typed value that can be a string, number, array (`ARRAY_VAL`) or hash (`HASH_VAL`), much
-like a JSON value. `Product::generate(CTPP::CDT& theGlobals, State&)` receives one empty
+like a JSON value. `Product::generate(Fmi::CDT& theGlobals, State&)` receives one empty
 hash and the whole rendering step consists of layers *filling that hash*. Nothing is
 written to the output until the template runs.
 
@@ -407,7 +408,7 @@ fields they fill.
 structurally identical) does the following after contouring:
 
 ```cpp
-CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
 group_cdt["start"] = "<g";
 group_cdt["end"] = "</g>";
 theState.addAttributes(theGlobals, group_cdt, attributes);   // id="temperature_isobands"
@@ -416,7 +417,7 @@ for each isoband geometry:
     std::string iri = qid + "." + isoband.getQid(theState);   // "l1.temperature_0_1"
     theState.addId(iri);                                       // must be unique in the document
 
-    CTPP::CDT isoband_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT isoband_cdt(Fmi::CDT::HASH_VAL);
     isoband_cdt["iri"]       = iri;
     isoband_cdt["time"]      = Fmi::to_iso_extended_string(valid_time);
     isoband_cdt["parameter"] = paraminfo.parameter;
@@ -428,7 +429,7 @@ for each isoband geometry:
     theState.addPresentationAttributes(isoband_cdt, css, attributes, isoband.attributes);
     theGlobals["paths"][iri] = isoband_cdt;                    // geometry goes to <defs>
 
-    CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
     tag_cdt["start"] = "<use";
     tag_cdt["end"] = "/>";
     theState.addAttributes(theGlobals, tag_cdt, isoband.attributes);  // class="Temperature_0_1"
@@ -469,13 +470,13 @@ expect: it shows exactly what the layers handed over.
 
 ---
 
-## 6. How CTPP2 templates turn the CDT into SVG
+## 6. How templates turn the CDT into SVG
 
-### 6.1 Templates, bytecode and selection
+### 6.1 Templates and selection
 
-Templates live in `tmpl/*.tmpl`. The Makefile compiles each into CTPP2 bytecode with
-`ctpp2c foo.tmpl foo.c2t`, and the installed `.c2t` files are loaded by
-`Plugin::getTemplate` through a template cache. Selection order (`Config::defaultTemplate`):
+Templates live in `tmpl/*.tmpl`. They are installed as they are, and loaded by
+`Plugin::getTemplate` through a template cache (`Fmi::TemplateFactory`), which reloads a
+template when it or a file it includes changes. Included files must be installed too. Selection order (`Config::defaultTemplate`):
 
 1. `svg_tmpl` in the query string
 2. `svg_tmpl` in the product JSON
@@ -487,7 +488,7 @@ Templates live in `tmpl/*.tmpl`. The Makefile compiles each into CTPP2 bytecode 
 everything else to `svg`. PNG, WebP, PDF and PS requests therefore all run `svg.tmpl`;
 the difference is applied afterwards (section 9).
 
-### 6.2 The CTPP2 syntax used in this plugin
+### 6.2 The template syntax used in this plugin
 
 ```
 <TMPL_var name>                   insert a value
@@ -1197,7 +1198,7 @@ PNG, WebP, PDF, GeoJSON, KML, TopoJSON, GeoTIFF, MVT and DataTiles.
 | `type=cnf` (Dali) or `format=cnf` (WMS) | Return the fully expanded product JSON instead of an image |
 | `stage=1..4` with the above | Stop after parse, reference substitution, include expansion or dereferencing |
 | `printjson=1` | Print the expanded JSON to server stdout |
-| `printhash=1` | Print the CTPP2 CDT (`RecursiveDump`) to stdout after `Product::generate` |
+| `printhash=1` | Print the CDT (`RecursiveDump`) to stdout after `Product::generate` |
 | `printparams=1` | Print the grid parameters the product would query |
 | `timer=1` | Print CPU and wall time for generate, template processing and format conversion |
 | `debug=1` | Return the exception stack trace as HTML on error |

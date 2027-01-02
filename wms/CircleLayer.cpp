@@ -5,7 +5,6 @@
 #include "MapboxVectorTile.h"
 #include "Projection.h"
 #include "State.h"
-#include <ctpp2/CDT.hpp>
 #include <engines/geonames/Engine.h>
 #include <gis/Box.h>
 #include <gis/CoordinateTransformation.h>
@@ -14,6 +13,7 @@
 #include <json/value.h>
 #include <locus/QueryOptions.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -362,8 +362,8 @@ Spine::LocationList CircleLayer::resolveLocations(const State& theState) const
  */
 // ----------------------------------------------------------------------
 
-void CircleLayer::generateLabels(CTPP::CDT& theGlobals,
-                                 CTPP::CDT& theLayersCdt,
+void CircleLayer::generateLabels(Fmi::CDT& theGlobals,
+                                 Fmi::CDT& theLayersCdt,
                                  State& theState,
                                  const Spine::LocationList& locations,
                                  const std::vector<OGRGeometryPtr>& all_circles,
@@ -376,7 +376,7 @@ void CircleLayer::generateLabels(CTPP::CDT& theGlobals,
     throw Fmi::Exception(BCP, "Non-unique ID assigned to circle radius labels")
         .addParameter("ID", labels_iri);
 
-  CTPP::CDT labels_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT labels_cdt(Fmi::CDT::HASH_VAL);
   labels_cdt["attributes"]["id"] = labels_iri;
   labels_cdt["start"] = "<g";
   labels_cdt["end"] = "";
@@ -406,7 +406,7 @@ void CircleLayer::generateLabels(CTPP::CDT& theGlobals,
           auto xpos = lround(x + labels.dx);
           auto ypos = lround(y + labels.dy);
 
-          CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+          Fmi::CDT text_cdt(Fmi::CDT::HASH_VAL);
           text_cdt["start"] = " <text";
           text_cdt["end"] = "</text>";
           text_cdt["cdata"] = Fmi::safexmlescape(txt);
@@ -431,8 +431,8 @@ void CircleLayer::generateLabels(CTPP::CDT& theGlobals,
  */
 // ----------------------------------------------------------------------
 
-void CircleLayer::addCircle(CTPP::CDT& theGlobals,
-                            CTPP::CDT& group_cdt,
+void CircleLayer::addCircle(Fmi::CDT& theGlobals,
+                            Fmi::CDT& group_cdt,
                             State& theState,
                             const OGRGeometryPtr& geom,
                             double lon,
@@ -448,7 +448,7 @@ void CircleLayer::addCircle(CTPP::CDT& theGlobals,
   if (!theState.addId(iri))
     throw Fmi::Exception(BCP, "Non-unique ID assigned to circle").addParameter("ID", iri);
 
-  CTPP::CDT circle_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT circle_cdt(Fmi::CDT::HASH_VAL);
   circle_cdt["iri"] = iri;
 
   std::string arcNumbers;
@@ -482,7 +482,7 @@ void CircleLayer::addCircle(CTPP::CDT& theGlobals,
 
     if (!arcCoordinates.empty())
     {
-      CTPP::CDT arc_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT arc_cdt(Fmi::CDT::HASH_VAL);
       arc_cdt["data"] = arcCoordinates;
       theGlobals["arcs"][theState.insertCounter] = arc_cdt;
       theState.insertCounter++;
@@ -495,7 +495,7 @@ void CircleLayer::addCircle(CTPP::CDT& theGlobals,
   }
 
   // Add the SVG use element
-  CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
   tag_cdt["start"] = "<use";
   tag_cdt["end"] = "/>";
   theState.addAttributes(theGlobals, tag_cdt, circle.attributes);
@@ -509,7 +509,7 @@ void CircleLayer::addCircle(CTPP::CDT& theGlobals,
  */
 // ----------------------------------------------------------------------
 
-void CircleLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void CircleLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -567,7 +567,7 @@ void CircleLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State
 
     // Generate a <g> group of circles
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
 
@@ -624,7 +624,7 @@ void CircleLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State
  */
 // ----------------------------------------------------------------------
 
-void CircleLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void CircleLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

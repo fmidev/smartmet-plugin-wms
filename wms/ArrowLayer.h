@@ -24,12 +24,9 @@
 #include <string>
 #include <vector>
 
-namespace CTPP
-{
-class CDT;
-}  // namespace CTPP
 namespace Fmi
 {
+class CDT;
 class Box;
 class CoordinateTransformation;
 }  // namespace Fmi
@@ -51,8 +48,8 @@ class ArrowLayer : public Layer
             const Config& theConfig,
             const Properties& theProperties) override;
 
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) override;
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) override;
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) override;
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) override;
   std::string generateGeoTiff(State& theState) override;
   std::string generateDataTile(State& theState) override;
   void addMVTLayer(class MVTTileBuilder& builder, State& theState) override;
@@ -93,12 +90,12 @@ class ArrowLayer : public Layer
   PointValueOptions point_value_options;
 
  private:
-  void generate_gridEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, const State& theState);
-  void generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, const State& theState);
+  void generate_gridEngine(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, const State& theState);
+  void generate_qEngine(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, const State& theState);
 
-  void getObservationValue(CTPP::CDT& theInfo, const State& theState);
-  void getQuerydataValue(CTPP::CDT& theInfo, const State& theState);
-  void getGridValue(CTPP::CDT& theInfo, const State& theState);
+  void getObservationValue(Fmi::CDT& theInfo, const State& theState);
+  void getQuerydataValue(Fmi::CDT& theInfo, const State& theState);
+  void getGridValue(Fmi::CDT& theInfo, const State& theState);
 
 #ifndef WITHOUT_OBSERVATION
   std::vector<PointData> readObservations(const State& theState,
@@ -114,14 +111,14 @@ class ArrowLayer : public Layer
                      double& wspd,
                      double& wdir,
                      int& nrotate) const;
-  std::string selectSymbol(CTPP::CDT& theGlobals,
-                           CTPP::CDT& tag_cdt,
+  std::string selectSymbol(Fmi::CDT& theGlobals,
+                           Fmi::CDT& tag_cdt,
                            const State& theState,
                            bool check_speeds,
                            double wspd,
                            std::optional<double>& rescale) const;
-  void render_arrows(CTPP::CDT& theGlobals,
-                     CTPP::CDT& group_cdt,
+  void render_arrows(Fmi::CDT& theGlobals,
+                     Fmi::CDT& group_cdt,
                      const std::vector<PointData>& pointvalues,
                      const Fmi::CoordinateTransformation& transformation,
                      const State& theState,

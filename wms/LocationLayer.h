@@ -31,8 +31,8 @@ class LocationLayer : public Layer
             const Config& theConfig,
             const Properties& theProperties) override;
 
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) override;
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) override;
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) override;
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) override;
   std::size_t hash_value(const State& theState) const override;
 
   std::string keyword;

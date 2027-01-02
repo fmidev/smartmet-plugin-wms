@@ -2,8 +2,8 @@
 #include "JsonTools.h"
 #include "Layer.h"
 #include "State.h"
-#include <ctpp2/CDT.hpp>
 #include <json/value.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -68,7 +68,7 @@ void TranslationLayer::init(Json::Value& theJson,
  */
 // ----------------------------------------------------------------------
 
-void TranslationLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void TranslationLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -97,10 +97,10 @@ void TranslationLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, 
 
     // Generate the layer with the proper cdata
 
-    CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT text_cdt(Fmi::CDT::HASH_VAL);
     text_cdt["start"] = "<" + tag;
     text_cdt["end"] = "</" + tag + ">";
-    text_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    text_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
     theState.addAttributes(theGlobals, text_cdt, attributes);
     text_cdt["cdata"] = Fmi::safexmlescape(translation->second);
     theLayersCdt.PushBack(text_cdt);
@@ -117,7 +117,7 @@ void TranslationLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, 
  */
 // ----------------------------------------------------------------------
 
-void TranslationLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void TranslationLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

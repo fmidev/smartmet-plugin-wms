@@ -21,7 +21,6 @@
 #include "ValueTools.h"
 #include <boost/algorithm/string/replace.hpp>
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/contour/Engine.h>
 #include <engines/gis/Engine.h>
 #include <engines/grid/Engine.h>
@@ -40,6 +39,7 @@
 #include <grid-files/grid/Typedefs.h>
 #include <json/value.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -494,7 +494,7 @@ std::shared_ptr<Engine::Querydata::QImpl> IsobandLayer::buildHeatmap(
   }
 }
 
-void IsobandLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void IsobandLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -589,9 +589,9 @@ OGRGeometryPtr IsobandLayer::clipIsoband(const OGRGeometry& geom,
  */
 // ----------------------------------------------------------------------
 
-void IsobandLayer::addIsoband(CTPP::CDT& theGlobals,
-                              CTPP::CDT& object_cdt,
-                              CTPP::CDT& group_cdt,
+void IsobandLayer::addIsoband(Fmi::CDT& theGlobals,
+                              Fmi::CDT& object_cdt,
+                              Fmi::CDT& group_cdt,
                               State& theState,
                               const OGRGeometry& geom,
                               const Isoband& isoband,
@@ -609,7 +609,7 @@ void IsobandLayer::addIsoband(CTPP::CDT& theGlobals,
   std::string arcCoordinates;
   std::string pointCoordinates;
 
-  CTPP::CDT isoband_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT isoband_cdt(Fmi::CDT::HASH_VAL);
   isoband_cdt["iri"] = iri;
   isoband_cdt["time"] = Fmi::to_iso_extended_string(valid_time);
   isoband_cdt["parameter"] = paraminfo.parameter;
@@ -660,7 +660,7 @@ void IsobandLayer::addIsoband(CTPP::CDT& theGlobals,
 
     if (!arcCoordinates.empty())
     {
-      CTPP::CDT arc_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT arc_cdt(Fmi::CDT::HASH_VAL);
       arc_cdt["data"] = arcCoordinates;
       theGlobals["arcs"][theState.insertCounter] = arc_cdt;
       theState.insertCounter++;
@@ -675,7 +675,7 @@ void IsobandLayer::addIsoband(CTPP::CDT& theGlobals,
   // theGlobals["paths"][iri] = isoband_cdt;
 
   // Add the SVG use element
-  CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
   tag_cdt["start"] = "<use";
   tag_cdt["end"] = "/>";
   theState.addAttributes(theGlobals, tag_cdt, isoband.attributes);
@@ -683,8 +683,8 @@ void IsobandLayer::addIsoband(CTPP::CDT& theGlobals,
   group_cdt["tags"].PushBack(tag_cdt);
 }
 
-void IsobandLayer::generate_gridEngine(CTPP::CDT& theGlobals,
-                                       CTPP::CDT& theLayersCdt,
+void IsobandLayer::generate_gridEngine(Fmi::CDT& theGlobals,
+                                       Fmi::CDT& theLayersCdt,
                                        State& theState)
 {
   try
@@ -872,7 +872,7 @@ void IsobandLayer::generate_gridEngine(CTPP::CDT& theGlobals,
 
     intersections.init(paraminfo.producer, gridEngine, projection, valid_time, theState);
 
-    CTPP::CDT object_cdt;
+    Fmi::CDT object_cdt;
     std::string objectKey = "isoband:" + paraminfo.parameter + ":" + qid;
     object_cdt["objectKey"] = objectKey;
 
@@ -882,7 +882,7 @@ void IsobandLayer::generate_gridEngine(CTPP::CDT& theGlobals,
 
     // Generate isobands as use tags statements inside <g>..</g>
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
     // Add attributes to the group, not the isobands
@@ -936,8 +936,8 @@ void IsobandLayer::generate_gridEngine(CTPP::CDT& theGlobals,
  */
 // ----------------------------------------------------------------------
 
-bool IsobandLayer::generate_gridNative(CTPP::CDT& theGlobals,
-                                       CTPP::CDT& theLayersCdt,
+bool IsobandLayer::generate_gridNative(Fmi::CDT& theGlobals,
+                                       Fmi::CDT& theLayersCdt,
                                        State& theState)
 {
   try
@@ -1021,13 +1021,13 @@ bool IsobandLayer::generate_gridNative(CTPP::CDT& theGlobals,
 
     intersections.init(paraminfo.producer, gridEngine, projection, valid_time, theState);
 
-    CTPP::CDT object_cdt;
+    Fmi::CDT object_cdt;
     std::string objectKey = "isoband:" + paraminfo.parameter + ":" + qid;
     object_cdt["objectKey"] = objectKey;
 
     addClipRect(theLayersCdt, theGlobals, box, theState);
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
     theState.addAttributes(theGlobals, group_cdt, attributes);
@@ -1273,7 +1273,7 @@ ValuesPtr IsobandLayer::sumValues(const Engine::Querydata::Q& theQ,
   }
 }
 
-void IsobandLayer::generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void IsobandLayer::generate_qEngine(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -1419,7 +1419,7 @@ void IsobandLayer::generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersC
     filter.bbox(box);
     filter.apply(geoms, true);
 
-    CTPP::CDT object_cdt;
+    Fmi::CDT object_cdt;
     std::string objectKey = "isoband:" + paraminfo.parameter + ":" + qid;
     object_cdt["objectKey"] = objectKey;
 
@@ -1437,7 +1437,7 @@ void IsobandLayer::generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersC
 
     // Generate isobands as use tags statements inside <g>..</g>
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
     // Add attributes to the group, not the isobands
@@ -1486,7 +1486,7 @@ void IsobandLayer::generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersC
  */
 // ----------------------------------------------------------------------
 
-void IsobandLayer::getFeatureInfo(CTPP::CDT& theInfo, const State& theState)
+void IsobandLayer::getFeatureInfo(Fmi::CDT& theInfo, const State& theState)
 {
   try
   {

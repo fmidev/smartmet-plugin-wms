@@ -48,7 +48,7 @@ namespace SmartMet::Plugin::Dali
 class Attributes;
 }  // namespace SmartMet::Plugin::Dali
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
 }
@@ -245,19 +245,19 @@ class State
   double getPrecision(const std::string& theName) const;
 
   // Add attributes
-  void addAttributes(CTPP::CDT& theGlobals, const Attributes& theAttributes) const;
+  void addAttributes(Fmi::CDT& theGlobals, const Attributes& theAttributes) const;
 
-  void addAttributes(CTPP::CDT& theGlobals,
-                     CTPP::CDT& theLocals,
+  void addAttributes(Fmi::CDT& theGlobals,
+                     Fmi::CDT& theLocals,
                      const Attributes& theAttributes) const;
 
   // Add presentation attributes
 
-  void addPresentationAttributes(CTPP::CDT& theLayer,
+  void addPresentationAttributes(Fmi::CDT& theLayer,
                                  const std::optional<std::string>& theCSS,
                                  const Attributes& theAttributes) const;
 
-  void addPresentationAttributes(CTPP::CDT& theLayer,
+  void addPresentationAttributes(Fmi::CDT& theLayer,
                                  const std::optional<std::string>& theCSS,
                                  const Attributes& theLayerAttributes,
                                  const Attributes& theObjectAttributes) const;

@@ -6,11 +6,11 @@
 #include "press/IsolineLabel.h"
 #include "press/Settings.h"
 #include "press/TableJson.h"
-#include <ctpp2/CDT.hpp>
 #include <engines/geonames/Engine.h>
 #include <engines/gis/Engine.h>
 #include <gis/CoordinateTransformation.h>
 #include <gis/OGR.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -198,7 +198,7 @@ bool PointGridLayer::trueNorth() const
  */
 // ----------------------------------------------------------------------
 
-void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void PointGridLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -258,10 +258,10 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
     if (!qid.empty() && attrs.value("id").empty())
       attrs.add("id", qid);
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
-    group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    group_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
     theState.addAttributes(theGlobals, group_cdt, attrs);
 
     // No culling by position: a location placed outside the view may have cells moved inside
@@ -446,10 +446,10 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
 
       if (mark)
       {
-        CTPP::CDT close(CTPP::CDT::HASH_VAL);
+        Fmi::CDT close(Fmi::CDT::HASH_VAL);
         close["start"] = "</g";
         close["end"] = ">";
-        close["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+        close["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
         group_cdt["tags"].PushBack(close);
       }
     }
@@ -468,7 +468,7 @@ void PointGridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, St
  */
 // ----------------------------------------------------------------------
 
-void PointGridLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void PointGridLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

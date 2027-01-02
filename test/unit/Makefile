@@ -266,7 +266,7 @@ test_press_cellfactor: test_press_cellfactor.cpp $(CELLFACTOR_OBJS)
 	  -Wl$(comma)--unresolved-symbols=ignore-all $(CELLFACTOR_OBJS) \
 	  -lsmartmet-spine -lsmartmet-newbase -lsmartmet-gis -lsmartmet-giza \
 	  -lsmartmet-trax -lsmartmet-timeseries -lsmartmet-macgyver -lsmartmet-grid-content \
-	  -lsmartmet-grid-files -lctpp2 $(if $(LIBCONFIG_LIB),-L$(LIBCONFIG_LIB)) -lconfig++ \
+	  -lsmartmet-grid-files $(if $(LIBCONFIG_LIB),-L$(LIBCONFIG_LIB)) -lconfig++ \
 	  -lfmt -lpqxx $(GDAL_LIBS) -Wl,-rpath,$(GDAL_PREFIX)/lib \
 	  $(if $(LIBCONFIG_LIB),-Wl$(comma)-rpath$(comma)$(LIBCONFIG_LIB)) $(LIBS)
 

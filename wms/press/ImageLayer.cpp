@@ -5,7 +5,7 @@
 #include "JsonTools.h"
 #include "State.h"
 #include "press/Settings.h"
-#include <ctpp2/CDT.hpp>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 
@@ -103,7 +103,7 @@ void ImageLayer::init(Json::Value& theJson,
  */
 // ----------------------------------------------------------------------
 
-void ImageLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void ImageLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -132,10 +132,10 @@ void ImageLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     if (!qid.empty() && attrs.value("id").empty())
       attrs.add("id", qid);
 
-    CTPP::CDT use_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT use_cdt(Fmi::CDT::HASH_VAL);
     use_cdt["start"] = "<use";
     use_cdt["end"] = "</use>";  // a layer is printed as start attributes ">" end
-    use_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    use_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
     theState.addAttributes(theGlobals, use_cdt, attrs);
     use_cdt["attributes"]["xlink:href"] = "#" + IRI;
     use_cdt["attributes"]["transform"] = imageTransform(x, y, width, height, rotate, vb);
@@ -154,10 +154,10 @@ void ImageLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
     // (qdpress clips before the image transformation, NFmiPsWriting::WriteEPSConcatClipping)
     const auto id = theState.generateUniqueId();
 
-    CTPP::CDT clip_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT clip_cdt(Fmi::CDT::HASH_VAL);
     clip_cdt["start"] = "<clipPath";
     clip_cdt["end"] = "</clipPath>";
-    clip_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    clip_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
     clip_cdt["attributes"]["id"] = id;
     clip_cdt["cdata"] = fmt::format(R"(<rect x="{}" y="{}" width="{}" height="{}"/>)",
                                     clip_rect->x,
@@ -166,10 +166,10 @@ void ImageLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
                                     clip_rect->height);
     theLayersCdt.PushBack(clip_cdt);
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
-    group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    group_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
     group_cdt["attributes"]["clip-path"] = "url(#" + id + ")";
     use_cdt["end"] = "/>";  // a tag is printed as start attributes end
     group_cdt["tags"].PushBack(use_cdt);
@@ -181,7 +181,7 @@ void ImageLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
   }
 }
 
-void ImageLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void ImageLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

@@ -11,12 +11,12 @@
 #include "State.h"
 #include "View.h"
 #include "Warnings.h"
-#include <ctpp2/CDT.hpp>
 #include <fmt/format.h>
 #include <gis/Box.h>
 #include <giza/ColorMapOptions.h>
 #include <json/value.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -175,7 +175,7 @@ void Product::init(Json::Value& theJson, const State& theState, const Config& th
  */
 // ----------------------------------------------------------------------
 
-void Product::generate(CTPP::CDT& theGlobals, State& theState)
+void Product::generate(Fmi::CDT& theGlobals, State& theState)
 {
   try
   {
@@ -183,12 +183,12 @@ void Product::generate(CTPP::CDT& theGlobals, State& theState)
 
     // Initialize the structure
 
-    theGlobals["styles"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
-    theGlobals["css"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
-    theGlobals["includes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
-    theGlobals["layers"] = CTPP::CDT(CTPP::CDT::ARRAY_VAL);
-    theGlobals["paths"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
-    theGlobals["views"] = CTPP::CDT(CTPP::CDT::ARRAY_VAL);
+    theGlobals["styles"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
+    theGlobals["css"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
+    theGlobals["includes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
+    theGlobals["layers"] = Fmi::CDT(Fmi::CDT::ARRAY_VAL);
+    theGlobals["paths"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
+    theGlobals["views"] = Fmi::CDT(Fmi::CDT::ARRAY_VAL);
 
     // And build the product itself
 
@@ -369,7 +369,7 @@ ParameterInfos Product::getGridParameterInfo(const State& theState) const
  */
 // ----------------------------------------------------------------------
 
-void Product::getFeatureInfo(CTPP::CDT& theInfo, const State& theState)
+void Product::getFeatureInfo(Fmi::CDT& theInfo, const State& theState)
 {
   views.getFeatureInfo(theInfo, theState);
 }

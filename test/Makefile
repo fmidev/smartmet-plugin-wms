@@ -1,6 +1,6 @@
 PROG = PluginTest
 
-REQUIRES = gdal jsoncpp configpp ctpp2 fmt librsvg libpqxx
+REQUIRES = gdal jsoncpp configpp fmt librsvg libpqxx
 
 include $(or $(PREFIX),$(shell smartbuildcfg --prefix))/share/smartmet/devel/makefile.inc
 

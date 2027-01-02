@@ -5,10 +5,10 @@
 #include "LayerFactory.h"
 #include "State.h"
 #include "press/LayerCondition.h"
-#include <ctpp2/CDT.hpp>
 #include <fmt/format.h>
 #include <json/writer.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/StringConversion.h>
 #include <spine/Convenience.h>
@@ -35,32 +35,32 @@ namespace
 // (e.g. a plain tag layer) carries its elements in 'tags', of which the first is marked.
 // An element already marked by an inner layer keeps its own, more specific qid.
 
-void mark_qid(CTPP::CDT& theLayersCdt, unsigned int theFirst, const std::string& theQid)
+void mark_qid(Fmi::CDT& theLayersCdt, unsigned int theFirst, const std::string& theQid)
 {
-  if (theLayersCdt.GetType() != CTPP::CDT::ARRAY_VAL)
+  if (theLayersCdt.GetType() != Fmi::CDT::ARRAY_VAL)
     return;
 
   for (unsigned int i = theFirst; i < theLayersCdt.Size(); i++)
   {
-    CTPP::CDT& entry = theLayersCdt[i];
-    if (entry.GetType() != CTPP::CDT::HASH_VAL)
+    Fmi::CDT& entry = theLayersCdt[i];
+    if (entry.GetType() != Fmi::CDT::HASH_VAL)
       continue;
 
-    CTPP::CDT* target = nullptr;
+    Fmi::CDT* target = nullptr;
     if (entry.Exists("start") && !entry.GetCDT("start").GetString().empty())
       target = &entry;
-    else if (entry.Exists("tags") && entry.GetCDT("tags").GetType() == CTPP::CDT::ARRAY_VAL &&
+    else if (entry.Exists("tags") && entry.GetCDT("tags").GetType() == Fmi::CDT::ARRAY_VAL &&
              entry.GetCDT("tags").Size() > 0 &&
-             entry.GetCDT("tags").GetCDT(0).GetType() == CTPP::CDT::HASH_VAL)
+             entry.GetCDT("tags").GetCDT(0).GetType() == Fmi::CDT::HASH_VAL)
       target = &entry["tags"][0];
 
     if (target == nullptr)
       continue;
 
-    CTPP::CDT& attributes = (*target)["attributes"];
-    if (attributes.GetType() == CTPP::CDT::UNDEF)
-      attributes = CTPP::CDT(CTPP::CDT::HASH_VAL);
-    if (attributes.GetType() == CTPP::CDT::HASH_VAL && !attributes.Exists("data-qid"))
+    Fmi::CDT& attributes = (*target)["attributes"];
+    if (attributes.GetType() == Fmi::CDT::UNDEF)
+      attributes = Fmi::CDT(Fmi::CDT::HASH_VAL);
+    if (attributes.GetType() == Fmi::CDT::HASH_VAL && !attributes.Exists("data-qid"))
       attributes["data-qid"] = Fmi::safexmlescape(theQid);  // as Attributes::generate
     return;
   }
@@ -166,8 +166,8 @@ std::optional<std::string> Layers::getProjectionParameter()
   }
 }
 
-bool Layers::getProjection(CTPP::CDT& theGlobals,
-                           CTPP::CDT& theLayersCdt,
+bool Layers::getProjection(Fmi::CDT& theGlobals,
+                           Fmi::CDT& theLayersCdt,
                            State& theState,
                            Projection& projection)
 {
@@ -201,11 +201,11 @@ bool Layers::getProjection(CTPP::CDT& theGlobals,
 
         if (!layer->layers.layers.empty())
         {
-          CTPP::CDT tmpGlobals(theGlobals);
+          Fmi::CDT tmpGlobals(theGlobals);
           State tmpState(theState.getPlugin(), theState.getRequest());
           tmpState.useWms(theState.useWms());
           tmpState.setCustomer(theState.getCustomer());
-          CTPP::CDT tmpLayersCdt;
+          Fmi::CDT tmpLayersCdt;
 
           if (layer->layers.getProjection(tmpGlobals, tmpLayersCdt, tmpState, projection))
             return true;
@@ -249,7 +249,7 @@ void Layers::check_warnings(Warnings& warnings) const
  */
 // ----------------------------------------------------------------------
 
-Projection Layers::gridProjection(CTPP::CDT& theGlobals, State& theState)
+Projection Layers::gridProjection(Fmi::CDT& theGlobals, State& theState)
 {
   Projection projection;
 
@@ -262,11 +262,11 @@ Projection Layers::gridProjection(CTPP::CDT& theGlobals, State& theState)
 
     if (layer->projection.crs && *layer->projection.crs == "data")
     {
-      CTPP::CDT tmpGlobals(theGlobals);
+      Fmi::CDT tmpGlobals(theGlobals);
       State tmpState(theState.getPlugin(), theState.getRequest());
       tmpState.useWms(theState.useWms());
       tmpState.setCustomer(theState.getCustomer());
-      CTPP::CDT tmpLayersCdt;
+      Fmi::CDT tmpLayersCdt;
       getProjection(tmpGlobals, tmpLayersCdt, tmpState, projection);
     }
     else
@@ -284,7 +284,7 @@ Projection Layers::gridProjection(CTPP::CDT& theGlobals, State& theState)
  */
 // ----------------------------------------------------------------------
 
-void Layers::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void Layers::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -344,7 +344,7 @@ void Layers::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& the
 
       const bool mark = (theState.qidAttributes() && !theState.inDefs() && !layer->qid.empty());
       const unsigned int first =
-          (theLayersCdt.GetType() == CTPP::CDT::ARRAY_VAL ? theLayersCdt.Size() : 0);
+          (theLayersCdt.GetType() == Fmi::CDT::ARRAY_VAL ? theLayersCdt.Size() : 0);
 
       layer->generate(theGlobals, theLayersCdt, theState);
 
@@ -379,7 +379,7 @@ void Layers::addGridParameterInfo(ParameterInfos& infos, const State& theState) 
  */
 // ----------------------------------------------------------------------
 
-void Layers::getFeatureInfo(CTPP::CDT& theInfo, const State& theState)
+void Layers::getFeatureInfo(Fmi::CDT& theInfo, const State& theState)
 {
   for (const auto& layer : layers)
     layer->getFeatureInfo(theInfo, theState);

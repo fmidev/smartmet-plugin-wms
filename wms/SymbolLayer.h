@@ -25,12 +25,9 @@
 #include <string>
 #include <vector>
 
-namespace CTPP
-{
-class CDT;
-}  // namespace CTPP
 namespace Fmi
 {
+class CDT;
 class Box;
 }  // namespace Fmi
 namespace SmartMet::QueryServer
@@ -58,8 +55,8 @@ class SymbolLayer : public Layer
             const Config& theConfig,
             const Properties& theProperties) override;
 
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) override;
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) override;
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) override;
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) override;
   std::string generateGeoTiff(State& theState) override;
   std::string generateDataTile(State& theState) override;
   void addMVTLayer(class MVTTileBuilder& builder, State& theState) override;
@@ -67,8 +64,8 @@ class SymbolLayer : public Layer
   std::size_t hash_value(const State& theState) const override;
 
  private:
-  bool symbolTag(CTPP::CDT& theGlobals,
-                 CTPP::CDT& tag_cdt,
+  bool symbolTag(Fmi::CDT& theGlobals,
+                 Fmi::CDT& tag_cdt,
                  State& theState,
                  const Positions::Point& point,
                  double value) const;
@@ -84,14 +81,14 @@ class SymbolLayer : public Layer
                         const std::string& producerName,
                         T::AttributeList& attributeList,
                         QueryServer::Query& query);
-  int addGridSymbols(CTPP::CDT& theGlobals,
-                     CTPP::CDT& group_cdt,
+  int addGridSymbols(Fmi::CDT& theGlobals,
+                     Fmi::CDT& group_cdt,
                      State& theState,
                      const std::vector<PointData>& pointvalues,
                      double xmultiplier,
                      double xoffset) const;
-  int addSymbols(CTPP::CDT& theGlobals,
-                 CTPP::CDT& group_cdt,
+  int addSymbols(Fmi::CDT& theGlobals,
+                 Fmi::CDT& group_cdt,
                  State& theState,
                  const std::vector<PointData>& pointvalues,
                  double xmultiplier,
@@ -130,8 +127,8 @@ class SymbolLayer : public Layer
   ObservationSources sources;
 
  private:
-  virtual void generate_gridEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
-  virtual void generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
+  virtual void generate_gridEngine(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState);
+  virtual void generate_qEngine(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState);
 
 };  // class SymbolLayer
 

@@ -11,7 +11,6 @@
 #include "State.h"
 #include <boost/algorithm/string/join.hpp>
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/grid/Engine.h>
 #include <engines/querydata/ParameterOptions.h>
 #include <engines/querydata/Q.h>
@@ -28,6 +27,7 @@
 #include <grid-files/grid/Typedefs.h>
 #include <json/value.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/LocalDateTime.h>
@@ -1035,7 +1035,7 @@ void IsolabelLayer::init(Json::Value& theJson,
  */
 // ----------------------------------------------------------------------
 
-void IsolabelLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void IsolabelLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -1107,7 +1107,7 @@ void IsolabelLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Sta
     // Generate isolabels as use tags statements inside <g>..</g>, but we add the </g> only after
     // the labels
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
 
     // Add attributes to the group, not to the labels
@@ -1127,7 +1127,7 @@ void IsolabelLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Sta
       if (std::isnan(point.angle))
         continue;
 
-      CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT text_cdt(Fmi::CDT::HASH_VAL);
       text_cdt["start"] = "<text";
       text_cdt["end"] = "</text>";
       text_cdt["cdata"] = Fmi::safexmlescape(txt);
@@ -1488,7 +1488,7 @@ Candidates IsolabelLayer::select_best_candidates(const Candidates& candidates,
  */
 // ----------------------------------------------------------------------
 
-// void IsolabelLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+// void IsolabelLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 // {
 // no info available, always associated with isolines which provide info
 // }

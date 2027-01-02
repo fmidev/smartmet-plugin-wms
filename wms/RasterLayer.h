@@ -20,10 +20,10 @@
 #include <string>
 #include <vector>
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
-}  // namespace CTPP
+}  // namespace Fmi
 
 namespace SmartMet
 {
@@ -43,8 +43,8 @@ class RasterLayer : public Layer
             const Config& theConfig,
             const Properties& theProperties) override;
 
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) override;
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) override;
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) override;
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) override;
 
   std::size_t hash_value(const State& theState) const override;
 
@@ -103,10 +103,10 @@ class RasterLayer : public Layer
   };
 
   void paintSurface(const std::string& position, PaintContext& ctx);
-  void generate_gridEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, const State& theState);
-  void generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, const State& theState);
-  void generate_output(CTPP::CDT& theGlobals,
-                       CTPP::CDT& theLayersCdt,
+  void generate_gridEngine(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, const State& theState);
+  void generate_qEngine(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, const State& theState);
+  void generate_output(Fmi::CDT& theGlobals,
+                       Fmi::CDT& theLayersCdt,
                        const State& theState,
                        const T::Coordinate_vec* coordinates,
                        std::vector<float>& values1,

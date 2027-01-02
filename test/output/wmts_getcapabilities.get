@@ -17,8 +17,8 @@
       <ows:Title>ELY map</ows:Title>
       <ows:Abstract>ELY map</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>ely:elymap</ows:Identifier>
       <Style>
@@ -78,8 +78,8 @@
     <Layer>
       <ows:Title>ELY map</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>ely:wmsmap</ows:Identifier>
       <Style>
@@ -140,8 +140,8 @@
       <ows:Title>Animation demo</ows:Title>
       <ows:Abstract>Demonstration of some animation features</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-61.7584189427 25</ows:LowerCorner>
-        <ows:UpperCorner>79.7716366973 78.2952125985</ows:UpperCorner>
+        <ows:LowerCorner>-61.75841894269696 25</ows:LowerCorner>
+        <ows:UpperCorner>79.77163669734836 78.29521259847031</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:animation</ows:Identifier>
       <Style>
@@ -261,8 +261,8 @@
       <ows:Title>Wind animation demo 1</ows:Title>
       <ows:Abstract>Wind animation with single timestep</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-61.7584189427 25</ows:LowerCorner>
-        <ows:UpperCorner>79.7716366973 78.2952125985</ows:UpperCorner>
+        <ows:LowerCorner>-61.75841894269696 25</ows:LowerCorner>
+        <ows:UpperCorner>79.77163669734836 78.29521259847031</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:animation_1</ows:Identifier>
       <Style>
@@ -382,8 +382,8 @@
       <ows:Title>Wind and rain animation demo 1</ows:Title>
       <ows:Abstract>Wind and rain animation with multiple timesteps (no loopsteps).</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-61.7584189427 25</ows:LowerCorner>
-        <ows:UpperCorner>79.7716366973 78.2952125985</ows:UpperCorner>
+        <ows:LowerCorner>-61.75841894269696 25</ows:LowerCorner>
+        <ows:UpperCorner>79.77163669734836 78.29521259847031</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:animation_2</ows:Identifier>
       <Style>
@@ -503,8 +503,8 @@
       <ows:Title>Wind and rain animation demo 1</ows:Title>
       <ows:Abstract>Wind and rain animation with multiple timesteps (no loopsteps).</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-61.7584189427 25</ows:LowerCorner>
-        <ows:UpperCorner>79.7716366973 78.2952125985</ows:UpperCorner>
+        <ows:LowerCorner>-61.75841894269696 25</ows:LowerCorner>
+        <ows:UpperCorner>79.77163669734836 78.29521259847031</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:animation_3</ows:Identifier>
       <Style>
@@ -624,8 +624,8 @@
       <ows:Title>Rain animation demo 4</ows:Title>
       <ows:Abstract>Rain animation with single timestep</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-61.7584189427 25</ows:LowerCorner>
-        <ows:UpperCorner>79.7716366973 78.2952125985</ows:UpperCorner>
+        <ows:LowerCorner>-61.75841894269696 25</ows:LowerCorner>
+        <ows:UpperCorner>79.77163669734836 78.29521259847031</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:animation_4</ows:Identifier>
       <Style>
@@ -745,8 +745,8 @@
       <ows:Title>Temperature datatile</ows:Title>
       <ows:Abstract>Temperature encoded as RGBA datatile</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:datatile_temperature</ows:Identifier>
       <Style>
@@ -808,8 +808,8 @@
       <ows:Title>Ensemble temperature</ows:Title>
       <ows:Abstract>Temperature of the perturbed ensemble members, selected with the member dimension</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:ensemble_temperature</ows:Identifier>
       <Style>
@@ -875,8 +875,8 @@
     <Layer>
       <ows:Title>Demo product</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:precipitation_1</ows:Identifier>
       <Style>
@@ -937,8 +937,8 @@
     <Layer>
       <ows:Title>Demo product</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:precipitation_kgm2_1</ows:Identifier>
       <Style>
@@ -1000,8 +1000,8 @@
       <ows:Title>Temperature</ows:Title>
       <ows:Abstract>Temperature raster</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:raster_1</ows:Identifier>
       <Style>
@@ -1063,8 +1063,8 @@
       <ows:Title>Clouds</ows:Title>
       <ows:Abstract>Clouds raster</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:raster_2</ows:Identifier>
       <Style>
@@ -1126,8 +1126,8 @@
       <ows:Title>Precipitation</ows:Title>
       <ows:Abstract>Precipitation raster</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:raster_3</ows:Identifier>
       <Style>
@@ -1189,8 +1189,8 @@
       <ows:Title>Temperature</ows:Title>
       <ows:Abstract>Temperature</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-61.7584189427 25</ows:LowerCorner>
-        <ows:UpperCorner>79.7716366973 78.2952125985</ows:UpperCorner>
+        <ows:LowerCorner>-61.75841894269696 25</ows:LowerCorner>
+        <ows:UpperCorner>79.77163669734836 78.29521259847031</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:raster_4</ows:Identifier>
       <Style>
@@ -1311,8 +1311,8 @@
       <ows:Title>Wind</ows:Title>
       <ows:Abstract>Wind</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-61.7584189427 25</ows:LowerCorner>
-        <ows:UpperCorner>79.7716366973 78.2952125985</ows:UpperCorner>
+        <ows:LowerCorner>-61.75841894269696 25</ows:LowerCorner>
+        <ows:UpperCorner>79.77163669734836 78.29521259847031</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:raster_5</ows:Identifier>
       <Style>
@@ -1433,8 +1433,8 @@
       <ows:Title>Land temperature and sea wind</ows:Title>
       <ows:Abstract>Land temperature and sea wind</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-61.7584189427 25</ows:LowerCorner>
-        <ows:UpperCorner>79.7716366973 78.2952125985</ows:UpperCorner>
+        <ows:LowerCorner>-61.75841894269696 25</ows:LowerCorner>
+        <ows:UpperCorner>79.77163669734836 78.29521259847031</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:raster_6</ows:Identifier>
       <Style>
@@ -1555,8 +1555,8 @@
       <ows:Title>Temperature</ows:Title>
       <ows:Abstract>Temperature</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:temperature_1</ows:Identifier>
       <Style>
@@ -1618,8 +1618,8 @@
       <ows:Title>Temperature</ows:Title>
       <ows:Abstract>Temperature</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:temperature_2</ows:Identifier>
       <Style>
@@ -1681,8 +1681,8 @@
       <ows:Title>Temperature</ows:Title>
       <ows:Abstract>Temperature</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:temperature_3</ows:Identifier>
       <Style>
@@ -1744,8 +1744,8 @@
       <ows:Title>Temperature</ows:Title>
       <ows:Abstract>Temperature</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:temperature_4</ows:Identifier>
       <Style>
@@ -1807,8 +1807,8 @@
       <ows:Title>Temperature</ows:Title>
       <ows:Abstract>Temperature</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:temperature_5</ows:Identifier>
       <Style>
@@ -1870,8 +1870,8 @@
       <ows:Title>Temperature</ows:Title>
       <ows:Abstract>Temperature</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:temperature_6</ows:Identifier>
       <Style>
@@ -1932,8 +1932,8 @@
     <Layer>
       <ows:Title>Wind demo</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:wind_direction_1</ows:Identifier>
       <Style>
@@ -1994,8 +1994,8 @@
     <Layer>
       <ows:Title>Wind demo</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:wind_speed_1</ows:Identifier>
       <Style>
@@ -2056,8 +2056,8 @@
     <Layer>
       <ows:Title>Wind demo</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:wind_speed_2</ows:Identifier>
       <Style>
@@ -2118,8 +2118,8 @@
     <Layer>
       <ows:Title>Wind demo</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:wind_speed_and_direction_1</ows:Identifier>
       <Style>
@@ -2180,8 +2180,8 @@
     <Layer>
       <ows:Title>Wind demo</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:wind_speed_and_direction_2</ows:Identifier>
       <Style>
@@ -2243,8 +2243,8 @@
       <ows:Title>Wind streamlines</ows:Title>
       <ows:Abstract>Wind streamlines</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:wind_stream_1</ows:Identifier>
       <Style>
@@ -2306,8 +2306,8 @@
       <ows:Title>Wind streamlines</ows:Title>
       <ows:Abstract>Wind streamlines</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:wind_stream_2</ows:Identifier>
       <Style>
@@ -2369,8 +2369,8 @@
       <ows:Title>Wind streamlines</ows:Title>
       <ows:Abstract>Wind streamlines</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:wind_stream_3</ows:Identifier>
       <Style>
@@ -2432,8 +2432,8 @@
       <ows:Title>Wind streamlines</ows:Title>
       <ows:Abstract>Wind streamlines</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.1163845586 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49.0463184173 72.6544943943</ows:UpperCorner>
+        <ows:LowerCorner>-9.11638455860046 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49.04631841734018 72.65449439432751</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>grid:wind_stream_4</ows:Identifier>
       <Style>
@@ -2494,8 +2494,8 @@
     <Layer>
       <ows:Title>Background map</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-180 -90</ows:LowerCorner>
-        <ows:UpperCorner>180 83.634100653</ows:UpperCorner>
+        <ows:LowerCorner>-180 -89.99999999999994</ows:LowerCorner>
+        <ows:UpperCorner>180 83.63410065300015</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:backgroundmap</ows:Identifier>
       <Style>
@@ -2542,8 +2542,8 @@
     <Layer>
       <ows:Title>City location map</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:cities</ows:Identifier>
       <Style>
@@ -2604,8 +2604,8 @@
       <ows:Title>Coordinate grid</ows:Title>
       <ows:Abstract>Coordinate grid</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>7.58612154991 52.0856260866</ows:LowerCorner>
-        <ows:UpperCorner>32.0508254225 67.4681861737</ows:UpperCorner>
+        <ows:LowerCorner>7.586121549910682 52.085626086625055</ows:LowerCorner>
+        <ows:UpperCorner>32.050825422542914 67.46818617367423</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:coordinate_grid</ows:Identifier>
       <Style>
@@ -2707,8 +2707,8 @@
       <ows:Title>Legend</ows:Title>
       <ows:Abstract>Icemap legend</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:frame_layer</ows:Identifier>
       <Style>
@@ -2830,8 +2830,8 @@
       <ows:Title>Harbours</ows:Title>
       <ows:Abstract>Harbours</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>9.51720000058 53.4362000003</ows:LowerCorner>
-        <ows:UpperCorner>30.2763999999 65.8346000016</ows:UpperCorner>
+        <ows:LowerCorner>9.517200000584126 53.43620000034571</ows:LowerCorner>
+        <ows:UpperCorner>30.27639999985695 65.83460000157356</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:harbours</ows:Identifier>
       <Style>
@@ -2877,8 +2877,8 @@
     <Layer>
       <ows:Title>Ice map</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>9.15162736761 53.3972015757</ows:LowerCorner>
-        <ows:UpperCorner>30.2868724102 65.9024709481</ows:UpperCorner>
+        <ows:LowerCorner>9.1516273676096 53.39720157573</ows:LowerCorner>
+        <ows:UpperCorner>30.286872410229 65.902470948102</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:ice_pg</ows:Identifier>
       <Style>
@@ -2933,8 +2933,8 @@
       <ows:Title>Ice map</ows:Title>
       <ows:Abstract>Ice map polygons</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>9.15162736761 53.3972015757</ows:LowerCorner>
-        <ows:UpperCorner>30.2868724102 65.9024709481</ows:UpperCorner>
+        <ows:LowerCorner>9.1516273676096 53.39720157573</ows:LowerCorner>
+        <ows:UpperCorner>30.286872410229 65.902470948102</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:icechart_areas</ows:Identifier>
       <Style>
@@ -2988,8 +2988,8 @@
       <ows:Title>Ice Chart</ows:Title>
       <ows:Abstract>Bay of Bothnia Ice Chart (black and white)</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>9.15162736761 53.3972015757</ows:LowerCorner>
-        <ows:UpperCorner>30.2868724102 65.9024709481</ows:UpperCorner>
+        <ows:LowerCorner>9.1516273676096 53.39720157573</ows:LowerCorner>
+        <ows:UpperCorner>30.286872410229 65.902470948102</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:icechart_bob_bw</ows:Identifier>
       <Style>
@@ -3044,8 +3044,8 @@
       <ows:Title>Ice Chart</ows:Title>
       <ows:Abstract>Bay of Bothnia Ice Chart</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>9.15162736761 53.3972015757</ows:LowerCorner>
-        <ows:UpperCorner>30.2868724102 65.9024709481</ows:UpperCorner>
+        <ows:LowerCorner>9.1516273676096 53.39720157573</ows:LowerCorner>
+        <ows:UpperCorner>30.286872410229 65.902470948102</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:icechart_bob_color</ows:Identifier>
       <Style>
@@ -3100,8 +3100,8 @@
       <ows:Title>Ice map</ows:Title>
       <ows:Abstract>Ice map polygons</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>9.15162736761 53.3972015757</ows:LowerCorner>
-        <ows:UpperCorner>30.2868724102 65.9024709481</ows:UpperCorner>
+        <ows:LowerCorner>9.1516273676096 53.39720157573</ows:LowerCorner>
+        <ows:UpperCorner>30.286872410229 65.902470948102</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:icechart_fmi_bw</ows:Identifier>
       <Style>
@@ -3156,8 +3156,8 @@
       <ows:Title>Ice map</ows:Title>
       <ows:Abstract>Ice map polygons</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>9.15162736761 53.3972015757</ows:LowerCorner>
-        <ows:UpperCorner>30.2868724102 65.9024709481</ows:UpperCorner>
+        <ows:LowerCorner>9.1516273676096 53.39720157573</ows:LowerCorner>
+        <ows:UpperCorner>30.286872410229 65.902470948102</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:icechart_fmi_color</ows:Identifier>
       <Style>
@@ -3212,8 +3212,8 @@
       <ows:Title>Ice map</ows:Title>
       <ows:Abstract>Ice map polygons</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>9.15162736761 53.3972015757</ows:LowerCorner>
-        <ows:UpperCorner>30.2868724102 65.9024709481</ows:UpperCorner>
+        <ows:LowerCorner>9.1516273676096 53.39720157573</ows:LowerCorner>
+        <ows:UpperCorner>30.286872410229 65.902470948102</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:icechart_fmi_smhi_bw</ows:Identifier>
       <Style>
@@ -3268,8 +3268,8 @@
       <ows:Title>Ice map</ows:Title>
       <ows:Abstract>Ice map polygons</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>9.15162736761 53.3972015757</ows:LowerCorner>
-        <ows:UpperCorner>30.2868724102 65.9024709481</ows:UpperCorner>
+        <ows:LowerCorner>9.1516273676096 53.39720157573</ows:LowerCorner>
+        <ows:UpperCorner>30.286872410229 65.902470948102</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:icechart_fmi_smhi_color</ows:Identifier>
       <Style>
@@ -3324,8 +3324,8 @@
       <ows:Title>Ice Chart</ows:Title>
       <ows:Abstract>Gulf of Finland Ice Chart (black and white)</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>9.15162736761 53.3972015757</ows:LowerCorner>
-        <ows:UpperCorner>30.2868724102 65.9024709481</ows:UpperCorner>
+        <ows:LowerCorner>9.1516273676096 53.39720157573</ows:LowerCorner>
+        <ows:UpperCorner>30.286872410229 65.902470948102</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:icechart_gof_bw</ows:Identifier>
       <Style>
@@ -3380,8 +3380,8 @@
       <ows:Title>Ice Chart</ows:Title>
       <ows:Abstract>Gulf of Finland Ice Chart</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>9.15162736761 53.3972015757</ows:LowerCorner>
-        <ows:UpperCorner>30.2868724102 65.9024709481</ows:UpperCorner>
+        <ows:LowerCorner>9.1516273676096 53.39720157573</ows:LowerCorner>
+        <ows:UpperCorner>30.286872410229 65.902470948102</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:icechart_gof_color</ows:Identifier>
       <Style>
@@ -3436,8 +3436,8 @@
       <ows:Title>Legend</ows:Title>
       <ows:Abstract>Icemap legend</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>7.66943473252 52.1272388108</ows:LowerCorner>
-        <ows:UpperCorner>31.9683246197 67.4266201564</ows:UpperCorner>
+        <ows:LowerCorner>7.669434732522859 52.127238810753965</ows:LowerCorner>
+        <ows:UpperCorner>31.968324619707687 67.42662015642304</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:icechart_legend</ows:Identifier>
       <Style>
@@ -3484,8 +3484,8 @@
       <ows:Title>Ice Chart</ows:Title>
       <ows:Abstract>Nord Stream II Ice Chart</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>9.15162736761 53.3972015757</ows:LowerCorner>
-        <ows:UpperCorner>30.2868724102 65.9024709481</ows:UpperCorner>
+        <ows:LowerCorner>9.1516273676096 53.39720157573</ows:LowerCorner>
+        <ows:UpperCorner>30.286872410229 65.902470948102</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:icechart_nsp2_bw</ows:Identifier>
       <Style>
@@ -3540,8 +3540,8 @@
       <ows:Title>Ice Chart</ows:Title>
       <ows:Abstract>Nord Stream II Ice Chart</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>9.15162736761 53.3972015757</ows:LowerCorner>
-        <ows:UpperCorner>30.2868724102 65.9024709481</ows:UpperCorner>
+        <ows:LowerCorner>9.1516273676096 53.39720157573</ows:LowerCorner>
+        <ows:UpperCorner>30.286872410229 65.902470948102</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:icechart_nsp2_color</ows:Identifier>
       <Style>
@@ -3596,8 +3596,8 @@
       <ows:Title>Ice Chart</ows:Title>
       <ows:Abstract>Bothnian Sea Ice Chart (black and white)</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>9.15162736761 53.3972015757</ows:LowerCorner>
-        <ows:UpperCorner>30.2868724102 65.9024709481</ows:UpperCorner>
+        <ows:LowerCorner>9.1516273676096 53.39720157573</ows:LowerCorner>
+        <ows:UpperCorner>30.286872410229 65.902470948102</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:icechart_sob_bw</ows:Identifier>
       <Style>
@@ -3652,8 +3652,8 @@
       <ows:Title>Ice Chart</ows:Title>
       <ows:Abstract>Bothnian Sea Ice Chart</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>9.15162736761 53.3972015757</ows:LowerCorner>
-        <ows:UpperCorner>30.2868724102 65.9024709481</ows:UpperCorner>
+        <ows:LowerCorner>9.1516273676096 53.39720157573</ows:LowerCorner>
+        <ows:UpperCorner>30.286872410229 65.902470948102</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:icechart_sob_color</ows:Identifier>
       <Style>
@@ -3708,8 +3708,8 @@
       <ows:Title>Ice Chart</ows:Title>
       <ows:Abstract>Western Gulf of Finland Ice Chart (black and white)</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>9.15162736761 53.3972015757</ows:LowerCorner>
-        <ows:UpperCorner>30.2868724102 65.9024709481</ows:UpperCorner>
+        <ows:LowerCorner>9.1516273676096 53.39720157573</ows:LowerCorner>
+        <ows:UpperCorner>30.286872410229 65.902470948102</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:icechart_wgof_bw</ows:Identifier>
       <Style>
@@ -3764,8 +3764,8 @@
       <ows:Title>Ice Chart</ows:Title>
       <ows:Abstract>Western Golf of Finland Ice Chart</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>9.15162736761 53.3972015757</ows:LowerCorner>
-        <ows:UpperCorner>30.2868724102 65.9024709481</ows:UpperCorner>
+        <ows:LowerCorner>9.1516273676096 53.39720157573</ows:LowerCorner>
+        <ows:UpperCorner>30.286872410229 65.902470948102</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:icechart_wgof_color</ows:Identifier>
       <Style>
@@ -3819,8 +3819,8 @@
     <Layer>
       <ows:Title>Demo product</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:isolabel</ows:Identifier>
       <Style>
@@ -3891,8 +3891,8 @@
       <ows:Title>Landmask</ows:Title>
       <ows:Abstract>Landmask</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>7.66943473252 52.1272388108</ows:LowerCorner>
-        <ows:UpperCorner>31.9683246197 67.4266201564</ows:UpperCorner>
+        <ows:LowerCorner>7.669434732522859 52.127238810753965</ows:LowerCorner>
+        <ows:UpperCorner>31.968324619707687 67.42662015642304</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:land_mask</ows:Identifier>
       <Style>
@@ -3939,8 +3939,8 @@
       <ows:Title>Lighthouses</ows:Title>
       <ows:Abstract>Lighthouses</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>9.18059237405 54.2085713236</ows:LowerCorner>
-        <ows:UpperCorner>29.7029918695 65.5197171158</ows:UpperCorner>
+        <ows:LowerCorner>9.180592374052708 54.20857132363756</ows:LowerCorner>
+        <ows:UpperCorner>29.702991869503936 65.51971711575965</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:lighthouses</ows:Identifier>
       <Style>
@@ -3987,8 +3987,8 @@
       <ows:Title>Mean temperature</ows:Title>
       <ows:Abstract>Sea surface mean temperature (1971-2000)</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>11.3001098633 54.1500854492</ows:LowerCorner>
-        <ows:UpperCorner>26.3001098633 65.0001220703</ows:UpperCorner>
+        <ows:LowerCorner>11.30010986328125 54.15008544921875</ows:LowerCorner>
+        <ows:UpperCorner>26.30010986328125 65.0001220703125</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:mean_temperature</ows:Identifier>
       <Style>
@@ -4090,8 +4090,8 @@
       <ows:Title>PAL Skandinavia GroundTemperature</ows:Title>
       <ows:Abstract>PAL Ground abstract</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420874231</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.6420874230896</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:nonvariant_ground</ows:Identifier>
       <Style>
@@ -4152,8 +4152,8 @@
       <ows:Title>PAL Skandinavia HiRes Temperature</ows:Title>
       <ows:Abstract>PAL HiRes abstract</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:nonvariant_hires</ows:Identifier>
       <Style>
@@ -4214,8 +4214,8 @@
       <ows:Title>PAL Skandinavia Temperature</ows:Title>
       <ows:Abstract>PAL abstract</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:nonvariant_pal</ows:Identifier>
       <Style>
@@ -4276,8 +4276,8 @@
       <ows:Title>Gridded relative humidity observations</ows:Title>
       <ows:Abstract>SYNOP relative humidities gridded with the terrain within 0...100 %</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-44.794315966 29.4495253295</ows:LowerCorner>
-        <ows:UpperCorner>69.6555417577 73.5753748776</ows:UpperCorner>
+        <ows:LowerCorner>-44.79431596598361 29.449525329459618</ows:LowerCorner>
+        <ows:UpperCorner>69.65554175765007 73.57537487759915</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:obsgrid_humidity</ows:Identifier>
       <Style>
@@ -4500,8 +4500,8 @@
       <ows:Title>Gridded temperature observations</ows:Title>
       <ows:Abstract>SYNOP temperatures gridded with the terrain</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-44.794315966 29.4495253295</ows:LowerCorner>
-        <ows:UpperCorner>69.6555417577 73.5753748776</ows:UpperCorner>
+        <ows:LowerCorner>-44.79431596598361 29.449525329459618</ows:LowerCorner>
+        <ows:UpperCorner>69.65554175765007 73.57537487759915</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:obsgrid_t2m</ows:Identifier>
       <Style>
@@ -6098,8 +6098,8 @@
     <Layer>
       <ows:Title>Radar frames as separate origintimes</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>15.158791564 57.93</ows:LowerCorner>
-        <ows:UpperCorner>33.9249 69.0727491453</ows:UpperCorner>
+        <ows:LowerCorner>15.15879156403256 57.929999999999986</ows:LowerCorner>
+        <ows:UpperCorner>33.9249 69.07274914531843</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:origintimes:radar</ows:Identifier>
       <Style>
@@ -6413,8 +6413,8 @@
     <Layer>
       <ows:Title>Demo product</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:precipitation</ows:Identifier>
       <Style>
@@ -6489,8 +6489,8 @@
     <Layer>
       <ows:Title>Precipitation map</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:precipitation_areas</ows:Identifier>
       <Style>
@@ -6560,8 +6560,8 @@
     <Layer>
       <ows:Title>Precipitation isobands with legend labels</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:precipitation_isoband_labels</ows:Identifier>
       <Style>
@@ -6621,8 +6621,8 @@
     <Layer>
       <ows:Title>Demo product</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:precipitation_modified</ows:Identifier>
       <Style>
@@ -6682,8 +6682,8 @@
     <Layer>
       <ows:Title>Precipitation form symbols with legend labels</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:precipitationform_symbols</ows:Identifier>
       <Style>
@@ -6743,8 +6743,8 @@
     <Layer>
       <ows:Title>Demo product</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:pressure_isoline_groups</ows:Identifier>
       <Style>
@@ -6804,8 +6804,8 @@
     <Layer>
       <ows:Title>Demo product</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:pressure_isoline_groups_aggregate_max</ows:Identifier>
       <Style>
@@ -6865,8 +6865,8 @@
     <Layer>
       <ows:Title>Demo product</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:pressure_isoline_groups_aggregate_min</ows:Identifier>
       <Style>
@@ -7043,8 +7043,8 @@
       <ows:Title>Meteosat cloud top temperature</ows:Title>
       <ows:Abstract>NWC SAF cloud top temperature, coloured with a colour map</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-44.8341977761 27.6432215864</ows:LowerCorner>
-        <ows:UpperCorner>63.2346333934 75.5867086753</ows:UpperCorner>
+        <ows:LowerCorner>-44.83419777609352 27.64322158644675</ows:LowerCorner>
+        <ows:UpperCorner>63.23463339335405 75.5867086752605</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:satellite_ctth</ows:Identifier>
       <Style>
@@ -7100,8 +7100,8 @@
       <ows:Title>Meteosat water vapour 7.3 um in Eckert IV</ows:Title>
       <ows:Abstract>SEVIRI water vapour imagery in the Eckert IV projection</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-137.440290252 -81.499357368</ows:LowerCorner>
-        <ows:UpperCorner>137.456627037 81.5</ows:UpperCorner>
+        <ows:LowerCorner>-137.440290251618 -81.49935736802243</ows:LowerCorner>
+        <ows:UpperCorner>137.4566270368306 81.49999999999996</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:satellite_eckert</ows:Identifier>
       <Style>
@@ -7156,8 +7156,8 @@
       <ows:Title>Meteosat fog RGB</ows:Title>
       <ows:Abstract>Fog RGB composite based on infrared channels</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-35.6127700767 34.306988383</ows:LowerCorner>
-        <ows:UpperCorner>56.9508878748 72.1763236276</ows:UpperCorner>
+        <ows:LowerCorner>-35.61277007666329 34.30698838304784</ows:LowerCorner>
+        <ows:UpperCorner>56.95088787477835 72.17632362761924</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:satellite_fog</ows:Identifier>
       <Style>
@@ -7211,8 +7211,8 @@
       <ows:Title>Meteosat infrared 10.8 um</ows:Title>
       <ows:Abstract>SEVIRI infrared imagery in the satellite projection</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-77.3654860215 -77.0855377363</ows:LowerCorner>
-        <ows:UpperCorner>76.9328334224 77.5731828406</ows:UpperCorner>
+        <ows:LowerCorner>-77.36548602154123 -77.08553773628039</ows:LowerCorner>
+        <ows:UpperCorner>76.93283342236589 77.57318284064617</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:satellite_geos</ows:Identifier>
       <Style>
@@ -7267,8 +7267,8 @@
       <ows:Title>Meteosat natural colours</ows:Title>
       <ows:Abstract>SEVIRI natural colour composite with colorized IR clouds</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-44.8341977761 27.6432215864</ows:LowerCorner>
-        <ows:UpperCorner>63.2346333934 75.5867086753</ows:UpperCorner>
+        <ows:LowerCorner>-44.83419777609352 27.64322158644675</ows:LowerCorner>
+        <ows:UpperCorner>63.23463339335405 75.5867086752605</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:satellite_meteosat</ows:Identifier>
       <Style>
@@ -7323,8 +7323,8 @@
       <ows:Title>HARMONIE Snow Drift Index</ows:Title>
       <ows:Abstract>Snow drift index from HARMONIE forecast model</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:snow_drift_index</ows:Identifier>
       <Style>
@@ -7384,8 +7384,8 @@
     <Layer>
       <ows:Title>Demo product</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:t2m</ows:Identifier>
       <Style>
@@ -7508,8 +7508,8 @@
     <Layer>
       <ows:Title>How to change labels from isoband settings</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:t2m_isoband_labels</ows:Identifier>
       <Style>
@@ -7569,8 +7569,8 @@
     <Layer>
       <ows:Title>Temperature numbers</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:t2m_numbers</ows:Identifier>
       <Style>
@@ -7630,8 +7630,8 @@
     <Layer>
       <ows:Title>Demo product</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:t2m_p</ows:Identifier>
       <Style>
@@ -7692,8 +7692,8 @@
       <ows:Title>Temperature on pressure levels</ows:Title>
       <ows:Abstract>ECMWF temperature isobands on constant pressure levels. Carries an elevation dimension (pressure level) for testing WMS/WMTS/OGC-Tiles elevation handling.</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:t2m_pressure</ows:Identifier>
       <Style>
@@ -7825,8 +7825,8 @@
       <ows:Title>Temperature isotherm</ows:Title>
       <ows:Abstract>Temperature isotherm</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>9.02344115211 54.1173189013</ows:LowerCorner>
-        <ows:UpperCorner>22.4499560953 62.9455216043</ows:UpperCorner>
+        <ows:LowerCorner>9.023441152109 54.117318901275</ows:LowerCorner>
+        <ows:UpperCorner>22.449956095264 62.945521604345</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:temperature_isotherm</ows:Identifier>
       <Style>
@@ -7880,8 +7880,8 @@
       <ows:Title>Wind demo</ows:Title>
       <ows:Abstract>Test abstract</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:wind</ows:Identifier>
       <Style>
@@ -7957,8 +7957,8 @@
       <ows:Title>Wind demo - alternative legend style</ows:Title>
       <ows:Abstract>Test abstract - alternative legend style</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:wind_alternative_legend_style</ows:Identifier>
       <Style>
@@ -8019,8 +8019,8 @@
       <ows:Title>Wind demo</ows:Title>
       <ows:Abstract>Test abstract</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:windarrows</ows:Identifier>
       <Style>
@@ -8086,8 +8086,8 @@
       <ows:Title>Wind demo</ows:Title>
       <ows:Abstract>Test abstract</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:windarrows_aggregate_max</ows:Identifier>
       <Style>
@@ -8153,8 +8153,8 @@
       <ows:Title>Wind demo</ows:Title>
       <ows:Abstract>Test abstract</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:windarrows_aggregate_min</ows:Identifier>
       <Style>
@@ -8219,8 +8219,8 @@
     <Layer>
       <ows:Title>Wind demo</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:windnumbers</ows:Identifier>
       <Style>
@@ -8285,8 +8285,8 @@
     <Layer>
       <ows:Title>Wind demo</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:windnumbers_aggregate_max</ows:Identifier>
       <Style>
@@ -8351,8 +8351,8 @@
     <Layer>
       <ows:Title>Wind demo</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:windnumbers_aggregate_min</ows:Identifier>
       <Style>
@@ -8417,8 +8417,8 @@
     <Layer>
       <ows:Title>Regression test layer with intervals</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:zzreginterval:with</ows:Identifier>
       <Style>
@@ -8478,8 +8478,8 @@
     <Layer>
       <ows:Title>Regression test layer without intervals</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:zzreginterval:without</ows:Identifier>
       <Style>
@@ -8539,8 +8539,8 @@
     <Layer>
       <ows:Title>Regression test layer whose name prefixes another layer</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:zzregprefix</ows:Identifier>
       <Style>
@@ -8600,8 +8600,8 @@
     <Layer>
       <ows:Title>Regression test sublayer of a layer</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:zzregprefix:sub</ows:Identifier>
       <Style>
@@ -8661,8 +8661,8 @@
     <Layer>
       <ows:Title>Regression test layer 1 (under intermediate aaa)</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:zzregtime:aaa:leaf1</ows:Identifier>
       <Style>
@@ -8722,8 +8722,8 @@
     <Layer>
       <ows:Title>Regression test layer 2 (under intermediate aaa)</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:zzregtime:aaa:leaf2</ows:Identifier>
       <Style>
@@ -8783,8 +8783,8 @@
     <Layer>
       <ows:Title>Regression test sibling leaf (zzz, sorts after intermediate aaa)</ows:Title>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>test:zzregtime:zzz</ows:Identifier>
       <Style>
@@ -8907,8 +8907,8 @@
       <ows:Title>PAL Skandinavia GroundTemperature</ows:Title>
       <ows:Abstract>PAL Ground abstract</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420874231</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.6420874230896</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>variant:ground:groundtemperature</ows:Identifier>
       <Style>
@@ -8969,8 +8969,8 @@
       <ows:Title>PAL Skandinavia HiRes Temperature</ows:Title>
       <ows:Abstract>PAL HiRes abstract</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>variant:pal:hirestemperature</ows:Identifier>
       <Style>
@@ -9031,8 +9031,8 @@
       <ows:Title>PAL Title</ows:Title>
       <ows:Abstract>PAL abstract</ows:Abstract>
       <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
-        <ows:LowerCorner>-9.09870632718 51.3</ows:LowerCorner>
-        <ows:UpperCorner>49 72.6420840803</ows:UpperCorner>
+        <ows:LowerCorner>-9.098706327178139 51.3</ows:LowerCorner>
+        <ows:UpperCorner>49 72.64208408034526</ows:UpperCorner>
       </ows:WGS84BoundingBox>
       <ows:Identifier>variant:pal:temperature</ows:Identifier>
       <Style>

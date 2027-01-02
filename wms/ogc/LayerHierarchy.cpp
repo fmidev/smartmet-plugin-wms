@@ -172,7 +172,7 @@ std::string time_key(const LayerHierarchy& lh)
   auto info = lh.timeDimension->getLayer()->getTimeDimensionInfo(false, {}, {}, lh.reference_time, true);
   if (!info || !info->Exists("time_dimension"))
     return "";
-  // Use the raw CTPP dump as a stable key
+  // Use the raw CDT dump as a stable key
   return (*info)["time_dimension"].RecursiveDump();
 }
 
@@ -271,8 +271,8 @@ struct InheritedState
   std::string intervalKey;      // empty = not yet declared
   std::string elevKey;          // empty = not yet declared
   ProjMap projDeclared;         // crs_id -> bbox_key already declared
-  SharedLayer timeDimLayer;  // for actual CTPP output
-  SharedLayer elevDimLayer;  // for actual CTPP output
+  SharedLayer timeDimLayer;  // for actual template output
+  SharedLayer elevDimLayer;  // for actual template output
 };
 
 // ----------------------------------------------------------------------
@@ -490,7 +490,7 @@ std::vector<LayerGroup> group_children(
 // ----------------------------------------------------------------------
 
 void add_layer_info(bool multiple_intervals,
-                    CTPP::CDT& ctpp,
+                    Fmi::CDT& layerData,
                     const LayerHierarchy& lh,
                     const std::string& language,
                     const std::string& defaultLanguage,
@@ -500,7 +500,7 @@ void add_layer_info(bool multiple_intervals,
                     const InheritedState& inh);
 
 // Emit geo bbox CDT if not already declared
-void emit_geo(CTPP::CDT& capa, const LayerHierarchy& src, const InheritedState& inh)
+void emit_geo(Fmi::CDT& capa, const LayerHierarchy& src, const InheritedState& inh)
 {
   std::string k = geo_key(src);
   if (k.empty() || k == inh.geoKey)
@@ -511,7 +511,7 @@ void emit_geo(CTPP::CDT& capa, const LayerHierarchy& src, const InheritedState& 
 }
 
 // Emit time dimension CDT if not already declared
-void emit_time(CTPP::CDT& capa,
+void emit_time(Fmi::CDT& capa,
                const LayerHierarchy& src,
                bool multiple_intervals,
                const std::optional<Fmi::DateTime>& starttime,
@@ -527,7 +527,7 @@ void emit_time(CTPP::CDT& capa,
     return;
 
   auto wmslayer = src.timeDimension->getLayer();
-  std::optional<CTPP::CDT> time_dim;
+  std::optional<Fmi::CDT> time_dim;
   if (sublayer_is_reference_time_layer)
     time_dim = wmslayer->getReferenceDimensionInfo(true);
   else if (src.reference_time)
@@ -545,7 +545,7 @@ void emit_time(CTPP::CDT& capa,
 // from the time dimension (see interval_key): a layer that shares its time
 // period with siblings must still declare its own intervals instead of
 // silently inheriting a neighbour's.
-void emit_interval(CTPP::CDT& capa, const LayerHierarchy& src, const InheritedState& inh)
+void emit_interval(Fmi::CDT& capa, const LayerHierarchy& src, const InheritedState& inh)
 {
   if (!src.timeDimension)
     return;
@@ -558,7 +558,7 @@ void emit_interval(CTPP::CDT& capa, const LayerHierarchy& src, const InheritedSt
 }
 
 // Emit elevation dimension CDT if not already declared
-void emit_elev(CTPP::CDT& capa, const LayerHierarchy& src, const InheritedState& inh)
+void emit_elev(Fmi::CDT& capa, const LayerHierarchy& src, const InheritedState& inh)
 {
   if (!src.elevationDimension)
     return;
@@ -571,13 +571,13 @@ void emit_elev(CTPP::CDT& capa, const LayerHierarchy& src, const InheritedState&
 }
 
 // Emit projected bbox delta (only CRS entries not already in inh.projDeclared)
-void emit_proj_delta(CTPP::CDT& capa, const ProjMap& pm, const InheritedState& inh)
+void emit_proj_delta(Fmi::CDT& capa, const ProjMap& pm, const InheritedState& inh)
 {
   if (pm.empty())
     return;
 
-  CTPP::CDT delta_crs(CTPP::CDT::ARRAY_VAL);
-  CTPP::CDT delta_bbox(CTPP::CDT::ARRAY_VAL);
+  Fmi::CDT delta_crs(Fmi::CDT::ARRAY_VAL);
+  Fmi::CDT delta_bbox(Fmi::CDT::ARRAY_VAL);
 
   for (const auto& [crs_id, val] : pm)
   {
@@ -596,7 +596,7 @@ void emit_proj_delta(CTPP::CDT& capa, const ProjMap& pm, const InheritedState& i
         nums.push_back(std::stod(tok));
       if (nums.size() == 4)
       {
-        CTPP::CDT bb(CTPP::CDT::HASH_VAL);
+        Fmi::CDT bb(Fmi::CDT::HASH_VAL);
         bb["crs"] = crs_id;
         bb["minx"] = nums[0];
         bb["miny"] = nums[1];
@@ -609,7 +609,7 @@ void emit_proj_delta(CTPP::CDT& capa, const ProjMap& pm, const InheritedState& i
 
   if (delta_crs.Size() > 0)
   {
-    CTPP::CDT p(CTPP::CDT::HASH_VAL);
+    Fmi::CDT p(Fmi::CDT::HASH_VAL);
     p["crs"] = delta_crs;
     if (delta_bbox.Size() > 0)
       p["bounding_box"] = delta_bbox;
@@ -619,7 +619,7 @@ void emit_proj_delta(CTPP::CDT& capa, const ProjMap& pm, const InheritedState& i
 
 // Emit the attributes shared by the group members into the virtual node, and record them
 // in the inherited state of the children
-void emit_shared_attributes(CTPP::CDT& virtual_node,
+void emit_shared_attributes(Fmi::CDT& virtual_node,
                             InheritedState& child_inh,
                             const LayerGroup& grp,
                             bool multiple_intervals,
@@ -691,7 +691,7 @@ void emit_shared_attributes(CTPP::CDT& virtual_node,
 // ----------------------------------------------------------------------
 
 void emit_group(bool multiple_intervals,
-                CTPP::CDT& ctpp,
+                Fmi::CDT& layerData,
                 const LayerGroup& grp,
                 const std::string& language,
                 const std::string& defaultLanguage,
@@ -707,8 +707,8 @@ void emit_group(bool multiple_intervals,
       (grp.members.size() > 1) && (!grp.geoKey.empty() || !grp.timeKey.empty() ||
                                    !grp.elevKey.empty() || !grp.sharedProj.empty());
 
-  CTPP::CDT* target = &ctpp;  // where to push children
-  CTPP::CDT virtual_node(CTPP::CDT::HASH_VAL);
+  Fmi::CDT* target = &layerData;  // where to push children
+  Fmi::CDT virtual_node(Fmi::CDT::HASH_VAL);
 
   if (need_virtual_node)
   {
@@ -732,10 +732,10 @@ void emit_group(bool multiple_intervals,
       // (just the namespace prefix — don't add a queryable layer name)
       virtual_node["title"] = grp.members.front()->name;
       virtual_node["queryable"] = 0;
-      virtual_node["sublayers"] = CTPP::CDT(CTPP::CDT::ARRAY_VAL);
-      ctpp.PushBack(virtual_node);
+      virtual_node["sublayers"] = Fmi::CDT(Fmi::CDT::ARRAY_VAL);
+      layerData.PushBack(virtual_node);
       // Children go into the virtual node's sublayers
-      target = &(ctpp[ctpp.Size() - 1]["sublayers"]);
+      target = &(layerData[layerData.Size() - 1]["sublayers"]);
     }
   }
 
@@ -753,7 +753,7 @@ void emit_group(bool multiple_intervals,
 }
 
 // Base info and styles of a leaf layer
-void base_info(CTPP::CDT& capa,
+void base_info(Fmi::CDT& capa,
                const LayerHierarchy& lh,
                const std::string& language,
                const std::string& defaultLanguage)
@@ -819,7 +819,7 @@ InheritedState children_inherited_state(const LayerHierarchy& lh, const Inherite
 // ----------------------------------------------------------------------
 
 void add_layer_info(bool multiple_intervals,
-                    CTPP::CDT& ctpp,
+                    Fmi::CDT& layerData,
                     const LayerHierarchy& lh,
                     const std::string& language,
                     const std::string& defaultLanguage,
@@ -828,7 +828,7 @@ void add_layer_info(bool multiple_intervals,
                     const std::optional<Fmi::DateTime>& reference_time,
                     const InheritedState& inh)
 {
-  CTPP::CDT capa(CTPP::CDT::HASH_VAL);
+  Fmi::CDT capa(Fmi::CDT::HASH_VAL);
 
   bool sublayer_is_reference_time_layer =
       (!lh.sublayers.empty() && lh.sublayers.back()->reference_time);
@@ -883,14 +883,14 @@ void add_layer_info(bool multiple_intervals,
   // ---- recurse ----
   if (lh.sublayers.empty())
   {
-    ctpp.PushBack(capa);
+    layerData.PushBack(capa);
     return;
   }
 
   // For intermediate nodes, group direct children and emit groups
-  capa["sublayers"] = CTPP::CDT(CTPP::CDT::ARRAY_VAL);
-  ctpp.PushBack(capa);
-  CTPP::CDT& sublayer_target = ctpp[ctpp.Size() - 1]["sublayers"];
+  capa["sublayers"] = Fmi::CDT(Fmi::CDT::ARRAY_VAL);
+  layerData.PushBack(capa);
+  Fmi::CDT& sublayer_target = layerData[layerData.Size() - 1]["sublayers"];
 
   // Build updated InheritedState for children based on what we just emitted
   const InheritedState child_inh = children_inherited_state(lh, inh);
@@ -1048,7 +1048,7 @@ void LayerHierarchy::processLayers(const std::map<std::string, LayerProxy>& laye
 // getCapabilities
 // ----------------------------------------------------------------------
 
-CTPP::CDT LayerHierarchy::getCapabilities(
+Fmi::CDT LayerHierarchy::getCapabilities(
     bool multiple_intervals,
     const std::string& language,
     const std::string& defaultLanguage,
@@ -1056,7 +1056,7 @@ CTPP::CDT LayerHierarchy::getCapabilities(
     const std::optional<Fmi::DateTime>& endtime,
     const std::optional<Fmi::DateTime>& reference_time) const
 {
-  CTPP::CDT capa(CTPP::CDT::ARRAY_VAL);
+  Fmi::CDT capa(Fmi::CDT::ARRAY_VAL);
   InheritedState inh;
   add_layer_info(multiple_intervals,
                  capa,

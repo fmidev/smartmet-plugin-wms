@@ -101,7 +101,7 @@ wms/wmts/         # WMTS handler (GetTile, GetCapabilities)
 wms/tiles/        # OGC API - Tiles 1.0 REST handler
 wms/gridding/     # Gridded observations: point observations gridded with the terrain
                   #   (gis PointGridding) and served as in-memory querydata, see docs/gridding.md
-tmpl/             # CTPP2 templates: svg.tmpl, geojson.tmpl, kml.tmpl, topojson.tmpl
+tmpl/             # Templates: svg.tmpl, geojson.tmpl, kml.tmpl, topojson.tmpl
 cnf/              # Configuration
 docs/             # Documentation and reference images
 test/             # Integration test suite
@@ -120,9 +120,9 @@ HTTP request
   -> Plugin::requestHandler() routes by URL path (/wms, /wmts, /tiles, /dali)
     -> Handler parses request into JSON product definition
       -> Product::init() parses JSON, creates Views and Layers via LayerFactory
-        -> [SVG path] Product::generate() builds CTPP2 CDT tree
+        -> [SVG path] Product::generate() builds the Fmi::CDT tree
           -> Each Layer::generate() produces SVG elements
-            -> CTPP2 template processes CDT into SVG string
+            -> Fmi::TemplateFormatter processes CDT into SVG string
               -> formatResponse() converts SVG to final format (PNG/WebP/PDF via Giza/Cairo)
         -> [GeoTIFF path] Product::generateGeoTiff() -> Layer::generateGeoTiff() -> GDAL
         -> [MVT path] Product::generateMVT() -> Layer::addMVTLayer() -> protobuf
@@ -173,6 +173,6 @@ Multi-level: in-memory image cache (hash-keyed), filesystem cache for templates/
 
 ## External dependencies
 
-`REQUIRES = gdal jsoncpp cairo fmt librsvg ctpp2 configpp webp`
+`REQUIRES = gdal jsoncpp cairo fmt librsvg configpp webp`
 
 SmartMet libraries linked: `grid-content`, `grid-files`, `timeseries`, `spine`, `newbase`, `macgyver`, `trax`, `gis`, `giza`, `locus`, `dynlib`. Also: `protobuf`, `boost_thread`, `boost_regex`, `boost_iostreams`.

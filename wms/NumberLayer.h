@@ -20,10 +20,10 @@
 #include <string>
 #include <vector>
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
-}  // namespace CTPP
+}  // namespace Fmi
 namespace SmartMet::Plugin::Dali
 {
 class PointData;
@@ -45,8 +45,8 @@ class NumberLayer : public Layer
             const Config& theConfig,
             const Properties& theProperties) override;
 
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) override;
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) override;
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) override;
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) override;
   std::string generateGeoTiff(State& theState) override;
   std::string generateDataTile(State& theState) override;
   void addMVTLayer(class MVTTileBuilder& builder, State& theState) override;
@@ -82,22 +82,22 @@ class NumberLayer : public Layer
   // False for derived layers which select their parameters themselves
   virtual bool requiresParameter() const { return true; }
 
-  void addSymbols(CTPP::CDT& theGlobals,
-                  CTPP::CDT& group_cdt,
+  void addSymbols(Fmi::CDT& theGlobals,
+                  Fmi::CDT& group_cdt,
                   State& theState,
                   const std::vector<PointData>& pointvalues,
                   double xmultiplier,
                   double xoffset) const;
-  int addNumbers(CTPP::CDT& theGlobals,
-                 CTPP::CDT& theLayersCdt,
+  int addNumbers(Fmi::CDT& theGlobals,
+                 Fmi::CDT& theLayersCdt,
                  State& theState,
                  const std::vector<PointData>& pointvalues,
                  double xmultiplier,
                  double xoffset) const;
 
  private:
-  virtual void generate_gridEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
-  virtual void generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
+  virtual void generate_gridEngine(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState);
+  virtual void generate_qEngine(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState);
 
 };  // class NumberLayer
 

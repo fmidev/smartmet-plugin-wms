@@ -19,7 +19,6 @@
 #include "Stations.h"
 #include <boost/math/constants/constants.hpp>
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/grid/Engine.h>
 #include <engines/querydata/ParameterOptions.h>
 #include <engines/querydata/Q.h>
@@ -36,6 +35,7 @@
 #include <grid-files/grid/GridValueList.h>
 #include <json/value.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/LocalDateTime.h>
@@ -877,8 +877,8 @@ std::shared_ptr<QueryServer::Query> ArrowLayer::build_grid_query(
  */
 // ----------------------------------------------------------------------
 
-std::string ArrowLayer::selectSymbol(CTPP::CDT& theGlobals,
-                                     CTPP::CDT& tag_cdt,
+std::string ArrowLayer::selectSymbol(Fmi::CDT& theGlobals,
+                                     Fmi::CDT& tag_cdt,
                                      const State& theState,
                                      bool check_speeds,
                                      double wspd,
@@ -957,8 +957,8 @@ bool ArrowLayer::arrowRotation(const Fmi::CoordinateTransformation& transformati
  */
 // ----------------------------------------------------------------------
 
-void ArrowLayer::render_arrows(CTPP::CDT& theGlobals,
-                               CTPP::CDT& group_cdt,
+void ArrowLayer::render_arrows(Fmi::CDT& theGlobals,
+                               Fmi::CDT& group_cdt,
                                const PointValues& pointvalues,
                                const Fmi::CoordinateTransformation& transformation,
                                const State& theState,
@@ -988,7 +988,7 @@ void ArrowLayer::render_arrows(CTPP::CDT& theGlobals,
     if (!arrowRotation(transformation, point.latlon, wspd, wdir, nrotate))
       continue;
 
-    CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
     tag_cdt["start"] = "<use";
     tag_cdt["end"] = "/>";
 
@@ -1024,7 +1024,7 @@ void ArrowLayer::render_arrows(CTPP::CDT& theGlobals,
  */
 // ----------------------------------------------------------------------
 
-void ArrowLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void ArrowLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -1057,8 +1057,8 @@ void ArrowLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State&
  */
 // ----------------------------------------------------------------------
 
-void ArrowLayer::generate_gridEngine(CTPP::CDT& theGlobals,
-                                     CTPP::CDT& theLayersCdt,
+void ArrowLayer::generate_gridEngine(Fmi::CDT& theGlobals,
+                                     Fmi::CDT& theLayersCdt,
                                      const State& theState)
 {
   try
@@ -1144,7 +1144,7 @@ void ArrowLayer::generate_gridEngine(CTPP::CDT& theGlobals,
 
     addClipRect(theLayersCdt, theGlobals, box, theState);
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
     theState.addAttributes(theGlobals, group_cdt, attributes);
@@ -1230,8 +1230,8 @@ PointValues ArrowLayer::readObservations(const State& theState,
  */
 // ----------------------------------------------------------------------
 
-void ArrowLayer::generate_qEngine(CTPP::CDT& theGlobals,
-                                  CTPP::CDT& theLayersCdt,
+void ArrowLayer::generate_qEngine(Fmi::CDT& theGlobals,
+                                  Fmi::CDT& theLayersCdt,
                                   const State& theState)
 {
   try
@@ -1292,7 +1292,7 @@ void ArrowLayer::generate_qEngine(CTPP::CDT& theGlobals,
 
     addClipRect(theLayersCdt, theGlobals, box, theState);
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
     theState.addAttributes(theGlobals, group_cdt, attributes);
@@ -1363,7 +1363,7 @@ void ArrowLayer::addGridParameterInfo(ParameterInfos& infos, const State& theSta
  */
 // ----------------------------------------------------------------------
 
-void ArrowLayer::getFeatureInfo(CTPP::CDT& theInfo, const State& theState)
+void ArrowLayer::getFeatureInfo(Fmi::CDT& theInfo, const State& theState)
 {
   try
   {
@@ -1393,7 +1393,7 @@ void ArrowLayer::getFeatureInfo(CTPP::CDT& theInfo, const State& theState)
  */
 // ----------------------------------------------------------------------
 
-void ArrowLayer::getQuerydataValue(CTPP::CDT& theInfo, const State& theState)
+void ArrowLayer::getQuerydataValue(Fmi::CDT& theInfo, const State& theState)
 {
   try
   {
@@ -1463,7 +1463,7 @@ void ArrowLayer::getQuerydataValue(CTPP::CDT& theInfo, const State& theState)
  */
 // ----------------------------------------------------------------------
 
-void ArrowLayer::getGridValue(CTPP::CDT& theInfo, const State& theState)
+void ArrowLayer::getGridValue(Fmi::CDT& theInfo, const State& theState)
 {
   try
   {
@@ -1561,7 +1561,7 @@ void ArrowLayer::getGridValue(CTPP::CDT& theInfo, const State& theState)
  */
 // ----------------------------------------------------------------------
 
-void ArrowLayer::getObservationValue(CTPP::CDT& theInfo, const State& theState)
+void ArrowLayer::getObservationValue(Fmi::CDT& theInfo, const State& theState)
 {
   try
   {

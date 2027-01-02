@@ -142,19 +142,19 @@
       <CRS>EPSG:3857</CRS>
       <CRS>EPSG:4326</CRS>
       <EX_GeographicBoundingBox>
-        <westBoundLongitude>15.158791564</westBoundLongitude>
+        <westBoundLongitude>15.15879156403256</westBoundLongitude>
         <eastBoundLongitude>33.9249</eastBoundLongitude>
-        <southBoundLatitude>57.93</southBoundLatitude>
-        <northBoundLatitude>69.0727491453</northBoundLatitude>
+        <southBoundLatitude>57.929999999999986</southBoundLatitude>
+        <northBoundLatitude>69.07274914531843</northBoundLatitude>
       </EX_GeographicBoundingBox>
       <BoundingBox CRS="CRS:27" minx="15.158792" miny="57.93" maxx="33.9249" maxy="69.072749"/>
       <BoundingBox CRS="CRS:83" minx="15.158792" miny="57.93" maxx="33.9249" maxy="69.072749"/>
       <BoundingBox CRS="CRS:84" minx="15.158792" miny="57.93" maxx="33.9249" maxy="69.072749"/>
-      <BoundingBox CRS="CRS:SmartMetEurope" minx="307600.263667" miny="-3414946.81036" maxx="1390526.2437" maxy="-3127025.81236"/>
-      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-289374.967695" miny="-3428835.9065" maxx="825148.95127" maxy="-2139806.45926"/>
-      <BoundingBox CRS="EPSG:3035" minx="3880858.72432" miny="4528862.55717" maxx="5270986.09917" maxy="5709542.74689"/>
-      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.1489" maxx="764796.715584" maxy="7682847.10028"/>
-      <BoundingBox CRS="EPSG:3857" minx="1687468.95795" miny="7952627.07365" maxx="3776502.59321" maxy="10773421.9941"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="307600.263667" miny="-3414946.810357" maxx="1390526.243704" maxy="-3127025.812357"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-289374.967695" miny="-3428835.906504" maxx="825148.95127" maxy="-2139806.459261"/>
+      <BoundingBox CRS="EPSG:3035" minx="3880858.724324" miny="4528862.557174" maxx="5270986.099172" maxy="5709542.746887"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7682847.100281"/>
+      <BoundingBox CRS="EPSG:3857" minx="1687468.957949" miny="7952627.073653" maxx="3776502.593213" maxy="10773421.994061"/>
       <BoundingBox CRS="EPSG:4326" minx="57.93" miny="15.158792" maxx="69.072749" maxy="33.9249"/>
       <Dimension name="reference_time" units="ISO8601" default="2013-09-10T10:35:00Z" multipleValues="0" nearestValue="0" current="1">2013-09-10T10:30:00Z,2013-09-10T10:35:00Z</Dimension>
       

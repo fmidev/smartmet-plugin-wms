@@ -26,13 +26,13 @@
 #include <boost/algorithm/string.hpp>
 #include <boost/algorithm/string/classification.hpp>
 #include <boost/algorithm/string/split.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/osm/Engine.h>
 #include <engines/osm/Style.h>
 #include <engines/osm/TileStore.h>
 #include <fmt/printf.h>
 #include <json/json.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/DateTime.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
@@ -313,11 +313,11 @@ std::vector<std::string> slash_parts(const std::string& item)
 }
 
 // Spatial extent from the geographic bounding box
-void add_spatial_extent(Json::Value& doc, CTPP::CDT& bb)
+void add_spatial_extent(Json::Value& doc, Fmi::CDT& bb)
 {
   Json::Value spatial;
   Json::Value bboxArr(Json::arrayValue);
-  // The schema requires numbers, not the strings CTPP would render.
+  // The schema requires numbers, not the strings the template would render.
   auto corner = [&](const char* key, double dflt)
   { return bb.Exists(key) ? bb.At(key).GetFloat() : dflt; };
   Json::Value corners(Json::arrayValue);
@@ -332,7 +332,7 @@ void add_spatial_extent(Json::Value& doc, CTPP::CDT& bb)
 }
 
 // Temporal extent of one time dimension entry
-void add_temporal_extent(Json::Value& doc, CTPP::CDT& e)
+void add_temporal_extent(Json::Value& doc, Fmi::CDT& e)
 {
   if (!e.Exists("name") || e.At("name").GetString() != "time" || !e.Exists("value"))
     return;
@@ -398,7 +398,7 @@ bool is_trivial_levels(const std::vector<std::string>& vals)
 }
 
 // Vertical extent of one elevation dimension entry
-void add_vertical_extent(Json::Value& doc, CTPP::CDT& e)
+void add_vertical_extent(Json::Value& doc, Fmi::CDT& e)
 {
   if (!e.Exists("value"))
     return;
@@ -427,7 +427,7 @@ void add_vertical_extent(Json::Value& doc, CTPP::CDT& e)
 }
 
 // Ensemble member extent of a member dimension entry
-void add_member_extent(Json::Value& doc, CTPP::CDT& e)
+void add_member_extent(Json::Value& doc, Fmi::CDT& e)
 {
   if (!e.Exists("value"))
     return;
@@ -451,12 +451,12 @@ void add_member_extent(Json::Value& doc, CTPP::CDT& e)
 }
 
 // Apply the function to each element of an array, or to a hash
-void for_each_entry(CTPP::CDT& node, const std::function<void(CTPP::CDT&)>& fun)
+void for_each_entry(Fmi::CDT& node, const std::function<void(Fmi::CDT&)>& fun)
 {
-  if (node.GetType() == CTPP::CDT::ARRAY_VAL)
+  if (node.GetType() == Fmi::CDT::ARRAY_VAL)
     for (std::size_t i = 0; i < node.Size(); ++i)
       fun(node[i]);
-  else if (node.GetType() == CTPP::CDT::HASH_VAL)
+  else if (node.GetType() == Fmi::CDT::HASH_VAL)
     fun(node);
 }
 
@@ -470,7 +470,7 @@ void for_each_entry(CTPP::CDT& node, const std::function<void(CTPP::CDT&)>& fun)
  */
 // -----------------------------------------------------------------------
 
-void addCollectionExtent(Json::Value& doc, CTPP::CDT& wl)
+void addCollectionExtent(Json::Value& doc, Fmi::CDT& wl)
 {
   // Spatial extent
   if (wl.Exists("ex_geographic_bounding_box"))
@@ -486,7 +486,7 @@ void addCollectionExtent(Json::Value& doc, CTPP::CDT& wl)
   // the discrete instants (as "vertical" already does) and the period --
   // the interval alone gives a client no cadence to step a time slider by.
   if (wl.Exists("time_dimension"))
-    for_each_entry(wl.At("time_dimension"), [&](CTPP::CDT& e) { add_temporal_extent(doc, e); });
+    for_each_entry(wl.At("time_dimension"), [&](Fmi::CDT& e) { add_temporal_extent(doc, e); });
 
   // Vertical (elevation) extent — discrete levels the layer offers.
   //
@@ -494,11 +494,11 @@ void addCollectionExtent(Json::Value& doc, CTPP::CDT& wl)
   // vertical extent a client could select anything from, so it is not emitted.
   if (wl.Exists("elevation_dimension"))
     for_each_entry(wl.At("elevation_dimension"),
-                   [&](CTPP::CDT& e) { add_vertical_extent(doc, e); });
+                   [&](Fmi::CDT& e) { add_vertical_extent(doc, e); });
 
   // Perturbed ensemble members (Uniform Additional Dimensions)
   if (wl.Exists("member_dimension"))
-    for_each_entry(wl.At("member_dimension"), [&](CTPP::CDT& e) { add_member_extent(doc, e); });
+    for_each_entry(wl.At("member_dimension"), [&](Fmi::CDT& e) { add_member_extent(doc, e); });
 }
 
 }  // namespace
@@ -1056,7 +1056,7 @@ QueryStatus Handler::handleCollections(const std::string& base,
 
     // NAMESPACE restricts the listing like in WMS GetCapabilities
     const auto wms_namespace = theRequest.getParameter("namespace");
-    CTPP::CDT layer_list = wmsConfig.getCapabilities(apikey,
+    Fmi::CDT layer_list = wmsConfig.getCapabilities(apikey,
                                                      language,
                                                      {},
                                                      {},
@@ -1071,7 +1071,7 @@ QueryStatus Handler::handleCollections(const std::string& base,
 
     for (std::size_t i = 0; i < layer_list.Size(); ++i)
     {
-      CTPP::CDT& wl = layer_list[i];
+      Fmi::CDT& wl = layer_list[i];
       if (!wl.Exists("name"))
         continue;
 
@@ -1148,7 +1148,7 @@ QueryStatus Handler::handleCollection(const std::string& base,
     auto apikey = Spine::FmiApiKey::getFmiApiKey(theRequest, check_token);
 
     // Find layer entry in capabilities CDT
-    CTPP::CDT layer_list = wmsConfig.getCapabilities(
+    Fmi::CDT layer_list = wmsConfig.getCapabilities(
         apikey, language, {}, {}, {}, {}, OGC::LayerHierarchy::HierarchyType::flat, false, false);
 
     const std::string coll_base = base + "/collections/" + collId;
@@ -1157,7 +1157,7 @@ QueryStatus Handler::handleCollection(const std::string& base,
 
     for (std::size_t i = 0; i < layer_list.Size(); ++i)
     {
-      CTPP::CDT& wl = layer_list[i];
+      Fmi::CDT& wl = layer_list[i];
       if (!wl.Exists("name") || wl.At("name").GetString() != collId)
         continue;
 
@@ -1593,10 +1593,10 @@ struct StyleEntry
 };
 
 // The named styles in the capabilities style list
-std::vector<StyleEntry> style_entries(CTPP::CDT& style_list)
+std::vector<StyleEntry> style_entries(Fmi::CDT& style_list)
 {
   std::vector<StyleEntry> entries;
-  if (style_list.GetType() == CTPP::CDT::ARRAY_VAL)
+  if (style_list.GetType() == Fmi::CDT::ARRAY_VAL)
   {
     for (std::size_t i = 0; i < style_list.Size(); ++i)
     {
@@ -1757,7 +1757,7 @@ QueryStatus Handler::handleStyles(const std::string& base,
 
     // NAMESPACE restricts the listing like in WMS GetCapabilities
     const auto wms_namespace = theRequest.getParameter("namespace");
-    CTPP::CDT layer_list = wmsConfig.getCapabilities(apikey,
+    Fmi::CDT layer_list = wmsConfig.getCapabilities(apikey,
                                                      language,
                                                      {},
                                                      {},
@@ -1770,7 +1770,7 @@ QueryStatus Handler::handleStyles(const std::string& base,
     Json::Value styles(Json::arrayValue);
     for (std::size_t i = 0; i < layer_list.Size(); ++i)
     {
-      CTPP::CDT& wl = layer_list[i];
+      Fmi::CDT& wl = layer_list[i];
       if (!wl.Exists("name"))
         continue;
       const std::string id = wl.At("name").GetString();
@@ -2183,7 +2183,7 @@ QueryStatus Handler::generateTile(Dali::State& theState,
       return QueryStatus::OK;
     }
 
-    // GeoTiff: bypass CTPP/SVG pipeline entirely and return raw grid data
+    // GeoTiff: bypass template/SVG pipeline entirely and return raw grid data
     if (theProduct.type == "geotiff")
     {
       auto bytes = theProduct.generateGeoTiff(theState);
@@ -2194,7 +2194,7 @@ QueryStatus Handler::generateTile(Dali::State& theState,
       return QueryStatus::OK;
     }
 
-    // MVT: bypass CTPP/SVG pipeline and return protobuf-encoded vector tile
+    // MVT: bypass template/SVG pipeline and return protobuf-encoded vector tile
     if (theProduct.type == "mvt")
     {
       auto bytes = theProduct.generateMVT(theState);
@@ -2205,7 +2205,7 @@ QueryStatus Handler::generateTile(Dali::State& theState,
       return QueryStatus::OK;
     }
 
-    // DataTile: bypass CTPP/SVG pipeline and return RGBA-encoded float data PNG
+    // DataTile: bypass template/SVG pipeline and return RGBA-encoded float data PNG
     if (theProduct.type == "datatile")
     {
       auto bytes = theProduct.generateDataTile(theState);
@@ -2221,7 +2221,7 @@ QueryStatus Handler::generateTile(Dali::State& theState,
 
     auto tmpl = theState.getPlugin().getTemplate(*theProduct.svg_tmpl);
 
-    CTPP::CDT hash(CTPP::CDT::HASH_VAL);
+    Fmi::CDT hash(Fmi::CDT::HASH_VAL);
     theProduct.generate(hash, theState);
 
     std::string output;

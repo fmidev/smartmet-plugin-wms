@@ -41,7 +41,7 @@ namespace SmartMet::Engine::Contour
 struct Options;
 }  // namespace SmartMet::Engine::Contour
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
 }
@@ -79,8 +79,8 @@ class Layer : public Properties
 
   virtual void check_warnings(Warnings& warnings) const;
 
-  virtual void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) = 0;
-  virtual void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) = 0;
+  virtual void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) = 0;
+  virtual void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) = 0;
 
   // Generate GeoTiff output by querying the grid engine for raw float data.
   // Returns empty string if the layer does not support GeoTiff output.
@@ -135,8 +135,8 @@ class Layer : public Properties
   void validateGridOrigintime(const State& theState) const;
 
   // Generate clipPath to the output if needed
-  void addClipRect(CTPP::CDT& theCdt,
-                   CTPP::CDT& theGlobals,
+  void addClipRect(Fmi::CDT& theCdt,
+                   Fmi::CDT& theGlobals,
                    const Fmi::Box& theBox,
                    const State& theState);
 
@@ -201,7 +201,7 @@ class Layer : public Properties
   static bool isFlashOrMobileProducer(const std::string& producer);
 
  protected:
-  void getFeatureValue(CTPP::CDT& theInfo, const State& theState);
+  void getFeatureValue(Fmi::CDT& theInfo, const State& theState);
 
   // The precontouring recipe of a querydata contouring. The extra hash covers
   // processing of the layer not described by the contour options, and the
@@ -280,11 +280,11 @@ class Layer : public Properties
   static double elapsedMilliseconds(std::chrono::steady_clock::time_point theStart);
 
   // Add the CSS file of the layer, if any, to the globals
-  void addCss(CTPP::CDT& theGlobals, const State& theState) const;
+  void addCss(Fmi::CDT& theGlobals, const State& theState) const;
 
   // Convert a pixel coordinate in theInfo["x"]/["y"] to WGS84 lon/lat.
   // Returns nullopt if the transformation fails.
-  std::optional<std::pair<double, double>> pixel_to_lonlat(const CTPP::CDT& theInfo,
+  std::optional<std::pair<double, double>> pixel_to_lonlat(const Fmi::CDT& theInfo,
                                                            const Fmi::Box& box,
                                                            const Fmi::SpatialReference& crs) const;
 
@@ -293,7 +293,7 @@ class Layer : public Properties
   static std::string json_string(const std::string& theValue);
 
   // Fill station metadata (Fmisid, URL, StationName) into theInfo["features"].
-  void enrich_with_station_info(CTPP::CDT& theInfo, const State& theState, int fmisid) const;
+  void enrich_with_station_info(Fmi::CDT& theInfo, const State& theState, int fmisid) const;
 
   // Build a single-station Positions object for a given coordinate.
   static Positions make_single_station_positions(double lon, double lat);
@@ -306,9 +306,9 @@ class Layer : public Properties
   // Returns empty string if no conversion is found or legend cannot be read.
   std::string getLegendLabelText(double theValue, const State& theState) const;
 
-  void getObservationValue(CTPP::CDT& theInfo, const State& theState);
-  void getQuerydataValue(CTPP::CDT& theInfo, const State& theState);
-  void getGridValue(CTPP::CDT& theInfo, const State& theState);
+  void getObservationValue(Fmi::CDT& theInfo, const State& theState);
+  void getQuerydataValue(Fmi::CDT& theInfo, const State& theState);
+  void getGridValue(Fmi::CDT& theInfo, const State& theState);
 
 };  // class Layer
 

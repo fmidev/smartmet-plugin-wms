@@ -5,7 +5,6 @@
 #include "Projection.h"
 #include "State.h"
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <gis/Box.h>
 #include <gis/CoordinateTransformation.h>
 #include <gis/GeometryProjector.h>
@@ -13,6 +12,7 @@
 #include <gis/SpatialReference.h>
 #include <gis/Types.h>
 #include <json/value.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <iostream>
@@ -64,7 +64,7 @@ void WKTLayer::init(Json::Value& theJson,
  */
 // ----------------------------------------------------------------------
 
-void WKTLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void WKTLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -171,7 +171,7 @@ void WKTLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& t
     else if (!theState.addId(iri))
       throw Fmi::Exception(BCP, "Non-unique ID assigned to WKT layer").addParameter("ID", iri);
 
-    CTPP::CDT wkt_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT wkt_cdt(Fmi::CDT::HASH_VAL);
     wkt_cdt["iri"] = iri;
     wkt_cdt["data"] = Geometry::toString(*geom, theState.getType(), box, crs, precision);
     wkt_cdt["type"] = Geometry::name(*geom, theState.getType());
@@ -184,14 +184,14 @@ void WKTLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& t
     // The output consists of a rect tag only. We could output a group
     // only without any tags, but the output is nicer looking this way
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "";
     group_cdt["end"] = "";
-    group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    group_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
 
     // Add the SVG use element for the path data
 
-    CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
     tag_cdt["start"] = "<use";
     tag_cdt["end"] = "/>";
     theState.addAttributes(theGlobals, tag_cdt, attributes);
@@ -212,7 +212,7 @@ void WKTLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& t
  */
 // ----------------------------------------------------------------------
 
-void WKTLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void WKTLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

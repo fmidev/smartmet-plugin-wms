@@ -33,7 +33,7 @@
 
 class NFmiFastQueryInfo;
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
 }
@@ -245,8 +245,8 @@ TimeRange cellWindow(const CellAggregate& theAggregate,
 // Add the text or symbol of a cell definition with the data at x + dx, y + dy. A symbol cell
 // with a rotate block is rotated by the direction + offset and draws nothing without a direction.
 // A multisymbol cell uses the parameter values, a name cell the name, a time cell the time text.
-void addCell(CTPP::CDT& theGlobals,
-             CTPP::CDT& theGroup,
+void addCell(Fmi::CDT& theGlobals,
+             Fmi::CDT& theGroup,
              State& theState,
              const Cell& theCell,
              const NumberFormat& theFormat,
@@ -262,8 +262,8 @@ void hash_combine_cells(std::size_t& theHash,
 
 // SVG helpers
 std::string coord(double theValue);  // at most two decimals
-CTPP::CDT element(const std::string& theTag, const std::string& theClass);
-CTPP::CDT text(double theX, double theY, const std::string& theClass, const std::string& theText);
+Fmi::CDT element(const std::string& theTag, const std::string& theClass);
+Fmi::CDT text(double theX, double theY, const std::string& theClass, const std::string& theText);
 
 }  // namespace Press
 }  // namespace Dali

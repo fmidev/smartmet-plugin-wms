@@ -86,9 +86,9 @@ std::string WMSException::exceptionCodeString() const
 }
 
 const char* WMSException::what() const throw() { return whatString.c_str(); }
-WMSException::operator CTPP::CDT() const
+WMSException::operator Fmi::CDT() const
 {
-  CTPP::CDT hash;
+  Fmi::CDT hash;
 
   if (exceptionCode != ExceptionCode::VOID_EXCEPTION_CODE)
     hash["exception_code"] = exceptionCodeString();

@@ -15,10 +15,10 @@
 #include <cstddef>
 #include <vector>
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
-}  // namespace CTPP
+}  // namespace Fmi
 
 namespace SmartMet
 {
@@ -36,8 +36,8 @@ class LegendLayer : public Layer
             const Config& theConfig,
             const Properties& theProperties) override;
 
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) override;
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) override;
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) override;
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) override;
 
   std::size_t hash_value(const State& theState) const override;
 
@@ -54,15 +54,15 @@ class LegendLayer : public Layer
  private:
   // The parameter values or ranges to be styled separately
   std::vector<AttributeSelection> symbol_vector;
-  void generate_from_symbol_vector(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
-  void addIsobandSymbol(CTPP::CDT& theGlobals,
-                        CTPP::CDT& theLayersCdt,
+  void generate_from_symbol_vector(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState);
+  void addIsobandSymbol(Fmi::CDT& theGlobals,
+                        Fmi::CDT& theLayersCdt,
                         State& theState,
                         std::size_t num,
                         int xpos,
                         int ypos);
-  void addIsobandText(CTPP::CDT& theGlobals,
-                      CTPP::CDT& theLayersCdt,
+  void addIsobandText(Fmi::CDT& theGlobals,
+                      Fmi::CDT& theLayersCdt,
                       State& theState,
                       const Isoband& isoband,
                       int xpos,

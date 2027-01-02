@@ -24,10 +24,10 @@
 #include <set>
 #include <string>
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
-}  // namespace CTPP
+}  // namespace Fmi
 
 namespace SmartMet
 {
@@ -45,13 +45,13 @@ class Product : public Properties
   void init(Json::Value& theJson, const State& theState, const Config& theConfig);
   void check_errors(const std::string& name, WarnedURLs& warnedURLs) const;
 
-  void generate(CTPP::CDT& theGlobals, State& theState);
+  void generate(Fmi::CDT& theGlobals, State& theState);
   void checkAnimationMemory(const Config& theConfig,
                             std::uint64_t theFrames,
                             std::size_t theSvgBytes,
                             std::size_t theSvgCopies) const;
   std::size_t hash_value(const State& theState) const;
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState);
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState);
 
   ParameterInfos getGridParameterInfo(const State& theState) const;
 

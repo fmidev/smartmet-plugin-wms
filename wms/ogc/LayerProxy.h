@@ -7,7 +7,7 @@
 #pragma once
 
 #include "Layer.h"
-#include <ctpp2/CDT.hpp>
+#include <macgyver/CDT.h>
 #include <macgyver/DateTime.h>
 #include <optional>
 #include <string>
@@ -41,7 +41,7 @@ class LayerProxy
 
   SharedLayer getLayer() const { return itsLayer; }
 
-  std::optional<CTPP::CDT> getCapabilities(bool multiple_intervals,
+  std::optional<Fmi::CDT> getCapabilities(bool multiple_intervals,
                                            bool show_hidden,
                                            const std::string& language,
                                            const std::string& defaultLanguage,

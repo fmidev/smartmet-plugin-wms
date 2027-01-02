@@ -13,7 +13,6 @@
 #include "Select.h"
 #include "State.h"
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/gis/Engine.h>
 #include <engines/gis/MapOptions.h>
 #include <gis/Box.h>
@@ -22,6 +21,7 @@
 #include <gis/Types.h>
 #include <json/value.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -91,7 +91,7 @@ void MapLayer::init(Json::Value& theJson,
  */
 // ----------------------------------------------------------------------
 
-void MapLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void MapLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -141,7 +141,7 @@ void MapLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& t
  */
 // ----------------------------------------------------------------------
 
-void MapLayer::generate_full_map(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void MapLayer::generate_full_map(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -207,7 +207,7 @@ void MapLayer::generate_full_map(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt,
       std::string arcCoordinates;
       std::string pointCoordinates;
 
-      CTPP::CDT object_cdt;
+      Fmi::CDT object_cdt;
       std::string objectKey = "map:" + qid;
       object_cdt["objectKey"] = objectKey;
 
@@ -218,7 +218,7 @@ void MapLayer::generate_full_map(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt,
         mytimer = std::make_unique<boost::timer::auto_cpu_timer>(2, report);
       }
 
-      CTPP::CDT map_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT map_cdt(Fmi::CDT::HASH_VAL);
       map_cdt["iri"] = iri;
       map_cdt["type"] = Geometry::name(*geom, theState.getType());
       map_cdt["layertype"] = "map";
@@ -247,7 +247,7 @@ void MapLayer::generate_full_map(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt,
 
         if (!arcCoordinates.empty())
         {
-          CTPP::CDT arc_cdt(CTPP::CDT::HASH_VAL);
+          Fmi::CDT arc_cdt(Fmi::CDT::HASH_VAL);
           arc_cdt["data"] = arcCoordinates;
           theGlobals["arcs"][theState.insertCounter] = arc_cdt;
           theState.insertCounter++;
@@ -278,13 +278,13 @@ void MapLayer::generate_full_map(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt,
       // The output consists of a use tag only. We could output a group
       // only without any tags, but the output is nicer looking this way
 
-      CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
       group_cdt["start"] = "";
       group_cdt["end"] = "";
-      group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+      group_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
 
       // Add the SVG use element
-      CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
       tag_cdt["start"] = "<use";
       tag_cdt["end"] = "/>";
       // Add attributes to the tag
@@ -434,8 +434,8 @@ Engine::Querydata::Q MapLayer::getStylingData(const State& theState)
  */
 // ----------------------------------------------------------------------
 
-void MapLayer::generate_styled_map(CTPP::CDT& theGlobals,
-                                   CTPP::CDT& theLayersCdt,
+void MapLayer::generate_styled_map(Fmi::CDT& theGlobals,
+                                   Fmi::CDT& theLayersCdt,
                                    const State& theState)
 {
   try
@@ -485,10 +485,10 @@ void MapLayer::generate_styled_map(CTPP::CDT& theGlobals,
 
     // Handle each feature separately
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
-    group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    group_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
     theState.addAttributes(theGlobals, group_cdt, attributes);
 
     // Clip if necessary
@@ -515,7 +515,7 @@ void MapLayer::generate_styled_map(CTPP::CDT& theGlobals,
 
       std::string iri = qid + Fmi::to_string(++counter);
 
-      CTPP::CDT map_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT map_cdt(Fmi::CDT::HASH_VAL);
       map_cdt["iri"] = iri;
       map_cdt["type"] = Geometry::name(*geom, theState.getType());
       map_cdt["layertype"] = "map";
@@ -544,7 +544,7 @@ void MapLayer::generate_styled_map(CTPP::CDT& theGlobals,
       if (geom->IsEmpty() == 0)
       {
         // Add the SVG use element
-        CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+        Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
         tag_cdt["start"] = "<use";
         tag_cdt["end"] = "/>";
 
@@ -646,7 +646,7 @@ void MapLayer::addMVTLayer(MVTTileBuilder& theBuilder, State& theState)
  */
 // ----------------------------------------------------------------------
 
-void MapLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void MapLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no map detail info at least not yet
 }

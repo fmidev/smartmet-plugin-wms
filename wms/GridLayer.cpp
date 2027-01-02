@@ -3,7 +3,6 @@
 #include "Layer.h"
 #include "Projection.h"
 #include "State.h"
-#include <ctpp2/CDT.hpp>
 #include <engines/querydata/Engine.h>
 #include <gis/BoolMatrix.h>
 #include <gis/Box.h>
@@ -13,6 +12,7 @@
 #include <gis/Types.h>
 #include <json/value.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <ogr_geometry.h>
 #include <optional>
@@ -54,7 +54,7 @@ void GridLayer::init(Json::Value& theJson,
  */
 // ----------------------------------------------------------------------
 
-void GridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void GridLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -132,7 +132,7 @@ void GridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& 
       throw Fmi::Exception(BCP, "Non-unique ID assigned to Grid layer").addParameter("ID", iri);
 
     const double precision = 0.1;  // about 1 pixel accuracy should be sufficient
-    CTPP::CDT grid_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT grid_cdt(Fmi::CDT::HASH_VAL);
     grid_cdt["iri"] = iri;
     grid_cdt["data"] = Geometry::toString(*geom2, theState.getType(), box, crs, precision);
     grid_cdt["type"] = Geometry::name(*geom2, theState.getType());
@@ -145,14 +145,14 @@ void GridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& 
     // The output consists of a path tag only. We could output a group
     // only without any tags, but the output is nicer looking this way
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "";
     group_cdt["end"] = "";
-    group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+    group_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
 
     // Add the SVG use element for the path data
 
-    CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
     tag_cdt["start"] = "<use";
     tag_cdt["end"] = "/>";
     theState.addAttributes(theGlobals, tag_cdt, attributes);
@@ -173,7 +173,7 @@ void GridLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& 
  */
 // ----------------------------------------------------------------------
 
-void GridLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void GridLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

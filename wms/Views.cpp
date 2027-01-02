@@ -2,9 +2,9 @@
 #include "Hash.h"
 #include "View.h"
 #include "press/LayerCondition.h"
-#include <ctpp2/CDT.hpp>
 #include <json/value.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <string>
 
@@ -75,7 +75,7 @@ void Views::check_warnings(Warnings& warnings) const
  */
 // ----------------------------------------------------------------------
 
-void Views::generate(CTPP::CDT& theGlobals, State& theState)
+void Views::generate(Fmi::CDT& theGlobals, State& theState)
 {
   try
   {
@@ -86,7 +86,7 @@ void Views::generate(CTPP::CDT& theGlobals, State& theState)
       if (!Press::conditionHolds(view->condition, *view, theState))
         continue;
 
-      CTPP::CDT view_hash(CTPP::CDT::HASH_VAL);
+      Fmi::CDT view_hash(Fmi::CDT::HASH_VAL);
       view->generate(theGlobals, view_hash, theState);
       theGlobals["views"].PushBack(view_hash);
     }
@@ -115,7 +115,7 @@ void Views::addGridParameterInfo(ParameterInfos& infos, const State& theState) c
  */
 // ----------------------------------------------------------------------
 
-void Views::getFeatureInfo(CTPP::CDT& theInfo, const State& theState)
+void Views::getFeatureInfo(Fmi::CDT& theInfo, const State& theState)
 {
   for (const auto& view : views)
     view->getFeatureInfo(theInfo, theState);

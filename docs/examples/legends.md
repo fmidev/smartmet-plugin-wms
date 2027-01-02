@@ -36,7 +36,7 @@ GET /wms?service=WMS&request=GetLegendGraphic&version=1.3.0&sld_version=1.1.0
   - [Per-Layer Overrides](#per-layer-overrides)
     - <sub>[wms_getlegendgraphic_automatic_modified](#wms_getlegendgraphic_automatic_modified--per-layer-overrides) · [wms_getlegendgraphic_automatic_modified_fi](#wms_getlegendgraphic_automatic_modified_fi--modified-finnish)</sub>
   - [Product-Specific Templates](#product-specific-templates)
-    - <sub>[wms_getlegendgraphic_automatic_product_specific_template](#wms_getlegendgraphic_automatic_product_specific_template--custom-ctpp2-template) · [wms_getlegendgraphic_automatic_product_specific_template_fi](#wms_getlegendgraphic_automatic_product_specific_template_fi--custom-template-finnish)</sub>
+    - <sub>[wms_getlegendgraphic_automatic_product_specific_template](#wms_getlegendgraphic_automatic_product_specific_template--custom-template) · [wms_getlegendgraphic_automatic_product_specific_template_fi](#wms_getlegendgraphic_automatic_product_specific_template_fi--custom-template-finnish)</sub>
   - [Internal Legends](#internal-legends)
     - <sub>[wms_getlegendgraphic_internal_legend](#wms_getlegendgraphic_internal_legend--embedded-legend-block) · [wms_getlegendgraphic_internal_legend_fi](#wms_getlegendgraphic_internal_legend_fi--embedded-legend-finnish)</sub>
   - [External Legends](#external-legends)
@@ -157,7 +157,7 @@ Layer JSON overrides individual legend rows (custom labels, omitted bands) on to
 
 ### Product-Specific Templates
 
-#### wms_getlegendgraphic_automatic_product_specific_template — Custom CTPP2 template
+#### wms_getlegendgraphic_automatic_product_specific_template — Custom template
 
 **Input:** [`test/input/wms_getlegendgraphic_automatic_product_specific_template.get`](../../test/input/wms_getlegendgraphic_automatic_product_specific_template.get) — `layer=test:t2m`
 

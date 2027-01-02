@@ -11,9 +11,9 @@
 #include "State.h"
 #include "Text.h"
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <fmt/printf.h>
 #include <json/value.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -344,8 +344,8 @@ void LegendLayer::init(Json::Value& theJson,
   }
 }
 
-void LegendLayer::generate_from_symbol_vector(CTPP::CDT& theGlobals,
-                                              CTPP::CDT& theLayersCdt,
+void LegendLayer::generate_from_symbol_vector(Fmi::CDT& theGlobals,
+                                              Fmi::CDT& theLayersCdt,
                                               State& theState)
 {
   try
@@ -357,7 +357,7 @@ void LegendLayer::generate_from_symbol_vector(CTPP::CDT& theGlobals,
     }
 
     // Begin a G-group and add style to itself
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "";  // we will terminate the last layer separately
 
@@ -371,11 +371,11 @@ void LegendLayer::generate_from_symbol_vector(CTPP::CDT& theGlobals,
 
     for (const auto& symbol : symbol_vector)
     {
-      CTPP::CDT inner_group_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT inner_group_cdt(Fmi::CDT::HASH_VAL);
       inner_group_cdt["start"] = "";
       inner_group_cdt["end"] = "";
 
-      CTPP::CDT symbol_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT symbol_cdt(Fmi::CDT::HASH_VAL);
       symbol_cdt["start"] = "<use";
       symbol_cdt["end"] = "/>";
 
@@ -398,7 +398,7 @@ void LegendLayer::generate_from_symbol_vector(CTPP::CDT& theGlobals,
       auto text = symbol_text(symbol, labels, language);
       if (!text.empty())
       {
-        CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+        Fmi::CDT text_cdt(Fmi::CDT::HASH_VAL);
         text_cdt["start"] = "<text";
         text_cdt["end"] = "</text>";
         text_cdt["cdata"] = Fmi::safexmlescape(text);
@@ -431,8 +431,8 @@ void LegendLayer::generate_from_symbol_vector(CTPP::CDT& theGlobals,
  */
 // ----------------------------------------------------------------------
 
-void LegendLayer::addIsobandSymbol(CTPP::CDT& theGlobals,
-                                   CTPP::CDT& theLayersCdt,
+void LegendLayer::addIsobandSymbol(Fmi::CDT& theGlobals,
+                                   Fmi::CDT& theLayersCdt,
                                    State& theState,
                                    std::size_t num,
                                    int xpos,
@@ -440,11 +440,11 @@ void LegendLayer::addIsobandSymbol(CTPP::CDT& theGlobals,
 {
   const Isoband& isoband = isobands[num];
 
-  CTPP::CDT inner_group_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT inner_group_cdt(Fmi::CDT::HASH_VAL);
   inner_group_cdt["start"] = "";
   inner_group_cdt["end"] = "";
 
-  CTPP::CDT symbol_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT symbol_cdt(Fmi::CDT::HASH_VAL);
   symbol_cdt["start"] = "<use";
   symbol_cdt["end"] = "/>";
 
@@ -481,8 +481,8 @@ void LegendLayer::addIsobandSymbol(CTPP::CDT& theGlobals,
  */
 // ----------------------------------------------------------------------
 
-void LegendLayer::addIsobandText(CTPP::CDT& theGlobals,
-                                 CTPP::CDT& theLayersCdt,
+void LegendLayer::addIsobandText(Fmi::CDT& theGlobals,
+                                 Fmi::CDT& theLayersCdt,
                                  State& theState,
                                  const Isoband& isoband,
                                  int xpos,
@@ -492,7 +492,7 @@ void LegendLayer::addIsobandText(CTPP::CDT& theGlobals,
 
   if (!text.empty())
   {
-    CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT text_cdt(Fmi::CDT::HASH_VAL);
     text_cdt["start"] = "<text";
     text_cdt["end"] = "</text>";
     text_cdt["cdata"] = Fmi::safexmlescape(text);
@@ -526,7 +526,7 @@ void LegendLayer::addIsobandText(CTPP::CDT& theGlobals,
  */
 // ----------------------------------------------------------------------
 
-void LegendLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void LegendLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -568,7 +568,7 @@ void LegendLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State
 
     // Begin a G-group and add style to it
 
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "";  // we will terminate the last layer separately
 
@@ -609,11 +609,11 @@ void LegendLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State
       // First the symbol
 
       {
-        CTPP::CDT inner_group_cdt(CTPP::CDT::HASH_VAL);
+        Fmi::CDT inner_group_cdt(Fmi::CDT::HASH_VAL);
         inner_group_cdt["start"] = "";
         inner_group_cdt["end"] = "";
 
-        CTPP::CDT symbol_cdt(CTPP::CDT::HASH_VAL);
+        Fmi::CDT symbol_cdt(Fmi::CDT::HASH_VAL);
         symbol_cdt["start"] = "<use";
         symbol_cdt["end"] = "/>";
 
@@ -643,7 +643,7 @@ void LegendLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State
 
       if (!text.empty())
       {
-        CTPP::CDT text_cdt(CTPP::CDT::HASH_VAL);
+        Fmi::CDT text_cdt(Fmi::CDT::HASH_VAL);
         text_cdt["start"] = "<text";
         text_cdt["end"] = "</text>";
         text_cdt["cdata"] = Fmi::safexmlescape(text);
@@ -683,7 +683,7 @@ void LegendLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State
  */
 // ----------------------------------------------------------------------
 
-void LegendLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void LegendLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

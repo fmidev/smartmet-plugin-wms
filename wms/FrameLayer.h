@@ -14,10 +14,10 @@
 #include <optional>
 #include <string>
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
-}  // namespace CTPP
+}  // namespace Fmi
 
 namespace SmartMet
 {
@@ -69,8 +69,8 @@ class FrameLayer : public Layer
             const Config& theConfig,
             const Properties& theProperties) override;
 
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) override;
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) override;
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) override;
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) override;
 
   std::size_t hash_value(const State& theState) const override;
 
@@ -83,16 +83,16 @@ class FrameLayer : public Layer
   OGRGeometryPtr itsGeom;
   Attributes itsScaleAttributes;
 
-  void addScale(CTPP::CDT& theLayersCdt, const State& theState);
-  void addTic(CTPP::CDT& theLayersCdt, double x1, double y1, double x2, double y2);
-  void addScaleNumber(CTPP::CDT& theLayersCdt, double x, double y, const std::string& num);
-  void addLatitudeTics(CTPP::CDT& theLayersCdt,
+  void addScale(Fmi::CDT& theLayersCdt, const State& theState);
+  void addTic(Fmi::CDT& theLayersCdt, double x1, double y1, double x2, double y2);
+  void addScaleNumber(Fmi::CDT& theLayersCdt, double x, double y, const std::string& num);
+  void addLatitudeTics(Fmi::CDT& theLayersCdt,
                        LonLatToXYTransformation& transformation,
                        const std::map<double, TicInfo>& latitudeTics,
                        const text_style_t& labelStyle,
                        bool ticIsOutside,
                        bool labelIsOutside);
-  void addLongitudeTics(CTPP::CDT& theLayersCdt,
+  void addLongitudeTics(Fmi::CDT& theLayersCdt,
                         LonLatToXYTransformation& transformation,
                         const std::map<double, TicInfo>& longitudeTics,
                         const text_style_t& labelStyle,

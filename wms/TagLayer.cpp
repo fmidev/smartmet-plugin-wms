@@ -8,10 +8,10 @@
 #include "LonLatToXYTransformation.h"
 #include "Projection.h"
 #include "State.h"
-#include <ctpp2/CDT.hpp>
 #include <gis/Box.h>
 #include <grid-files/common/GeneralFunctions.h>
 #include <json/value.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/StringConversion.h>
@@ -206,7 +206,7 @@ void TagLayer::positionSublayers(const std::string& longitude, const std::string
  */
 // ----------------------------------------------------------------------
 
-void TagLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void TagLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -259,10 +259,10 @@ void TagLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& t
     {
       // Array of plain elements inside one group carrying the layer attributes
 
-      CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
       group_cdt["start"] = "<g";
       group_cdt["end"] = "</g>";
-      group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+      group_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
       theState.addAttributes(theGlobals, group_cdt, attributes);
 
       const bool mark_entries = (theState.qidAttributes() && !theState.inDefs() && !qid.empty());
@@ -270,7 +270,7 @@ void TagLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& t
 
       for (const auto& entry : tags)
       {
-        CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+        Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
         tag_cdt["start"] = "<" + entry.tag;
         if (entry.cdata)
           tag_cdt["end"] = ">" +
@@ -282,8 +282,8 @@ void TagLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& t
         theState.addAttributes(theGlobals, tag_cdt, entry.attributes);
         if (mark_entries)
         {
-          if (tag_cdt["attributes"].GetType() != CTPP::CDT::HASH_VAL)
-            tag_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+          if (tag_cdt["attributes"].GetType() != Fmi::CDT::HASH_VAL)
+            tag_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
           tag_cdt["attributes"]["data-qid"] = Fmi::safexmlescape(qid + "/" + Fmi::to_string(index));
         }
         ++index;
@@ -296,14 +296,14 @@ void TagLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& t
     {
       // Do not group this layer and use attributes in tag instead
 
-      CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
       group_cdt["start"] = "";
       group_cdt["end"] = "";
-      group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+      group_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
 
       // Use tag inside layer instead
 
-      CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
       tag_cdt["start"] = "<" + *tag;
       tag_cdt["end"] = "/>";
       theState.addAttributes(theGlobals, tag_cdt, attributes);
@@ -319,10 +319,10 @@ void TagLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& t
       if (!longitude.empty() && !latitude.empty())
         positionSublayers(longitude, latitude);
 
-      CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+      Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
       group_cdt["start"] = "<" + *tag;
       group_cdt["end"] = "";
-      group_cdt["attributes"] = CTPP::CDT(CTPP::CDT::HASH_VAL);
+      group_cdt["attributes"] = Fmi::CDT(Fmi::CDT::HASH_VAL);
       if (cdata)
         group_cdt["cdata"] =
             Fmi::safexmlescape(cdata->translate(language, theState.getConfig().defaultLanguage()));
@@ -364,7 +364,7 @@ void TagLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& t
  */
 // ----------------------------------------------------------------------
 
-void TagLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void TagLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

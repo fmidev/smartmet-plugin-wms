@@ -8,7 +8,7 @@
 
 #include "LayerProxy.h"
 #include <boost/algorithm/hex.hpp>
-#include <ctpp2/CDT.hpp>
+#include <macgyver/CDT.h>
 #include <macgyver/DateTime.h>
 #include <iosfwd>
 #include <list>
@@ -65,7 +65,7 @@ class LayerHierarchy
   LayerHierarchy& operator=(const LayerHierarchy& other) = delete;
   LayerHierarchy& operator=(LayerHierarchy&& other) = delete;
 
-  CTPP::CDT getCapabilities(bool multiple_intervals,
+  Fmi::CDT getCapabilities(bool multiple_intervals,
                             const std::string& language,
                             const std::string& defaultLanguage,
                             const std::optional<Fmi::DateTime>& starttime,

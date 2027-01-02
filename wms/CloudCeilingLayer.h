@@ -41,8 +41,8 @@ namespace Dali
 class CloudCeilingLayer : public NumberLayer
 {
  public:
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) override;
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) override;
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) override;
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) override;
 
   void init(Json::Value& theJson,
             const State& theState,

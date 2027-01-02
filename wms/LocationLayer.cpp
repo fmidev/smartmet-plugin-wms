@@ -10,7 +10,6 @@
 #include "State.h"
 #include "TextUtility.h"
 #include <boost/timer/timer.hpp>
-#include <ctpp2/CDT.hpp>
 #include <engines/geonames/Engine.h>
 #include <engines/gis/Engine.h>
 #include <engines/gis/MapOptions.h>
@@ -22,6 +21,7 @@
 #include <json/value.h>
 #include <locus/QueryOptions.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/Hash.h>
 #include <macgyver/NearTree.h>
@@ -282,7 +282,7 @@ std::size_t hashLabelConfig(const LabelConfig& cfg)
 // Text content must travel via layer.cdata, which the SVG template only
 // renders at the layer level — nested entries in layer.tags do not get
 // their cdata expanded, see NumberLayer.cpp for the same pattern.
-void emitText(CTPP::CDT& theLayersCdt,
+void emitText(Fmi::CDT& theLayersCdt,
               const PlacedLabel& pl,
               const LabelConfig& cfg,
               double x, double y)
@@ -290,7 +290,7 @@ void emitText(CTPP::CDT& theLayersCdt,
   // Halo / stroke pass (renders first → visually behind fill text)
   if (cfg.stroke_width > 0 && !cfg.stroke.empty())
   {
-    CTPP::CDT halo(CTPP::CDT::HASH_VAL);
+    Fmi::CDT halo(Fmi::CDT::HASH_VAL);
     halo["start"] = "<text";
     halo["end"] = "</text>";
     halo["cdata"] = Fmi::safexmlescape(pl.text);
@@ -310,7 +310,7 @@ void emitText(CTPP::CDT& theLayersCdt,
   }
 
   // Fill / foreground pass
-  CTPP::CDT text(CTPP::CDT::HASH_VAL);
+  Fmi::CDT text(Fmi::CDT::HASH_VAL);
   text["start"] = "<text";
   text["end"] = "</text>";
   text["cdata"] = Fmi::safexmlescape(pl.text);
@@ -682,8 +682,8 @@ double label_baseline(const PlacedLabel& pl, double ay)
 }
 
 // The marker symbol of the location; selection attributes are added to the tag
-std::string marker_symbol(CTPP::CDT& theGlobals,
-                          CTPP::CDT& tag_cdt,
+std::string marker_symbol(Fmi::CDT& theGlobals,
+                          Fmi::CDT& tag_cdt,
                           const State& theState,
                           const AcceptedLocation& al,
                           const std::optional<std::string>& symbol,
@@ -763,14 +763,14 @@ std::vector<PlacedLabel> place_labels(const std::vector<AcceptedLocation>& accep
 }
 
 // Add the marker of the location, returns true if a marker was added
-bool add_marker(CTPP::CDT& marker_cdt,
-                CTPP::CDT& theGlobals,
+bool add_marker(Fmi::CDT& marker_cdt,
+                Fmi::CDT& theGlobals,
                 State& theState,
                 const AcceptedLocation& al,
                 const std::optional<std::string>& symbol,
                 const std::map<std::string, std::vector<AttributeSelection>>& symbols)
 {
-  CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
   tag_cdt["start"] = "<use";
   tag_cdt["end"] = "/>";
 
@@ -805,7 +805,7 @@ double auto_margin(double mindistance, const LabelConfig& label_config)
 }
 
 // Emit the placed labels in reverse input order, skipping invisible anchors
-void emit_labels(CTPP::CDT& theLayersCdt,
+void emit_labels(Fmi::CDT& theLayersCdt,
                  const std::vector<PlacedLabel>& placed_labels,
                  const std::vector<AcceptedLocation>& accepted,
                  const LabelConfig& label_config,
@@ -912,7 +912,7 @@ void LocationLayer::init(Json::Value& theJson,
 // LocationLayer::generate
 // ======================================================================
 
-void LocationLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void LocationLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -1032,7 +1032,7 @@ void LocationLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Sta
     // concatenated onto the last layer pushed — the group_cdt itself if
     // nothing follows, otherwise the last marker (or last label, if no
     // markers were emitted).
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "";
 
@@ -1077,7 +1077,7 @@ void LocationLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Sta
     // When label placement is active, suppress markers whose label was
     // dropped — an isolated marker on the map confuses the reader because
     // they cannot identify what location it points to.
-    CTPP::CDT marker_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT marker_cdt(Fmi::CDT::HASH_VAL);
     marker_cdt["start"] = "";
     marker_cdt["end"] = "";
     bool any_marker = false;
@@ -1118,7 +1118,7 @@ void LocationLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Sta
 // LocationLayer::getFeatureInfo
 // ======================================================================
 
-void LocationLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void LocationLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available
 }

@@ -134,7 +134,7 @@ Selected via the request's `format` (or `FORMAT` for WMS):
 
 ## 8. Templates
 
-CTPP2 templates in `tmpl/`:
+Templates (`Fmi::TemplateFormatter` of macgyver) in `tmpl/`:
 
 - **`svg.tmpl`** — main SVG output.
 - **`geojson.tmpl`** / **`rawgeojson.tmpl`** — GeoJSON output.
@@ -280,7 +280,7 @@ Large integration-test suite under `test/`:
   `fmidev/smartmet-cibase-{8,10}` Docker images. Tests require Redis
   and configured test databases.
 - **External libraries**: GDAL (raster + GeoTIFF), Cairo / Giza (PNG /
-  PDF), libwebp (WebP), libpng (DataTile), CTPP2 (templates), Protobuf
+  PDF), libwebp (WebP), libpng (DataTile), Protobuf
   (MVT), Boost.
 
 ---

@@ -19,10 +19,10 @@
 #include <cstddef>
 #include <string>
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
-}  // namespace CTPP
+}  // namespace Fmi
 namespace SmartMet::Plugin::Dali
 {
 struct Warnings;
@@ -47,7 +47,7 @@ class Defs : public Properties
             const Properties& theParent);
 
   void check_warnings(Warnings& warnings) const;
-  void generate(CTPP::CDT& theGlobals, State& theState);
+  void generate(Fmi::CDT& theGlobals, State& theState);
   std::size_t hash_value(const State& theState) const;
 
   std::string qid;

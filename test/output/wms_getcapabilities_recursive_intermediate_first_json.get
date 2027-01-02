@@ -182,10 +182,10 @@
 	"CRS": ["AUTO2:42001","AUTO2:42002","AUTO2:42003","AUTO2:42004","AUTO2:42005","AUTO2:97001","AUTO2:97002","AUTO2:97003","CRS:27","CRS:83","CRS:84","CRS:SmartMetEurope","CRS:SmartMetScandinavia","EPSG:3035","EPSG:3067","EPSG:3857","EPSG:4326"],
 	"EX_GeographicBoundingBox":
 	{
-		"westBoundLongitude": -9.09870632718,
+		"westBoundLongitude": -9.098706327178139,
 		"eastBoundLongitude": 49,
 		"southBoundLatitude": 51.3,
-		"northBoundLatitude": 72.6420840803
+		"northBoundLatitude": 72.64208408034526
 	},
 	"BoundingBox":
 	[
@@ -212,38 +212,38 @@
 		},
 		{
 			"CRS": "CRS:SmartMetEurope",
-			"minx": -1370208.73749,
-			"miny": -4187723.34552,
-			"maxx": 2635419.79321,
-			"maxy": -2658587.1382
+			"minx": -1370208.737486,
+			"miny": -4187723.345516,
+			"maxx": 2635419.793209,
+			"maxy": -2658587.138198
 		},
 		{
 			"CRS": "CRS:SmartMetScandinavia",
-			"minx": -2036555.48431,
-			"miny": -4187723.45532,
-			"maxx": 2030248.64172,
-			"maxy": -1820504.97055
+			"minx": -2036555.484313,
+			"miny": -4187723.455316,
+			"maxx": 2030248.641719,
+			"maxy": -1820504.970553
 		},
 		{
 			"CRS": "EPSG:3035",
-			"minx": 3132117.51421,
-			"miny": 3006482.43753,
-			"maxx": 5793050.59535,
-			"maxy": 6643949.4465
+			"minx": 3132117.514207,
+			"miny": 3006482.437533,
+			"maxx": 5793050.595352,
+			"maxy": 6643949.446502
 		},
 		{
 			"CRS": "EPSG:3067",
 			"minx": 43547.789228,
-			"miny": 6522236.1489,
+			"miny": 6522236.148897,
 			"maxx": 764796.715584,
-			"maxy": 7795461.18754
+			"maxy": 7795461.187541
 		},
 		{
 			"CRS": "EPSG:3857",
-			"minx": -1012863.35522,
-			"miny": 6674532.79847,
+			"minx": -1012863.355219,
+			"miny": 6674532.798473,
 			"maxx": 5454655.04887,
-			"maxy": 11988575.3708
+			"maxy": 11988575.370846
 		},
 		{
 			"CRS": "EPSG:4326",

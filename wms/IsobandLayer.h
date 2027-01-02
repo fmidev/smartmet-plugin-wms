@@ -61,8 +61,8 @@ class IsobandLayer : public Layer
             const Config& theConfig,
             const Properties& theProperties) override;
 
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) override;
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) override;
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) override;
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) override;
   std::string generateGeoTiff(State& theState) override;
   std::string generateDataTile(State& theState) override;
   void addMVTLayer(class MVTTileBuilder& builder, State& theState) override;
@@ -118,11 +118,11 @@ class IsobandLayer : public Layer
   double subdivide_min_cell_pixels = 2.0;
 
  private:
-  virtual void generate_gridEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
+  virtual void generate_gridEngine(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState);
 
   // Contour grid data on its native grid, returns false if the data is not available so
-  bool generate_gridNative(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
-  virtual void generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
+  bool generate_gridNative(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState);
+  virtual void generate_qEngine(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState);
 
   void selectLevel(const Engine::Querydata::Q& q) const;
   ContourRecipe makeRecipe(const State& theState,
@@ -155,9 +155,9 @@ class IsobandLayer : public Layer
                              const Fmi::Box& clipbox,
                              const OGRGeometryPtr& inshape,
                              const OGRGeometryPtr& outshape) const;
-  void addIsoband(CTPP::CDT& theGlobals,
-                  CTPP::CDT& object_cdt,
-                  CTPP::CDT& group_cdt,
+  void addIsoband(Fmi::CDT& theGlobals,
+                  Fmi::CDT& object_cdt,
+                  Fmi::CDT& group_cdt,
                   State& theState,
                   const OGRGeometry& geom,
                   const Isoband& isoband,

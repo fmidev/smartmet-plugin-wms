@@ -25,8 +25,8 @@ class GroupLayer : public Layer
             const Config& theConfig,
             const Properties& theProperties) override;
 
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) override;
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) override;
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) override;
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) override;
   void check_warnings(Warnings& warnings) const override;
 
   std::size_t hash_value(const State& theState) const override;
@@ -39,8 +39,8 @@ class GroupLayer : public Layer
  protected:
   // Writes the opening <g> (when the layer is valid) and returns true, the caller then generates
   // the content and calls generateEnd
-  bool generateStart(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
-  void generateEnd(CTPP::CDT& theLayersCdt, State& theState) const;
+  bool generateStart(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState);
+  void generateEnd(Fmi::CDT& theLayersCdt, State& theState) const;
 
  private:
 };  // class GroupLayer

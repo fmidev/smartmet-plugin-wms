@@ -276,7 +276,7 @@ For tiled images expanding the area has no discernible effect, since the clippin
 #### Output formatting
 
 Most output types (`svg`, `png`, `pdf`, `ps`, `geojson`, `topojson`, `kml`) are rendered
-through the CTPP/SVG pipeline.  Three output types bypass this pipeline entirely: `geotiff`
+through the template/SVG pipeline.  Three output types bypass this pipeline entirely: `geotiff`
 returns raw float data via GDAL, `mvt` returns protobuf-encoded Mapbox Vector Tiles, and
 `datatile` returns RGBA-encoded float data as standard PNG (see [DataTile output](#datatile-output)).
 
@@ -346,7 +346,7 @@ The table below contains a list of attributes that can be defined for the produc
 <pre><b>Product </b></pre>
 | Name       | Type         | Default value    | Description                                                                                                                                                                              |
 | ---------- | ------------ | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| svg_tmpl   | (string)     | config:templates | The <a href="http://ctpp.havoc.ru/en/">CTPP2</a> template to be used for generating the SVG image. The default template is selected automatically based on the selected image format.    |
+| svg_tmpl   | (string)     | config:templates | The template to be used for generating the SVG image. The default template is selected automatically based on the selected image format.    |
 | type       | (string)     | svg              | The output format, usually given with the "type" request parameter.                                                                                                                      |
 | qid        | (string)     | -                | An identifier for the product. Usually this can be left empty.                                                                                                                           |
 | width      | (int)        | projection.xsize | The width of the SVG image. If the product contains only one view with no transformations, the default value will be taken from the Product projection xsize variable.                   |
@@ -5367,7 +5367,7 @@ The Dali endpoint (default URL `/dali`) accepts the following query parameters.
 | `animation` | JSON | Override the `animation` block. |
 | `png` | JSON | Override the `png` output options block. |
 | `webp` | JSON | Override the `webp` output options block. |
-| `svg_tmpl` | string | Select a CTPP2 template by name (see [Template selection](#template-selection)). |
+| `svg_tmpl` | string | Select a template by name (see [Template selection](#template-selection)). |
 
 ## Product modification via querystring
 
@@ -5390,7 +5390,7 @@ Dotted parameters work at any nesting depth as long as each intermediate object 
 
 ## Template selection
 
-Products are rendered through a CTPP2 template.  The template is selected in the following
+Products are rendered through a template.  The template is selected in the following
 order of precedence:
 
 1. The `svg_tmpl` query-string parameter.
@@ -5400,7 +5400,7 @@ order of precedence:
 4. The `templates.default` config entry.
 5. Hard-coded fallback: `"svg"`.
 
-Template files are `.c2t` files stored in the directory configured by `templatedir` (default
+Template files are `.tmpl` files stored in the directory configured by `templatedir` (default
 `/usr/share/smartmet/wms`).
 
 **Example `templates` block in the plugin configuration:**
@@ -5518,7 +5518,7 @@ the original vector components.
 
 ### Pipeline
 
-The datatile output bypasses the SVG/CTPP rendering pipeline entirely, following
+The datatile output bypasses the SVG/template rendering pipeline entirely, following
 the same architecture as GeoTIFF and MVT outputs.  The data flow is:
 
 ```
@@ -5599,7 +5599,7 @@ or stripped by the allowed-parameter filter if not in the `allowed_keys` set.
 | Parameter | Description |
 |-----------|-------------|
 | `printjson=1` | Print the fully expanded product JSON to the server console. |
-| `printhash=1` | Print the CTPP2 CDT object to the server console. |
+| `printhash=1` | Print the CDT object to the server console. |
 | `printparams=1` | Print the grid parameter list used by the product. |
 | `timer=1` | Print timing information per product generation stage. |
 | `type=cnf` | Return the expanded product JSON instead of rendering. |
@@ -5893,7 +5893,7 @@ The plugin configuration file uses libconfig++ syntax.  The path to this file is
 | `wms.root` | Root directory for WMS product files.  Separate from `root` to allow different access controls. |
 | `wms.supported_versions` | Comma-separated list of the supported WMS versions, for example `"1.3.0"`. |
 | `wms.supported_references` | The supported CRS references: an `epsg` array of EPSG codes and a `crs` list of other definitions (both are required). |
-| `templates` | Group mapping output type names to CTPP2 template base names (without `.c2t`).  A `default` entry is required. |
+| `templates` | Group mapping output type names to template base names (without `.tmpl`).  A `default` entry is required. |
 | `regular_attributes` | Array of allowed SVG regular attribute names (see the SVG specification appendix). Event attributes (`onclick`, `onload` etc.) are not accepted even if listed. |
 | `presentation_attributes` | Array of allowed SVG presentation attribute names. |
 | `allowed_tags` | Optional array of SVG element names allowed as the `tag` of a tag layer. When set, only the listed names are accepted (filter primitives such as `feGaussianBlur` must then be listed too). The default is to accept `circle`, `clipPath`, `defs`, `desc`, `ellipse`, `filter`, `g`, `image`, `line`, `linearGradient`, `marker`, `mask`, `path`, `pattern`, `polygon`, `polyline`, `radialGradient`, `rect`, `stop`, `svg`, `switch`, `symbol`, `text`, `textPath`, `title`, `tspan`, `use` and any filter primitive (`fe*`). The `numOctaves` of `feTurbulence` can be at most 8, and at most 32 in total for the product. |
@@ -5908,8 +5908,8 @@ The plugin configuration file uses libconfig++ syntax.  The path to this file is
 | `languages` | – | Comma-separated list of supported language codes. The default language is always included. |
 | `customer` | `fmi` | Default customer name. |
 | `primaryForecastSource` | `querydata` | Default primary forecast source (`querydata` or `grid`). If set to an empty string, `grid` is used for producers known to the grid engine. |
-| `template` | `svg` | Default CTPP2 template base name (deprecated in favour of `templates.default`). |
-| `templatedir` | `/usr/share/smartmet/wms` | Directory containing CTPP2 `.c2t` template files. |
+| `template` | `svg` | Default template base name (deprecated in favour of `templates.default`). |
+| `templatedir` | `/usr/share/smartmet/wms` | Directory containing the `.tmpl` template files. |
 | `css_cache_size` | 1000 | Maximum number of cached CSS stylesheets. |
 | `flash_expiration_seconds` | 30 | Expiration time of images whose flash (lightning) observation window may still receive strokes. |
 | `flash_data_latency_seconds` | 120 | A flash observation window ending this long ago or earlier is considered closed. |
@@ -5983,7 +5983,7 @@ binary multiples, so `"1KB"` and `"1KiB"` both mean 1024 bytes.
 
 ### `templates` group
 
-Maps product type strings to CTPP2 template names.  The `default` entry is used when no
+Maps product type strings to template names.  The `default` entry is used when no
 specific entry matches.
 
 ```

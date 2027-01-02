@@ -4,11 +4,11 @@
 #include "PostGISLayerFilter.h"
 #include "Projection.h"
 #include "State.h"
-#include <ctpp2/CDT.hpp>
 #include <engines/gis/MapOptions.h>
 #include <gis/Box.h>
 #include <gis/Types.h>
 #include <macgyver/Cancellation.h>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/StringConversion.h>
 #include <ogr_geometry.h>
@@ -37,7 +37,7 @@ void PostGISLayer::init(Json::Value& theJson,
   }
 }
 
-void PostGISLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState)
+void PostGISLayer::generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState)
 {
   try
   {
@@ -66,7 +66,7 @@ void PostGISLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
     const auto clipbox = getClipBox(box);
 
     // Generate areas as use tag statements inside <g>..</g>
-    CTPP::CDT group_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT group_cdt(Fmi::CDT::HASH_VAL);
     group_cdt["start"] = "<g";
     group_cdt["end"] = "</g>";
     // Add attributes to the group, not the areas
@@ -104,7 +104,7 @@ void PostGISLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
           // Store the path
           std::string iri = (qid + Fmi::to_string(mapid++));
 
-          CTPP::CDT map_cdt(CTPP::CDT::HASH_VAL);
+          Fmi::CDT map_cdt(Fmi::CDT::HASH_VAL);
           map_cdt["iri"] = iri;
           map_cdt["type"] = Geometry::name(*geom, theState.getType());
           map_cdt["layertype"] = "postgis";
@@ -113,7 +113,7 @@ void PostGISLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
           theGlobals["paths"][iri] = map_cdt;
 
           // Add the SVG use element
-          CTPP::CDT tag_cdt(CTPP::CDT::HASH_VAL);
+          Fmi::CDT tag_cdt(Fmi::CDT::HASH_VAL);
           tag_cdt["start"] = "<use";
           tag_cdt["end"] = "/>";
           theState.addAttributes(theGlobals, tag_cdt, filter.attributes);
@@ -137,7 +137,7 @@ void PostGISLayer::generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, Stat
  */
 // ----------------------------------------------------------------------
 
-void PostGISLayer::getFeatureInfo(CTPP::CDT& /* theInfo */, const State& /* theState */)
+void PostGISLayer::getFeatureInfo(Fmi::CDT& /* theInfo */, const State& /* theState */)
 {
   // no info available, at least not yet
 }

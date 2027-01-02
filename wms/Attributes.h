@@ -12,7 +12,7 @@
 #include <optional>
 #include <string>
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
 }
@@ -33,8 +33,8 @@ class Attributes
   void add(const std::string& theName, const std::string& theValue);
   void add(const Attributes& theAttributes);
 
-  void generate(CTPP::CDT& theLocals, const State& theState) const;
-  void generatePresentation(CTPP::CDT& theLocals,
+  void generate(Fmi::CDT& theLocals, const State& theState) const;
+  void generatePresentation(Fmi::CDT& theLocals,
                             const State& theState,
                             const std::map<std::string, std::string>& theStyle = {}) const;
   std::string getSelector() const;

@@ -1,7 +1,7 @@
 #include "TextTable.h"
 #include "State.h"
 #include <boost/algorithm/string.hpp>
-#include <ctpp2/CDT.hpp>
+#include <macgyver/CDT.h>
 #include <macgyver/Exception.h>
 #include <macgyver/StringConversion.h>
 #include <algorithm>
@@ -46,9 +46,9 @@ text_dimension_t get_cell_dimension(const std::vector<std::string>& strings,
   return cell_dimension;
 }
 
-CTPP::CDT get_rect_cdt(unsigned int x, unsigned int y, unsigned int w, unsigned int h)
+Fmi::CDT get_rect_cdt(unsigned int x, unsigned int y, unsigned int w, unsigned int h)
 {
-  CTPP::CDT rect_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT rect_cdt(Fmi::CDT::HASH_VAL);
 
   rect_cdt["start"] = "<rect";
   rect_cdt["end"] = "</rect>";
@@ -324,14 +324,14 @@ void TextTable::addContent(const Json::Value& tableDataJson)
 
 void TextTable::makeTable(const Attributes& /* theFrameAttributes */,
                           const Attributes& /* theTextAttributes */,
-                          CTPP::CDT& theGlobals,
-                          CTPP::CDT& theLayersCdt,
+                          Fmi::CDT& theGlobals,
+                          Fmi::CDT& theLayersCdt,
                           const State& theState) const
 {
   if (!itsTitleCellInfo.rows.empty())
   {
     // background rectangle for title
-    CTPP::CDT rect_cdt =
+    Fmi::CDT rect_cdt =
         get_rect_cdt(itsXCoord, itsYCoord, itsTableWidth, itsTitleCellInfo.dimension.height);
     theState.addAttributes(theGlobals, rect_cdt, itsAttributes.title.frame);
     theLayersCdt.PushBack(rect_cdt);
@@ -351,7 +351,7 @@ void TextTable::makeTable(const Attributes& /* theFrameAttributes */,
   if (!itsHeaderCellInfo.empty())
   {
     // background rectangle for header
-    CTPP::CDT rect_cdt = get_rect_cdt(itsXCoord,
+    Fmi::CDT rect_cdt = get_rect_cdt(itsXCoord,
                                       itsYCoord + itsTitleCellInfo.dimension.height,
                                       itsTableWidth,
                                       header_dimension.height);
@@ -367,7 +367,7 @@ void TextTable::makeTable(const Attributes& /* theFrameAttributes */,
       unsigned int y2 = itsYCoord + itsTitleCellInfo.dimension.height + header_dimension.height;
       if (i < itsColumnWidths.size() - 1)
       {
-        CTPP::CDT line_cdt(CTPP::CDT::HASH_VAL);
+        Fmi::CDT line_cdt(Fmi::CDT::HASH_VAL);
         line_cdt["start"] = "<line";
         line_cdt["end"] = "</line>";
         line_cdt["attributes"]["x1"] = Fmi::to_string(x + itsColumnWidths[i]);
@@ -396,7 +396,7 @@ void TextTable::makeTable(const Attributes& /* theFrameAttributes */,
   }
 
   // background rectangle for table
-  CTPP::CDT background_rect_cdt(CTPP::CDT::HASH_VAL);
+  Fmi::CDT background_rect_cdt(Fmi::CDT::HASH_VAL);
   background_rect_cdt["start"] = "<rect";
   background_rect_cdt["end"] = "</rect>";
   background_rect_cdt["attributes"]["width"] = Fmi::to_string(itsTableWidth);
@@ -418,7 +418,7 @@ void TextTable::makeTable(const Attributes& /* theFrameAttributes */,
     unsigned int x2 = itsXCoord + itsTableWidth;
     unsigned int y =
         itsYCoord + yoffset + itsTitleCellInfo.dimension.height + header_dimension.height;
-    CTPP::CDT line_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT line_cdt(Fmi::CDT::HASH_VAL);
     line_cdt["start"] = "<line";
     line_cdt["end"] = "</line>";
     line_cdt["attributes"]["x1"] = Fmi::to_string(x1);
@@ -438,7 +438,7 @@ void TextTable::makeTable(const Attributes& /* theFrameAttributes */,
     unsigned int y1 = itsYCoord + itsTitleCellInfo.dimension.height + header_dimension.height;
     unsigned int y2 =
         itsYCoord + itsTitleCellInfo.dimension.height + header_dimension.height + itsDataAreaHeight;
-    CTPP::CDT line_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT line_cdt(Fmi::CDT::HASH_VAL);
     line_cdt["start"] = "<line";
     line_cdt["end"] = "</line>";
     line_cdt["attributes"]["x1"] = Fmi::to_string(x);
@@ -477,7 +477,7 @@ void TextTable::makeTable(const Attributes& /* theFrameAttributes */,
   if (!itsFooterCellInfo.rows.empty())
   {
     // background rectangle for footer
-    CTPP::CDT background_rect_cdt(CTPP::CDT::HASH_VAL);
+    Fmi::CDT background_rect_cdt(Fmi::CDT::HASH_VAL);
     background_rect_cdt["start"] = "<rect";
     background_rect_cdt["end"] = "</rect>";
     background_rect_cdt["attributes"]["width"] = Fmi::to_string(itsTableWidth);

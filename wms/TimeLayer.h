@@ -15,10 +15,10 @@
 #include <string>
 #include <vector>
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
-}  // namespace CTPP
+}  // namespace Fmi
 
 namespace SmartMet
 {
@@ -36,8 +36,8 @@ class TimeLayer : public Layer
             const Config& theConfig,
             const Properties& theProperties) override;
 
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) override;
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) override;
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) override;
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) override;
 
   std::size_t hash_value(const State& theState) const override;
 
@@ -62,7 +62,7 @@ class TimeLayer : public Layer
   //  std::optional<std::string> parameter;
 
  private:
-  void setTextPosition(CTPP::CDT& text_cdt) const;
+  void setTextPosition(Fmi::CDT& text_cdt) const;
 
   using OriginTimeFunction = std::function<std::optional<Fmi::DateTime>()>;
 
@@ -76,8 +76,8 @@ class TimeLayer : public Layer
                        const Fmi::TimeZonePtr& tz,
                        const OriginTimeFunction& origintime);
 
-  virtual void generate_gridEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
-  virtual void generate_qEngine(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState);
+  virtual void generate_gridEngine(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState);
+  virtual void generate_qEngine(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState);
 
   Fmi::DateTime now;
 

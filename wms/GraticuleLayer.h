@@ -7,12 +7,9 @@
 #include <vector>
 
 class OGRGeometry;
-namespace CTPP
-{
-class CDT;
-}  // namespace CTPP
 namespace Fmi
 {
+class CDT;
 class Box;
 }  // namespace Fmi
 
@@ -32,8 +29,8 @@ class GraticuleLayer : public Layer
             const Config& theConfig,
             const Properties& theProperties) override;
 
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) override;
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) override;
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) override;
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) override;
 
   std::size_t hash_value(const State& theState) const override;
 
@@ -61,16 +58,16 @@ class GraticuleLayer : public Layer
   };
 
  private:
-  void addGraticuleLines(CTPP::CDT& theGlobals,
-                         CTPP::CDT& theLayersCdt,
+  void addGraticuleLines(Fmi::CDT& theGlobals,
+                         Fmi::CDT& theLayersCdt,
                          State& theState,
                          const Graticule& graticule,
                          const OGRGeometry* labeled,
                          const OGRGeometry* unlabeled,
                          const Fmi::SpatialReference& crs,
                          const Fmi::Box& box);
-  void addGraticuleLabels(CTPP::CDT& theGlobals,
-                          CTPP::CDT& theLayersCdt,
+  void addGraticuleLabels(Fmi::CDT& theGlobals,
+                          Fmi::CDT& theLayersCdt,
                           State& theState,
                           const Graticule& graticule,
                           const Fmi::SpatialReference& crs,

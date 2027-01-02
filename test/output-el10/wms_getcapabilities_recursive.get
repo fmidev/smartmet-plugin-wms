@@ -1,0 +1,3356 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WMS_Capabilities version="1.3.0" xmlns="http://www.opengis.net/wms" xmlns:sld="http://www.opengis.net/sld" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ms="http://mapserver.gis.umn.edu/mapserver" xmlns:inspire_common="http://inspire.ec.europa.eu/schemas/common/1.0" xmlns:inspire_vs="http://inspire.ec.europa.eu/schemas/inspire_vs/1.0" xsi:schemaLocation="http://www.opengis.net/wms http://schemas.opengis.net/wms/1.3.0/capabilities_1_3_0.xsd http://www.opengis.net/sld http://schemas.opengis.net/sld/1.1.0/sld_capabilities.xsd http://inspire.ec.europa.eu/schemas/inspire_vs/1.0 http://inspire.ec.europa.eu/schemas/inspire_vs/1.0/inspire_vs.xsd" xmlns:xlink="http://www.w3.org/1999/xlink">
+<Service>
+  <Name>WMS</Name>
+  <Title>Finnish Meteorological Institute Web Map Service</Title>
+  <Abstract>Finnish Meteorological Institute&apos;s Web Map Service</Abstract>
+  <KeywordList>
+      <Keyword>Weather</Keyword>
+      <Keyword>Forecast</Keyword>
+      <Keyword>Hirlam</Keyword>
+  </KeywordList>
+  <OnlineResource xlink:href="https://en.ilmatieteenlaitos.fi/open-data"/>
+  <ContactInformation>
+    <ContactPersonPrimary>
+      <ContactPerson>Roope Tervo</ContactPerson>
+      <ContactOrganization>Finnish Meteorological Institute (FMI)</ContactOrganization>
+    </ContactPersonPrimary>
+    <ContactPosition>Customer Service</ContactPosition>
+    <ContactAddress>
+      <AddressType>postal</AddressType>
+      <Address>PL 503</Address>
+      <City>Helsinki</City>
+      <StateOrProvince>Uusimaa</StateOrProvince>
+      <PostCode>00101</PostCode>
+      <Country>Finland</Country>
+    </ContactAddress>
+    <ContactVoiceTelephone>+358 29 539 1000</ContactVoiceTelephone>
+    <ContactFacsimileTelephone>+358 29 539 2303</ContactFacsimileTelephone>
+    <ContactElectronicMailAddress>roope.tervo.fmi.fi</ContactElectronicMailAddress>
+  </ContactInformation>
+  <Fees>The use of this service and the returned data is limited. Contract with FMI is required for any kind of use.</Fees>
+  <AccessConstraints>The use of this service and the returned data is limited. Contract with FMI is required for any kind of use.</AccessConstraints>
+  <LayerLimit>10</LayerLimit>
+  <MaxWidth>4579</MaxWidth>
+  <MaxHeight>4579</MaxHeight>
+</Service>
+<Capability>
+  <Request>
+    <GetCapabilities>
+      <Format>text/xml</Format>
+      <Format>application/json</Format>
+      <DCPType>
+        <HTTP>
+          <Get>
+            <OnlineResource xlink:type="simple"
+                            xlink:href="http://smartmet.fmi.fi/wms"/>
+          </Get>
+          <Post>
+            <OnlineResource xlink:type="simple"
+                            xlink:href="http://smartmet.fmi.fi/wms"/>
+          </Post>
+        </HTTP>
+      </DCPType>
+    </GetCapabilities>
+    <GetMap>
+      <Format>application/geo+json</Format>
+      <Format>application/pdf</Format>
+      <Format>application/topo+json</Format>
+      <Format>application/x-datatile+png</Format>
+      <Format>image/png</Format>
+      <Format>image/svg+xml</Format>
+      <DCPType>
+        <HTTP>
+          <Get>
+            <OnlineResource xlink:type="simple"
+                            xlink:href="http://smartmet.fmi.fi/wms"/>
+          </Get>
+          <Post>
+            <OnlineResource xlink:type="simple"
+                            xlink:href="http://smartmet.fmi.fi/wms"/>
+          </Post>
+        </HTTP>
+      </DCPType>
+    </GetMap><GetFeatureInfo>
+      <Format>application/json</Format>
+      
+      <Format>text/html</Format>
+      
+      
+      <DCPType>
+        <HTTP>
+          <Get>
+            <OnlineResource xlink:type="simple"
+                            xlink:href="http://smartmet.fmi.fi/wms"/>
+          </Get>
+          
+        </HTTP>
+      </DCPType>
+    </GetFeatureInfo>
+  </Request>
+  <Exception>
+    <Format>XML</Format>
+    <Format>application/json</Format>
+    <Format>INIMAGE</Format>
+    <Format>BLANK</Format>
+  </Exception>
+  <inspire_vs:ExtendedCapabilities>
+    <inspire_common:MetadataUrl xsi:type="inspire_common:resourceLocatorType">
+      <inspire_common:URL>http://catalog.fmi.fi/geonetwork/srv/en/csw?SERVICE=CSW&amp;VERSION=2.0.2&amp;REQUEST=GetRecordById&amp;ID=1234dfc1-4c08-4491-8ca0-b8ea2941c24a&amp;outputSchema=http://www.isotc211.org/2005/gmd&amp;elementSetName=full</inspire_common:URL>
+      <inspire_common:MediaType>application/vnd.ogc.csw.GetRecordByIdResponse_xml</inspire_common:MediaType>
+    </inspire_common:MetadataUrl>
+    <inspire_common:SupportedLanguages xsi:type="inspire_common:supportedLanguagesType">
+      <inspire_common:DefaultLanguage>
+      <inspire_common:Language>eng</inspire_common:Language>
+    </inspire_common:DefaultLanguage>
+    <inspire_common:SupportedLanguage>
+      <inspire_common:Language>eng</inspire_common:Language>
+      </inspire_common:SupportedLanguage>
+    </inspire_common:SupportedLanguages>
+    <inspire_common:ResponseLanguage>
+      <inspire_common:Language>eng</inspire_common:Language>
+    </inspire_common:ResponseLanguage>
+  </inspire_vs:ExtendedCapabilities>
+  <Layer queryable="0" cascaded="0" opaque="1" noSubsets="0" fixedWidth="0" fixedHeight="0">
+    <Title>Finnish Meteorological Institute Web Map Service</Title>
+      
+        <Layer queryable="0">
+      <Title>test</Title>
+
+	
+	  <Layer queryable="0">
+      <Title>test:netatmo5min</Title>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-11</westBoundLongitude>
+        <eastBoundLongitude>34</eastBoundLongitude>
+        <southBoundLatitude>49</southBoundLatitude>
+        <northBoundLatitude>74</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-11" miny="49" maxx="34" maxy="74"/>
+      <BoundingBox CRS="CRS:83" minx="-11" miny="49" maxx="34" maxy="74"/>
+      <BoundingBox CRS="CRS:84" minx="-11" miny="49" maxx="34" maxy="74"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-1597519.467272" miny="-4457763.074383" maxx="1813135.650637" maxy="-3125204.69037"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2093861.75205" miny="-4187723.463279" maxx="1013102.008359" maxy="-1804341.792709"/>
+      <BoundingBox CRS="EPSG:3035" minx="2876312.814413" miny="2807892.15587" maxx="5778413.614431" maxy="6041885.099277"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-1224514.398726" miny="6274861.394007" maxx="3784862.686971" maxy="12515545.212468"/>
+      <BoundingBox CRS="EPSG:4326" minx="49" miny="-11" maxx="74" maxy="34"/>
+      <Dimension name="time" units="ISO8601" default="2019-03-25T09:05:00Z" multipleValues="0" nearestValue="0" current="1">2019-03-25T09:00:00Z/2019-03-25T09:05:00Z/PT5M</Dimension>
+      
+      <Dimension name="interval_start" units="minute" default="5" multipleValues="0" nearestValue="0">5</Dimension>
+      
+      <Dimension name="interval_end" units="minute" default="0" multipleValues="0" nearestValue="0">0</Dimension>
+      
+
+	  
+	    <Layer queryable="1">
+      <Name>test:netatmo5min</Name>
+      <Title>NetAtmo obervations for 5 minute period</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="160" height="155">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Anetatmo5min&amp;width=160&amp;height=155"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:roadcloud5min</Name>
+      <Title>RoadCloud obervations for 5 minute period</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="160" height="155">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aroadcloud5min&amp;width=160&amp;height=155"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    </Layer>
+	  <Layer queryable="1">
+      <Name>test:satellite_eckert</Name>
+      <Title>Meteosat water vapour 7.3 um in Eckert IV</Title>
+      <Abstract>SEVIRI water vapour imagery in the Eckert IV projection</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-137.440290251618</westBoundLongitude>
+        <eastBoundLongitude>137.4566270368306</eastBoundLongitude>
+        <southBoundLatitude>-81.49935736802234</southBoundLatitude>
+        <northBoundLatitude>81.5</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-137.44029" miny="-81.499357" maxx="137.456627" maxy="81.5"/>
+      <BoundingBox CRS="CRS:83" minx="-137.44029" miny="-81.499357" maxx="137.456627" maxy="81.5"/>
+      <BoundingBox CRS="CRS:84" minx="-137.44029" miny="-81.499357" maxx="137.456627" maxy="81.5"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-4460461.911848" miny="-7976606.617027" maxx="7898979.002998" maxy="-476105.949907"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2093861.75205" miny="-4187723.004044" maxx="2030248.641719" maxy="-1804341.792709"/>
+      <BoundingBox CRS="EPSG:3035" minx="196462.668605" miny="-146473.113242" maxx="6718852.159089" maxy="7824928.564456"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-15299783.12529" miny="-16579301.854628" maxx="15301601.727901" maxy="16579785.820972"/>
+      <BoundingBox CRS="EPSG:4326" minx="-81.499357" miny="-137.44029" maxx="81.5" maxy="137.456627"/>
+      <Dimension name="time" units="ISO8601" default="2026-08-26T14:15:00Z" multipleValues="0" nearestValue="0" current="1">2026-08-26T14:15:00Z</Dimension>
+      
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Asatellite_eckert&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	  
+	  <Layer queryable="1">
+      <Name>test:backgroundmap</Name>
+      <Title>Background map</Title>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-180</westBoundLongitude>
+        <eastBoundLongitude>180</eastBoundLongitude>
+        <southBoundLatitude>-89.99999999999994</southBoundLatitude>
+        <northBoundLatitude>83.63410065300015</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-180" miny="-90" maxx="180" maxy="83.634101"/>
+      <BoundingBox CRS="CRS:83" minx="-180" miny="-90" maxx="180" maxy="83.634101"/>
+      <BoundingBox CRS="CRS:84" minx="-180" miny="-90" maxx="180" maxy="83.634101"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-4460461.911848" miny="-7976606.617027" maxx="7898979.002998" maxy="-476105.949907"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2093861.75205" miny="-4187723.004044" maxx="2030248.641719" maxy="-1804341.792709"/>
+      <BoundingBox CRS="EPSG:3035" minx="196462.668605" miny="-146473.113242" maxx="6886469.667259" maxy="7824928.564456"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-20037508.342789" miny="-20048966.104015" maxx="20037508.342789" maxy="18428920.01295"/>
+      <BoundingBox CRS="EPSG:4326" minx="-90" miny="-180" maxx="83.634101" maxy="180"/>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Abackgroundmap&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	  
+	  <Layer queryable="0">
+      <Title>test:osm</Title>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-180</westBoundLongitude>
+        <eastBoundLongitude>180</eastBoundLongitude>
+        <southBoundLatitude>-90</southBoundLatitude>
+        <northBoundLatitude>90</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-180" miny="-90" maxx="180" maxy="90"/>
+      <BoundingBox CRS="CRS:83" minx="-180" miny="-90" maxx="180" maxy="90"/>
+      <BoundingBox CRS="CRS:84" minx="-180" miny="-90" maxx="180" maxy="90"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-4460461.911848" miny="-7976606.617027" maxx="7898979.002998" maxy="-476105.949907"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2093861.75205" miny="-4187723.004044" maxx="2030248.641719" maxy="-1804341.792709"/>
+      <BoundingBox CRS="EPSG:3035" minx="196462.668605" miny="-146473.113242" maxx="6971477.484522" maxy="7824928.564456"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-20037508.342789" miny="-20048966.104015" maxx="20037508.342789" maxy="20048966.104015"/>
+      <BoundingBox CRS="EPSG:4326" minx="-90" miny="-180" maxx="90" maxy="180"/>
+
+	  
+	    <Layer queryable="0">
+      <Title>test:osm</Title>
+
+	    
+	      <Layer queryable="1">
+      <Name>test:osm:meteo-dark</Name>
+      <Title>OpenStreetMap dark background for weather data</Title>
+      <Abstract>Background map rendered from a vector tile dataset with MapLibre styles</Abstract>
+      </Layer>
+
+	      
+	      <Layer queryable="1">
+      <Name>test:osm:meteo-light</Name>
+      <Title>OpenStreetMap light background for weather data</Title>
+      <Abstract>Background map rendered from a vector tile dataset with MapLibre styles</Abstract>
+      </Layer>
+
+	      
+	      <Layer queryable="1">
+      <Name>test:osm:meteo-white</Name>
+      <Title>OpenStreetMap white background for weather data</Title>
+      <Abstract>Background map rendered from a vector tile dataset with MapLibre styles</Abstract>
+      </Layer>
+
+	      
+	      <Layer queryable="1">
+      <Name>test:osm:protomaps-light</Name>
+      <Title>Protomaps light basemap</Title>
+      <Abstract>Background map rendered from a vector tile dataset with MapLibre styles</Abstract>
+      </Layer>
+
+	      </Layer>
+	    <Layer queryable="1">
+      <Name>test:t2m_circles</Name>
+      <Title>Temperature with circles</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3At2m_circles&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    </Layer>
+	  <Layer queryable="1">
+      <Name>test:gfs_temperature</Name>
+      <Title>GFS Temperature</Title>
+      <Abstract>Temperature of a global model whose longitudes are 0...360 (the Pacific view)</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:Arctic</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-180</westBoundLongitude>
+        <eastBoundLongitude>180</eastBoundLongitude>
+        <southBoundLatitude>-90</southBoundLatitude>
+        <northBoundLatitude>90</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-180" miny="-90" maxx="180" maxy="90"/>
+      <BoundingBox CRS="CRS:83" minx="-180" miny="-90" maxx="180" maxy="90"/>
+      <BoundingBox CRS="CRS:84" minx="-180" miny="-90" maxx="180" maxy="90"/>
+      <BoundingBox CRS="CRS:Arctic" minx="-3323160.270641" miny="-3323160.270641" maxx="3323160.270641" maxy="3323160.270641"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-4460461.911848" miny="-7976606.617027" maxx="7898979.002998" maxy="-476105.949907"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2093861.75205" miny="-4187723.004044" maxx="2030248.641719" maxy="-1804341.792709"/>
+      <BoundingBox CRS="EPSG:3035" minx="196462.668605" miny="-146473.113242" maxx="6971477.484522" maxy="7824928.564456"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-20037508.342789" miny="-20048966.104015" maxx="20037508.342789" maxy="20048966.104015"/>
+      <BoundingBox CRS="EPSG:4326" minx="-90" miny="-180" maxx="90" maxy="180"/>
+      <Dimension name="time" units="ISO8601" default="2017-03-23T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2017-03-23T06:00:00Z</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2017-03-23T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2017-03-23T00:00:00Z</Dimension>
+      
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="500" height="990">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Agfs_temperature&amp;width=500&amp;height=990"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	  
+	  <Layer queryable="1">
+      <Name>test:pictorial</Name>
+      <Title>Pictorial waves and wind</Title>
+      <Abstract>Wave trains where the waves are high and wind marks where the wind is strong</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-25</westBoundLongitude>
+        <eastBoundLongitude>45</eastBoundLongitude>
+        <southBoundLatitude>48</southBoundLatitude>
+        <northBoundLatitude>75</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-25" miny="48" maxx="45" maxy="75"/>
+      <BoundingBox CRS="CRS:83" minx="-25" miny="48" maxx="45" maxy="75"/>
+      <BoundingBox CRS="CRS:84" minx="-25" miny="48" maxx="45" maxy="75"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-2559084.661788" miny="-4576389.530805" maxx="2624909.313975" maxy="-2802288.369474"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2093861.75205" miny="-4187723.105458" maxx="1769808.427953" maxy="-1804341.792709"/>
+      <BoundingBox CRS="EPSG:3035" minx="2765157.613324" miny="1819906.553982" maxx="6017452.221145" maxy="6811028.955876"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-2782987.269832" miny="6106854.834885" maxx="5009377.085697" maxy="12932243.111992"/>
+      <BoundingBox CRS="EPSG:4326" minx="48" miny="-25" maxx="75" maxy="45"/>
+      <Dimension name="time" units="ISO8601" default="2026-12-25T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2026-12-25T00:00:00Z</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2026-12-22T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2026-12-22T00:00:00Z</Dimension>
+      
+      </Layer>
+
+	  
+	  <Layer queryable="1">
+      <Name>test:satellite_fog</Name>
+      <Title>Meteosat fog RGB</Title>
+      <Abstract>Fog RGB composite based on infrared channels</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-35.612770076663296</westBoundLongitude>
+        <eastBoundLongitude>56.950887874778346</eastBoundLongitude>
+        <southBoundLatitude>34.30698838304784</southBoundLatitude>
+        <northBoundLatitude>72.17632362761924</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-35.61277" miny="34.306988" maxx="56.950888" maxy="72.176324"/>
+      <BoundingBox CRS="CRS:83" minx="-35.61277" miny="34.306988" maxx="56.950888" maxy="72.176324"/>
+      <BoundingBox CRS="CRS:84" minx="-35.61277" miny="34.306988" maxx="56.950888" maxy="72.176324"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-3517598.646609" miny="-6290492.287304" maxx="4596895.787625" maxy="-2335234.489067"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2093861.75205" miny="-4187723.004044" maxx="2030248.641719" maxy="-1804341.792709"/>
+      <BoundingBox CRS="EPSG:3035" minx="1251832.610448" miny="351061.235938" maxx="5956380.382469" maxy="7442504.477032"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-3964395.430672" miny="4070097.92983" maxx="6339743.838445" maxy="11817005.804189"/>
+      <BoundingBox CRS="EPSG:4326" minx="34.306988" miny="-35.61277" maxx="72.176324" maxy="56.950888"/>
+      <Dimension name="time" units="ISO8601" default="2023-09-29T16:30:00Z" multipleValues="0" nearestValue="0" current="1">2023-09-29T15:30:00Z/2023-09-29T16:30:00Z/PT15M</Dimension>
+      
+      </Layer>
+
+	  
+	  <Layer queryable="0">
+      <Title>test:obsgrid_humidity</Title>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-44.7943159659836</westBoundLongitude>
+        <eastBoundLongitude>69.65554175765007</eastBoundLongitude>
+        <southBoundLatitude>29.44952532945961</southBoundLatitude>
+        <northBoundLatitude>73.57537487759913</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-44.794316" miny="29.449525" maxx="69.655542" maxy="73.575375"/>
+      <BoundingBox CRS="CRS:83" minx="-44.794316" miny="29.449525" maxx="69.655542" maxy="73.575375"/>
+      <BoundingBox CRS="CRS:84" minx="-44.794316" miny="29.449525" maxx="69.655542" maxy="73.575375"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-3885244.225827" miny="-6947949.797376" maxx="5996107.128821" maxy="-1728261.385399"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2093861.75205" miny="-4187723.004044" maxx="2030248.641719" maxy="-1804341.792709"/>
+      <BoundingBox CRS="EPSG:3035" minx="721324.125602" miny="93277.921663" maxx="6073756.021143" maxy="7641003.354634"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-4986480.443766" miny="3432985.899997" maxx="7754019.439391" maxy="12346232.355155"/>
+      <BoundingBox CRS="EPSG:4326" minx="29.449525" miny="-44.794316" maxx="73.575375" maxy="69.655542"/>
+      <Dimension name="time" units="ISO8601" default="2008-12-05T13:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-11-28T13:00:00Z,2008-11-28T14:00:00Z,2008-11-28T15:00:00Z,2008-11-28T16:00:00Z,2008-11-28T17:00:00Z,2008-11-28T18:00:00Z,2008-11-28T19:00:00Z,2008-11-28T20:00:00Z,2008-11-28T21:00:00Z,2008-11-28T22:00:00Z,2008-11-28T23:00:00Z,2008-11-29T00:00:00Z,2008-11-29T01:00:00Z,2008-11-29T02:00:00Z,2008-11-29T03:00:00Z,2008-11-29T04:00:00Z,2008-11-29T05:00:00Z,2008-11-29T06:00:00Z,2008-11-29T07:00:00Z,2008-11-29T08:00:00Z,2008-11-29T09:00:00Z,2008-11-29T10:00:00Z,2008-11-29T11:00:00Z,2008-11-29T12:00:00Z,2008-11-29T13:00:00Z,2008-11-29T14:00:00Z,2008-11-29T15:00:00Z,2008-11-29T16:00:00Z,2008-11-29T17:00:00Z,2008-11-29T18:00:00Z,2008-11-29T19:00:00Z,2008-11-29T20:00:00Z,2008-11-29T21:00:00Z,2008-11-29T22:00:00Z,2008-11-29T23:00:00Z,2008-11-30T00:00:00Z,2008-11-30T01:00:00Z,2008-11-30T02:00:00Z,2008-11-30T03:00:00Z,2008-11-30T04:00:00Z,2008-11-30T05:00:00Z,2008-11-30T06:00:00Z,2008-11-30T07:00:00Z,2008-11-30T08:00:00Z,2008-11-30T09:00:00Z,2008-11-30T10:00:00Z,2008-11-30T11:00:00Z,2008-11-30T12:00:00Z,2008-11-30T13:00:00Z,2008-11-30T14:00:00Z,2008-11-30T15:00:00Z,2008-11-30T16:00:00Z,2008-11-30T17:00:00Z,2008-11-30T18:00:00Z,2008-11-30T19:00:00Z,2008-11-30T20:00:00Z,2008-11-30T21:00:00Z,2008-11-30T22:00:00Z,2008-11-30T23:00:00Z,2008-12-01T00:00:00Z,2008-12-01T01:00:00Z,2008-12-01T02:00:00Z,2008-12-01T03:00:00Z,2008-12-01T04:00:00Z,2008-12-01T05:00:00Z,2008-12-01T06:00:00Z,2008-12-01T07:00:00Z,2008-12-01T08:00:00Z,2008-12-01T09:00:00Z,2008-12-01T10:00:00Z,2008-12-01T11:00:00Z,2008-12-01T12:00:00Z,2008-12-01T13:00:00Z,2008-12-01T14:00:00Z,2008-12-01T15:00:00Z,2008-12-01T16:00:00Z,2008-12-01T17:00:00Z,2008-12-01T18:00:00Z,2008-12-01T19:00:00Z,2008-12-01T20:00:00Z,2008-12-01T21:00:00Z,2008-12-01T22:00:00Z,2008-12-01T23:00:00Z,2008-12-02T00:00:00Z,2008-12-02T01:00:00Z,2008-12-02T02:00:00Z,2008-12-02T03:00:00Z,2008-12-02T04:00:00Z,2008-12-02T05:00:00Z,2008-12-02T06:00:00Z,2008-12-02T07:00:00Z,2008-12-02T08:00:00Z,2008-12-02T09:00:00Z,2008-12-02T10:00:00Z,2008-12-02T11:00:00Z,2008-12-02T12:00:00Z,2008-12-02T13:00:00Z,2008-12-02T14:00:00Z,2008-12-02T15:00:00Z,2008-12-02T16:00:00Z,2008-12-02T17:00:00Z,2008-12-02T18:00:00Z,2008-12-02T19:00:00Z,2008-12-02T20:00:00Z,2008-12-02T21:00:00Z,2008-12-02T22:00:00Z,2008-12-02T23:00:00Z,2008-12-03T00:00:00Z,2008-12-03T01:00:00Z,2008-12-03T02:00:00Z,2008-12-03T03:00:00Z,2008-12-03T04:00:00Z,2008-12-03T05:00:00Z,2008-12-03T06:00:00Z,2008-12-03T07:00:00Z,2008-12-03T08:00:00Z,2008-12-03T09:00:00Z,2008-12-03T10:00:00Z,2008-12-03T11:00:00Z,2008-12-03T12:00:00Z,2008-12-03T13:00:00Z,2008-12-03T14:00:00Z,2008-12-03T15:00:00Z,2008-12-03T16:00:00Z,2008-12-03T17:00:00Z,2008-12-03T18:00:00Z,2008-12-03T19:00:00Z,2008-12-03T20:00:00Z,2008-12-03T21:00:00Z,2008-12-03T22:00:00Z,2008-12-03T23:00:00Z,2008-12-04T00:00:00Z,2008-12-04T01:00:00Z,2008-12-04T02:00:00Z,2008-12-04T03:00:00Z,2008-12-04T04:00:00Z,2008-12-04T05:00:00Z,2008-12-04T06:00:00Z,2008-12-04T07:00:00Z,2008-12-04T08:00:00Z,2008-12-04T09:00:00Z,2008-12-04T10:00:00Z,2008-12-04T11:00:00Z,2008-12-04T12:00:00Z,2008-12-04T13:00:00Z,2008-12-04T14:00:00Z,2008-12-04T15:00:00Z,2008-12-04T16:00:00Z,2008-12-04T17:00:00Z,2008-12-04T18:00:00Z,2008-12-04T19:00:00Z,2008-12-04T20:00:00Z,2008-12-04T21:00:00Z,2008-12-04T22:00:00Z,2008-12-04T23:00:00Z,2008-12-05T00:00:00Z,2008-12-05T01:00:00Z,2008-12-05T02:00:00Z,2008-12-05T03:00:00Z,2008-12-05T04:00:00Z,2008-12-05T05:00:00Z,2008-12-05T06:00:00Z,2008-12-05T07:00:00Z,2008-12-05T08:00:00Z,2008-12-05T09:00:00Z,2008-12-05T10:00:00Z,2008-12-05T11:00:00Z,2008-12-05T12:00:00Z,2008-12-05T13:00:00Z</Dimension>
+      
+
+	  
+	    <Layer queryable="1">
+      <Name>test:obsgrid_humidity</Name>
+      <Title>Gridded relative humidity observations</Title>
+      <Abstract>SYNOP relative humidities gridded with the terrain within 0...100 %</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="150" height="151">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aobsgrid_humidity&amp;width=150&amp;height=151"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:obsgrid_t2m</Name>
+      <Title>Gridded temperature observations</Title>
+      <Abstract>SYNOP temperatures gridded with the terrain</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="500" height="990">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aobsgrid_t2m&amp;width=500&amp;height=990"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    </Layer>
+	  <Layer queryable="1">
+      <Name>test:satellite_ctth</Name>
+      <Title>Meteosat cloud top temperature</Title>
+      <Abstract>NWC SAF cloud top temperature, coloured with a colour map</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-44.834197776093525</westBoundLongitude>
+        <eastBoundLongitude>63.23463339335405</eastBoundLongitude>
+        <southBoundLatitude>27.64322158644675</southBoundLatitude>
+        <northBoundLatitude>75.5867086752605</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-44.834198" miny="27.643222" maxx="63.234633" maxy="75.586709"/>
+      <BoundingBox CRS="CRS:83" minx="-44.834198" miny="27.643222" maxx="63.234633" maxy="75.586709"/>
+      <BoundingBox CRS="CRS:84" minx="-44.834198" miny="27.643222" maxx="63.234633" maxy="75.586709"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-4026475.750739" miny="-7200512.456578" maxx="5768282.796217" maxy="-2047581.053238"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2093861.75205" miny="-4187723.004044" maxx="2030248.641719" maxy="-1804341.792709"/>
+      <BoundingBox CRS="EPSG:3035" minx="525222.800571" miny="1876.712718" maxx="6240726.476879" maxy="7711205.879805"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-4990920.06656" miny="3204066.206368" maxx="7039247.189848" maxy="13189542.706042"/>
+      <BoundingBox CRS="EPSG:4326" minx="27.643222" miny="-44.834198" maxx="75.586709" maxy="63.234633"/>
+      <Dimension name="time" units="ISO8601" default="2026-08-26T14:15:00Z" multipleValues="0" nearestValue="0" current="1">2026-08-26T14:00:00Z,2026-08-26T14:15:00Z</Dimension>
+      
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Asatellite_ctth&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	  
+	  <Layer queryable="1">
+      <Name>test:satellite_meteosat</Name>
+      <Title>Meteosat natural colours</Title>
+      <Abstract>SEVIRI natural colour composite with colorized IR clouds</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-44.834197776093525</westBoundLongitude>
+        <eastBoundLongitude>63.23463339335405</eastBoundLongitude>
+        <southBoundLatitude>27.64322158644675</southBoundLatitude>
+        <northBoundLatitude>75.5867086752605</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-44.834198" miny="27.643222" maxx="63.234633" maxy="75.586709"/>
+      <BoundingBox CRS="CRS:83" minx="-44.834198" miny="27.643222" maxx="63.234633" maxy="75.586709"/>
+      <BoundingBox CRS="CRS:84" minx="-44.834198" miny="27.643222" maxx="63.234633" maxy="75.586709"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-4026475.750739" miny="-7200512.456578" maxx="5768282.796217" maxy="-2047581.053238"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2093861.75205" miny="-4187723.004044" maxx="2030248.641719" maxy="-1804341.792709"/>
+      <BoundingBox CRS="EPSG:3035" minx="525222.800571" miny="1876.712718" maxx="6240726.476879" maxy="7711205.879805"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-4990920.06656" miny="3204066.206368" maxx="7039247.189848" maxy="13189542.706042"/>
+      <BoundingBox CRS="EPSG:4326" minx="27.643222" miny="-44.834198" maxx="75.586709" maxy="63.234633"/>
+      <Dimension name="time" units="ISO8601" default="2026-08-26T14:15:00Z" multipleValues="0" nearestValue="0" current="1">2026-08-26T14:15:00Z</Dimension>
+      
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Asatellite_meteosat&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	  
+	  <Layer queryable="1">
+      <Name>test:satellite_geos</Name>
+      <Title>Meteosat infrared 10.8 um</Title>
+      <Abstract>SEVIRI infrared imagery in the satellite projection</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-77.3654860215399</westBoundLongitude>
+        <eastBoundLongitude>76.93283342236465</eastBoundLongitude>
+        <southBoundLatitude>-77.08553773627906</southBoundLatitude>
+        <northBoundLatitude>77.57318284064455</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-77.365486" miny="-77.085538" maxx="76.932833" maxy="77.573183"/>
+      <BoundingBox CRS="CRS:83" minx="-77.365486" miny="-77.085538" maxx="76.932833" maxy="77.573183"/>
+      <BoundingBox CRS="CRS:84" minx="-77.365486" miny="-77.085538" maxx="76.932833" maxy="77.573183"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-4460461.911848" miny="-7976606.541278" maxx="7338846.573099" maxy="-1340367.110083"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2093861.75205" miny="-4187723.004044" maxx="2030248.641719" maxy="-1804341.792709"/>
+      <BoundingBox CRS="EPSG:3035" minx="196462.668605" miny="-146473.113242" maxx="6403516.45047" maxy="7824928.564456"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-8612286.508892" miny="-13896557.365316" maxx="8564123.841861" maxy="14144070.354446"/>
+      <BoundingBox CRS="EPSG:4326" minx="-77.085538" miny="-77.365486" maxx="77.573183" maxy="76.932833"/>
+      <Dimension name="time" units="ISO8601" default="2026-08-26T14:15:00Z" multipleValues="0" nearestValue="0" current="1">2026-08-26T14:15:00Z</Dimension>
+      
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Asatellite_geos&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	  
+	  <Layer queryable="0">
+      <Title>test:cities</Title>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-9.098706327178139</westBoundLongitude>
+        <eastBoundLongitude>49</eastBoundLongitude>
+        <southBoundLatitude>51.3</southBoundLatitude>
+        <northBoundLatitude>72.64208408034526</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
+      <BoundingBox CRS="CRS:83" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
+      <BoundingBox CRS="CRS:84" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-1370208.737486" miny="-4187723.345516" maxx="2635419.793209" maxy="-2658587.138198"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2036555.484313" miny="-4187723.455316" maxx="2030248.641719" maxy="-1820504.970553"/>
+      <BoundingBox CRS="EPSG:3035" minx="3132117.514207" miny="3006482.437533" maxx="5793050.595352" maxy="6643949.446502"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-1012863.355219" miny="6674532.798473" maxx="5454655.04887" maxy="11988575.370846"/>
+      <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.098706" maxx="72.642084" maxy="49"/>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
+      
+
+	  
+	    <Layer queryable="1">
+      <Name>test:cities</Name>
+      <Title>City location map</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Acities&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:frame_layer</Name>
+      <Title>Legend</Title>
+      <Abstract>Icemap legend</Abstract>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:isolabel</Name>
+      <Title>Demo product</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="150" height="100">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aisolabel&amp;width=150&amp;height=100"/>
+        </LegendURL>
+      </Style>
+      <Style>
+        <Name>isolabel_big_red_text_style</Name>
+        <Title>Isolabel with big red font</Title><Abstract>Isolabel with big red font</Abstract>
+        <LegendURL width="150" height="100">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=isolabel_big_red_text_style&amp;format=image%2Fpng&amp;layer=test%3Aisolabel&amp;width=150&amp;height=100"/>
+        </LegendURL>
+      </Style>
+      <Style>
+        <Name>isolabel_small_blue_text_style</Name>
+        <Title>Isolabel with small blue font</Title><Abstract>Isolabel with small blue font</Abstract>
+        <LegendURL width="150" height="100">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=isolabel_small_blue_text_style&amp;format=image%2Fpng&amp;layer=test%3Aisolabel&amp;width=150&amp;height=100"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:nonvariant_hires</Name>
+      <Title>PAL Skandinavia HiRes Temperature</Title>
+      <Abstract>PAL HiRes abstract</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="500" height="1959">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Anonvariant_hires&amp;width=500&amp;height=1959"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:nonvariant_pal</Name>
+      <Title>PAL Skandinavia Temperature</Title>
+      <Abstract>PAL abstract</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="500" height="990">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Anonvariant_pal&amp;width=500&amp;height=990"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:precipitation</Name>
+      <Title>Demo product</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="624" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aprecipitation&amp;width=624&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      <Style>
+        <Name>precipitation_red_rain_style</Name>
+        <Title>Precipitation red rain style</Title><Abstract>Rain drops in red colour</Abstract>
+        <LegendURL width="624" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=precipitation_red_rain_style&amp;format=image%2Fpng&amp;layer=test%3Aprecipitation&amp;width=624&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      <Style>
+        <Name>precipitation_thick_style</Name>
+        <Title>Precipitation thick style</Title><Abstract>Pressure isolines line width is 2 px</Abstract>
+        <LegendURL width="624" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=precipitation_thick_style&amp;format=image%2Fpng&amp;layer=test%3Aprecipitation&amp;width=624&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      <Style>
+        <Name>precipitation_thin_style</Name>
+        <Title>Precipitation thin style</Title><Abstract>Pressure isolines line width is 1 px</Abstract>
+        <LegendURL width="624" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=precipitation_thin_style&amp;format=image%2Fpng&amp;layer=test%3Aprecipitation&amp;width=624&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:precipitation_areas</Name>
+      <Title>Precipitation map</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="300" height="133">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aprecipitation_areas&amp;width=300&amp;height=133"/>
+        </LegendURL>
+      </Style>
+      <Style>
+        <Name>precipitation_thick_style</Name>
+        <Title>Precipitation thick style</Title><Abstract>Precipitation isolines line width is 2 px</Abstract>
+        <LegendURL width="300" height="133">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=precipitation_thick_style&amp;format=image%2Fpng&amp;layer=test%3Aprecipitation_areas&amp;width=300&amp;height=133"/>
+        </LegendURL>
+      </Style>
+      <Style>
+        <Name>precipitation_thin_style</Name>
+        <Title>Precipitation thin style</Title><Abstract>Precipitation isolines line width is 1 px</Abstract>
+        <LegendURL width="300" height="133">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=precipitation_thin_style&amp;format=image%2Fpng&amp;layer=test%3Aprecipitation_areas&amp;width=300&amp;height=133"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:precipitation_isoband_labels</Name>
+      <Title>Precipitation isobands with legend labels</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="150" height="133">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aprecipitation_isoband_labels&amp;width=150&amp;height=133"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:precipitation_modified</Name>
+      <Title>Demo product</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="624" height="330">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aprecipitation_modified&amp;width=624&amp;height=330"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:precipitationform_symbols</Name>
+      <Title>Precipitation form symbols with legend labels</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="142" height="85">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aprecipitationform_symbols&amp;width=142&amp;height=85"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:pressure_isoline_groups</Name>
+      <Title>Demo product</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="774" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Apressure_isoline_groups&amp;width=774&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:pressure_isoline_groups_aggregate_max</Name>
+      <Title>Demo product</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="820" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Apressure_isoline_groups_aggregate_max&amp;width=820&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:pressure_isoline_groups_aggregate_min</Name>
+      <Title>Demo product</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="819" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Apressure_isoline_groups_aggregate_min&amp;width=819&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:snow_drift_index</Name>
+      <Title>HARMONIE Snow Drift Index</Title>
+      <Abstract>Snow drift index from HARMONIE forecast model</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="223" height="97">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Asnow_drift_index&amp;width=223&amp;height=97"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:t2m</Name>
+      <Title>Demo product</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="500" height="990">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3At2m&amp;width=500&amp;height=990"/>
+        </LegendURL>
+      </Style>
+      <Style>
+        <Name>temperature_one_degrees</Name>
+        <Title>Temperature isobands every one degrees</Title><Abstract>Temperature isoband width is one degrees</Abstract>
+        <LegendURL width="500" height="1959">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=temperature_one_degrees&amp;format=image%2Fpng&amp;layer=test%3At2m&amp;width=500&amp;height=1959"/>
+        </LegendURL>
+      </Style>
+      <Style>
+        <Name>temperature_three_degrees</Name>
+        <Title>Temperature isobands every three degrees</Title><Abstract>Temperature isoband width is three degrees</Abstract>
+        <LegendURL width="500" height="553">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=temperature_three_degrees&amp;format=image%2Fpng&amp;layer=test%3At2m&amp;width=500&amp;height=553"/>
+        </LegendURL>
+      </Style>
+      <Style>
+        <Name>temperature_two_degrees</Name>
+        <Title>Temperature isobands every two degrees</Title><Abstract>Temperature isoband width is two degrees</Abstract>
+        <LegendURL width="500" height="990">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=temperature_two_degrees&amp;format=image%2Fpng&amp;layer=test%3At2m&amp;width=500&amp;height=990"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:t2m_isoband_labels</Name>
+      <Title>How to change labels from isoband settings</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="500" height="990">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3At2m_isoband_labels&amp;width=500&amp;height=990"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:t2m_numbers</Name>
+      <Title>Temperature numbers</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="124" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3At2m_numbers&amp;width=124&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:t2m_p</Name>
+      <Title>Demo product</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="800" height="990">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3At2m_p&amp;width=800&amp;height=990"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1" cascaded="1" noSubsets="1" fixedWidth="1234" fixedHeight="4321">
+      <Name>test:wind</Name>
+      <Title>Wind demo</Title>
+      <Abstract>Test abstract</Abstract>
+      <KeywordList>
+        <Keyword>bar</Keyword>
+        <Keyword>foo</Keyword>
+      </KeywordList>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="80" height="150">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Awind_legend&amp;sourcelayer=test%3Awind&amp;width=80&amp;height=150"/>
+        </LegendURL>
+      </Style>
+      <Style>
+        <Name>style1</Name>
+        <Title>Title for style1</Title><Abstract>Abstract for style1</Abstract>
+        <LegendURL width="80" height="150">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=alternative_legend_style1&amp;format=image%2Fpng&amp;layer=test%3Awind_legend&amp;sourcelayer=test%3Awind&amp;width=80&amp;height=150"/>
+        </LegendURL>
+      </Style>
+      <Style>
+        <Name>style2</Name>
+        <Title>Title for style2</Title><Abstract>Abstract for style2</Abstract>
+        <LegendURL width="80" height="150">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=alternative_legend_style2&amp;format=image%2Fpng&amp;layer=test%3Awind_legend&amp;sourcelayer=test%3Awind&amp;width=80&amp;height=150"/>
+        </LegendURL>
+      </Style>
+      <Style>
+        <Name>style3</Name>
+        <Title>Title for style3</Title><Abstract>Abstract for style3</Abstract>
+        <LegendURL width="300" height="8000">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Awind_legend2&amp;sourcelayer=test%3Awind&amp;width=300&amp;height=8000"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1" cascaded="1" noSubsets="1" fixedWidth="1234" fixedHeight="4321">
+      <Name>test:wind_alternative_legend_style</Name>
+      <Title>Wind demo - alternative legend style</Title>
+      <Abstract>Test abstract - alternative legend style</Abstract>
+      <KeywordList>
+        <Keyword>bar</Keyword>
+        <Keyword>foo</Keyword>
+      </KeywordList>
+      <Style>
+        <Name>alternative_legend_style1</Name>
+        <Title>Default style</Title>
+        <LegendURL width="80" height="150">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=alternative_legend_style1&amp;format=image%2Fpng&amp;layer=test%3Awind_legend&amp;sourcelayer=test%3Awind_alternative_legend_style&amp;width=80&amp;height=150"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1" cascaded="1" noSubsets="1" fixedWidth="1234" fixedHeight="4321">
+      <Name>test:windarrows</Name>
+      <Title>Wind demo</Title>
+      <Abstract>Test abstract</Abstract>
+      <KeywordList>
+        <Keyword>bar</Keyword>
+        <Keyword>foo</Keyword>
+      </KeywordList>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Awindarrows&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      <Style>
+        <Name>windarrows_sparse_style</Name>
+        <Title>Windarrows sparse layout</Title><Abstract>Windarrows in sparse layout</Abstract>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=windarrows_sparse_style&amp;format=image%2Fpng&amp;layer=test%3Awindarrows&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1" cascaded="1" noSubsets="1" fixedWidth="1234" fixedHeight="4321">
+      <Name>test:windarrows_aggregate_max</Name>
+      <Title>Wind demo</Title>
+      <Abstract>Test abstract</Abstract>
+      <KeywordList>
+        <Keyword>bar</Keyword>
+        <Keyword>foo</Keyword>
+      </KeywordList>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Awindarrows_aggregate_max&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      <Style>
+        <Name>windarrows_sparse_style</Name>
+        <Title>Windarrows sparse layout</Title><Abstract>Windarrows in sparse layout</Abstract>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=windarrows_sparse_style&amp;format=image%2Fpng&amp;layer=test%3Awindarrows_aggregate_max&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1" cascaded="1" noSubsets="1" fixedWidth="1234" fixedHeight="4321">
+      <Name>test:windarrows_aggregate_min</Name>
+      <Title>Wind demo</Title>
+      <Abstract>Test abstract</Abstract>
+      <KeywordList>
+        <Keyword>bar</Keyword>
+        <Keyword>foo</Keyword>
+      </KeywordList>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Awindarrows_aggregate_min&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      <Style>
+        <Name>windarrows_sparse_style</Name>
+        <Title>Windarrows sparse layout</Title><Abstract>Windarrows in sparse layout</Abstract>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=windarrows_sparse_style&amp;format=image%2Fpng&amp;layer=test%3Awindarrows_aggregate_min&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:windnumbers</Name>
+      <Title>Wind demo</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="137" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Awindnumbers&amp;width=137&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      <Style>
+        <Name>windnumbers_sparse_style</Name>
+        <Title>Windnumbers sparse layout</Title><Abstract>Windnumbers in sparse layout</Abstract>
+        <LegendURL width="137" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=windnumbers_sparse_style&amp;format=image%2Fpng&amp;layer=test%3Awindnumbers&amp;width=137&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:windnumbers_aggregate_max</Name>
+      <Title>Wind demo</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="276" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Awindnumbers_aggregate_max&amp;width=276&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      <Style>
+        <Name>windnumbers_sparse_style</Name>
+        <Title>Windnumbers sparse layout</Title><Abstract>Windnumbers in sparse layout</Abstract>
+        <LegendURL width="276" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=windnumbers_sparse_style&amp;format=image%2Fpng&amp;layer=test%3Awindnumbers_aggregate_max&amp;width=276&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:windnumbers_aggregate_min</Name>
+      <Title>Wind demo</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="274" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Awindnumbers_aggregate_min&amp;width=274&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      <Style>
+        <Name>windnumbers_sparse_style</Name>
+        <Title>Windnumbers sparse layout</Title><Abstract>Windnumbers in sparse layout</Abstract>
+        <LegendURL width="274" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=windnumbers_sparse_style&amp;format=image%2Fpng&amp;layer=test%3Awindnumbers_aggregate_min&amp;width=274&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="0">
+      <Title>test:zzreginterval</Title>
+
+	    
+	      <Layer queryable="1">
+      <Name>test:zzreginterval:with</Name>
+      <Title>Regression test layer with intervals</Title>
+      <Dimension name="interval_start" units="minute" default="15" multipleValues="0" nearestValue="0">15,60</Dimension>
+      
+      <Dimension name="interval_end" units="minute" default="0" multipleValues="0" nearestValue="0">0</Dimension>
+      
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="124" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Azzreginterval%3Awith&amp;width=124&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	      
+	      <Layer queryable="1">
+      <Name>test:zzreginterval:without</Name>
+      <Title>Regression test layer without intervals</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="124" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Azzreginterval%3Awithout&amp;width=124&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	      </Layer>
+	    <Layer queryable="1">
+      <Name>test:zzregprefix</Name>
+      <Title>Regression test layer whose name prefixes another layer</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="124" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Azzregprefix&amp;width=124&amp;height=10"/>
+        </LegendURL>
+      </Style>
+
+	    
+	      <Layer queryable="1">
+      <Name>test:zzregprefix:sub</Name>
+      <Title>Regression test sublayer of a layer</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="124" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Azzregprefix%3Asub&amp;width=124&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	      </Layer>
+	    <Layer queryable="0">
+      <Title>test:zzregtime</Title>
+
+	    
+	      <Layer queryable="0">
+      <Title>test:zzregtime:aaa</Title>
+
+	      
+	        <Layer queryable="1">
+      <Name>test:zzregtime:aaa:leaf1</Name>
+      <Title>Regression test layer 1 (under intermediate aaa)</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="124" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Azzregtime%3Aaaa%3Aleaf1&amp;width=124&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+		
+	        <Layer queryable="1">
+      <Name>test:zzregtime:aaa:leaf2</Name>
+      <Title>Regression test layer 2 (under intermediate aaa)</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="124" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Azzregtime%3Aaaa%3Aleaf2&amp;width=124&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+		</Layer>
+	      <Layer queryable="1">
+      <Name>test:zzregtime:zzz</Name>
+      <Title>Regression test sibling leaf (zzz, sorts after intermediate aaa)</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="124" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Azzregtime%3Azzz&amp;width=124&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	      </Layer></Layer>
+	  <Layer queryable="1">
+      <Name>test:t2m_pressure</Name>
+      <Title>Temperature on pressure levels</Title>
+      <Abstract>ECMWF temperature isobands on constant pressure levels. Carries an elevation dimension (pressure level) for testing WMS/WMTS/OGC-Tiles elevation handling.</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-9.098706327178139</westBoundLongitude>
+        <eastBoundLongitude>49</eastBoundLongitude>
+        <southBoundLatitude>51.3</southBoundLatitude>
+        <northBoundLatitude>72.64208408034526</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
+      <BoundingBox CRS="CRS:83" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
+      <BoundingBox CRS="CRS:84" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-1370208.737486" miny="-4187723.345516" maxx="2635419.793209" maxy="-2658587.138198"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2036555.484313" miny="-4187723.455316" maxx="2030248.641719" maxy="-1820504.970553"/>
+      <BoundingBox CRS="EPSG:3035" minx="3132117.514207" miny="3006482.437533" maxx="5793050.595352" maxy="6643949.446502"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-1012863.355219" miny="6674532.798473" maxx="5454655.04887" maxy="11988575.370846"/>
+      <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.098706" maxx="72.642084" maxy="49"/>
+      <Dimension name="time" units="ISO8601" default="2008-09-19T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-09-09T00:00:00Z,2008-09-09T03:00:00Z,2008-09-09T06:00:00Z,2008-09-09T09:00:00Z,2008-09-09T12:00:00Z,2008-09-09T15:00:00Z,2008-09-09T18:00:00Z,2008-09-09T21:00:00Z,2008-09-10T00:00:00Z,2008-09-10T03:00:00Z,2008-09-10T06:00:00Z,2008-09-10T09:00:00Z,2008-09-10T12:00:00Z,2008-09-10T15:00:00Z,2008-09-10T18:00:00Z,2008-09-10T21:00:00Z,2008-09-11T00:00:00Z,2008-09-11T03:00:00Z,2008-09-11T06:00:00Z,2008-09-11T09:00:00Z,2008-09-11T12:00:00Z,2008-09-11T15:00:00Z,2008-09-11T18:00:00Z,2008-09-11T21:00:00Z,2008-09-12T00:00:00Z,2008-09-12T03:00:00Z,2008-09-12T06:00:00Z,2008-09-12T09:00:00Z,2008-09-12T12:00:00Z,2008-09-12T15:00:00Z,2008-09-12T18:00:00Z,2008-09-12T21:00:00Z,2008-09-13T00:00:00Z,2008-09-13T03:00:00Z,2008-09-13T06:00:00Z,2008-09-13T09:00:00Z,2008-09-13T12:00:00Z,2008-09-13T15:00:00Z,2008-09-13T18:00:00Z,2008-09-13T21:00:00Z,2008-09-14T00:00:00Z,2008-09-14T06:00:00Z,2008-09-14T12:00:00Z,2008-09-14T18:00:00Z,2008-09-15T00:00:00Z,2008-09-15T06:00:00Z,2008-09-15T12:00:00Z,2008-09-15T18:00:00Z,2008-09-16T00:00:00Z,2008-09-16T06:00:00Z,2008-09-16T12:00:00Z,2008-09-16T18:00:00Z,2008-09-17T00:00:00Z,2008-09-17T06:00:00Z,2008-09-17T12:00:00Z,2008-09-17T18:00:00Z,2008-09-18T00:00:00Z,2008-09-18T06:00:00Z,2008-09-18T12:00:00Z,2008-09-18T18:00:00Z,2008-09-19T00:00:00Z</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2008-09-09T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-09-09T00:00:00Z</Dimension>
+      
+      <Dimension name="elevation" units="IsobaricLevel" unitSymbol="hPa" default="850" multipleValues="0" nearestValue="0">1000,925,850,700,500,300</Dimension>
+      
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="650" height="990">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3At2m_pressure&amp;width=650&amp;height=990"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	  
+	  <Layer queryable="1">
+      <Name>test:nonvariant_ground</Name>
+      <Title>PAL Skandinavia GroundTemperature</Title>
+      <Abstract>PAL Ground abstract</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-9.098706327178139</westBoundLongitude>
+        <eastBoundLongitude>49</eastBoundLongitude>
+        <southBoundLatitude>51.3</southBoundLatitude>
+        <northBoundLatitude>72.6420874230896</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642087"/>
+      <BoundingBox CRS="CRS:83" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642087"/>
+      <BoundingBox CRS="CRS:84" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642087"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-1370208.737486" miny="-4187723.345516" maxx="2635419.793209" maxy="-2658587.138198"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2036555.484313" miny="-4187723.455316" maxx="2030248.641719" maxy="-1820504.970553"/>
+      <BoundingBox CRS="EPSG:3035" minx="3132117.514207" miny="3006482.437533" maxx="5793050.911483" maxy="6643949.446502"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-1012863.355219" miny="6674532.798473" maxx="5454655.04887" maxy="11988576.618123"/>
+      <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.098706" maxx="72.642087" maxy="49"/>
+      <Dimension name="time" units="ISO8601" default="2016-04-14T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2016-04-14T00:00:00Z</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2016-04-13T06:23:00Z" multipleValues="0" nearestValue="0" current="1">2016-04-13T06:23:00Z</Dimension>
+      
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="180" height="520">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Anonvariant_ground&amp;width=180&amp;height=520"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	  
+	  <Layer queryable="1">
+      <Name>test:mean_temperature</Name>
+      <Title>Mean temperature</Title>
+      <Abstract>Sea surface mean temperature (1971-2000)</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>11.30010986328125</westBoundLongitude>
+        <eastBoundLongitude>26.30010986328125</eastBoundLongitude>
+        <southBoundLatitude>54.15008544921875</southBoundLatitude>
+        <northBoundLatitude>65.0001220703125</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="11.30011" miny="54.150085" maxx="26.30011" maxy="65.000122"/>
+      <BoundingBox CRS="CRS:83" minx="11.30011" miny="54.150085" maxx="26.30011" maxy="65.000122"/>
+      <BoundingBox CRS="CRS:84" minx="11.30011" miny="54.150085" maxx="26.30011" maxy="65.000122"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="77619.073756" miny="-3857159.769543" maxx="1082862.202773" maxy="-3283456.004654"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-583580.073111" miny="-3858152.989993" maxx="423379.11368" maxy="-2615467.274695"/>
+      <BoundingBox CRS="EPSG:3035" minx="3450022.308824" miny="4382741.143458" maxx="4744790.641532" maxy="5375815.333561"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522447.283639" maxx="466996.19624" maxy="7231865.348663"/>
+      <BoundingBox CRS="EPSG:3857" minx="1257922.475889" miny="7198632.078474" maxx="2927714.837788" maxy="9608403.663859"/>
+      <BoundingBox CRS="EPSG:4326" minx="54.150085" miny="11.30011" maxx="65.000122" maxy="26.30011"/>
+      </Layer>
+
+	  
+	  <Layer queryable="0">
+      <Title>test:origintimes</Title>
+
+	  
+	    <Layer queryable="1">
+      <Name>test:origintimes:radar</Name>
+      <Title>Radar frames as separate origintimes</Title>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>15.15879156403256</westBoundLongitude>
+        <eastBoundLongitude>33.9249</eastBoundLongitude>
+        <southBoundLatitude>57.929999999999986</southBoundLatitude>
+        <northBoundLatitude>69.07274914531843</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="15.158792" miny="57.93" maxx="33.9249" maxy="69.072749"/>
+      <BoundingBox CRS="CRS:83" minx="15.158792" miny="57.93" maxx="33.9249" maxy="69.072749"/>
+      <BoundingBox CRS="CRS:84" minx="15.158792" miny="57.93" maxx="33.9249" maxy="69.072749"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="307600.263667" miny="-3414946.810357" maxx="1390526.243704" maxy="-3127025.812357"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-289374.967695" miny="-3428835.906504" maxx="825148.95127" maxy="-2139806.459261"/>
+      <BoundingBox CRS="EPSG:3035" minx="3880858.724324" miny="4528862.557174" maxx="5270986.099172" maxy="5709542.746887"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7682847.100281"/>
+      <BoundingBox CRS="EPSG:3857" minx="1687468.957949" miny="7952627.073653" maxx="3776502.593213" maxy="10773421.994061"/>
+      <BoundingBox CRS="EPSG:4326" minx="57.93" miny="15.158792" maxx="69.072749" maxy="33.9249"/>
+      <Dimension name="time" units="ISO8601" default="2013-09-10T10:35:00Z" multipleValues="0" nearestValue="0" current="1">2013-09-10T10:35:00Z</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2013-09-10T10:35:00Z" multipleValues="0" nearestValue="0" current="1">2013-09-10T10:30:00Z,2013-09-10T10:35:00Z</Dimension>
+      
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="154" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aorigintimes%3Aradar&amp;width=154&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    </Layer>
+	  <Layer queryable="0">
+      <Title>test:opendata_meteorological_windarrows</Title>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>18</westBoundLongitude>
+        <eastBoundLongitude>33</eastBoundLongitude>
+        <southBoundLatitude>59</southBoundLatitude>
+        <northBoundLatitude>70</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="18" miny="59" maxx="33" maxy="70"/>
+      <BoundingBox CRS="CRS:83" minx="18" miny="59" maxx="33" maxy="70"/>
+      <BoundingBox CRS="CRS:84" minx="18" miny="59" maxx="33" maxy="70"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-115474.470792" miny="-3308771.795091" maxx="744311.706723" maxy="-2050984.819346"/>
+      <BoundingBox CRS="EPSG:3035" minx="4014656.447138" miny="4629568.036138" maxx="5354794.08021" maxy="5618574.135986"/>
+      <BoundingBox CRS="EPSG:3067" minx="45660.962" miny="6540052.017999" maxx="763573.573884" maxy="7785498.26548"/>
+      <BoundingBox CRS="EPSG:3857" minx="2003750.834279" miny="8180386.885935" maxx="3673543.196178" maxy="11068715.659379"/>
+      <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">1900-01-01T00:00:00Z/2020-01-01T00:00:00Z/PT10M</Dimension>
+      
+
+	  
+	    <Layer queryable="1">
+      <Name>test:opendata_meteorological_windarrows</Name>
+      <Title>Wind observations</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_meteorological_windarrows&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_meteorological_windarrows_aggregate_max</Name>
+      <Title>Wind observations</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_meteorological_windarrows_aggregate_max&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_meteorological_windarrows_aggregate_min</Name>
+      <Title>Wind observations</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_meteorological_windarrows_aggregate_min&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_meteorological_windarrows_mindistance</Name>
+      <Title>Wind observations</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_meteorological_windarrows_mindistance&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_meteorological_windarrows_mindistance_priority_array</Name>
+      <Title>Wind observations</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_meteorological_windarrows_mindistance_priority_array&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_meteorological_windarrows_mindistance_priority_extrema</Name>
+      <Title>Wind observations</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_meteorological_windarrows_mindistance_priority_extrema&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_meteorological_windarrows_mindistance_priority_max</Name>
+      <Title>Wind observations</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_meteorological_windarrows_mindistance_priority_max&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_meteorological_windarrows_mindistance_priority_min</Name>
+      <Title>Wind observations</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_meteorological_windarrows_mindistance_priority_min&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_meteorological_windarrows_mindistance_priority_none</Name>
+      <Title>Wind observations</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_meteorological_windarrows_mindistance_priority_none&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_temperature_numbers</Name>
+      <Title>Temperature observations</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="124" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_numbers&amp;width=124&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_temperature_numbers_max</Name>
+      <Title>Temperature observations - time aggregation max_t</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="262" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_numbers_max&amp;width=262&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_temperature_numbers_min</Name>
+      <Title>Temperature observations - time aggregation max_t</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="260" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_numbers_min&amp;width=260&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_temperature_numbers_mindistance</Name>
+      <Title>Temperature observations</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="124" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_numbers_mindistance&amp;width=124&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_temperature_numbers_mindistance_priority_array</Name>
+      <Title>Temperature observations</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="124" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_numbers_mindistance_priority_array&amp;width=124&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_temperature_numbers_mindistance_priority_extrema</Name>
+      <Title>Temperature observations</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="124" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_numbers_mindistance_priority_extrema&amp;width=124&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_temperature_numbers_mindistance_priority_max</Name>
+      <Title>Temperature observations</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="124" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_numbers_mindistance_priority_max&amp;width=124&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_temperature_numbers_mindistance_priority_min</Name>
+      <Title>Temperature observations</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="124" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_numbers_mindistance_priority_min&amp;width=124&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_temperature_numbers_mindistance_priority_none</Name>
+      <Title>Temperature observations</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="124" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_numbers_mindistance_priority_none&amp;width=124&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_temperature_symbols</Name>
+      <Title>Temperature observations as coloured circles</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="139" height="1800">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols&amp;width=139&amp;height=1800"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_temperature_symbols_mindistance</Name>
+      <Title>Temperature observations as coloured circles</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="139" height="1800">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance&amp;width=139&amp;height=1800"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_temperature_symbols_mindistance_priority_array</Name>
+      <Title>Temperature observations as coloured circles</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="139" height="1800">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_array&amp;width=139&amp;height=1800"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_temperature_symbols_mindistance_priority_extrema</Name>
+      <Title>Temperature observations as coloured circles</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="139" height="1800">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_extrema&amp;width=139&amp;height=1800"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_temperature_symbols_mindistance_priority_max</Name>
+      <Title>Temperature observations as coloured circles</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="139" height="1800">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_max&amp;width=139&amp;height=1800"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_temperature_symbols_mindistance_priority_min</Name>
+      <Title>Temperature observations as coloured circles</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="139" height="1800">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_min&amp;width=139&amp;height=1800"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:opendata_temperature_symbols_mindistance_priority_none</Name>
+      <Title>Temperature observations as coloured circles</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="139" height="1800">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aopendata_temperature_symbols_mindistance_priority_none&amp;width=139&amp;height=1800"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    </Layer>
+	  <Layer queryable="1">
+      <Name>test:flash15min</Name>
+      <Title>Lightning for 15 minute period</Title>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>18</westBoundLongitude>
+        <eastBoundLongitude>33</eastBoundLongitude>
+        <southBoundLatitude>59</southBoundLatitude>
+        <northBoundLatitude>70</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="18" miny="59" maxx="33" maxy="70"/>
+      <BoundingBox CRS="CRS:83" minx="18" miny="59" maxx="33" maxy="70"/>
+      <BoundingBox CRS="CRS:84" minx="18" miny="59" maxx="33" maxy="70"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-115474.470792" miny="-3308771.795091" maxx="744311.706723" maxy="-2050984.819346"/>
+      <BoundingBox CRS="EPSG:3035" minx="4014656.447138" miny="4629568.036138" maxx="5354794.08021" maxy="5618574.135986"/>
+      <BoundingBox CRS="EPSG:3067" minx="45660.962" miny="6540052.017999" maxx="763573.573884" maxy="7785498.26548"/>
+      <BoundingBox CRS="EPSG:3857" minx="2003750.834279" miny="8180386.885935" maxx="3673543.196178" maxy="11068715.659379"/>
+      <BoundingBox CRS="EPSG:4326" minx="59" miny="18" maxx="70" maxy="33"/>
+      <Dimension name="time" units="ISO8601" default="2020-01-01T00:00:00Z" multipleValues="0" nearestValue="0" current="1">1921-01-01T00:00:00Z/2020-01-01T00:00:00Z/PT15M</Dimension>
+      
+      <Dimension name="interval_start" units="minute" default="15" multipleValues="0" nearestValue="0">15,30,0,60</Dimension>
+      
+      <Dimension name="interval_end" units="minute" default="0" multipleValues="0" nearestValue="0">0,30</Dimension>
+      
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="145" height="120">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aflash15min&amp;width=145&amp;height=120"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	  
+	  <Layer queryable="1">
+      <Name>test:roadcondition_isoband</Name>
+      <Title>Road condition isobands with legend labels</Title>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>19.5</westBoundLongitude>
+        <eastBoundLongitude>31.9</eastBoundLongitude>
+        <southBoundLatitude>59.8</southBoundLatitude>
+        <northBoundLatitude>70.1</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="19.5" miny="59.8" maxx="31.9" maxy="70.1"/>
+      <BoundingBox CRS="CRS:83" minx="19.5" miny="59.8" maxx="31.9" maxy="70.1"/>
+      <BoundingBox CRS="CRS:84" minx="19.5" miny="59.8" maxx="31.9" maxy="70.1"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-28094.183376" miny="-3219397.126478" maxx="663853.163551" maxy="-2049196.169818"/>
+      <BoundingBox CRS="EPSG:3035" minx="4113439.047837" miny="4685310.758017" maxx="5351545.207825" maxy="5530484.841369"/>
+      <BoundingBox CRS="EPSG:3067" minx="79740.744416" miny="6629137.993416" maxx="757427.080708" maxy="7793443.423337"/>
+      <BoundingBox CRS="EPSG:3857" minx="2170730.070469" miny="8355344.071125" maxx="3551091.756305" maxy="11101341.60516"/>
+      <BoundingBox CRS="EPSG:4326" minx="59.8" miny="19.5" maxx="70.1" maxy="31.9"/>
+      <Dimension name="time" units="ISO8601" default="2026-03-31T18:45:00Z" multipleValues="0" nearestValue="0" current="1">2026-03-31T18:00:00Z/2026-03-31T18:45:00Z/PT15M</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2026-03-31T17:58:00Z" multipleValues="0" nearestValue="0" current="1">2026-03-31T17:58:00Z</Dimension>
+      
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="150" height="142">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aroadcondition_isoband&amp;width=150&amp;height=142"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	  
+	  <Layer queryable="1">
+      <Name>test:coordinate_grid</Name>
+      <Title>Coordinate grid</Title>
+      <Abstract>Coordinate grid</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>7.586121549910682</westBoundLongitude>
+        <eastBoundLongitude>32.050825422542914</eastBoundLongitude>
+        <southBoundLatitude>52.085626086625055</southBoundLatitude>
+        <northBoundLatitude>67.46818617367423</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="7.586122" miny="52.085626" maxx="32.050825" maxy="67.468186"/>
+      <BoundingBox CRS="CRS:83" minx="7.586122" miny="52.085626" maxx="32.050825" maxy="67.468186"/>
+      <BoundingBox CRS="CRS:84" minx="7.586122" miny="52.085626" maxx="32.050825" maxy="67.468186"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-172528.217065" miny="-4096338.594735" maxx="1537884.005607" maxy="-3170723.091243"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-880597.678988" miny="-4096338.570094" maxx="855230.693476" maxy="-2322149.101997"/>
+      <BoundingBox CRS="EPSG:3035" minx="3219527.480111" miny="4155570.771308" maxx="5078282.98284" maxy="5805846.571415"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7505190.562926"/>
+      <BoundingBox CRS="EPSG:3857" minx="844483.188032" miny="6815622.581133" maxx="3567881.565542" maxy="10290747.317448"/>
+      <BoundingBox CRS="EPSG:4326" minx="52.085626" miny="7.586122" maxx="67.468186" maxy="32.050825"/>
+      </Layer>
+
+	  
+	  <Layer queryable="0">
+      <Title>test:icechart_legend</Title>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>7.669434732522859</westBoundLongitude>
+        <eastBoundLongitude>31.968324619707687</eastBoundLongitude>
+        <southBoundLatitude>52.127238810753965</southBoundLatitude>
+        <northBoundLatitude>67.42662015642304</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="7.669435" miny="52.127239" maxx="31.968325" maxy="67.42662"/>
+      <BoundingBox CRS="CRS:83" minx="7.669435" miny="52.127239" maxx="31.968325" maxy="67.42662"/>
+      <BoundingBox CRS="CRS:84" minx="7.669435" miny="52.127239" maxx="31.968325" maxy="67.42662"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-166380.520253" miny="-4091509.90057" maxx="1530609.110114" maxy="-3172569.121517"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-873748.384487" miny="-4091509.827603" maxx="848460.092124" maxy="-2327283.532798"/>
+      <BoundingBox CRS="EPSG:3035" minx="3224157.661595" miny="4161426.575602" maxx="5072808.947167" maxy="5799105.25869"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7500587.979621"/>
+      <BoundingBox CRS="EPSG:3857" minx="853757.569097" miny="6823164.641183" maxx="3558697.61818" maxy="10278682.830997"/>
+      <BoundingBox CRS="EPSG:4326" minx="52.127239" miny="7.669435" maxx="67.42662" maxy="31.968325"/>
+
+	  
+	    <Layer queryable="1">
+      <Name>test:icechart_legend</Name>
+      <Title>Legend</Title>
+      <Abstract>Icemap legend</Abstract>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:land_mask</Name>
+      <Title>Landmask</Title>
+      <Abstract>Landmask</Abstract>
+      </Layer>
+
+	    </Layer>
+	  <Layer queryable="1">
+      <Name>test:temperature_isotherm</Name>
+      <Title>Temperature isotherm</Title>
+      <Abstract>Temperature isotherm</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>9.023441152109</westBoundLongitude>
+        <eastBoundLongitude>22.449956095264</eastBoundLongitude>
+        <southBoundLatitude>54.117318901275</southBoundLatitude>
+        <northBoundLatitude>62.945521604345</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="9.023441" miny="54.117319" maxx="22.449956" maxy="62.945522"/>
+      <BoundingBox CRS="CRS:83" minx="9.023441" miny="54.117319" maxx="22.449956" maxy="62.945522"/>
+      <BoundingBox CRS="CRS:84" minx="9.023441" miny="54.117319" maxx="22.449956" maxy="62.945522"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-65819.887282" miny="-3861912.006211" maxx="832577.269836" maxy="-3340517.404673"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-735336.513251" miny="-3861911.990164" maxx="165084.26941" maxy="-2818510.628856"/>
+      <BoundingBox CRS="EPSG:3035" minx="3445612.652446" miny="4257130.375055" maxx="4483138.772503" maxy="5130626.941741"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6531162.378993" maxx="269241.641265" maxy="7004267.608243"/>
+      <BoundingBox CRS="EPSG:3857" minx="1004484.874256" miny="7192406.473492" maxx="2499117.680856" maxy="9086905.12844"/>
+      <BoundingBox CRS="EPSG:4326" minx="54.117319" miny="9.023441" maxx="62.945522" maxy="22.449956"/>
+      <Dimension name="time" units="ISO8601" default="2012-02-27T14:22:00Z" multipleValues="0" nearestValue="0" current="1">2012-02-27T14:22:00Z</Dimension>
+      
+      </Layer>
+
+	  
+	  <Layer queryable="0">
+      <Title>test:ice_pg</Title>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>9.1516273676096</westBoundLongitude>
+        <eastBoundLongitude>30.286872410229</eastBoundLongitude>
+        <southBoundLatitude>53.39720157573</southBoundLatitude>
+        <northBoundLatitude>65.902470948102</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="9.151627" miny="53.397202" maxx="30.286872" maxy="65.902471"/>
+      <BoundingBox CRS="CRS:83" minx="9.151627" miny="53.397202" maxx="30.286872" maxy="65.902471"/>
+      <BoundingBox CRS="CRS:84" minx="9.151627" miny="53.397202" maxx="30.286872" maxy="65.902471"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-58406.574293" miny="-3944696.416776" maxx="1367708.116456" maxy="-3208754.657875"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-742433.503744" miny="-3944696.400479" maxx="704431.197022" maxy="-2502063.018772"/>
+      <BoundingBox CRS="EPSG:3035" minx="3365475.481955" miny="4264562.50858" maxx="4889621.431473" maxy="5650217.770218"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.152884" maxx="689665.399717" maxy="7331804.838118"/>
+      <BoundingBox CRS="EPSG:3857" minx="1018754.498492" miny="7056810.102159" maxx="3371519.214428" maxy="9850204.115503"/>
+      <BoundingBox CRS="EPSG:4326" minx="53.397202" miny="9.151627" maxx="65.902471" maxy="30.286872"/>
+      <Dimension name="time" units="ISO8601" default="2012-02-27T14:22:00Z" multipleValues="0" nearestValue="0" current="1">2012-02-27T14:22:00Z</Dimension>
+      
+
+	  
+	    <Layer queryable="1">
+      <Name>test:ice_pg</Name>
+      <Title>Ice map</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aice_pg&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:icechart_areas</Name>
+      <Title>Ice map</Title>
+      <Abstract>Ice map polygons</Abstract>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:icechart_bob_bw</Name>
+      <Title>Ice Chart</Title>
+      <Abstract>Bay of Bothnia Ice Chart (black and white)</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="188" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aicechart_bob_bw&amp;width=188&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:icechart_bob_color</Name>
+      <Title>Ice Chart</Title>
+      <Abstract>Bay of Bothnia Ice Chart</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="188" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aicechart_bob_color&amp;width=188&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:icechart_fmi_bw</Name>
+      <Title>Ice map</Title>
+      <Abstract>Ice map polygons</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="188" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aicechart_fmi_bw&amp;width=188&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:icechart_fmi_color</Name>
+      <Title>Ice map</Title>
+      <Abstract>Ice map polygons</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="188" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aicechart_fmi_color&amp;width=188&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:icechart_fmi_smhi_bw</Name>
+      <Title>Ice map</Title>
+      <Abstract>Ice map polygons</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="188" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aicechart_fmi_smhi_bw&amp;width=188&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:icechart_fmi_smhi_color</Name>
+      <Title>Ice map</Title>
+      <Abstract>Ice map polygons</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="188" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aicechart_fmi_smhi_color&amp;width=188&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:icechart_gof_bw</Name>
+      <Title>Ice Chart</Title>
+      <Abstract>Gulf of Finland Ice Chart (black and white)</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="188" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aicechart_gof_bw&amp;width=188&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:icechart_gof_color</Name>
+      <Title>Ice Chart</Title>
+      <Abstract>Gulf of Finland Ice Chart</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="188" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aicechart_gof_color&amp;width=188&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:icechart_nsp2_bw</Name>
+      <Title>Ice Chart</Title>
+      <Abstract>Nord Stream II Ice Chart</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="188" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aicechart_nsp2_bw&amp;width=188&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:icechart_nsp2_color</Name>
+      <Title>Ice Chart</Title>
+      <Abstract>Nord Stream II Ice Chart</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="188" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aicechart_nsp2_color&amp;width=188&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:icechart_sob_bw</Name>
+      <Title>Ice Chart</Title>
+      <Abstract>Bothnian Sea Ice Chart (black and white)</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="188" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aicechart_sob_bw&amp;width=188&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:icechart_sob_color</Name>
+      <Title>Ice Chart</Title>
+      <Abstract>Bothnian Sea Ice Chart</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="188" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aicechart_sob_color&amp;width=188&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:icechart_wgof_bw</Name>
+      <Title>Ice Chart</Title>
+      <Abstract>Western Gulf of Finland Ice Chart (black and white)</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="188" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aicechart_wgof_bw&amp;width=188&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>test:icechart_wgof_color</Name>
+      <Title>Ice Chart</Title>
+      <Abstract>Western Golf of Finland Ice Chart</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="188" height="295">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=test%3Aicechart_wgof_color&amp;width=188&amp;height=295"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    </Layer>
+	  <Layer queryable="1">
+      <Name>test:lighthouses</Name>
+      <Title>Lighthouses</Title>
+      <Abstract>Lighthouses</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>9.180592374052708</westBoundLongitude>
+        <eastBoundLongitude>29.702991869503936</eastBoundLongitude>
+        <southBoundLatitude>54.20857132363756</southBoundLatitude>
+        <northBoundLatitude>65.51971711575965</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="9.180592" miny="54.208571" maxx="29.702992" maxy="65.519717"/>
+      <BoundingBox CRS="CRS:83" minx="9.180592" miny="54.208571" maxx="29.702992" maxy="65.519717"/>
+      <BoundingBox CRS="CRS:84" minx="9.180592" miny="54.208571" maxx="29.702992" maxy="65.519717"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-55079.028859" miny="-3851445.08074" maxx="1298493.216989" maxy="-3220675.142835"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-722970.281588" miny="-3851445.072164" maxx="649125.830833" maxy="-2543229.243668"/>
+      <BoundingBox CRS="EPSG:3035" minx="3455767.549233" miny="4267524.82398" maxx="4841333.475092" maxy="5588408.686258"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.15804" maxx="655986.082974" maxy="7289414.308031"/>
+      <BoundingBox CRS="EPSG:3857" minx="1021978.86826" miny="7209756.582956" maxx="3306521.92995" maxy="9746618.179783"/>
+      <BoundingBox CRS="EPSG:4326" minx="54.208571" miny="9.180592" maxx="65.519717" maxy="29.702992"/>
+      </Layer>
+
+	  
+	  <Layer queryable="1">
+      <Name>test:harbours</Name>
+      <Title>Harbours</Title>
+      <Abstract>Harbours</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>9.517200000584126</westBoundLongitude>
+        <eastBoundLongitude>30.27639999985695</eastBoundLongitude>
+        <southBoundLatitude>53.43620000034571</southBoundLatitude>
+        <northBoundLatitude>65.83460000157356</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="9.5172" miny="53.4362" maxx="30.2764" maxy="65.8346"/>
+      <BoundingBox CRS="CRS:83" minx="9.5172" miny="53.4362" maxx="30.2764" maxy="65.8346"/>
+      <BoundingBox CRS="CRS:84" minx="9.5172" miny="53.4362" maxx="30.2764" maxy="65.8346"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-33201.543492" miny="-3940204.684941" maxx="1365475.212293" maxy="-3208971.400723"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-716882.21257" miny="-3940204.70183" maxx="702920.4617" maxy="-2512332.059692"/>
+      <BoundingBox CRS="EPSG:3035" minx="3369815.337187" miny="4288910.651675" maxx="4882289.931161" maxy="5648337.364388"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.155713" maxx="689061.407464" maxy="7324288.173227"/>
+      <BoundingBox CRS="EPSG:3857" minx="1059449.857843" miny="7064094.249593" maxx="3370353.431038" maxy="9831723.73781"/>
+      <BoundingBox CRS="EPSG:4326" minx="53.4362" miny="9.5172" maxx="65.8346" maxy="30.2764"/>
+      </Layer>
+
+	  </Layer>
+        <Layer queryable="0">
+      <Title>grid</Title>
+
+	
+	  <Layer queryable="0">
+      <Title>grid:animation</Title>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-61.75841894269696</westBoundLongitude>
+        <eastBoundLongitude>79.77163669734836</eastBoundLongitude>
+        <southBoundLatitude>25</southBoundLatitude>
+        <northBoundLatitude>78.29521259847031</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-61.758419" miny="25" maxx="79.771637" maxy="78.295213"/>
+      <BoundingBox CRS="CRS:83" minx="-61.758419" miny="25" maxx="79.771637" maxy="78.295213"/>
+      <BoundingBox CRS="CRS:84" minx="-61.758419" miny="25" maxx="79.771637" maxy="78.295213"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-4237995.645807" miny="-7578770.637475" maxx="7111328.513824" maxy="-1182841.349698"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2093861.75205" miny="-4187723.004044" maxx="2030248.641719" maxy="-1804341.792709"/>
+      <BoundingBox CRS="EPSG:3035" minx="239552.133413" miny="-127384.042726" maxx="6462151.226338" maxy="7810311.272008"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-6874915.748899" miny="2875744.624352" maxx="8880137.976895" maxy="14528694.165726"/>
+      <BoundingBox CRS="EPSG:4326" minx="25" miny="-61.758419" maxx="78.295213" maxy="79.771637"/>
+      <Dimension name="time" units="ISO8601" default="2008-08-14T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-04T12:00:00Z,2008-08-04T15:00:00Z,2008-08-04T18:00:00Z,2008-08-04T21:00:00Z,2008-08-05T00:00:00Z,2008-08-05T03:00:00Z,2008-08-05T06:00:00Z,2008-08-05T09:00:00Z,2008-08-05T12:00:00Z,2008-08-05T15:00:00Z,2008-08-05T18:00:00Z,2008-08-05T21:00:00Z,2008-08-06T00:00:00Z,2008-08-06T03:00:00Z,2008-08-06T06:00:00Z,2008-08-06T09:00:00Z,2008-08-06T12:00:00Z,2008-08-06T15:00:00Z,2008-08-06T18:00:00Z,2008-08-06T21:00:00Z,2008-08-07T00:00:00Z,2008-08-07T03:00:00Z,2008-08-07T06:00:00Z,2008-08-07T09:00:00Z,2008-08-07T12:00:00Z,2008-08-07T15:00:00Z,2008-08-07T18:00:00Z,2008-08-07T21:00:00Z,2008-08-08T00:00:00Z,2008-08-08T03:00:00Z,2008-08-08T06:00:00Z,2008-08-08T09:00:00Z,2008-08-08T12:00:00Z,2008-08-08T15:00:00Z,2008-08-08T18:00:00Z,2008-08-08T21:00:00Z,2008-08-09T00:00:00Z,2008-08-09T03:00:00Z,2008-08-09T06:00:00Z,2008-08-09T09:00:00Z,2008-08-09T12:00:00Z,2008-08-09T18:00:00Z,2008-08-10T00:00:00Z,2008-08-10T06:00:00Z,2008-08-10T12:00:00Z,2008-08-10T18:00:00Z,2008-08-11T00:00:00Z,2008-08-11T06:00:00Z,2008-08-11T12:00:00Z,2008-08-11T18:00:00Z,2008-08-12T00:00:00Z,2008-08-12T06:00:00Z,2008-08-12T12:00:00Z,2008-08-12T18:00:00Z,2008-08-13T00:00:00Z,2008-08-13T06:00:00Z,2008-08-13T12:00:00Z,2008-08-13T18:00:00Z,2008-08-14T00:00:00Z,2008-08-14T06:00:00Z,2008-08-14T12:00:00Z</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2008-08-04T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-04T12:00:00Z</Dimension>
+      
+
+	  
+	    <Layer queryable="1">
+      <Name>grid:animation</Name>
+      <Title>Animation demo</Title>
+      <Abstract>Demonstration of some animation features</Abstract>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:animation_1</Name>
+      <Title>Wind animation demo 1</Title>
+      <Abstract>Wind animation with single timestep</Abstract>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:animation_2</Name>
+      <Title>Wind and rain animation demo 1</Title>
+      <Abstract>Wind and rain animation with multiple timesteps (no loopsteps).</Abstract>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:animation_3</Name>
+      <Title>Wind and rain animation demo 1</Title>
+      <Abstract>Wind and rain animation with multiple timesteps (no loopsteps).</Abstract>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:animation_4</Name>
+      <Title>Rain animation demo 4</Title>
+      <Abstract>Rain animation with single timestep</Abstract>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:raster_4</Name>
+      <Title>Temperature</Title>
+      <Abstract>Temperature</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Araster_4&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:raster_5</Name>
+      <Title>Wind</Title>
+      <Abstract>Wind</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Araster_5&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:raster_6</Name>
+      <Title>Land temperature and sea wind</Title>
+      <Abstract>Land temperature and sea wind</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Araster_6&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    </Layer>
+	  <Layer queryable="1">
+      <Name>grid:ensemble_temperature</Name>
+      <Title>Ensemble temperature</Title>
+      <Abstract>Temperature of the perturbed ensemble members, selected with the member dimension</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-9.11638455860046</westBoundLongitude>
+        <eastBoundLongitude>49.04631841734018</eastBoundLongitude>
+        <southBoundLatitude>51.3</southBoundLatitude>
+        <northBoundLatitude>72.65449439432751</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-9.116385" miny="51.3" maxx="49.046318" maxy="72.654494"/>
+      <BoundingBox CRS="CRS:83" minx="-9.116385" miny="51.3" maxx="49.046318" maxy="72.654494"/>
+      <BoundingBox CRS="CRS:84" minx="-9.116385" miny="51.3" maxx="49.046318" maxy="72.654494"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-1371429.644814" miny="-4187723.270324" maxx="2638049.876184" maxy="-2656845.861192"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2037684.397579" miny="-4187723.504096" maxx="2030248.641719" maxy="-1820192.259694"/>
+      <BoundingBox CRS="EPSG:3035" minx="3132117.663043" miny="3005298.155497" maxx="5794224.239528" maxy="6643949.446502"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-1014831.286939" miny="6674532.798473" maxx="5459811.191503" maxy="11993207.634633"/>
+      <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.116385" maxx="72.654494" maxy="49.046318"/>
+      <Dimension name="time" units="ISO8601" default="2008-08-05T07:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-05T07:00:00Z/PT1H</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2008-08-05T05:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z</Dimension>
+      
+      <Dimension name="member" units="" default="1" multipleValues="0" nearestValue="0">1,2</Dimension>
+      
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="150" height="485">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Aensemble_temperature&amp;width=150&amp;height=485"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	  
+	  <Layer queryable="0">
+      <Title>grid:datatile_temperature</Title>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-9.11638455860046</westBoundLongitude>
+        <eastBoundLongitude>49.04631841734018</eastBoundLongitude>
+        <southBoundLatitude>51.3</southBoundLatitude>
+        <northBoundLatitude>72.65449439432751</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-9.116385" miny="51.3" maxx="49.046318" maxy="72.654494"/>
+      <BoundingBox CRS="CRS:83" minx="-9.116385" miny="51.3" maxx="49.046318" maxy="72.654494"/>
+      <BoundingBox CRS="CRS:84" minx="-9.116385" miny="51.3" maxx="49.046318" maxy="72.654494"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-1371429.644814" miny="-4187723.270324" maxx="2638049.876184" maxy="-2656845.861192"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2037684.397579" miny="-4187723.504096" maxx="2030248.641719" maxy="-1820192.259694"/>
+      <BoundingBox CRS="EPSG:3035" minx="3132117.663043" miny="3005298.155497" maxx="5794224.239528" maxy="6643949.446502"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-1014831.286939" miny="6674532.798473" maxx="5459811.191503" maxy="11993207.634633"/>
+      <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.116385" maxx="72.654494" maxy="49.046318"/>
+      <Dimension name="time" units="ISO8601" default="2008-08-06T04:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T05:00:00Z/2008-08-06T04:00:00Z/PT1H</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2008-08-05T05:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z,2008-08-05T05:00:00Z</Dimension>
+      
+
+	  
+	    <Layer queryable="1">
+      <Name>grid:datatile_temperature</Name>
+      <Title>Temperature datatile</Title>
+      <Abstract>Temperature encoded as RGBA datatile</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="150" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Adatatile_temperature&amp;width=150&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:precipitation_1</Name>
+      <Title>Demo product</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="150" height="133">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Aprecipitation_1&amp;width=150&amp;height=133"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:precipitation_kgm2_1</Name>
+      <Title>Demo product</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="150" height="196">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Aprecipitation_kgm2_1&amp;width=150&amp;height=196"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:raster_1</Name>
+      <Title>Temperature</Title>
+      <Abstract>Temperature raster</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Araster_1&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:raster_2</Name>
+      <Title>Clouds</Title>
+      <Abstract>Clouds raster</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Araster_2&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:raster_3</Name>
+      <Title>Precipitation</Title>
+      <Abstract>Precipitation raster</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Araster_3&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:temperature_1</Name>
+      <Title>Temperature</Title>
+      <Abstract>Temperature</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Temperature isobands every two degrees</Title><Abstract>Temperature isoband width is two degrees</Abstract>
+        <LegendURL width="150" height="485">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Atemperature_1&amp;width=150&amp;height=485"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:temperature_2</Name>
+      <Title>Temperature</Title>
+      <Abstract>Temperature</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="300" height="485">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Atemperature_2&amp;width=300&amp;height=485"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:temperature_3</Name>
+      <Title>Temperature</Title>
+      <Abstract>Temperature</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="150" height="485">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Atemperature_3&amp;width=150&amp;height=485"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:temperature_4</Name>
+      <Title>Temperature</Title>
+      <Abstract>Temperature</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="150" height="485">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Atemperature_4&amp;width=150&amp;height=485"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:temperature_5</Name>
+      <Title>Temperature</Title>
+      <Abstract>Temperature</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="300" height="485">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Atemperature_5&amp;width=300&amp;height=485"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:temperature_6</Name>
+      <Title>Temperature</Title>
+      <Abstract>Temperature</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="300" height="485">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Atemperature_6&amp;width=300&amp;height=485"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:wind_direction_1</Name>
+      <Title>Wind demo</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="116" height="85">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Awind_direction_1&amp;width=116&amp;height=85"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:wind_speed_1</Name>
+      <Title>Wind demo</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="300" height="142">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Awind_speed_1&amp;width=300&amp;height=142"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:wind_speed_2</Name>
+      <Title>Wind demo</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="300" height="142">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Awind_speed_2&amp;width=300&amp;height=142"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:wind_speed_and_direction_1</Name>
+      <Title>Wind demo</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="116" height="85">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Awind_speed_and_direction_1&amp;width=116&amp;height=85"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:wind_speed_and_direction_2</Name>
+      <Title>Wind demo</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="116" height="85">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Awind_speed_and_direction_2&amp;width=116&amp;height=85"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:wind_stream_1</Name>
+      <Title>Wind streamlines</Title>
+      <Abstract>Wind streamlines</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Wind streamlines</Title><Abstract>Wind streamlines</Abstract>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Awind_stream_1&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:wind_stream_2</Name>
+      <Title>Wind streamlines</Title>
+      <Abstract>Wind streamlines</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Wind streamlines</Title><Abstract>Wind streamlines</Abstract>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Awind_stream_2&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:wind_stream_3</Name>
+      <Title>Wind streamlines</Title>
+      <Abstract>Wind streamlines</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Wind streamlines</Title><Abstract>Wind streamlines</Abstract>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Awind_stream_3&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>grid:wind_stream_4</Name>
+      <Title>Wind streamlines</Title>
+      <Abstract>Wind streamlines</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Wind streamlines</Title><Abstract>Wind streamlines</Abstract>
+        <LegendURL width="30" height="10">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=grid%3Awind_stream_4&amp;width=30&amp;height=10"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    </Layer></Layer>
+        <Layer queryable="0">
+      <Title>variant</Title>
+
+	
+	  <Layer queryable="0">
+      <Title>variant:ecmwf</Title>
+
+	  
+	    <Layer queryable="1">
+      <Name>variant:ecmwf:temperature</Name>
+      <Title>EC Title</Title>
+      <Abstract>ECMWF abstract</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-180</westBoundLongitude>
+        <eastBoundLongitude>180</eastBoundLongitude>
+        <southBoundLatitude>-90</southBoundLatitude>
+        <northBoundLatitude>90</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-180" miny="-90" maxx="180" maxy="90"/>
+      <BoundingBox CRS="CRS:83" minx="-180" miny="-90" maxx="180" maxy="90"/>
+      <BoundingBox CRS="CRS:84" minx="-180" miny="-90" maxx="180" maxy="90"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-4460461.911848" miny="-7976606.617027" maxx="7898979.002998" maxy="-476105.949907"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2093861.75205" miny="-4187723.004044" maxx="2030248.641719" maxy="-1804341.792709"/>
+      <BoundingBox CRS="EPSG:3035" minx="196462.668605" miny="-146473.113242" maxx="6971477.484522" maxy="7824928.564456"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-20037508.342789" miny="-20048966.104015" maxx="20037508.342789" maxy="20048966.104015"/>
+      <BoundingBox CRS="EPSG:4326" minx="-90" miny="-180" maxx="90" maxy="180"/>
+      <Dimension name="time" units="ISO8601" default="2015-03-13T12:00:00Z" multipleValues="0" nearestValue="0" current="1">2015-03-13T12:00:00Z</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2015-03-13T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2015-03-13T00:00:00Z</Dimension>
+      
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="500" height="990">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=variant%3Aecmwf%3Atemperature&amp;width=500&amp;height=990"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    </Layer>
+	  <Layer queryable="0">
+      <Title>variant:pal</Title>
+
+	  
+	    <Layer queryable="0">
+      <Title>variant:pal:hirestemperature</Title>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-9.098706327178139</westBoundLongitude>
+        <eastBoundLongitude>49</eastBoundLongitude>
+        <southBoundLatitude>51.3</southBoundLatitude>
+        <northBoundLatitude>72.64208408034526</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
+      <BoundingBox CRS="CRS:83" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
+      <BoundingBox CRS="CRS:84" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-1370208.737486" miny="-4187723.345516" maxx="2635419.793209" maxy="-2658587.138198"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2036555.484313" miny="-4187723.455316" maxx="2030248.641719" maxy="-1820504.970553"/>
+      <BoundingBox CRS="EPSG:3035" minx="3132117.514207" miny="3006482.437533" maxx="5793050.595352" maxy="6643949.446502"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-1012863.355219" miny="6674532.798473" maxx="5454655.04887" maxy="11988575.370846"/>
+      <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.098706" maxx="72.642084" maxy="49"/>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
+      
+
+	    
+	      <Layer queryable="1">
+      <Name>variant:pal:hirestemperature</Name>
+      <Title>PAL Skandinavia HiRes Temperature</Title>
+      <Abstract>PAL HiRes abstract</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="500" height="1959">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=variant%3Apal%3Ahirestemperature&amp;width=500&amp;height=1959"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	      
+	      <Layer queryable="1">
+      <Name>variant:pal:temperature</Name>
+      <Title>PAL Title</Title>
+      <Abstract>PAL abstract</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="500" height="990">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=variant%3Apal%3Atemperature&amp;width=500&amp;height=990"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	      </Layer></Layer>
+	  <Layer queryable="0">
+      <Title>variant:ground</Title>
+
+	  
+	    <Layer queryable="1">
+      <Name>variant:ground:groundtemperature</Name>
+      <Title>PAL Skandinavia GroundTemperature</Title>
+      <Abstract>PAL Ground abstract</Abstract>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-9.098706327178139</westBoundLongitude>
+        <eastBoundLongitude>49</eastBoundLongitude>
+        <southBoundLatitude>51.3</southBoundLatitude>
+        <northBoundLatitude>72.6420874230896</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642087"/>
+      <BoundingBox CRS="CRS:83" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642087"/>
+      <BoundingBox CRS="CRS:84" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642087"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-1370208.737486" miny="-4187723.345516" maxx="2635419.793209" maxy="-2658587.138198"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2036555.484313" miny="-4187723.455316" maxx="2030248.641719" maxy="-1820504.970553"/>
+      <BoundingBox CRS="EPSG:3035" minx="3132117.514207" miny="3006482.437533" maxx="5793050.911483" maxy="6643949.446502"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-1012863.355219" miny="6674532.798473" maxx="5454655.04887" maxy="11988576.618123"/>
+      <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.098706" maxx="72.642087" maxy="49"/>
+      <Dimension name="time" units="ISO8601" default="2016-04-14T00:00:00Z" multipleValues="0" nearestValue="0" current="1">2016-04-14T00:00:00Z</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2016-04-13T06:23:00Z" multipleValues="0" nearestValue="0" current="1">2016-04-13T06:23:00Z</Dimension>
+      
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="180" height="520">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=variant%3Aground%3Agroundtemperature&amp;width=180&amp;height=520"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    </Layer></Layer>
+        <Layer queryable="0">
+      <Title>ely</Title>
+
+	
+	  <Layer queryable="0">
+      <Title>ely:elymap</Title>
+      <CRS>AUTO2:42001</CRS>
+      <CRS>AUTO2:42002</CRS>
+      <CRS>AUTO2:42003</CRS>
+      <CRS>AUTO2:42004</CRS>
+      <CRS>AUTO2:42005</CRS>
+      <CRS>AUTO2:97001</CRS>
+      <CRS>AUTO2:97002</CRS>
+      <CRS>AUTO2:97003</CRS>
+      <CRS>CRS:27</CRS>
+      <CRS>CRS:83</CRS>
+      <CRS>CRS:84</CRS>
+      <CRS>CRS:SmartMetEurope</CRS>
+      <CRS>CRS:SmartMetScandinavia</CRS>
+      <CRS>EPSG:3035</CRS>
+      <CRS>EPSG:3067</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:4326</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-9.098706327178139</westBoundLongitude>
+        <eastBoundLongitude>49</eastBoundLongitude>
+        <southBoundLatitude>51.3</southBoundLatitude>
+        <northBoundLatitude>72.64208408034526</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:27" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
+      <BoundingBox CRS="CRS:83" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
+      <BoundingBox CRS="CRS:84" minx="-9.098706" miny="51.3" maxx="49" maxy="72.642084"/>
+      <BoundingBox CRS="CRS:SmartMetEurope" minx="-1370208.737486" miny="-4187723.345516" maxx="2635419.793209" maxy="-2658587.138198"/>
+      <BoundingBox CRS="CRS:SmartMetScandinavia" minx="-2036555.484313" miny="-4187723.455316" maxx="2030248.641719" maxy="-1820504.970553"/>
+      <BoundingBox CRS="EPSG:3035" minx="3132117.514207" miny="3006482.437533" maxx="5793050.595352" maxy="6643949.446502"/>
+      <BoundingBox CRS="EPSG:3067" minx="43547.789228" miny="6522236.148897" maxx="764796.715584" maxy="7795461.187541"/>
+      <BoundingBox CRS="EPSG:3857" minx="-1012863.355219" miny="6674532.798473" maxx="5454655.04887" maxy="11988575.370846"/>
+      <BoundingBox CRS="EPSG:4326" minx="51.3" miny="-9.098706" maxx="72.642084" maxy="49"/>
+      <Dimension name="time" units="ISO8601" default="2008-08-09T06:00:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T03:00:00Z/2008-08-09T06:00:00Z/PT1H</Dimension>
+      
+      <Dimension name="reference_time" units="ISO8601" default="2008-08-05T06:31:00Z" multipleValues="0" nearestValue="0" current="1">2008-08-05T06:31:00Z</Dimension>
+      
+
+	  
+	    <Layer queryable="1">
+      <Name>ely:elymap</Name>
+      <Title>ELY map</Title>
+      <Abstract>ELY map</Abstract>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="150" height="160">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=ely%3Aelymap&amp;width=150&amp;height=160"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    
+	    <Layer queryable="1">
+      <Name>ely:wmsmap</Name>
+      <Title>ELY map</Title>
+      <Style>
+        <Name>default</Name>
+        <Title>Default style</Title>
+        <LegendURL width="150" height="160">
+          <Format>image/png</Format>
+          <OnlineResource xlink:type="simple" xlink:href="http://smartmet.fmi.fi/wms?service=WMS&amp;request=GetLegendGraphic&amp;version=1.3.0&amp;sld_version=1.1.0&amp;style=default&amp;format=image%2Fpng&amp;layer=ely%3Awmsmap&amp;width=150&amp;height=160"/>
+        </LegendURL>
+      </Style>
+      </Layer>
+
+	    </Layer></Layer>
+  </Layer>
+</Capability>
+</WMS_Capabilities>

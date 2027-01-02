@@ -23,7 +23,7 @@ class Box;
 class CoordinateTransformation;
 }  // namespace Fmi
 
-namespace CTPP
+namespace Fmi
 {
 class CDT;
 }
@@ -44,24 +44,24 @@ class CircleLayer : public Layer
             const Config& theConfig,
             const Properties& theProperties) override;
 
-  void generate(CTPP::CDT& theGlobals, CTPP::CDT& theLayersCdt, State& theState) override;
-  void getFeatureInfo(CTPP::CDT& theInfo, const State& theState) override;
+  void generate(Fmi::CDT& theGlobals, Fmi::CDT& theLayersCdt, State& theState) override;
+  void getFeatureInfo(Fmi::CDT& theInfo, const State& theState) override;
   void addMVTLayer(class MVTTileBuilder& builder, State& theState) override;
 
   std::size_t hash_value(const State& theState) const override;
 
  private:
   Spine::LocationList resolveLocations(const State& theState) const;
-  void generateLabels(CTPP::CDT& theGlobals,
-                      CTPP::CDT& theLayersCdt,
+  void generateLabels(Fmi::CDT& theGlobals,
+                      Fmi::CDT& theLayersCdt,
                       State& theState,
                       const Spine::LocationList& locations,
                       const std::vector<OGRGeometryPtr>& all_circles,
                       const Fmi::CoordinateTransformation& transformation,
                       const Fmi::Box& clipbox,
                       const Fmi::Box& box) const;
-  void addCircle(CTPP::CDT& theGlobals,
-                 CTPP::CDT& group_cdt,
+  void addCircle(Fmi::CDT& theGlobals,
+                 Fmi::CDT& group_cdt,
                  State& theState,
                  const OGRGeometryPtr& geom,
                  double lon,
